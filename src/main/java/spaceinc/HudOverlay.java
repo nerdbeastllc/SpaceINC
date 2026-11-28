@@ -80,12 +80,12 @@ public class HudOverlay {
         FONT.put(' ', new int[]{0x00,0x00,0x00,0x00,0x00,0x00,0x00});
     }
 
-    private static class Rgba {
+    static class Rgba {
         final float r, g, b, a;
         Rgba(float r, float g, float b, float a) { this.r = r; this.g = g; this.b = b; this.a = a; }
     }
 
-    private static class Pos {
+    static class Pos {
         final float x, y;
         Pos(float x, float y) { this.x = x; this.y = y; }
     }
@@ -100,11 +100,11 @@ public class HudOverlay {
         }
     }
 
-    private static final Rgba CYAN = new Rgba(0.38f, 0.90f, 1.00f, 1.0f);
-    private static final Rgba GOLD = new Rgba(1.00f, 0.84f, 0.42f, 1.0f);
-    private static final Rgba GREEN = new Rgba(0.45f, 0.94f, 0.68f, 1.0f);
-    private static final Rgba WHITE = new Rgba(0.95f, 0.98f, 1.00f, 1.0f);
-    private static final Rgba MUTED = new Rgba(0.65f, 0.72f, 0.82f, 0.9f);
+    static final Rgba CYAN = new Rgba(0.38f, 0.90f, 1.00f, 1.0f);
+    static final Rgba GOLD = new Rgba(1.00f, 0.84f, 0.42f, 1.0f);
+    static final Rgba GREEN = new Rgba(0.45f, 0.94f, 0.68f, 1.0f);
+    static final Rgba WHITE = new Rgba(0.95f, 0.98f, 1.00f, 1.0f);
+    static final Rgba MUTED = new Rgba(0.65f, 0.72f, 0.82f, 0.9f);
     private static final Rgba BG_DARK = new Rgba(0.03f, 0.05f, 0.09f, 0.88f);
 
     public HudOverlay() {
@@ -133,6 +133,7 @@ public class HudOverlay {
         drawMarketModal(s);
         drawSplitDialog(s);
         drawGalaxyMap(s);
+        RefineryOverlay.draw(this, s);
         drawPauseMenu(s);
         drawBottomHud(s, fps);
 
@@ -255,18 +256,19 @@ public class HudOverlay {
         drawText(cx + 14, cy + 78, 1.35f, msg, inRange ? GREEN : new Rgba(1.0f, 0.65f, 0.25f, 1.0f));
 
         float btnY = cy + 104;
-        String[] actions = { "BUY", "SELL", "INVENTORY" };
-        for (int i = 0; i < actions.length; i++) {
-            float bx = cx + 14 + i * 136;
-            drawRect(bx, btnY, 124, 30, new Rgba(0.09f, 0.20f, 0.28f, 0.95f));
-            drawRect(bx, btnY, 124, 1.5f, CYAN);
-            drawText(bx + 18, btnY + 9, 1.45f, actions[i], WHITE);
-        }
+        drawStationBtn(cx + 14, btnY, 78, "BUY", CYAN);
+        drawStationBtn(cx + 100, btnY, 78, "SELL", CYAN);
+        drawStationBtn(cx + 186, btnY, 114, "INVENTORY", CYAN);
+        drawStationBtn(cx + 308, btnY, 108, "REFINERY", GOLD);
         if (miningDrones > 0) {
-            drawRect(cx + 422, btnY, 154, 30, new Rgba(0.24f, 0.16f, 0.06f, 0.95f));
-            drawRect(cx + 422, btnY, 154, 1.5f, GOLD);
-            drawText(cx + 432, btnY + 9, 1.30f, "DRONE DROPOFF", GOLD);
+            drawStationBtn(cx + 424, btnY, 152, "DRONE DROPOFF", GOLD);
         }
+    }
+
+    private void drawStationBtn(float bx, float by, float bw, String label, Rgba accent) {
+        drawRect(bx, by, bw, 30, new Rgba(0.09f, 0.20f, 0.28f, 0.95f));
+        drawRect(bx, by, bw, 1.5f, accent);
+        drawText(bx + 10, by + 9, 1.25f, label, WHITE);
     }
 
     private void drawOreDepositsList(float cx, float cy, TargetInfo sel, int miningDrones) {
@@ -656,7 +658,7 @@ public class HudOverlay {
         }
     }
 
-    private void drawText(float x, float y, float scale, String text, Rgba col) {
+    void drawText(float x, float y, float scale, String text, Rgba col) {
         String upper = text.toUpperCase();
         float cx = x;
         for (int i = 0; i < upper.length(); i++) {
@@ -677,7 +679,7 @@ public class HudOverlay {
         }
     }
 
-    private void drawRect(float x, float y, float w, float h, Rgba c) {
+    void drawRect(float x, float y, float w, float h, Rgba c) {
         if (vertCount + 6 > MAX_VERTS) return;
         putVert(x, y, c);
         putVert(x, y + h, c);

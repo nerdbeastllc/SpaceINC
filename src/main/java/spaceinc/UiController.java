@@ -13,14 +13,19 @@ import static org.lwjgl.glfw.GLFW.*;
  */
 public class UiController {
     private static final Map<Integer, Integer> STAR_KEY_MAP = createStarKeyMap();
+    private static final float[] STATION_BTN_X = { 14f, 100f, 186f, 308f };
+    private static final float[] STATION_BTN_W = { 78f, 78f, 114f, 108f };
+
     private final GameState s;
     private final long window;
     private final InventoryUiController invUi;
+    private final RefineryUiController refineryUi;
 
     public UiController(GameState state, long window) {
         this.s = state;
         this.window = window;
         this.invUi = new InventoryUiController(state);
+        this.refineryUi = new RefineryUiController(state);
     }
 
     private static Map<Integer, Integer> createStarKeyMap() {
@@ -102,6 +107,7 @@ public class UiController {
 
     private boolean tryMenuOrMarketClick(float cx, float cy) {
         if (s.pauseMenuOpen) { handlePauseMenuClick(cx, cy); return true; }
+        if (refineryUi.handleMouseClick(cx, cy)) return true;
         if (invUi.handleDroneMenuClick(cx, cy)) return true;
         if (handleShipContextMenuClick(cx, cy)) return true;
         if (s.marketMode == null || s.activeStation == null) return false;
@@ -166,6 +172,7 @@ public class UiController {
         s.draggingStationInv = false;
         s.draggingSlider = false;
         s.draggingScrollInv = null;
+        refineryUi.handleMouseRelease();
         if (s.draggingItem != null) invUi.handleItemDrop(clickX, clickY);
     }
 
@@ -282,9 +289,9 @@ public class UiController {
         float cx = s.winWidth - 590f - 18f, btnY = 122f;
         if (clickY < btnY || clickY > btnY + 30f) return false;
 
-        for (int i = 0; i < 3; i++) {
-            float bx = cx + 14f + i * 136f;
-            if (clickX >= bx && clickX <= bx + 124f) {
+        for (int i = 0; i < STATION_BTN_X.length; i++) {
+            float bx = cx + STATION_BTN_X[i];
+            if (clickX >= bx && clickX <= bx + STATION_BTN_W[i]) {
                 activateStationTab(s.selectedTarget.marketStation, i);
                 return true;
             }
@@ -294,7 +301,7 @@ public class UiController {
 
     private boolean tryDroneDropoffClick(float clickX, float cx) {
         if (DroneController.countDeployedInSystem(s, DroneType.MINING) <= 0) return false;
-        if (clickX < cx + 422f || clickX > cx + 576f) return false;
+        if (clickX < cx + 424f || clickX > cx + 576f) return false;
         DroneController.setMiningDepositStation(s, s.selectedTarget.marketStation);
         return true;
     }
@@ -303,7 +310,8 @@ public class UiController {
         s.activeStation = st;
         if (tab == 0) { s.marketMode = "BUY"; s.setStatus("OPENED " + st.name + " BUY TERMINAL"); }
         else if (tab == 1) { s.marketMode = "SELL"; s.setStatus("OPENED " + st.name + " SELL TERMINAL"); }
-        else { s.stationHangarOpen = true; s.inventoryOpen = true; s.setStatus("OPENED " + st.name + " HANGAR"); }
+        else if (tab == 2) { s.stationHangarOpen = true; s.inventoryOpen = true; s.setStatus("OPENED " + st.name + " HANGAR"); }
+        else { s.refineryOpen = true; s.setStatus("OPENED " + st.name + " REFINERY"); }
     }
 
     private void handleGalaxyMapClick(float clickX, float clickY) {
@@ -349,6 +357,7 @@ public class UiController {
 
     public void handleMouseMove(float xpos, float ypos) {
         invUi.handleMouseMove(xpos, ypos);
+        refineryUi.handleMouseMove(xpos, ypos);
         if (s.rightDragging) {
             float dx = (float) (xpos - s.lastMouseX), dy = (float) (ypos - s.lastMouseY);
             if (s.galaxyMapOpen) { s.mapPanX += dx; s.mapPanY += dy; }
@@ -415,6 +424,7 @@ public class UiController {
 
     private void handleEscape() {
         if (s.menuSubMode != null) s.menuSubMode = null;
+        else if (s.refineryOpen) { s.refineryOpen = false; s.wiringFromNodeId = 0; }
         else if (s.galaxyMapOpen) s.galaxyMapOpen = false;
         else s.pauseMenuOpen = !s.pauseMenuOpen;
     }
@@ -480,6 +490,8 @@ public class UiController {
                 s.stationHangars.put(e.getKey(), inv);
             }
             restoreLoadedDrones(st.deployedDrones);
+            s.stationRefineries.clear();
+            s.stationRefineries.putAll(st.stationRefineries);
             s.menuSubMode = null;
             s.pauseMenuOpen = false;
             s.setStatus("LOADED SAVE: " + saveName + ".PB (V" + st.schemaVersion + ")");

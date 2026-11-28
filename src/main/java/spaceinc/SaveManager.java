@@ -4,6 +4,9 @@ import org.joml.Vector3f;
 import spaceinc.proto.CargoItemState;
 import spaceinc.proto.DeployedDroneState;
 import spaceinc.proto.InventoryState;
+import spaceinc.proto.RefineryGraphState;
+import spaceinc.proto.RefineryNodeState;
+import spaceinc.proto.RefineryWireState;
 import spaceinc.proto.SaveGame;
 import spaceinc.proto.ShipState;
 
@@ -85,7 +88,30 @@ public final class SaveManager {
         for (Drone d : state.deployedDrones) {
             builder.addDeployedDrones(toDroneProto(d));
         }
+        for (Map.Entry<String, RefineryGraph> e : state.stationRefineries.entrySet()) {
+            builder.putStationRefineries(e.getKey(), toRefineryProto(e.getValue()));
+        }
         return builder.build();
+    }
+
+    private static RefineryGraphState toRefineryProto(RefineryGraph g) {
+        RefineryGraphState.Builder b = RefineryGraphState.newBuilder()
+            .setBaseEfficiency(g.baseEfficiency)
+            .setRunning(g.running)
+            .setNextNodeId(g.nextNodeId);
+        for (RefineryNode n : g.nodes) b.addNodes(toRefineryNodeProto(n));
+        for (RefineryGraph.Wire w : g.wires) {
+            b.addWires(RefineryWireState.newBuilder().setFromNodeId(w.fromNodeId).setToNodeId(w.toNodeId).build());
+        }
+        return b.build();
+    }
+
+    private static RefineryNodeState toRefineryNodeProto(RefineryNode n) {
+        RefineryNodeState.Builder b = RefineryNodeState.newBuilder()
+            .setId(n.id).setKind(n.kind.name()).setX(n.x).setY(n.y).setProgress(n.progress);
+        if (n.filterOre != null) b.setFilterOre(n.filterOre.name());
+        if (n.processingOre != null) b.setProcessingOre(n.processingOre.name());
+        return b.build();
     }
 
     private static DeployedDroneState toDroneProto(Drone d) {
@@ -160,7 +186,29 @@ public final class SaveManager {
         for (DeployedDroneState ds : proto.getDeployedDronesList()) {
             state.deployedDrones.add(fromDroneProto(ds));
         }
+        for (Map.Entry<String, RefineryGraphState> e : proto.getStationRefineriesMap().entrySet()) {
+            state.stationRefineries.put(e.getKey(), fromRefineryProto(e.getValue()));
+        }
         return state;
+    }
+
+    private static RefineryGraph fromRefineryProto(RefineryGraphState gs) {
+        RefineryGraph g = new RefineryGraph();
+        if (gs.getBaseEfficiency() > 0f) g.baseEfficiency = gs.getBaseEfficiency();
+        g.running = gs.getRunning();
+        g.nextNodeId = Math.max(1, gs.getNextNodeId());
+        for (RefineryNodeState ns : gs.getNodesList()) g.nodes.add(fromRefineryNodeProto(ns));
+        for (RefineryWireState ws : gs.getWiresList()) g.wires.add(new RefineryGraph.Wire(ws.getFromNodeId(), ws.getToNodeId()));
+        return g;
+    }
+
+    private static RefineryNode fromRefineryNodeProto(RefineryNodeState ns) {
+        RefineryNodeKind kind = RefineryNodeKind.valueOf(ns.getKind().isEmpty() ? "REFINERY" : ns.getKind());
+        RefineryNode n = new RefineryNode(Math.max(1, ns.getId()), kind, ns.getX(), ns.getY());
+        n.progress = ns.getProgress();
+        if (!ns.getFilterOre().isEmpty()) n.filterOre = MineralRegistry.OreType.valueOf(ns.getFilterOre());
+        if (!ns.getProcessingOre().isEmpty()) n.processingOre = MineralRegistry.OreType.valueOf(ns.getProcessingOre());
+        return n;
     }
 
     private static Drone fromDroneProto(DeployedDroneState ds) {
@@ -233,5 +281,6 @@ public final class SaveManager {
         public List<ShipInventory.CargoItem> shipItems = new ArrayList<>();
         public final Map<String, List<ShipInventory.CargoItem>> stationHangars = new HashMap<>();
         public final List<Drone> deployedDrones = new ArrayList<>();
+        public final Map<String, RefineryGraph> stationRefineries = new HashMap<>();
     }
 }

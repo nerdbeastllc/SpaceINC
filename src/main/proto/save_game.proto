@@ -16,6 +16,30 @@ message SaveGame {
   ShipState ship = 4;
   map<string, InventoryState> station_hangars = 5;
   repeated DeployedDroneState deployed_drones = 6;
+  map<string, RefineryGraphState> station_refineries = 7;
+}
+
+message RefineryGraphState {
+  float base_efficiency = 1;
+  bool running = 2;
+  int32 next_node_id = 3;
+  repeated RefineryNodeState nodes = 4;
+  repeated RefineryWireState wires = 5;
+}
+
+message RefineryNodeState {
+  int32 id = 1;
+  string kind = 2;
+  float x = 3;
+  float y = 4;
+  string filter_ore = 5;
+  string processing_ore = 6;
+  float progress = 7;
+}
+
+message RefineryWireState {
+  int32 from_node_id = 1;
+  int32 to_node_id = 2;
 }
 
 message DeployedDroneState {

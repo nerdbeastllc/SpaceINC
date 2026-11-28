@@ -70,8 +70,15 @@ public class GameState {
     public int nextDroneId = 1;
 
     public final Map<String, ShipInventory> stationHangars = new HashMap<>();
+    public final Map<String, RefineryGraph> stationRefineries = new HashMap<>();
     public StarSystem.MarketStation activeStation = null;
     public boolean stationHangarOpen = false;
+    public boolean refineryOpen = false;
+    public int draggingRefineryNodeId = 0;
+    public float refineryDragOffX = 0f;
+    public float refineryDragOffY = 0f;
+    public int wiringFromNodeId = 0;
+    public int refineryDropdownNodeId = 0;
     public float stationInvX = 520f;
     public float stationInvY = 180f;
     public boolean draggingStationInv = false;
@@ -98,6 +105,10 @@ public class GameState {
         return stationHangars.computeIfAbsent(st.id, k -> new ShipInventory(500_000.0, 250_000.0, false));
     }
 
+    public RefineryGraph getRefineryFor(StarSystem.MarketStation st) {
+        return stationRefineries.computeIfAbsent(st.id, k -> RefineryGraph.createDefault());
+    }
+
     public void jumpToSystem(GalaxyMap.SystemNode node) {
         currentSystemId = node.id;
         starSystem.loadSystem(node, galaxyMap);
@@ -107,6 +118,10 @@ public class GameState {
         selectedTarget = null;
         activeStation = null;
         stationHangarOpen = false;
+        refineryOpen = false;
+        wiringFromNodeId = 0;
+        draggingRefineryNodeId = 0;
+        refineryDropdownNodeId = 0;
         marketMode = null;
         focusIndex = 0;
         ship.position.set(0f, 0f, 118f);

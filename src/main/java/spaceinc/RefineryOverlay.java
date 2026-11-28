@@ -1,0 +1,173 @@
+package spaceinc;
+
+/**
+ * Renders the 80%-screen station Refinery Automation node-and-wire editor.
+ */
+public final class RefineryOverlay {
+    public static final float NODE_W = 190f;
+    public static final float NODE_H = 98f;
+    public static final float PORT_R = 8f;
+
+    private static final class Pt {
+        final float x, y;
+        Pt(float x, float y) { this.x = x; this.y = y; }
+    }
+
+    private static final class Canvas {
+        final HudOverlay hud;
+        final float mx, my, mw, mh;
+        Canvas(HudOverlay hud, float mx, float my, float mw, float mh) {
+            this.hud = hud; this.mx = mx; this.my = my; this.mw = mw; this.mh = mh;
+        }
+    }
+
+    private RefineryOverlay() {}
+
+    public static void draw(HudOverlay hud, GameState s) {
+        if (!s.refineryOpen || s.activeStation == null) return;
+        float mw = s.winWidth * 0.80f, mh = s.winHeight * 0.80f;
+        Canvas c = new Canvas(hud, (s.winWidth - mw) * 0.5f, (s.winHeight - mh) * 0.5f, mw, mh);
+        RefineryGraph graph = s.getRefineryFor(s.activeStation);
+
+        drawFrame(c, s, graph);
+        drawToolbar(c, graph);
+        drawWires(c, s, graph);
+        drawNodes(c, s, graph);
+        drawInputDropdown(c, s, graph);
+    }
+
+    private static void drawFrame(Canvas c, GameState s, RefineryGraph graph) {
+        c.hud.drawRect(c.mx, c.my, c.mw, c.mh, new HudOverlay.Rgba(0.02f, 0.04f, 0.08f, 0.96f));
+        c.hud.drawRect(c.mx, c.my, c.mw, 34, new HudOverlay.Rgba(0.08f, 0.13f, 0.21f, 0.98f));
+        c.hud.drawRect(c.mx, c.my, c.mw, 2, HudOverlay.GOLD);
+        c.hud.drawText(c.mx + 14, c.my + 10, 1.55f, s.activeStation.name + " // REFINERY AUTOMATION", HudOverlay.GOLD);
+
+        String effText = String.format("EFFICIENCY: %d%% (%d%% LOSS)",
+            graph.getEfficiencyPercent(), graph.getLossPercent());
+        c.hud.drawText(c.mx + c.mw - 360, c.my + 11, 1.35f, effText, HudOverlay.CYAN);
+
+        c.hud.drawRect(c.mx + c.mw - 28, c.my + 7, 20, 20, new HudOverlay.Rgba(0.32f, 0.08f, 0.10f, 0.92f));
+        c.hud.drawText(c.mx + c.mw - 22, c.my + 11, 1.45f, "X", HudOverlay.WHITE);
+        c.hud.drawText(c.mx + 14, c.my + c.mh - 24, 1.2f,
+            "DRAG NODES TO MOVE   CLICK OUTPUT PORT -> INPUT PORT TO WIRE   CLICK INPUT MATERIAL TO CYCLE",
+            HudOverlay.MUTED);
+    }
+
+    private static void drawToolbar(Canvas c, RefineryGraph graph) {
+        float by = c.my + 42f;
+        drawToolBtn(c.hud, new Pt(c.mx + 14f, by), 108f, "+ INPUT");
+        drawToolBtn(c.hud, new Pt(c.mx + 130f, by), 126f, "+ REFINERY");
+        drawToolBtn(c.hud, new Pt(c.mx + 264f, by), 114f, "+ OUTPUT");
+        drawToolBtn(c.hud, new Pt(c.mx + 386f, by), 96f, graph.running ? "PAUSE" : "START");
+        drawToolBtn(c.hud, new Pt(c.mx + 490f, by), 134f, "CLEAR WIRES");
+    }
+
+    private static void drawToolBtn(HudOverlay hud, Pt pos, float bw, String label) {
+        hud.drawRect(pos.x, pos.y, bw, 28, new HudOverlay.Rgba(0.08f, 0.15f, 0.24f, 0.95f));
+        hud.drawRect(pos.x, pos.y, bw, 1.5f, HudOverlay.CYAN);
+        hud.drawText(pos.x + 10, pos.y + 8, 1.25f, label, HudOverlay.WHITE);
+    }
+
+    private static void drawWires(Canvas c, GameState s, RefineryGraph graph) {
+        HudOverlay.Rgba wireCol = new HudOverlay.Rgba(0.95f, 0.75f, 0.25f, 0.92f);
+        for (RefineryGraph.Wire w : graph.wires) {
+            RefineryNode from = graph.findNode(w.fromNodeId);
+            RefineryNode to = graph.findNode(w.toNodeId);
+            if (from != null && to != null) {
+                drawSteppedWire(c.hud,
+                    new Pt(c.mx + from.x + NODE_W, c.my + from.y + NODE_H * 0.5f),
+                    new Pt(c.mx + to.x, c.my + to.y + NODE_H * 0.5f), wireCol);
+            }
+        }
+        if (s.wiringFromNodeId > 0) {
+            RefineryNode from = graph.findNode(s.wiringFromNodeId);
+            if (from != null) {
+                drawSteppedWire(c.hud,
+                    new Pt(c.mx + from.x + NODE_W, c.my + from.y + NODE_H * 0.5f),
+                    new Pt(s.dragMouseX, s.dragMouseY), HudOverlay.CYAN);
+            }
+        }
+    }
+
+    private static void drawSteppedWire(HudOverlay hud, Pt p1, Pt p2, HudOverlay.Rgba col) {
+        float midX = (p1.x + p2.x) * 0.5f;
+        hud.drawRect(Math.min(p1.x, midX), p1.y - 1.5f, Math.abs(midX - p1.x) + 2f, 3f, col);
+        hud.drawRect(midX - 1.5f, Math.min(p1.y, p2.y), 3f, Math.abs(p2.y - p1.y) + 2f, col);
+        hud.drawRect(Math.min(midX, p2.x), p2.y - 1.5f, Math.abs(p2.x - midX) + 2f, 3f, col);
+    }
+
+    private static void drawNodes(Canvas c, GameState s, RefineryGraph graph) {
+        ShipInventory hangar = s.getHangarFor(s.activeStation);
+        for (RefineryNode n : graph.nodes) {
+            drawSingleNode(c.hud, graph, hangar, n, new Pt(c.mx + n.x, c.my + n.y));
+        }
+    }
+
+    private static void drawSingleNode(HudOverlay hud, RefineryGraph graph, ShipInventory hangar,
+                                       RefineryNode n, Pt pos) {
+        float nx = pos.x, ny = pos.y;
+        HudOverlay.Rgba accent = new HudOverlay.Rgba(n.kind.accentR, n.kind.accentG, n.kind.accentB, 1.0f);
+        hud.drawRect(nx, ny, NODE_W, NODE_H, new HudOverlay.Rgba(0.05f, 0.08f, 0.14f, 0.96f));
+        hud.drawRect(nx, ny, NODE_W, 24, new HudOverlay.Rgba(0.10f, 0.16f, 0.25f, 0.98f));
+        hud.drawRect(nx, ny, NODE_W, 2, accent);
+        hud.drawText(nx + 10, ny + 6, 1.25f, n.kind.label + " #" + n.id, accent);
+
+        hud.drawRect(nx + NODE_W - 20, ny + 4, 16, 16, new HudOverlay.Rgba(0.32f, 0.08f, 0.10f, 0.92f));
+        hud.drawText(nx + NODE_W - 15, ny + 6, 1.15f, "X", HudOverlay.WHITE);
+
+        drawNodeBody(hud, graph, hangar, n, pos);
+        drawNodePorts(hud, n, pos, accent);
+    }
+
+    private static void drawNodeBody(HudOverlay hud, RefineryGraph graph, ShipInventory hangar,
+                                     RefineryNode n, Pt pos) {
+        float nx = pos.x, ny = pos.y;
+        if (n.kind == RefineryNodeKind.INPUT) {
+            int qty = RefineryController.countAvailableOre(hangar, n.filterOre);
+            hud.drawText(nx + 10, ny + 32, 1.15f, "STATION QTY: " + qty, HudOverlay.GOLD);
+            hud.drawRect(nx + 10, ny + 52, NODE_W - 20, 28, new HudOverlay.Rgba(0.09f, 0.20f, 0.28f, 0.95f));
+            hud.drawText(nx + 16, ny + 60, 1.10f, n.getFilterLabel(), HudOverlay.WHITE);
+            hud.drawText(nx + NODE_W - 24, ny + 60, 1.10f, "V", HudOverlay.CYAN);
+        } else if (n.kind == RefineryNodeKind.REFINERY) {
+            String oreTxt = (n.processingOre != null) ? n.processingOre.displayName : "IDLE";
+            hud.drawText(nx + 10, ny + 32, 1.15f, "ORE: " + oreTxt, HudOverlay.WHITE);
+            hud.drawText(nx + 10, ny + 49, 1.1f, "YIELD: " + graph.getYieldPerElement() + "/10 PER EL", HudOverlay.GOLD);
+            hud.drawRect(nx + 10, ny + 70, NODE_W - 20, 12, new HudOverlay.Rgba(0.09f, 0.12f, 0.18f, 0.95f));
+            hud.drawRect(nx + 10, ny + 70, (NODE_W - 20) * n.progress, 12, HudOverlay.GOLD);
+        } else {
+            hud.drawText(nx + 10, ny + 36, 1.15f, "DEPOSITS ELEMENTS", HudOverlay.MUTED);
+            hud.drawText(nx + 10, ny + 56, 1.2f, "-> STATION HANGAR", HudOverlay.GREEN);
+        }
+    }
+
+    private static void drawNodePorts(HudOverlay hud, RefineryNode n, Pt pos, HudOverlay.Rgba accent) {
+        float py = pos.y + NODE_H * 0.5f - PORT_R;
+        if (n.kind.hasInputPort) hud.drawRect(pos.x - PORT_R, py, PORT_R * 2f, PORT_R * 2f, accent);
+        if (n.kind.hasOutputPort) hud.drawRect(pos.x + NODE_W - PORT_R, py, PORT_R * 2f, PORT_R * 2f, accent);
+    }
+
+    private static void drawInputDropdown(Canvas c, GameState s, RefineryGraph graph) {
+        if (s.refineryDropdownNodeId <= 0) return;
+        RefineryNode n = graph.findNode(s.refineryDropdownNodeId);
+        if (n == null || n.kind != RefineryNodeKind.INPUT) return;
+
+        java.util.List<MineralRegistry.OreType> ores = RefineryController.getAvailableOres(s.getHangarFor(s.activeStation));
+        float dx = c.mx + n.x + 10f;
+        float dy = c.my + n.y + 80f;
+        float dw = NODE_W - 20f;
+        float dh = (ores.size() + 1) * 24f;
+
+        c.hud.drawRect(dx, dy, dw, dh, new HudOverlay.Rgba(0.04f, 0.08f, 0.14f, 0.98f));
+        c.hud.drawRect(dx, dy, dw, 1.5f, HudOverlay.CYAN);
+        drawDropdownRow(c.hud, new Pt(dx, dy), dw, "ANY ORE", n.filterOre == null);
+        for (int i = 0; i < ores.size(); i++) {
+            MineralRegistry.OreType ore = ores.get(i);
+            drawDropdownRow(c.hud, new Pt(dx, dy + (i + 1) * 24f), dw, ore.displayName, ore == n.filterOre);
+        }
+    }
+
+    private static void drawDropdownRow(HudOverlay hud, Pt pos, float dw, String label, boolean selected) {
+        if (selected) hud.drawRect(pos.x + 1, pos.y + 1, dw - 2, 22, new HudOverlay.Rgba(0.10f, 0.24f, 0.34f, 0.95f));
+        hud.drawText(pos.x + 6, pos.y + 6, 1.10f, label, selected ? HudOverlay.GOLD : HudOverlay.WHITE);
+    }
+}

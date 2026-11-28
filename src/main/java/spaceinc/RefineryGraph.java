@@ -1,0 +1,87 @@
+package spaceinc;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Automation node-and-wire graph owned by a station.
+ * Base NPC stations start at 50% efficiency (50% material loss), capped below 100%.
+ */
+public class RefineryGraph {
+    public static final int BASE_MAX_YIELD = 10;
+    public static final float MAX_EFFICIENCY_CAP = 0.95f;
+
+    public static class Wire {
+        public final int fromNodeId;
+        public final int toNodeId;
+
+        public Wire(int fromNodeId, int toNodeId) {
+            this.fromNodeId = fromNodeId;
+            this.toNodeId = toNodeId;
+        }
+    }
+
+    public final List<RefineryNode> nodes = new ArrayList<>();
+    public final List<Wire> wires = new ArrayList<>();
+    public int nextNodeId = 1;
+    public float baseEfficiency = 0.50f;
+    public boolean running = true;
+
+    public static RefineryGraph createDefault() {
+        RefineryGraph g = new RefineryGraph();
+        g.addNode(RefineryNodeKind.INPUT, 70f, 150f);
+        g.addNode(RefineryNodeKind.REFINERY, 360f, 150f);
+        g.addNode(RefineryNodeKind.OUTPUT, 650f, 150f);
+        return g;
+    }
+
+    public RefineryNode addNode(RefineryNodeKind kind, float x, float y) {
+        RefineryNode node = new RefineryNode(nextNodeId++, kind, x, y);
+        nodes.add(node);
+        return node;
+    }
+
+    public void removeNode(int nodeId) {
+        nodes.removeIf(n -> n.id == nodeId);
+        wires.removeIf(w -> w.fromNodeId == nodeId || w.toNodeId == nodeId);
+    }
+
+    public boolean addWire(int fromId, int toId) {
+        RefineryNode from = findNode(fromId);
+        RefineryNode to = findNode(toId);
+        if (!isValidWire(from, to)) return false;
+        for (Wire w : wires) {
+            if (w.fromNodeId == fromId && w.toNodeId == toId) return false;
+        }
+        wires.add(new Wire(fromId, toId));
+        return true;
+    }
+
+    private static boolean isValidWire(RefineryNode from, RefineryNode to) {
+        if (from == null || to == null || from.id == to.id) return false;
+        return from.kind.hasOutputPort && to.kind.hasInputPort;
+    }
+
+    public RefineryNode findNode(int id) {
+        for (RefineryNode n : nodes) {
+            if (n.id == id) return n;
+        }
+        return null;
+    }
+
+    public float getEffectiveEfficiency() {
+        return Math.max(0.05f, Math.min(MAX_EFFICIENCY_CAP, baseEfficiency));
+    }
+
+    public int getEfficiencyPercent() {
+        return Math.round(getEffectiveEfficiency() * 100f);
+    }
+
+    public int getLossPercent() {
+        return 100 - getEfficiencyPercent();
+    }
+
+    public int getYieldPerElement() {
+        return Math.max(1, (int) Math.floor(BASE_MAX_YIELD * getEffectiveEfficiency()));
+    }
+}
