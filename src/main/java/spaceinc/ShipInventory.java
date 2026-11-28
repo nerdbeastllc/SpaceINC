@@ -84,6 +84,9 @@ public class ShipInventory {
             items.add(new CargoItem(new ItemSpec("ORE_HEM", "HEMATITE ORE", "FE+", "ORE", true, 4.50, 0.80), 25, 2, 0));
             items.add(new CargoItem(new ItemSpec("ORE_CHA", "CHALCOPYRITE ORE", "CU+", "ORE", true, 3.80, 0.80), 14, 4, 0));
             items.add(new CargoItem(new ItemSpec("EL_TI", "REFINED TITANIUM", "TI", "ELEMENT", true, 4.50, 0.30), 10, 0, 1));
+            items.add(new CargoItem(DroneType.MINING.toItemSpec(), 1, 1, 1));
+            items.add(new CargoItem(DroneType.COMBAT.toItemSpec(), 1, 2, 1));
+            items.add(new CargoItem(DroneType.BUILDER.toItemSpec(), 1, 3, 1));
         }
     }
 

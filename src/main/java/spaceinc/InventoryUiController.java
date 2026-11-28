@@ -49,7 +49,11 @@ public class InventoryUiController {
         ShipInventory hangar = s.getHangarFor(s.activeStation);
         InvWin win = new InvWin(hangar, s.stationInvX, s.stationInvY);
         Pt p = new Pt(clickX, clickY);
-        if (hitRect(p.x, p.y, win.x + 430f, win.y + 4f, 20f, 20f)) { s.stationHangarOpen = false; return true; }
+        if (hitRect(p.x, p.y, win.x + 430f, win.y + 4f, 20f, 20f)) {
+            s.stationHangarOpen = false;
+            s.setStatus("CLOSED STATION HANGAR");
+            return true;
+        }
 
         if (hangar.selectedItem != null && hitRect(p.x, p.y, win.x + 320f, win.y + 308f, 116f, 30f)) {
             transferWholeStack(hangar.selectedItem, hangar, s.ship.inventory);
@@ -65,29 +69,90 @@ public class InventoryUiController {
         return true;
     }
 
+    public boolean handleInventoryRightClick(float mx, float my) {
+        if (!s.inventoryOpen) return false;
+        InvWin win = new InvWin(s.ship.inventory, s.invX, s.invY);
+        ShipInventory.CargoItem hit = findItemAt(win, new Pt(mx, my));
+        if (hit == null || !"DRONE".equals(hit.kind)) {
+            s.droneMenuTarget = null;
+            return false;
+        }
+        win.inv.selectedItem = hit;
+        s.droneMenuTarget = hit;
+        s.droneMenuX = Math.min(s.winWidth - 164f, mx);
+        s.droneMenuY = Math.min(s.winHeight - 44f, my);
+        return true;
+    }
+
+    public boolean handleDroneMenuClick(float cx, float cy) {
+        if (s.droneMenuTarget == null) return false;
+        ShipInventory.CargoItem target = s.droneMenuTarget;
+        s.droneMenuTarget = null;
+        if (!hitRect(cx, cy, s.droneMenuX, s.droneMenuY, 156f, 36f)) return false;
+        DroneController.deployStack(s, s.ship.inventory, target);
+        return true;
+    }
+
     public boolean handleShipInventoryClick(float clickX, float clickY, int mods) {
         InvWin win = new InvWin(s.ship.inventory, s.invX, s.invY);
         Pt p = new Pt(clickX, clickY);
         if (hitRect(p.x, p.y, win.x + 430f, win.y + 4f, 20f, 20f)) {
-            s.inventoryOpen = false;
-            s.draggingItem = null;
-            s.splitSourceItem = null;
-            s.splitDialogTarget = null;
+            closeShipInventory();
             return true;
         }
+        if (tryRecallAllClick(p, win)) return true;
         if (!hitRect(p.x, p.y, win.x, win.y, 456f, 356f)) return false;
-
-        if (canTransferToStation(p, win)) {
-            transferWholeStack(s.ship.inventory.selectedItem, s.ship.inventory, s.getHangarFor(s.activeStation));
-            return true;
-        }
-        if (tryScrollbarGrab(win, p)) return true;
-        if (tryBeginItemInteraction(win, p, mods)) return true;
+        if (tryShipCargoActions(p, win, mods)) return true;
 
         s.draggingInv = true;
         s.invDragOffX = p.x - win.x;
         s.invDragOffY = p.y - win.y;
         return true;
+    }
+
+    private void closeShipInventory() {
+        s.inventoryOpen = false;
+        s.draggingItem = null;
+        s.splitSourceItem = null;
+        s.splitDialogTarget = null;
+        s.setStatus("CLOSED CORVETTE CARGO HOLD");
+    }
+
+    private boolean tryRecallAllClick(Pt p, InvWin win) {
+        if (DroneController.countDeployedInSystem(s, null) <= 0) return false;
+        if (!hitRect(p.x, p.y, win.x + 322f, win.y + 4f, 102f, 20f)) return false;
+        DroneController.recallAllInSystem(s);
+        return true;
+    }
+
+    private boolean tryShipCargoActions(Pt p, InvWin win, int mods) {
+        if (canDeploySelectedDrone(p, win)) {
+            DroneController.deployStack(s, s.ship.inventory, s.ship.inventory.selectedItem);
+            return true;
+        }
+        if (canTransferToStation(p, win)) {
+            transferWholeStack(s.ship.inventory.selectedItem, s.ship.inventory, s.getHangarFor(s.activeStation));
+            return true;
+        }
+        return tryScrollbarGrab(win, p) || tryBeginItemInteraction(win, p, mods);
+    }
+
+    private boolean canDeploySelectedDrone(Pt p, InvWin win) {
+        ShipInventory.CargoItem sel = s.ship.inventory.selectedItem;
+        if (sel == null || !"DRONE".equals(sel.kind)) return false;
+        boolean transferShown = s.activeStation != null && s.stationHangarOpen;
+        float bx = transferShown ? (win.x + 204f) : (win.x + 310f);
+        float bw = transferShown ? 98f : 126f;
+        return hitRect(p.x, p.y, bx, win.y + 308f, bw, 30f);
+    }
+
+    private static ShipInventory.CargoItem findItemAt(InvWin win, Pt p) {
+        float gridX = win.x + 16f, gridY = win.y + 72f, step = 72f;
+        int col = (int) Math.floor((p.x - gridX) / step);
+        int visRow = (int) Math.floor((p.y - gridY) / step);
+        if (!isInsideVisibleGrid(col, visRow)) return null;
+        if (p.x > gridX + col * step + 64f || p.y > gridY + visRow * step + 64f) return null;
+        return win.inv.getItemAt(col, visRow + win.inv.scrollRow);
     }
 
     private boolean canTransferToStation(Pt p, InvWin win) {

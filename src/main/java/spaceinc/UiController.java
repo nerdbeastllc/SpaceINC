@@ -66,6 +66,7 @@ public class UiController {
         if (action != GLFW_RELEASE) return;
         s.rightDragging = false;
         if (!isRightClickValid(mx, my)) return;
+        if (invUi.handleInventoryRightClick(mx, my)) return;
 
         Vector3f rayOrigin = new Vector3f(), rayDir = new Vector3f();
         s.camera.screenToRay(mx, my, s.winWidth, s.winHeight, rayOrigin, rayDir);
@@ -101,16 +102,63 @@ public class UiController {
 
     private boolean tryMenuOrMarketClick(float cx, float cy) {
         if (s.pauseMenuOpen) { handlePauseMenuClick(cx, cy); return true; }
+        if (invUi.handleDroneMenuClick(cx, cy)) return true;
         if (handleShipContextMenuClick(cx, cy)) return true;
         if (s.marketMode == null || s.activeStation == null) return false;
         return handleMarketClick(cx, cy);
     }
 
     private boolean tryHudPanelClick(float cx, float cy, int mods) {
+        if (handleTargetActionClick(cx, cy)) return true;
         if (handleStationCardClick(cx, cy)) return true;
-        if (s.stationHangarOpen && s.activeStation != null && invUi.handleStationHangarClick(cx, cy, mods)) return true;
+        if (tryStationHangarClick(cx, cy, mods)) return true;
         if (s.splitDialogTarget != null) { invUi.handleSplitDialogClick(cx, cy); return true; }
         return s.inventoryOpen && invUi.handleShipInventoryClick(cx, cy, mods);
+    }
+
+    private boolean tryStationHangarClick(float cx, float cy, int mods) {
+        if (!s.stationHangarOpen || s.activeStation == null) return false;
+        return invUi.handleStationHangarClick(cx, cy, mods);
+    }
+
+    private boolean handleTargetActionClick(float cx, float cy) {
+        TargetInfo sel = s.selectedTarget;
+        if (!isActionableTarget(sel)) return false;
+        float cardX = s.winWidth - 590f - 18f;
+        if (sel.isPlayerShip) return handlePlayerShipCardClick(cx, cy, cardX);
+        if (sel.drone != null) {
+            if (!InventoryUiController.hitRect(cx, cy, cardX + 14f, 132f, 156f, 26f)) return false;
+            DroneController.recallDrone(s, sel.drone);
+            return true;
+        }
+        int mining = DroneController.countDeployedInSystem(s, DroneType.MINING);
+        if (mining <= 0) return false;
+        float btnY = 18f + 124f + sel.deposits.size() * 20f;
+        if (!InventoryUiController.hitRect(cx, cy, cardX + 14f, btnY, 204f, 26f)) return false;
+        DroneController.assignMiningDrones(s, sel);
+        return true;
+    }
+
+    private boolean handlePlayerShipCardClick(float cx, float cy, float cardX) {
+        if (cy < 122f || cy > 152f) return false;
+        if (InventoryUiController.hitRect(cx, cy, cardX + 14f, 122f, 124f, 30f)) {
+            s.inventoryOpen = true;
+            s.setStatus("OPENED CORVETTE CARGO HOLD");
+            return true;
+        }
+        if (InventoryUiController.hitRect(cx, cy, cardX + 150f, 122f, 154f, 30f)) {
+            DroneController.setMiningDepositShip(s);
+            return DroneController.countDeployedInSystem(s, DroneType.MINING) > 0;
+        }
+        if (InventoryUiController.hitRect(cx, cy, cardX + 316f, 122f, 124f, 30f)) {
+            DroneController.recallAllInSystem(s);
+            return DroneController.countDeployedInSystem(s, null) > 0;
+        }
+        return false;
+    }
+
+    private static boolean isActionableTarget(TargetInfo sel) {
+        return sel != null && sel.jumpTargetSystemId == null && sel.marketStation == null;
     }
 
     private void handleLeftRelease(float clickX, float clickY) {
@@ -126,6 +174,7 @@ public class UiController {
         s.shipMenuOpen = false;
         if (!InventoryUiController.hitRect(clickX, clickY, s.shipMenuX, s.shipMenuY, 156f, 36f)) return false;
         s.inventoryOpen = true;
+        s.setStatus("OPENED CORVETTE CARGO HOLD");
         return true;
     }
 
@@ -172,6 +221,7 @@ public class UiController {
         float mx = (s.winWidth - 540f) * 0.5f, my = (s.winHeight - 340f) * 0.5f;
         if (InventoryUiController.hitRect(clickX, clickY, mx + 514f, my + 4f, 20f, 20f)) {
             s.marketMode = null;
+            s.setStatus("CLOSED MARKET TERMINAL");
             return true;
         }
         Pt click = new Pt(clickX, clickY);
@@ -239,14 +289,21 @@ public class UiController {
                 return true;
             }
         }
-        return false;
+        return tryDroneDropoffClick(clickX, cx);
+    }
+
+    private boolean tryDroneDropoffClick(float clickX, float cx) {
+        if (DroneController.countDeployedInSystem(s, DroneType.MINING) <= 0) return false;
+        if (clickX < cx + 422f || clickX > cx + 576f) return false;
+        DroneController.setMiningDepositStation(s, s.selectedTarget.marketStation);
+        return true;
     }
 
     private void activateStationTab(StarSystem.MarketStation st, int tab) {
         s.activeStation = st;
-        if (tab == 0) s.marketMode = "BUY";
-        else if (tab == 1) s.marketMode = "SELL";
-        else { s.stationHangarOpen = true; s.inventoryOpen = true; }
+        if (tab == 0) { s.marketMode = "BUY"; s.setStatus("OPENED " + st.name + " BUY TERMINAL"); }
+        else if (tab == 1) { s.marketMode = "SELL"; s.setStatus("OPENED " + st.name + " SELL TERMINAL"); }
+        else { s.stationHangarOpen = true; s.inventoryOpen = true; s.setStatus("OPENED " + st.name + " HANGAR"); }
     }
 
     private void handleGalaxyMapClick(float clickX, float clickY) {
@@ -273,14 +330,21 @@ public class UiController {
         TargetInfo celHit = s.starSystem.pickCelestial(rayOrigin, rayDir);
         int astIdx = (s.asteroidField != null) ? s.asteroidField.pick(rayOrigin, rayDir, s.currentElapsed) : -1;
         TargetInfo astHit = (astIdx >= 0) ? s.asteroidField.getTargetInfo(astIdx, () -> s.currentElapsed) : null;
+        TargetInfo droneHit = DroneController.pickDrone(s, rayOrigin, rayDir);
+        TargetInfo shipHit = s.ship.hitTest(rayOrigin, rayDir) ? TargetInfo.forPlayerShip(s.ship) : null;
 
-        if (celHit != null && astHit != null) {
-            float dCel = celHit.getPosition().distanceSquared(rayOrigin);
-            float dAst = astHit.getPosition().distanceSquared(rayOrigin);
-            s.selectedTarget = (dCel <= dAst) ? celHit : astHit;
-        } else {
-            s.selectedTarget = (celHit != null) ? celHit : astHit;
+        TargetInfo best = closerHit(rayOrigin, celHit, astHit);
+        best = closerHit(rayOrigin, best, droneHit);
+        s.selectedTarget = closerHit(rayOrigin, best, shipHit);
+        if (s.selectedTarget != null) {
+            s.setStatus("TARGET LOCKED: " + s.selectedTarget.name);
         }
+    }
+
+    private static TargetInfo closerHit(Vector3f origin, TargetInfo a, TargetInfo b) {
+        if (a == null) return b;
+        if (b == null) return a;
+        return (a.getPosition().distanceSquared(origin) <= b.getPosition().distanceSquared(origin)) ? a : b;
     }
 
     public void handleMouseMove(float xpos, float ypos) {
@@ -314,8 +378,17 @@ public class UiController {
     }
 
     private boolean handleGlobalShortcutKey(int key) {
-        if (key == GLFW_KEY_I) { s.inventoryOpen = !s.inventoryOpen; s.shipMenuOpen = false; return true; }
-        if (key == GLFW_KEY_M) { s.galaxyMapOpen = !s.galaxyMapOpen; return true; }
+        if (key == GLFW_KEY_I) {
+            s.inventoryOpen = !s.inventoryOpen;
+            s.shipMenuOpen = false;
+            s.setStatus(s.inventoryOpen ? "OPENED CORVETTE CARGO HOLD" : "CLOSED CORVETTE CARGO HOLD");
+            return true;
+        }
+        if (key == GLFW_KEY_M) {
+            s.galaxyMapOpen = !s.galaxyMapOpen;
+            s.setStatus(s.galaxyMapOpen ? "OPENED GALAXY MAP" : "CLOSED GALAXY MAP");
+            return true;
+        }
         if (key == GLFW_KEY_J && canJumpSelectedGate()) {
             s.jumpToSystem(s.galaxyMap.findById(s.selectedTarget.jumpTargetSystemId));
             return true;
@@ -358,18 +431,24 @@ public class UiController {
     private void handleStarAndFocusKeys(int key, int mods) {
         StarSystem.StarType[] types = StarSystem.StarType.values();
         Integer starIdx = STAR_KEY_MAP.get(key);
-        if (starIdx != null && starIdx < types.length) { s.starSystem.starType = types[starIdx]; return; }
+        if (starIdx != null && starIdx < types.length) {
+            s.starSystem.starType = types[starIdx];
+            s.setStatus("STAR CLASS: " + s.starSystem.starType.displayName);
+            return;
+        }
         if (key == GLFW_KEY_LEFT_BRACKET) { cycleStar(types, -1); return; }
         if (key == GLFW_KEY_RIGHT_BRACKET) { cycleStar(types, 1); return; }
         if (key == GLFW_KEY_TAB) {
             int total = 2 + s.starSystem.planets.size();
             int dir = ((mods & GLFW_MOD_SHIFT) != 0) ? -1 : 1;
             s.focusIndex = (s.focusIndex + dir + total) % total;
+            s.setStatus("CAMERA FOCUS: " + s.getFocusName());
         }
     }
 
     private void cycleStar(StarSystem.StarType[] types, int delta) {
         s.starSystem.starType = types[(s.starSystem.starType.ordinal() + delta + types.length) % types.length];
+        s.setStatus("STAR CLASS: " + s.starSystem.starType.displayName);
     }
 
     private void performSave() {
@@ -400,11 +479,22 @@ public class UiController {
                 inv.items.addAll(e.getValue());
                 s.stationHangars.put(e.getKey(), inv);
             }
+            restoreLoadedDrones(st.deployedDrones);
             s.menuSubMode = null;
             s.pauseMenuOpen = false;
             s.setStatus("LOADED SAVE: " + saveName + ".PB (V" + st.schemaVersion + ")");
         } catch (Exception e) {
             s.setStatus("LOAD FAILED: " + e.getMessage());
         }
+    }
+
+    private void restoreLoadedDrones(List<Drone> drones) {
+        s.deployedDrones.clear();
+        int maxId = 0;
+        for (Drone d : drones) {
+            s.deployedDrones.add(d);
+            if (d.id > maxId) maxId = d.id;
+        }
+        s.nextDroneId = maxId + 1;
     }
 }

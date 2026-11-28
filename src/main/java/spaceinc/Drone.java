@@ -1,0 +1,108 @@
+package spaceinc;
+
+import org.joml.Vector3f;
+
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/**
+ * Runtime state of a deployed drone operating in space.
+ */
+public class Drone {
+    public enum State {
+        FOLLOW_SHIP,
+        TRANSIT_TO_TARGET,
+        ORBIT_MINING,
+        RETURN_TO_SHIP,
+        WAITING_FOR_PLAYER,
+        RECALLING
+    }
+
+    public enum DepositMode {
+        PLAYER_SHIP,
+        STATION
+    }
+
+    public final int id;
+    public final DroneType type;
+    public final String systemId;
+    public final Vector3f position = new Vector3f();
+    public float yaw = 0f;
+    public float orbitAngle;
+    public State state = State.FOLLOW_SHIP;
+    public DepositMode depositMode = DepositMode.PLAYER_SHIP;
+    public String depositStationId = null;
+    public String depositStationName = null;
+    public final Vector3f depositStationPos = new Vector3f();
+
+    public String targetName = null;
+    public float targetRadius = 1.0f;
+    public final Vector3f lastTargetPos = new Vector3f();
+    public List<MineralRegistry.OreDeposit> targetDeposits = Collections.emptyList();
+    public Supplier<Vector3f> targetPosSupplier = null;
+
+    public final Map<MineralRegistry.OreType, Integer> cargoHold = new EnumMap<>(MineralRegistry.OreType.class);
+    public final Map<MineralRegistry.OreType, Integer> ratioCredits = new EnumMap<>(MineralRegistry.OreType.class);
+    public int cargoCapacity = 8;
+    public float miningProgress = 0f;
+
+    public Drone(int id, DroneType type, String systemId, Vector3f spawnPos) {
+        this.id = id;
+        this.type = type;
+        this.systemId = systemId;
+        this.position.set(spawnPos);
+        this.orbitAngle = (id * 2.1f) % (float) (Math.PI * 2.0);
+    }
+
+    public Vector3f resolveTargetPosition() {
+        if (targetPosSupplier != null) {
+            lastTargetPos.set(targetPosSupplier.get());
+        }
+        return lastTargetPos;
+    }
+
+    public void assignMiningTarget(TargetInfo target) {
+        this.targetName = target.name;
+        this.targetRadius = target.radius;
+        this.targetDeposits = (target.deposits != null) ? target.deposits : Collections.emptyList();
+        this.targetPosSupplier = target::getPosition;
+        this.lastTargetPos.set(target.getPosition());
+        this.ratioCredits.clear();
+        this.state = State.TRANSIT_TO_TARGET;
+    }
+
+    public void assignDepositStation(StarSystem.MarketStation station) {
+        this.depositMode = DepositMode.STATION;
+        this.depositStationId = station.id;
+        this.depositStationName = station.name;
+        this.depositStationPos.set(station.position);
+    }
+
+    public void assignDepositShip() {
+        this.depositMode = DepositMode.PLAYER_SHIP;
+        this.depositStationId = null;
+        this.depositStationName = null;
+    }
+
+    public int getTotalCargoCount() {
+        int total = 0;
+        for (int n : cargoHold.values()) total += n;
+        return total;
+    }
+
+    public void addOre(MineralRegistry.OreType ore) {
+        if (ore == null || getTotalCargoCount() >= cargoCapacity) return;
+        cargoHold.merge(ore, 1, Integer::sum);
+    }
+
+    public String getCargoSummary() {
+        int total = getTotalCargoCount();
+        if (total <= 0) return "EMPTY (0/" + cargoCapacity + ")";
+        StringBuilder sb = new StringBuilder();
+        sb.append(total).append('/').append(cargoCapacity).append(" RAW ORE");
+        return sb.toString();
+    }
+}

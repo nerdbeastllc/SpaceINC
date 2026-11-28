@@ -3,6 +3,9 @@ package spaceinc;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 import static org.lwjgl.opengl.GL11.*;
 
 /**
@@ -15,6 +18,7 @@ public class SceneRenderer {
     private final Mesh stationMesh = Mesh.createStation();
     private final Mesh waypointRing = Mesh.createOrbitCircle(36, 1.4f);
     private final Mesh prominenceMesh = Mesh.createProminences(26, 32);
+    private final Map<DroneType, Mesh> droneMeshes = createDroneMeshes();
 
     private final Shader skyboxShader = new Shader("shaders/skybox.vert", "shaders/skybox.frag");
     private final Shader starShader = new Shader("shaders/star.vert", "shaders/star.frag");
@@ -32,6 +36,12 @@ public class SceneRenderer {
         this.bloom = new BloomRenderer(fbWidth, fbHeight, quadMesh);
     }
 
+    private static Map<DroneType, Mesh> createDroneMeshes() {
+        Map<DroneType, Mesh> map = new EnumMap<>(DroneType.class);
+        for (DroneType t : DroneType.values()) map.put(t, DroneMeshFactory.createFor(t));
+        return map;
+    }
+
     public void renderFrame(GameState s, HudOverlay hud, int fps) {
         bloom.resize(s.fbWidth, s.fbHeight);
         bloom.beginScene();
@@ -43,6 +53,7 @@ public class SceneRenderer {
         s.asteroidField.draw(asteroidShader, s);
         renderStations(s);
         renderShip(s);
+        renderDrones(s);
         renderCorona(s);
 
         bloom.endSceneAndComposite(1.15f);
@@ -233,6 +244,22 @@ public class SceneRenderer {
         s.ship.drawTrail(lineShader, s.camera.getView(), s.camera.getProjection());
     }
 
+    private void renderDrones(GameState s) {
+        if (s.deployedDrones.isEmpty()) return;
+        shipShader.use();
+        shipShader.setMat4("uView", s.camera.getView());
+        shipShader.setMat4("uProjection", s.camera.getProjection());
+        shipShader.setVec3("uStarPos", s.starSystem.starPos);
+        shipShader.setVec3("uStarLightColor", s.starSystem.starType.lightColor);
+        shipShader.setVec3("uCameraPos", s.camera.getEyePos());
+        shipShader.setFloat("uThrust", 0.90f);
+        for (Drone d : s.deployedDrones) {
+            if (!d.systemId.equals(s.currentSystemId)) continue;
+            shipShader.setMat4("uModel", new Matrix4f().translate(d.position).rotateY(d.yaw).scale(1.1f));
+            droneMeshes.get(d.type).draw();
+        }
+    }
+
     private void renderCorona(GameState s) {
         StarSystem.StarType st = s.starSystem.starType;
         drawCoronaBillboard(st, s.starSystem.starPos, s.camera.getEyePos(), st.radius, st.radius * 3.4f,
@@ -312,6 +339,7 @@ public class SceneRenderer {
         stationMesh.dispose();
         waypointRing.dispose();
         prominenceMesh.dispose();
+        for (Mesh m : droneMeshes.values()) m.dispose();
         skyboxShader.dispose();
         starShader.dispose();
         prominenceShader.dispose();

@@ -265,6 +265,10 @@ public class AsteroidField {
         this.isCoreFederation = isCoreFederation;
     }
 
+    public int getInstanceCount() {
+        return instanceCount;
+    }
+
     public TargetInfo getTargetInfo(int idx, java.util.function.Supplier<Float> timeSupplier) {
         AsteroidType type = types[idx];
         String name = String.format("%s #%04d", type.namePrefix, idx + 1);

@@ -2,6 +2,7 @@ package spaceinc;
 
 import org.joml.Vector3f;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -13,6 +14,8 @@ public class TargetInfo {
     public final float radius;
     public final String jumpTargetSystemId;
     public final StarSystem.MarketStation marketStation;
+    public Drone drone;
+    public boolean isPlayerShip;
     private final Supplier<Vector3f> positionSupplier;
 
     public TargetInfo(String name, String category, List<MineralRegistry.OreDeposit> deposits,
@@ -36,7 +39,24 @@ public class TargetInfo {
         this.radius = radius;
         this.jumpTargetSystemId = jumpTargetSystemId;
         this.marketStation = marketStation;
+        this.drone = null;
+        this.isPlayerShip = false;
         this.positionSupplier = positionSupplier;
+    }
+
+    public static TargetInfo forDrone(Drone d) {
+        String name = d.type.displayName + " #" + d.id;
+        String cat = "AUTONOMOUS " + d.type.name() + " DRONE";
+        TargetInfo info = new TargetInfo(name, cat, Collections.emptyList(), "PLAYER FLEET", 0.7f, null, null, () -> d.position);
+        info.drone = d;
+        return info;
+    }
+
+    public static TargetInfo forPlayerShip(Ship ship) {
+        TargetInfo info = new TargetInfo("PLAYER CORVETTE", "PLAYER MINING / UTILITY VESSEL",
+            Collections.emptyList(), "PLAYER FLEET", 2.2f, null, null, () -> ship.position);
+        info.isPlayerShip = true;
+        return info;
     }
 
     public Vector3f getPosition() {

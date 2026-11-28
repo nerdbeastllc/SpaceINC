@@ -415,12 +415,16 @@ public class Mesh {
         return buildIndexed(toFloatArray(v), toIntArray(idx), GL_TRIANGLES);
     }
 
-    private static void addQuad(List<Float> v, List<Integer> idx, float[][] q, float mat) {
+    static Mesh buildFromLists(List<Float> v, List<Integer> idx) {
+        return buildIndexed(toFloatArray(v), toIntArray(idx), GL_TRIANGLES);
+    }
+
+    static void addQuad(List<Float> v, List<Integer> idx, float[][] q, float mat) {
         addTri(v, idx, new float[][]{q[0], q[1], q[2]}, mat);
         addTri(v, idx, new float[][]{q[0], q[2], q[3]}, mat);
     }
 
-    private static void addTri(List<Float> v, List<Integer> idx, float[][] pts, float mat) {
+    static void addTri(List<Float> v, List<Integer> idx, float[][] pts, float mat) {
         float[] n = computeNormal(pts[0], pts[1], pts[2]);
         int base = v.size() / 8;
         for (float[] p : pts) {

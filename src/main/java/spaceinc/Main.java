@@ -156,6 +156,7 @@ public class Main {
 
         state.starSystem.update(dt);
         state.ship.update(dt, moveInput, boost);
+        DroneController.updateDrones(state, dt);
         state.camera.update(dt, state.getFocusTarget(), (float) state.fbWidth / state.fbHeight);
     }
 

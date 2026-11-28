@@ -15,6 +15,32 @@ message SaveGame {
   int32 credits = 3;
   ShipState ship = 4;
   map<string, InventoryState> station_hangars = 5;
+  repeated DeployedDroneState deployed_drones = 6;
+}
+
+message DeployedDroneState {
+  int32 id = 1;
+  string type = 2;
+  string system_id = 3;
+  float x = 4;
+  float y = 5;
+  float z = 6;
+  float yaw = 7;
+  string state = 8;
+  string target_name = 9;
+  float target_x = 10;
+  float target_y = 11;
+  float target_z = 12;
+  float target_radius = 13;
+  string cargo_ore = 14;
+  int32 cargo_count = 15;
+  map<string, int32> cargo_hold = 16;
+  string deposit_mode = 17;
+  string deposit_station_id = 18;
+  string deposit_station_name = 19;
+  float deposit_x = 20;
+  float deposit_y = 21;
+  float deposit_z = 22;
 }
 
 message ShipState {

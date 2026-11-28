@@ -2,6 +2,7 @@ package spaceinc;
 
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -61,6 +62,12 @@ public class GameState {
     public boolean shipMenuOpen = false;
     public float shipMenuX = 0f;
     public float shipMenuY = 0f;
+    public ShipInventory.CargoItem droneMenuTarget = null;
+    public float droneMenuX = 0f;
+    public float droneMenuY = 0f;
+
+    public final List<Drone> deployedDrones = new ArrayList<>();
+    public int nextDroneId = 1;
 
     public final Map<String, ShipInventory> stationHangars = new HashMap<>();
     public StarSystem.MarketStation activeStation = null;
@@ -75,11 +82,13 @@ public class GameState {
     public float draggingScrollWinY = 0f;
 
     public String marketMode = null; // null, "BUY", "SELL"
+    /** Status Banner (HUD toast/notification bar at top-left). */
     public String statusMsg = "";
     public float statusTimer = 0f;
     public int credits = 10000;
     public String currentSystemId = "SOL";
 
+    /** Posts a timed notification to the HUD Status Banner. */
     public void setStatus(String msg) {
         this.statusMsg = msg;
         this.statusTimer = 3.5f;
@@ -102,6 +111,7 @@ public class GameState {
         focusIndex = 0;
         ship.position.set(0f, 0f, 118f);
         ship.velocity.set(0f, 0f, 0f);
+        setStatus("JUMPED TO " + node.name + " SYSTEM");
     }
 
     public String getFocusName() {

@@ -183,9 +183,9 @@ public class HudOverlay {
         TargetInfo sel = s.selectedTarget;
         if (sel == null) return;
 
+        int miningDrones = DroneController.countDeployedInSystem(s, DroneType.MINING);
         float cardW = 590f;
-        float cardH = (sel.jumpTargetSystemId != null) ? 116f
-            : (sel.marketStation != null ? 148f : (128f + sel.deposits.size() * 20f));
+        float cardH = computeTargetCardHeight(sel, miningDrones);
         float cx = s.winWidth - cardW - 18f;
         float cy = 18f;
 
@@ -194,19 +194,62 @@ public class HudOverlay {
         drawText(cx + 14, cy + 12, 1.8f, "TARGET: " + sel.name, CYAN);
         drawText(cx + 14, cy + 36, 1.5f, "CLASS:  " + sel.category, new Rgba(0.72f, 0.82f, 0.92f, 0.95f));
 
-        float dist = sel.getPosition().distance(s.ship.position);
-        drawText(cx + 14, cy + 56, 1.5f, String.format("DIST:   %.1f KM", dist), GOLD);
+        drawTargetCardBody(new Pos(cx, cy), sel, s);
+    }
 
+    private static float computeTargetCardHeight(TargetInfo sel, int miningDrones) {
+        if (sel.jumpTargetSystemId != null) return 116f;
+        if (sel.marketStation != null || sel.drone != null || sel.isPlayerShip) return 148f;
+        return 128f + sel.deposits.size() * 20f + (miningDrones > 0 ? 32f : 0f);
+    }
+
+    private void drawTargetCardBody(Pos origin, TargetInfo sel, GameState s) {
+        int miningDrones = DroneController.countDeployedInSystem(s, DroneType.MINING);
+        float dist = sel.getPosition().distance(s.ship.position);
         if (sel.jumpTargetSystemId != null) {
-            drawText(cx + 14, cy + 82, 1.5f, "ACTION: PRESS [J] TO INITIATE STARGATE JUMP", GREEN);
+            drawText(origin.x + 14, origin.y + 82, 1.5f, "ACTION: PRESS [J] TO INITIATE STARGATE JUMP", GREEN);
         } else if (sel.marketStation != null) {
-            drawStationTargetActions(cx, cy, dist);
+            drawStationTargetActions(origin.x, origin.y, dist, miningDrones);
+        } else if (sel.drone != null) {
+            drawDroneTargetActions(origin.x, origin.y, sel.drone);
+        } else if (sel.isPlayerShip) {
+            drawPlayerShipTargetActions(origin.x, origin.y, miningDrones, s);
         } else {
-            drawOreDepositsList(cx, cy, sel);
+            drawOreDepositsList(origin.x, origin.y, sel, miningDrones);
         }
     }
 
-    private void drawStationTargetActions(float cx, float cy, float dist) {
+    private void drawPlayerShipTargetActions(float cx, float cy, int miningDrones, GameState s) {
+        int allDrones = DroneController.countDeployedInSystem(s, null);
+        drawText(cx + 14, cy + 78, 1.35f,
+            String.format("CARGO: %.0f / %.0f KG   DEPLOYED DRONES: %d",
+                s.ship.inventory.getUsedMassKg(), s.ship.inventory.maxMassKg, allDrones), WHITE);
+        float btnY = cy + 104;
+        drawRect(cx + 14, btnY, 124, 30, new Rgba(0.09f, 0.20f, 0.28f, 0.95f));
+        drawRect(cx + 14, btnY, 124, 1.5f, CYAN);
+        drawText(cx + 26, btnY + 9, 1.40f, "INVENTORY", WHITE);
+        if (miningDrones > 0) {
+            drawRect(cx + 150, btnY, 154, 30, new Rgba(0.24f, 0.16f, 0.06f, 0.95f));
+            drawRect(cx + 150, btnY, 154, 1.5f, GOLD);
+            drawText(cx + 160, btnY + 9, 1.30f, "DRONE DROPOFF", GOLD);
+        }
+        if (allDrones > 0) {
+            drawRect(cx + 316, btnY, 124, 30, new Rgba(0.28f, 0.14f, 0.10f, 0.95f));
+            drawRect(cx + 316, btnY, 124, 1.5f, GOLD);
+            drawText(cx + 328, btnY + 9, 1.35f, "RECALL ALL", WHITE);
+        }
+    }
+
+    private void drawDroneTargetActions(float cx, float cy, Drone d) {
+        String targetTxt = (d.targetName != null) ? (" -> " + d.targetName) : "";
+        drawText(cx + 14, cy + 76, 1.35f, "STATE:  " + d.state.name() + targetTxt, GREEN);
+        drawText(cx + 14, cy + 94, 1.35f, "CARGO:  " + d.getCargoSummary(), WHITE);
+        drawRect(cx + 14, cy + 114, 156, 26, new Rgba(0.28f, 0.14f, 0.10f, 0.95f));
+        drawRect(cx + 14, cy + 114, 156, 1.5f, GOLD);
+        drawText(cx + 28, cy + 121, 1.35f, "RECALL DRONE", WHITE);
+    }
+
+    private void drawStationTargetActions(float cx, float cy, float dist, int miningDrones) {
         boolean inRange = dist <= 22.0f;
         String msg = inRange ? "DOCKING PROXIMITY: IN RANGE (TRANSFER READY)" : "PROXIMITY: APPROACH <= 22.0 KM TO TRANSFER";
         drawText(cx + 14, cy + 78, 1.35f, msg, inRange ? GREEN : new Rgba(1.0f, 0.65f, 0.25f, 1.0f));
@@ -219,9 +262,14 @@ public class HudOverlay {
             drawRect(bx, btnY, 124, 1.5f, CYAN);
             drawText(bx + 18, btnY + 9, 1.45f, actions[i], WHITE);
         }
+        if (miningDrones > 0) {
+            drawRect(cx + 422, btnY, 154, 30, new Rgba(0.24f, 0.16f, 0.06f, 0.95f));
+            drawRect(cx + 422, btnY, 154, 1.5f, GOLD);
+            drawText(cx + 432, btnY + 9, 1.30f, "DRONE DROPOFF", GOLD);
+        }
     }
 
-    private void drawOreDepositsList(float cx, float cy, TargetInfo sel) {
+    private void drawOreDepositsList(float cx, float cy, TargetInfo sel, int miningDrones) {
         drawText(cx + 14, cy + 78, 1.4f, "MINABLE ORES (SHARE @ PURITY) -> REFINED ELEMENTS:", GREEN);
         float rowY = cy + 98;
         for (MineralRegistry.OreDeposit dep : sel.deposits) {
@@ -230,39 +278,59 @@ public class HudOverlay {
             drawText(cx + 18, rowY, 1.4f, line, WHITE);
             rowY += 20;
         }
-        drawText(cx + 14, rowY + 6, 1.4f, "OWNER:  " + sel.faction + "  [NAVIGATE / SURFACE SOON]", MUTED);
+        drawText(cx + 14, rowY + 6, 1.4f, "OWNER:  " + sel.faction, MUTED);
+        if (miningDrones > 0) {
+            drawRect(cx + 14, rowY + 26, 204, 26, new Rgba(0.10f, 0.24f, 0.34f, 0.95f));
+            drawRect(cx + 14, rowY + 26, 204, 1.5f, CYAN);
+            drawText(cx + 24, rowY + 33, 1.35f, "ASSIGN DRONES (" + miningDrones + ")", WHITE);
+        }
     }
 
     private void drawInventoryOverlays(GameState s) {
         if (s.inventoryOpen) {
-            boolean showTransfer = s.activeStation != null && s.stationHangarOpen;
+            String xfer = (s.activeStation != null && s.stationHangarOpen) ? "-> TO STATION" : null;
+            boolean recall = DroneController.countDeployedInSystem(s, null) > 0;
             drawInventoryWindow(s.ship.inventory,
-                new WindowSpec(s.invX, s.invY, "CORVETTE CARGO HOLD", CYAN, showTransfer ? "-> TO STATION" : null),
-                s.draggingItem);
+                new WindowSpec(s.invX, s.invY, "CORVETTE CARGO HOLD", CYAN, xfer), s.draggingItem, recall);
         }
         if (s.stationHangarOpen && s.activeStation != null) {
             ShipInventory hangar = s.getHangarFor(s.activeStation);
             drawInventoryWindow(hangar,
                 new WindowSpec(s.stationInvX, s.stationInvY, s.activeStation.name + " HANGAR", GOLD, "<- TO SHIP"),
-                s.draggingItem);
+                s.draggingItem, false);
         }
-        if (s.shipMenuOpen) {
-            drawRect(s.shipMenuX, s.shipMenuY, 156, 36, new Rgba(0.04f, 0.07f, 0.12f, 0.95f));
-            drawRect(s.shipMenuX, s.shipMenuY, 156, 2, CYAN);
-            drawText(s.shipMenuX + 16, s.shipMenuY + 11, 1.55f, "INVENTORY", WHITE);
+        drawContextPopupsAndDraggedItem(s);
+    }
+
+    private void drawContextPopupsAndDraggedItem(GameState s) {
+        if (s.shipMenuOpen) drawContextPopup(s.shipMenuX, s.shipMenuY, "INVENTORY", CYAN);
+        if (s.droneMenuTarget != null) {
+            String lbl = (s.droneMenuTarget.count > 1) ? ("DEPLOY X" + s.droneMenuTarget.count) : "DEPLOY";
+            drawContextPopup(s.droneMenuX, s.droneMenuY, lbl, GOLD);
         }
         if (s.draggingItem != null) {
             drawCargoTile(new Pos(s.dragMouseX - 32f, s.dragMouseY - 32f), 64f, s.draggingItem, true);
         }
     }
 
-    private void drawInventoryWindow(ShipInventory inv, WindowSpec spec, ShipInventory.CargoItem draggingItem) {
+    private void drawContextPopup(float px, float py, String label, Rgba accent) {
+        drawRect(px, py, 156, 36, new Rgba(0.04f, 0.07f, 0.12f, 0.95f));
+        drawRect(px, py, 156, 2, accent);
+        drawText(px + 16, py + 11, 1.55f, label, WHITE);
+    }
+
+    private void drawInventoryWindow(ShipInventory inv, WindowSpec spec, ShipInventory.CargoItem draggingItem,
+                                     boolean showRecallAll) {
         float wx = spec.x, wy = spec.y, w = 456f, h = 356f;
         drawRect(wx, wy, w, h, new Rgba(0.03f, 0.05f, 0.09f, 0.92f));
         drawRect(wx, wy, w, 28, new Rgba(0.08f, 0.14f, 0.22f, 0.96f));
         drawRect(wx, wy, w, 2, spec.accent);
         drawText(wx + 12, wy + 8, 1.55f, spec.title, spec.accent);
 
+        if (showRecallAll) {
+            drawRect(wx + w - 134, wy + 4, 102, 20, new Rgba(0.28f, 0.14f, 0.10f, 0.95f));
+            drawText(wx + w - 126, wy + 8, 1.25f, "RECALL ALL", GOLD);
+        }
         drawRect(wx + w - 26, wy + 4, 20, 20, new Rgba(0.32f, 0.08f, 0.10f, 0.92f));
         drawText(wx + w - 20, wy + 8, 1.5f, "X", WHITE);
 
@@ -308,6 +376,12 @@ public class HudOverlay {
         drawText(wx + 20, footY + 7, 1.35f, sel.name + "  X" + sel.count, WHITE);
         drawText(wx + 20, footY + 24, 1.25f,
             String.format("MASS: %.1f KG   VOL: %.1f M3", sel.getTotalMassKg(), sel.getTotalVolumeM3()), CYAN);
+        if (!"<- TO SHIP".equals(spec.transferLabel) && "DRONE".equals(sel.kind)) {
+            float dx = (spec.transferLabel != null) ? (wx + w - 252) : (wx + w - 146);
+            float dw = (spec.transferLabel != null) ? 98f : 126f;
+            drawRect(dx, footY + 6, dw, 30, new Rgba(0.24f, 0.16f, 0.06f, 0.95f));
+            drawText(dx + 14, footY + 15, 1.25f, "DEPLOY", GOLD);
+        }
         if (spec.transferLabel != null) {
             drawRect(wx + w - 146, footY + 6, 126, 30, new Rgba(0.10f, 0.24f, 0.34f, 0.95f));
             drawText(wx + w - 138, footY + 15, 1.25f, spec.transferLabel, WHITE);
@@ -534,20 +608,51 @@ public class HudOverlay {
 
     private void drawCargoTile(Pos pos, float size, ShipInventory.CargoItem item, boolean selected) {
         float x = pos.x, y = pos.y;
-        Rgba base = "FUEL".equals(item.kind) ? new Rgba(0.14f, 0.42f, 0.62f, 1.0f)
-            : ("ORE".equals(item.kind) ? new Rgba(0.52f, 0.28f, 0.14f, 1.0f) : new Rgba(0.24f, 0.48f, 0.38f, 1.0f));
+        DroneType droneType = "DRONE".equals(item.kind) ? DroneType.fromItemId(item.id) : null;
+        Rgba base = tileAccentColor(item.kind, droneType);
         if (selected) {
             drawRect(x - 2, y - 2, size + 4, size + 4, CYAN);
         }
         drawRect(x, y, size, size, new Rgba(base.r * 0.55f, base.g * 0.55f, base.b * 0.55f, 0.95f));
         drawRect(x, y, size, 3, base);
-        drawText(x + 12, y + 18, 2.0f, item.shortCode, WHITE);
+        if (droneType != null) {
+            drawDroneTileIcon(x, y, droneType, base);
+            drawText(x + 8, y + 36, 1.15f, item.shortCode, WHITE);
+        } else {
+            drawText(x + 12, y + 18, 2.0f, item.shortCode, WHITE);
+        }
 
         if (item.stackable) {
             String qty = String.valueOf(item.count);
             float bw = Math.max(18, qty.length() * 8 + 6);
             drawRect(x + size - bw - 2, y + size - 15, bw, 13, new Rgba(0.02f, 0.04f, 0.07f, 0.88f));
             drawText(x + size - bw + 1, y + size - 13, 1.2f, qty, GOLD);
+        }
+    }
+
+    private static Rgba tileAccentColor(String kind, DroneType droneType) {
+        if (droneType != null) return new Rgba(droneType.accentR, droneType.accentG, droneType.accentB, 1.0f);
+        if ("FUEL".equals(kind)) return new Rgba(0.14f, 0.42f, 0.62f, 1.0f);
+        if ("ORE".equals(kind)) return new Rgba(0.52f, 0.28f, 0.14f, 1.0f);
+        return new Rgba(0.24f, 0.48f, 0.38f, 1.0f);
+    }
+
+    private void drawDroneTileIcon(float x, float y, DroneType type, Rgba accent) {
+        float cx = x + 32f, cy = y + 20f;
+        if (type == DroneType.MINING) {
+            drawRect(cx - 10, cy - 5, 20, 12, accent);
+            drawRect(cx - 14, cy - 11, 5, 8, WHITE);
+            drawRect(cx + 9, cy - 11, 5, 8, WHITE);
+            drawRect(cx - 3, cy - 10, 6, 5, CYAN);
+        } else if (type == DroneType.COMBAT) {
+            drawRect(cx - 4, cy - 12, 8, 20, accent);
+            drawRect(cx - 16, cy - 2, 32, 6, WHITE);
+            drawRect(cx - 3, cy + 6, 6, 4, GOLD);
+        } else {
+            drawRect(cx - 12, cy - 6, 24, 12, accent);
+            drawRect(cx - 16, cy - 11, 6, 10, WHITE);
+            drawRect(cx + 10, cy - 11, 6, 10, WHITE);
+            drawRect(cx - 2, cy - 12, 4, 6, GOLD);
         }
     }
 

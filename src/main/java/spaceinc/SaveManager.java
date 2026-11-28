@@ -2,6 +2,7 @@ package spaceinc;
 
 import org.joml.Vector3f;
 import spaceinc.proto.CargoItemState;
+import spaceinc.proto.DeployedDroneState;
 import spaceinc.proto.InventoryState;
 import spaceinc.proto.SaveGame;
 import spaceinc.proto.ShipState;
@@ -81,7 +82,31 @@ public final class SaveManager {
         for (Map.Entry<String, ShipInventory> entry : state.stationHangars.entrySet()) {
             builder.putStationHangars(entry.getKey(), buildInventoryProto(entry.getValue().items));
         }
+        for (Drone d : state.deployedDrones) {
+            builder.addDeployedDrones(toDroneProto(d));
+        }
         return builder.build();
+    }
+
+    private static DeployedDroneState toDroneProto(Drone d) {
+        DeployedDroneState.Builder b = DeployedDroneState.newBuilder()
+            .setId(d.id)
+            .setType(d.type.name())
+            .setSystemId(d.systemId)
+            .setX(d.position.x).setY(d.position.y).setZ(d.position.z)
+            .setYaw(d.yaw)
+            .setState(d.state.name())
+            .setTargetX(d.lastTargetPos.x).setTargetY(d.lastTargetPos.y).setTargetZ(d.lastTargetPos.z)
+            .setTargetRadius(d.targetRadius)
+            .setDepositMode(d.depositMode.name())
+            .setDepositX(d.depositStationPos.x).setDepositY(d.depositStationPos.y).setDepositZ(d.depositStationPos.z);
+        if (d.targetName != null) b.setTargetName(d.targetName);
+        if (d.depositStationId != null) b.setDepositStationId(d.depositStationId);
+        if (d.depositStationName != null) b.setDepositStationName(d.depositStationName);
+        for (Map.Entry<MineralRegistry.OreType, Integer> e : d.cargoHold.entrySet()) {
+            b.putCargoHold(e.getKey().name(), e.getValue());
+        }
+        return b.build();
     }
 
     private static ShipState buildShipProto(Ship ship) {
@@ -132,7 +157,42 @@ public final class SaveManager {
         for (Map.Entry<String, InventoryState> e : proto.getStationHangarsMap().entrySet()) {
             state.stationHangars.put(e.getKey(), parseItems(e.getValue()));
         }
+        for (DeployedDroneState ds : proto.getDeployedDronesList()) {
+            state.deployedDrones.add(fromDroneProto(ds));
+        }
         return state;
+    }
+
+    private static Drone fromDroneProto(DeployedDroneState ds) {
+        DroneType type = DroneType.valueOf(ds.getType().isEmpty() ? "MINING" : ds.getType());
+        String sysId = ds.getSystemId().isEmpty() ? "SOL" : ds.getSystemId();
+        Drone d = new Drone(Math.max(1, ds.getId()), type, sysId, new Vector3f(ds.getX(), ds.getY(), ds.getZ()));
+        d.yaw = ds.getYaw();
+        if (!ds.getState().isEmpty()) d.state = Drone.State.valueOf(ds.getState());
+        if (!ds.getTargetName().isEmpty()) d.targetName = ds.getTargetName();
+        d.lastTargetPos.set(ds.getTargetX(), ds.getTargetY(), ds.getTargetZ());
+        if (ds.getTargetRadius() > 0f) d.targetRadius = ds.getTargetRadius();
+        applyDroneDepositProto(ds, d);
+        applyDroneCargoProto(ds, d);
+        return d;
+    }
+
+    private static void applyDroneDepositProto(DeployedDroneState ds, Drone d) {
+        if (!ds.getDepositMode().isEmpty()) d.depositMode = Drone.DepositMode.valueOf(ds.getDepositMode());
+        if (!ds.getDepositStationId().isEmpty()) d.depositStationId = ds.getDepositStationId();
+        if (!ds.getDepositStationName().isEmpty()) d.depositStationName = ds.getDepositStationName();
+        d.depositStationPos.set(ds.getDepositX(), ds.getDepositY(), ds.getDepositZ());
+    }
+
+    private static void applyDroneCargoProto(DeployedDroneState ds, Drone d) {
+        for (Map.Entry<String, Integer> e : ds.getCargoHoldMap().entrySet()) {
+            d.cargoHold.put(MineralRegistry.OreType.valueOf(e.getKey()), Math.max(0, e.getValue()));
+        }
+        if (d.cargoHold.isEmpty() && !ds.getCargoOre().isEmpty()) {
+            if (ds.getCargoCount() > 0) {
+                d.cargoHold.put(MineralRegistry.OreType.valueOf(ds.getCargoOre()), ds.getCargoCount());
+            }
+        }
     }
 
     private static void applyShipProto(ShipState ship, LoadedState state) {
@@ -172,5 +232,6 @@ public final class SaveManager {
         public float shipYaw = (float) Math.PI;
         public List<ShipInventory.CargoItem> shipItems = new ArrayList<>();
         public final Map<String, List<ShipInventory.CargoItem>> stationHangars = new HashMap<>();
+        public final List<Drone> deployedDrones = new ArrayList<>();
     }
 }
