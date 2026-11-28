@@ -1,0 +1,308 @@
+starTypes:
+  O_HYPERGIANT:
+    displayName: "ZETA-CLASS O3V (BLUE HYPERGIANT)"
+    radius: 20.5
+    granulationScale: 10.5
+    hdrIntensity: 0.96
+    hotColor: [0.92, 0.96, 1.00]
+    midColor: [0.24, 0.44, 1.00]
+    coolColor: [0.03, 0.06, 0.28]
+    coronaColor: [0.36, 0.56, 1.00]
+    lightColor: [0.80, 0.88, 1.00]
+  B_BLUE_SUPERGIANT:
+    displayName: "RIGEL-CLASS B8IA (BLUE SUPERGIANT)"
+    radius: 18.5
+    granulationScale: 9.5
+    hdrIntensity: 0.88
+    hotColor: [0.85, 0.96, 1.00]
+    midColor: [0.16, 0.56, 1.00]
+    coolColor: [0.03, 0.14, 0.42]
+    coronaColor: [0.26, 0.68, 1.00]
+    lightColor: [0.76, 0.90, 1.00]
+  A_WHITE_BLUE:
+    displayName: "SIRIUS-CLASS A1V (WHITE-BLUE STAR)"
+    radius: 15.5
+    granulationScale: 8.2
+    hdrIntensity: 0.86
+    hotColor: [0.98, 0.99, 1.00]
+    midColor: [0.48, 0.78, 1.00]
+    coolColor: [0.08, 0.22, 0.44]
+    coronaColor: [0.62, 0.84, 1.00]
+    lightColor: [0.92, 0.96, 1.00]
+  F_YELLOW_WHITE:
+    displayName: "PROCYON-CLASS F5V (YELLOW-WHITE)"
+    radius: 14.8
+    granulationScale: 7.4
+    hdrIntensity: 0.84
+    hotColor: [1.00, 0.98, 0.86]
+    midColor: [0.92, 0.68, 0.28]
+    coolColor: [0.24, 0.12, 0.03]
+    coronaColor: [1.00, 0.82, 0.46]
+    lightColor: [1.00, 0.96, 0.88]
+  G_SOL_YELLOW:
+    displayName: "SOL-CLASS G2V (YELLOW DWARF)"
+    radius: 14.5
+    granulationScale: 6.8
+    hdrIntensity: 0.82
+    hotColor: [1.00, 0.96, 0.64]
+    midColor: [0.95, 0.26, 0.01]
+    coolColor: [0.18, 0.012, 0.002]
+    coronaColor: [0.98, 0.34, 0.04]
+    lightColor: [1.00, 0.92, 0.78]
+  K_ORANGE_DWARF:
+    displayName: "EPSILON-CLASS K1V (ORANGE DWARF)"
+    radius: 12.5
+    granulationScale: 5.8
+    hdrIntensity: 0.78
+    hotColor: [1.00, 0.78, 0.36]
+    midColor: [0.88, 0.22, 0.02]
+    coolColor: [0.16, 0.018, 0.004]
+    coronaColor: [0.95, 0.30, 0.05]
+    lightColor: [1.00, 0.78, 0.54]
+  M_RED_DWARF:
+    displayName: "PROXIMA-CLASS M5V (RED DWARF)"
+    radius: 9.8
+    granulationScale: 4.6
+    hdrIntensity: 0.72
+    hotColor: [1.00, 0.48, 0.16]
+    midColor: [0.72, 0.08, 0.02]
+    coolColor: [0.12, 0.008, 0.006]
+    coronaColor: [0.85, 0.14, 0.03]
+    lightColor: [1.00, 0.56, 0.38]
+  M_RED_GIANT:
+    displayName: "BETELGEUSE-CLASS M1IA (RED GIANT)"
+    radius: 23.0
+    granulationScale: 3.6
+    hdrIntensity: 0.74
+    hotColor: [1.00, 0.62, 0.24]
+    midColor: [0.86, 0.14, 0.03]
+    coolColor: [0.18, 0.02, 0.01]
+    coronaColor: [0.95, 0.22, 0.05]
+    lightColor: [1.00, 0.65, 0.42]
+  L_BROWN_DWARF:
+    displayName: "TEIDE-CLASS L4 (BROWN DWARF)"
+    radius: 8.2
+    granulationScale: 4.2
+    hdrIntensity: 0.58
+    hotColor: [0.92, 0.26, 0.32]
+    midColor: [0.42, 0.05, 0.14]
+    coolColor: [0.07, 0.008, 0.024]
+    coronaColor: [0.62, 0.10, 0.22]
+    lightColor: [0.82, 0.42, 0.48]
+  WOLF_RAYET:
+    displayName: "WR-104 WN5 (WOLF-RAYET STAR)"
+    radius: 13.5
+    granulationScale: 11.5
+    hdrIntensity: 0.94
+    hotColor: [0.82, 1.00, 0.96]
+    midColor: [0.10, 0.68, 0.72]
+    coolColor: [0.02, 0.12, 0.22]
+    coronaColor: [0.18, 0.85, 0.88]
+    lightColor: [0.76, 0.98, 0.96]
+  WHITE_DWARF:
+    displayName: "SIRIUS-B DA2 (WHITE DWARF)"
+    radius: 5.8
+    granulationScale: 12.0
+    hdrIntensity: 1.05
+    hotColor: [1.00, 1.00, 1.00]
+    midColor: [0.55, 0.82, 1.00]
+    coolColor: [0.14, 0.26, 0.46]
+    coronaColor: [0.72, 0.90, 1.00]
+    lightColor: [0.95, 0.98, 1.00]
+  NEUTRON_MAGNETAR:
+    displayName: "CRAB-PSR B0531 (MAGNETAR)"
+    radius: 4.5
+    granulationScale: 14.0
+    hdrIntensity: 1.08
+    hotColor: [0.88, 0.95, 1.00]
+    midColor: [0.44, 0.18, 0.96]
+    coolColor: [0.06, 0.02, 0.24]
+    coronaColor: [0.56, 0.34, 1.00]
+    lightColor: [0.78, 0.72, 1.00]
+
+systems:
+  SOL:
+    - name: "MERCURY"
+      type: 2
+      radius: 1.05
+      orbit: [60.0, 0.4, 0.024, 0.01]
+      spinSpeed: 0.03
+      hasRings: false
+      palette: [0.58, 0.55, 0.52, 0.30, 0.28, 0.27, 0.4, 0.4, 0.4]
+    - name: "VENUS"
+      type: 3
+      radius: 2.05
+      orbit: [98.0, 1.9, 0.017, 3.09]
+      spinSpeed: -0.02
+      hasRings: false
+      palette: [0.95, 0.80, 0.50, 0.66, 0.46, 0.22, 0.98, 0.78, 0.42]
+    - name: "EARTH"
+      type: 0
+      radius: 2.35
+      orbit: [145.0, 0.75, 0.012, 0.41]
+      spinSpeed: 0.14
+      hasRings: false
+      palette: [0.2, 0.5, 0.9, 0.1, 0.4, 0.2, 0.9, 0.9, 1.0]
+      moons:
+        - { name: "LUNA", type: 2, radius: 0.62, orbit: [5.2, 0.8, 0.085, 0.09], palette: [0.68, 0.67, 0.65, 0.32, 0.32, 0.34, 0.5, 0.5, 0.55] }
+    - name: "MARS"
+      type: 4
+      radius: 1.55
+      orbit: [198.0, 2.8, 0.0085, 0.44]
+      spinSpeed: 0.13
+      hasRings: false
+      palette: [0.84, 0.36, 0.18, 0.42, 0.16, 0.09, 0.92, 0.52, 0.32]
+      moons:
+        - { name: "PHOBOS", type: 2, radius: 0.24, orbit: [2.8, 0.5, 0.16, 0.04], palette: [0.48, 0.42, 0.38, 0.24, 0.20, 0.18, 0.4, 0.4, 0.4] }
+        - { name: "DEIMOS", type: 2, radius: 0.18, orbit: [4.1, 3.1, 0.10, 0.06], palette: [0.52, 0.46, 0.42, 0.26, 0.22, 0.20, 0.4, 0.4, 0.4] }
+    - name: "JUPITER"
+      type: 1
+      radius: 7.0
+      orbit: [305.0, 1.25, 0.0048, 0.05]
+      spinSpeed: 0.24
+      hasRings: false
+      palette: [0.88, 0.78, 0.66, 0.66, 0.42, 0.24, 0.78, 0.28, 0.16]
+      moons:
+        - { name: "IO", type: 6, radius: 0.62, orbit: [10.6, 0.2, 0.135, 0.01], palette: [0.96, 0.82, 0.24, 0.58, 0.32, 0.08, 1.25, 0.38, 0.05] }
+        - { name: "EUROPA", type: 7, radius: 0.55, orbit: [13.6, 1.8, 0.095, 0.02], palette: [0.88, 0.86, 0.82, 0.64, 0.58, 0.52, 0.72, 0.44, 0.30] }
+        - { name: "GANYMEDE", type: 2, radius: 0.85, orbit: [17.2, 3.5, 0.065, 0.02], palette: [0.62, 0.58, 0.52, 0.32, 0.30, 0.28, 0.5, 0.5, 0.5] }
+        - { name: "CALLISTO", type: 2, radius: 0.76, orbit: [21.5, 5.1, 0.044, 0.03], palette: [0.46, 0.44, 0.42, 0.22, 0.21, 0.22, 0.4, 0.4, 0.4] }
+    - name: "SATURN"
+      type: 1
+      radius: 5.8
+      orbit: [435.0, 2.55, 0.0032, 0.466]
+      spinSpeed: 0.22
+      hasRings: true
+      palette: [0.90, 0.82, 0.64, 0.72, 0.60, 0.42, 0.56, 0.48, 0.36]
+      moons:
+        - { name: "MIMAS", type: 2, radius: 0.24, orbit: [14.8, 0.4, 0.145, 0.03], palette: [0.76, 0.76, 0.78, 0.44, 0.44, 0.46, 0.6, 0.6, 0.6] }
+        - { name: "ENCELADUS", type: 7, radius: 0.28, orbit: [16.5, 1.5, 0.120, 0.01], palette: [0.96, 0.98, 1.00, 0.74, 0.84, 0.94, 0.52, 0.84, 1.00] }
+        - { name: "TETHYS", type: 2, radius: 0.34, orbit: [18.4, 2.7, 0.098, 0.02], palette: [0.84, 0.84, 0.86, 0.52, 0.52, 0.56, 0.7, 0.7, 0.75] }
+        - { name: "DIONE", type: 7, radius: 0.36, orbit: [20.5, 3.9, 0.080, 0.01], palette: [0.82, 0.82, 0.84, 0.48, 0.48, 0.52, 0.76, 0.78, 0.82] }
+        - { name: "RHEA", type: 2, radius: 0.44, orbit: [23.0, 5.0, 0.062, 0.01], palette: [0.74, 0.72, 0.70, 0.42, 0.40, 0.40, 0.6, 0.6, 0.6] }
+        - { name: "TITAN", type: 7, radius: 0.92, orbit: [27.0, 0.9, 0.042, 0.01], palette: [0.92, 0.62, 0.24, 0.68, 0.42, 0.14, 1.00, 0.68, 0.26] }
+        - { name: "IAPETUS", type: 2, radius: 0.42, orbit: [32.0, 4.4, 0.026, 0.27], palette: [0.82, 0.80, 0.76, 0.18, 0.15, 0.14, 0.5, 0.5, 0.5] }
+    - name: "URANUS"
+      type: 5
+      radius: 4.1
+      orbit: [560.0, 4.1, 0.0020, 1.71]
+      spinSpeed: 0.18
+      hasRings: true
+      palette: [0.56, 0.88, 0.92, 0.32, 0.68, 0.76, 0.80, 0.96, 0.98]
+      moons:
+        - { name: "MIRANDA", type: 2, radius: 0.24, orbit: [7.6, 0.6, 0.11, 0.07], palette: [0.68, 0.70, 0.74, 0.38, 0.40, 0.44, 0.5, 0.5, 0.6] }
+        - { name: "ARIEL", type: 7, radius: 0.34, orbit: [9.2, 2.1, 0.085, 0.01], palette: [0.80, 0.82, 0.86, 0.50, 0.52, 0.56, 0.75, 0.82, 0.90] }
+        - { name: "UMBRIEL", type: 2, radius: 0.34, orbit: [11.0, 3.8, 0.064, 0.01], palette: [0.42, 0.44, 0.48, 0.20, 0.22, 0.25, 0.4, 0.4, 0.4] }
+        - { name: "TITANIA", type: 7, radius: 0.46, orbit: [13.4, 5.2, 0.046, 0.01], palette: [0.76, 0.74, 0.74, 0.46, 0.44, 0.46, 0.72, 0.74, 0.78] }
+        - { name: "OBERON", type: 2, radius: 0.44, orbit: [16.0, 1.3, 0.034, 0.01], palette: [0.66, 0.60, 0.58, 0.36, 0.32, 0.32, 0.6, 0.6, 0.6] }
+    - name: "NEPTUNE"
+      type: 5
+      radius: 3.9
+      orbit: [665.0, 5.3, 0.0014, 0.49]
+      spinSpeed: 0.19
+      hasRings: false
+      palette: [0.22, 0.46, 0.94, 0.10, 0.22, 0.68, 0.72, 0.88, 1.00]
+      moons:
+        - { name: "TRITON", type: 7, radius: 0.58, orbit: [9.6, 2.2, -0.052, 0.44], palette: [0.84, 0.78, 0.76, 0.56, 0.48, 0.50, 0.88, 0.86, 0.94] }
+    - name: "PLUTO & CHARON"
+      type: 7
+      radius: 1.05
+      orbit: [770.0, 0.18, 0.00095, 2.13]
+      spinSpeed: 0.06
+      hasRings: false
+      isBinaryPluto: true
+      binaryOffset: 1.15
+      palette: [0.82, 0.72, 0.62, 0.46, 0.30, 0.22, 0.92, 0.88, 0.84]
+      moons:
+        - { name: "CHARON", type: 2, radius: 0.56, orbit: [2.65, 0.0, 0.075, 0.08], palette: [0.58, 0.54, 0.52, 0.28, 0.24, 0.24, 0.5, 0.5, 0.5] }
+
+  CENTAURI:
+    - { name: "CENTAURI I", type: 2, radius: 1.35, orbit: [68.0, 0.6, 0.022, 0.08], spinSpeed: 0.09, hasRings: false, palette: [0.85, 0.42, 0.24, 0.38, 0.18, 0.10, 0.94, 0.58, 0.32] }
+    - { name: "CHIRON", type: 0, radius: 2.25, orbit: [132.0, 2.1, 0.013, 0.34], spinSpeed: 0.15, hasRings: false, palette: [0.18, 0.58, 0.92, 0.14, 0.48, 0.22, 0.88, 0.94, 1.00], moons: [{ name: "CHIRON I", type: 2, radius: 0.48, orbit: [4.6, 1.2, 0.09, 0.05], palette: [0.72, 0.70, 0.68, 0.34, 0.32, 0.32, 0.55, 0.55, 0.60] }] }
+    - { name: "CENTAURI III", type: 3, radius: 1.85, orbit: [204.0, 4.0, 0.009, 0.22], spinSpeed: 0.11, hasRings: false, palette: [0.92, 0.68, 0.34, 0.52, 0.32, 0.14, 0.98, 0.82, 0.48] }
+    - { name: "AURELIA", type: 1, radius: 6.20, orbit: [310.0, 1.1, 0.0046, 0.12], spinSpeed: 0.21, hasRings: true, palette: [0.94, 0.64, 0.30, 0.56, 0.28, 0.14, 0.98, 0.82, 0.54], moons: [{ name: "AURELIA A", type: 6, radius: 0.54, orbit: [11.8, 0.5, 0.12, 0.04], palette: [0.95, 0.62, 0.18, 0.48, 0.24, 0.08, 1.15, 0.42, 0.10] }, { name: "AURELIA B", type: 7, radius: 0.44, orbit: [15.6, 2.9, 0.08, 0.03], palette: [0.74, 0.90, 0.98, 0.44, 0.62, 0.78, 0.88, 0.96, 1.00] }] }
+    - { name: "CENTAURI V", type: 5, radius: 3.90, orbit: [445.0, 3.3, 0.0028, 1.48], spinSpeed: 0.17, hasRings: false, palette: [0.36, 0.76, 0.96, 0.16, 0.42, 0.68, 0.72, 0.92, 1.00], moons: [{ name: "CENTAURI V-A", type: 7, radius: 0.46, orbit: [8.4, 1.9, 0.07, 0.06], palette: [0.68, 0.84, 0.96, 0.36, 0.52, 0.68, 0.84, 0.92, 1.00] }] }
+
+  SIRIUS:
+    - { name: "SIRIUS I", type: 4, radius: 1.45, orbit: [74.0, 1.2, 0.021, 0.18], spinSpeed: 0.12, hasRings: false, palette: [0.88, 0.42, 0.28, 0.44, 0.18, 0.12, 0.96, 0.62, 0.44] }
+    - { name: "ASGARD", type: 0, radius: 2.40, orbit: [148.0, 3.6, 0.012, 0.29], spinSpeed: 0.16, hasRings: false, palette: [0.22, 0.54, 0.96, 0.16, 0.52, 0.28, 0.86, 0.94, 1.00], moons: [{ name: "ASGARD I", type: 2, radius: 0.52, orbit: [5.0, 0.4, 0.085, 0.08], palette: [0.64, 0.70, 0.78, 0.32, 0.36, 0.44, 0.76, 0.84, 0.92] }] }
+    - { name: "SIRIUS III", type: 1, radius: 6.40, orbit: [278.0, 0.9, 0.0052, 0.09], spinSpeed: 0.23, hasRings: true, palette: [0.66, 0.82, 0.98, 0.34, 0.48, 0.74, 0.88, 0.94, 1.00], moons: [{ name: "SIRIUS III-A", type: 7, radius: 0.58, orbit: [12.4, 1.4, 0.11, 0.02], palette: [0.82, 0.92, 1.00, 0.48, 0.66, 0.86, 0.74, 0.94, 1.00] }, { name: "SIRIUS III-B", type: 2, radius: 0.46, orbit: [16.8, 3.8, 0.07, 0.04], palette: [0.58, 0.62, 0.72, 0.28, 0.30, 0.38, 0.66, 0.72, 0.82] }] }
+    - { name: "SIRIUS IV", type: 5, radius: 4.20, orbit: [420.0, 4.9, 0.0031, 0.52], spinSpeed: 0.18, hasRings: false, palette: [0.28, 0.56, 0.98, 0.12, 0.26, 0.68, 0.68, 0.88, 1.00] }
+
+  PROCYON:
+    - { name: "PROCYON I", type: 2, radius: 1.25, orbit: [70.0, 2.3, 0.022, 0.12], spinSpeed: 0.10, hasRings: false, palette: [0.76, 0.66, 0.54, 0.36, 0.30, 0.24, 0.84, 0.74, 0.62] }
+    - { name: "HELIOS", type: 3, radius: 2.15, orbit: [142.0, 0.4, 0.013, 0.36], spinSpeed: 0.13, hasRings: false, palette: [0.98, 0.76, 0.32, 0.62, 0.40, 0.14, 1.00, 0.88, 0.48], moons: [{ name: "HELIOS A", type: 6, radius: 0.42, orbit: [4.5, 2.0, 0.09, 0.05], palette: [0.96, 0.54, 0.18, 0.48, 0.22, 0.06, 1.15, 0.36, 0.08] }] }
+    - { name: "PROCYON III", type: 1, radius: 5.90, orbit: [295.0, 3.8, 0.0049, 0.19], spinSpeed: 0.22, hasRings: false, palette: [0.92, 0.72, 0.44, 0.58, 0.38, 0.20, 0.86, 0.56, 0.28], moons: [{ name: "PROCYON III-A", type: 7, radius: 0.52, orbit: [11.0, 0.8, 0.11, 0.02], palette: [0.84, 0.88, 0.96, 0.46, 0.54, 0.68, 0.90, 0.94, 1.00] }, { name: "PROCYON III-B", type: 2, radius: 0.38, orbit: [15.2, 4.1, 0.07, 0.03], palette: [0.64, 0.60, 0.56, 0.32, 0.28, 0.26, 0.70, 0.66, 0.62] }] }
+    - { name: "PROCYON IV", type: 5, radius: 3.70, orbit: [430.0, 5.4, 0.0029, 1.52], spinSpeed: 0.16, hasRings: true, palette: [0.46, 0.88, 0.92, 0.22, 0.56, 0.68, 0.82, 0.96, 0.98] }
+
+  PROXIMA:
+    - { name: "PROXIMA B", type: 4, radius: 1.65, orbit: [66.0, 0.9, 0.023, 0.15], spinSpeed: 0.11, hasRings: false, palette: [0.86, 0.34, 0.22, 0.42, 0.14, 0.08, 0.98, 0.52, 0.34] }
+    - { name: "PROXIMA C", type: 3, radius: 2.10, orbit: [135.0, 3.1, 0.013, 0.28], spinSpeed: 0.14, hasRings: false, palette: [0.92, 0.52, 0.26, 0.48, 0.24, 0.12, 0.98, 0.68, 0.40], moons: [{ name: "PROXIMA C-1", type: 2, radius: 0.45, orbit: [4.4, 1.1, 0.09, 0.04], palette: [0.66, 0.52, 0.48, 0.32, 0.24, 0.22, 0.76, 0.62, 0.58] }] }
+    - { name: "PROXIMA D", type: 1, radius: 5.50, orbit: [260.0, 5.1, 0.0055, 0.14], spinSpeed: 0.20, hasRings: false, palette: [0.84, 0.44, 0.28, 0.46, 0.20, 0.12, 0.96, 0.60, 0.38], moons: [{ name: "PROXIMA D-1", type: 6, radius: 0.56, orbit: [10.6, 0.3, 0.12, 0.02], palette: [0.98, 0.44, 0.14, 0.52, 0.18, 0.04, 1.20, 0.34, 0.06] }, { name: "PROXIMA D-2", type: 7, radius: 0.42, orbit: [14.4, 2.7, 0.08, 0.03], palette: [0.78, 0.86, 0.94, 0.42, 0.52, 0.64, 0.88, 0.92, 0.98] }] }
+    - { name: "PROXIMA E", type: 5, radius: 3.80, orbit: [395.0, 1.8, 0.0033, 0.48], spinSpeed: 0.17, hasRings: true, palette: [0.42, 0.64, 0.92, 0.18, 0.34, 0.58, 0.72, 0.84, 0.98] }
+
+  RIGEL:
+    - { name: "RIGEL I", type: 2, radius: 1.50, orbit: [78.0, 1.7, 0.020, 0.10], spinSpeed: 0.12, hasRings: false, palette: [0.58, 0.72, 0.92, 0.26, 0.36, 0.54, 0.78, 0.88, 1.00] }
+    - { name: "RIGEL II", type: 0, radius: 2.35, orbit: [158.0, 4.2, 0.011, 0.31], spinSpeed: 0.16, hasRings: false, palette: [0.16, 0.48, 0.98, 0.12, 0.44, 0.32, 0.82, 0.94, 1.00], moons: [{ name: "RIGEL II-A", type: 7, radius: 0.50, orbit: [4.9, 0.7, 0.085, 0.05], palette: [0.76, 0.90, 1.00, 0.44, 0.62, 0.82, 0.88, 0.96, 1.00] }] }
+    - { name: "RIGEL III", type: 1, radius: 6.80, orbit: [298.0, 0.5, 0.0048, 0.08], spinSpeed: 0.24, hasRings: true, palette: [0.44, 0.72, 0.98, 0.20, 0.40, 0.74, 0.76, 0.92, 1.00], moons: [{ name: "RIGEL III-A", type: 7, radius: 0.60, orbit: [13.2, 1.5, 0.11, 0.02], palette: [0.84, 0.94, 1.00, 0.52, 0.72, 0.92, 0.78, 0.96, 1.00] }, { name: "RIGEL III-B", type: 2, radius: 0.48, orbit: [17.8, 4.3, 0.07, 0.03], palette: [0.54, 0.64, 0.78, 0.26, 0.32, 0.44, 0.68, 0.76, 0.88] }] }
+    - { name: "RIGEL IV", type: 5, radius: 4.30, orbit: [448.0, 2.9, 0.0027, 1.62], spinSpeed: 0.19, hasRings: false, palette: [0.24, 0.52, 0.98, 0.10, 0.24, 0.68, 0.64, 0.86, 1.00] }
+
+  BETELGEUSE:
+    - { name: "BETELGEUSE I", type: 4, radius: 1.60, orbit: [82.0, 0.3, 0.019, 0.14], spinSpeed: 0.11, hasRings: false, palette: [0.92, 0.36, 0.18, 0.46, 0.16, 0.08, 1.00, 0.54, 0.28] }
+    - { name: "BETELGEUSE II", type: 3, radius: 2.20, orbit: [164.0, 2.6, 0.011, 0.32], spinSpeed: 0.13, hasRings: false, palette: [0.96, 0.58, 0.24, 0.54, 0.28, 0.10, 1.00, 0.74, 0.38], moons: [{ name: "BETELGEUSE II-A", type: 6, radius: 0.48, orbit: [4.6, 1.8, 0.09, 0.06], palette: [0.98, 0.48, 0.16, 0.54, 0.20, 0.06, 1.22, 0.36, 0.08] }] }
+    - { name: "BETELGEUSE III", type: 1, radius: 6.90, orbit: [312.0, 4.9, 0.0045, 0.11], spinSpeed: 0.22, hasRings: false, palette: [0.94, 0.52, 0.24, 0.58, 0.26, 0.12, 0.98, 0.68, 0.34], moons: [{ name: "BETELGEUSE III-A", type: 6, radius: 0.56, orbit: [13.0, 0.6, 0.11, 0.02], palette: [0.96, 0.66, 0.22, 0.52, 0.28, 0.08, 1.18, 0.40, 0.08] }, { name: "BETELGEUSE III-B", type: 2, radius: 0.46, orbit: [17.4, 3.2, 0.07, 0.03], palette: [0.68, 0.52, 0.44, 0.34, 0.24, 0.20, 0.78, 0.62, 0.52] }] }
+    - { name: "BETELGEUSE IV", type: 5, radius: 4.10, orbit: [460.0, 1.4, 0.0026, 0.44], spinSpeed: 0.18, hasRings: true, palette: [0.64, 0.48, 0.88, 0.30, 0.22, 0.52, 0.84, 0.72, 0.98] }
+
+  ZETA_PUPPIS:
+    - { name: "ZETA PUPPIS I", type: 2, radius: 1.55, orbit: [80.0, 2.2, 0.020, 0.09], spinSpeed: 0.13, hasRings: false, palette: [0.62, 0.78, 0.98, 0.28, 0.40, 0.62, 0.82, 0.92, 1.00] }
+    - { name: "ZETA PUPPIS II", type: 0, radius: 2.30, orbit: [160.0, 4.8, 0.011, 0.27], spinSpeed: 0.16, hasRings: false, palette: [0.18, 0.52, 0.98, 0.12, 0.46, 0.34, 0.84, 0.94, 1.00], moons: [{ name: "ZETA II-A", type: 7, radius: 0.52, orbit: [4.8, 0.9, 0.085, 0.04], palette: [0.80, 0.92, 1.00, 0.48, 0.66, 0.86, 0.90, 0.98, 1.00] }] }
+    - { name: "ZETA PUPPIS III", type: 1, radius: 7.10, orbit: [315.0, 1.3, 0.0046, 0.06], spinSpeed: 0.25, hasRings: true, palette: [0.42, 0.68, 0.98, 0.20, 0.36, 0.72, 0.76, 0.90, 1.00], moons: [{ name: "ZETA III-A", type: 7, radius: 0.62, orbit: [13.6, 2.1, 0.11, 0.02], palette: [0.86, 0.94, 1.00, 0.54, 0.72, 0.92, 0.80, 0.96, 1.00] }, { name: "ZETA III-B", type: 2, radius: 0.50, orbit: [18.2, 4.9, 0.07, 0.03], palette: [0.56, 0.66, 0.80, 0.28, 0.34, 0.46, 0.70, 0.78, 0.90] }] }
+    - { name: "ZETA PUPPIS IV", type: 5, radius: 4.40, orbit: [465.0, 3.7, 0.0026, 1.58], spinSpeed: 0.19, hasRings: false, palette: [0.28, 0.48, 0.98, 0.12, 0.24, 0.68, 0.68, 0.84, 1.00] }
+
+  TEIDE:
+    - { name: "TEIDE I", type: 4, radius: 1.30, orbit: [64.0, 0.7, 0.024, 0.18], spinSpeed: 0.10, hasRings: false, palette: [0.76, 0.32, 0.38, 0.36, 0.14, 0.18, 0.88, 0.48, 0.54] }
+    - { name: "TEIDE II", type: 3, radius: 1.90, orbit: [128.0, 2.9, 0.014, 0.33], spinSpeed: 0.12, hasRings: false, palette: [0.84, 0.42, 0.48, 0.42, 0.18, 0.24, 0.94, 0.58, 0.64], moons: [{ name: "TEIDE II-A", type: 2, radius: 0.40, orbit: [4.2, 1.4, 0.09, 0.05], palette: [0.64, 0.48, 0.52, 0.30, 0.22, 0.24, 0.74, 0.58, 0.62] }] }
+    - { name: "TEIDE III", type: 1, radius: 5.40, orbit: [248.0, 5.0, 0.0058, 0.16], spinSpeed: 0.20, hasRings: true, palette: [0.78, 0.36, 0.48, 0.38, 0.16, 0.26, 0.90, 0.52, 0.66], moons: [{ name: "TEIDE III-A", type: 7, radius: 0.48, orbit: [10.4, 0.6, 0.12, 0.02], palette: [0.78, 0.74, 0.88, 0.42, 0.38, 0.54, 0.88, 0.84, 0.96] }] }
+    - { name: "TEIDE IV", type: 5, radius: 3.60, orbit: [375.0, 1.9, 0.0035, 0.49], spinSpeed: 0.17, hasRings: false, palette: [0.46, 0.38, 0.78, 0.20, 0.16, 0.44, 0.68, 0.62, 0.92] }
+
+  WR104:
+    - { name: "WR104 I", type: 2, radius: 1.45, orbit: [72.0, 1.5, 0.021, 0.11], spinSpeed: 0.12, hasRings: false, palette: [0.46, 0.86, 0.82, 0.20, 0.44, 0.42, 0.72, 0.96, 0.94] }
+    - { name: "WR104 II", type: 3, radius: 2.10, orbit: [146.0, 3.9, 0.012, 0.29], spinSpeed: 0.14, hasRings: false, palette: [0.34, 0.88, 0.86, 0.16, 0.46, 0.48, 0.68, 0.98, 0.96], moons: [{ name: "WR104 II-A", type: 6, radius: 0.46, orbit: [4.5, 0.8, 0.095, 0.04], palette: [0.96, 0.74, 0.24, 0.48, 0.32, 0.08, 1.16, 0.48, 0.10] }] }
+    - { name: "WR104 III", type: 1, radius: 6.10, orbit: [284.0, 0.4, 0.0050, 0.13], spinSpeed: 0.22, hasRings: true, palette: [0.28, 0.82, 0.86, 0.12, 0.42, 0.48, 0.64, 0.96, 0.98], moons: [{ name: "WR104 III-A", type: 7, radius: 0.54, orbit: [11.8, 1.7, 0.11, 0.02], palette: [0.74, 0.96, 0.98, 0.40, 0.64, 0.70, 0.86, 1.00, 1.00] }] }
+    - { name: "WR104 IV", type: 5, radius: 4.00, orbit: [425.0, 2.8, 0.0030, 1.60], spinSpeed: 0.18, hasRings: false, palette: [0.24, 0.68, 0.92, 0.10, 0.34, 0.56, 0.62, 0.90, 1.00] }
+
+  SIRIUS_B:
+    - { name: "SIRIUS-B I", type: 2, radius: 1.25, orbit: [66.0, 0.8, 0.023, 0.08], spinSpeed: 0.11, hasRings: false, palette: [0.78, 0.88, 0.98, 0.42, 0.52, 0.66, 0.90, 0.96, 1.00] }
+    - { name: "SIRIUS-B II", type: 7, radius: 1.95, orbit: [134.0, 3.2, 0.013, 0.25], spinSpeed: 0.14, hasRings: false, palette: [0.84, 0.94, 1.00, 0.52, 0.68, 0.86, 0.92, 0.98, 1.00], moons: [{ name: "SIRIUS-B II-A", type: 7, radius: 0.44, orbit: [4.3, 1.6, 0.09, 0.04], palette: [0.88, 0.96, 1.00, 0.56, 0.74, 0.92, 0.94, 0.98, 1.00] }] }
+    - { name: "SIRIUS-B III", type: 5, radius: 4.30, orbit: [272.0, 5.2, 0.0053, 0.46], spinSpeed: 0.19, hasRings: true, palette: [0.46, 0.78, 0.98, 0.22, 0.46, 0.76, 0.80, 0.94, 1.00], moons: [{ name: "SIRIUS-B III-A", type: 2, radius: 0.48, orbit: [9.4, 2.4, 0.08, 0.03], palette: [0.68, 0.76, 0.88, 0.34, 0.40, 0.52, 0.80, 0.86, 0.94] }] }
+    - { name: "SIRIUS-B IV", type: 5, radius: 3.70, orbit: [405.0, 1.7, 0.0032, 1.44], spinSpeed: 0.17, hasRings: false, palette: [0.34, 0.64, 0.96, 0.16, 0.34, 0.68, 0.72, 0.88, 1.00] }
+
+  CRAB:
+    - { name: "CRAB I", type: 2, radius: 1.35, orbit: [68.0, 2.0, 0.022, 0.14], spinSpeed: 0.15, hasRings: false, palette: [0.68, 0.58, 0.96, 0.32, 0.24, 0.62, 0.84, 0.78, 1.00] }
+    - { name: "CRAB II", type: 4, radius: 1.95, orbit: [138.0, 4.4, 0.013, 0.31], spinSpeed: 0.16, hasRings: false, palette: [0.76, 0.44, 0.94, 0.38, 0.18, 0.58, 0.90, 0.68, 1.00], moons: [{ name: "CRAB II-A", type: 6, radius: 0.44, orbit: [4.4, 0.9, 0.10, 0.05], palette: [0.88, 0.52, 0.98, 0.44, 0.18, 0.64, 1.08, 0.64, 1.18] }] }
+    - { name: "CRAB III", type: 1, radius: 5.80, orbit: [275.0, 0.6, 0.0052, 0.18], spinSpeed: 0.24, hasRings: true, palette: [0.54, 0.42, 0.96, 0.26, 0.18, 0.58, 0.82, 0.72, 1.00], moons: [{ name: "CRAB III-A", type: 7, radius: 0.52, orbit: [11.4, 1.9, 0.11, 0.02], palette: [0.76, 0.78, 1.00, 0.42, 0.46, 0.74, 0.88, 0.90, 1.00] }] }
+    - { name: "CRAB IV", type: 5, radius: 3.90, orbit: [412.0, 3.1, 0.0031, 0.52], spinSpeed: 0.18, hasRings: false, palette: [0.42, 0.54, 0.98, 0.18, 0.26, 0.66, 0.74, 0.82, 1.00] }
+
+  VEGA:
+    - { name: "VEGA I", type: 2, radius: 1.30, orbit: [70.0, 0.5, 0.022, 0.10], spinSpeed: 0.11, hasRings: false, palette: [0.74, 0.82, 0.96, 0.36, 0.44, 0.60, 0.86, 0.92, 1.00] }
+    - { name: "VEGA II", type: 0, radius: 2.25, orbit: [142.0, 2.7, 0.013, 0.35], spinSpeed: 0.15, hasRings: false, palette: [0.20, 0.56, 0.94, 0.14, 0.48, 0.26, 0.86, 0.94, 1.00], moons: [{ name: "VEGA II-A", type: 2, radius: 0.50, orbit: [4.7, 1.1, 0.088, 0.06], palette: [0.68, 0.74, 0.82, 0.34, 0.38, 0.46, 0.78, 0.84, 0.92] }] }
+    - { name: "VEGA III", type: 1, radius: 6.20, orbit: [286.0, 5.0, 0.0050, 0.11], spinSpeed: 0.22, hasRings: true, palette: [0.62, 0.80, 0.96, 0.30, 0.46, 0.70, 0.84, 0.92, 1.00], moons: [{ name: "VEGA III-A", type: 7, radius: 0.54, orbit: [12.0, 0.4, 0.11, 0.02], palette: [0.82, 0.92, 1.00, 0.48, 0.64, 0.84, 0.90, 0.96, 1.00] }] }
+    - { name: "VEGA IV", type: 5, radius: 3.95, orbit: [428.0, 1.8, 0.0030, 1.50], spinSpeed: 0.18, hasRings: false, palette: [0.32, 0.66, 0.96, 0.14, 0.34, 0.68, 0.72, 0.88, 1.00] }
+
+  ALDEBARAN:
+    - { name: "ALDEBARAN I", type: 4, radius: 1.55, orbit: [80.0, 1.1, 0.020, 0.12], spinSpeed: 0.11, hasRings: false, palette: [0.90, 0.38, 0.20, 0.44, 0.18, 0.08, 0.98, 0.56, 0.30] }
+    - { name: "ALDEBARAN II", type: 3, radius: 2.15, orbit: [162.0, 3.5, 0.011, 0.30], spinSpeed: 0.13, hasRings: false, palette: [0.94, 0.64, 0.28, 0.52, 0.32, 0.12, 1.00, 0.78, 0.42], moons: [{ name: "ALDEBARAN II-A", type: 6, radius: 0.46, orbit: [4.6, 2.2, 0.09, 0.05], palette: [0.96, 0.54, 0.18, 0.50, 0.22, 0.06, 1.18, 0.38, 0.08] }] }
+    - { name: "ALDEBARAN III", type: 1, radius: 6.70, orbit: [308.0, 0.2, 0.0046, 0.09], spinSpeed: 0.22, hasRings: false, palette: [0.92, 0.58, 0.28, 0.54, 0.30, 0.14, 0.96, 0.72, 0.40], moons: [{ name: "ALDEBARAN III-A", type: 2, radius: 0.56, orbit: [12.6, 1.3, 0.10, 0.03], palette: [0.68, 0.56, 0.48, 0.34, 0.26, 0.22, 0.78, 0.66, 0.58] }] }
+    - { name: "ALDEBARAN IV", type: 5, radius: 4.05, orbit: [452.0, 4.1, 0.0027, 0.46], spinSpeed: 0.18, hasRings: true, palette: [0.58, 0.54, 0.90, 0.28, 0.26, 0.54, 0.80, 0.76, 0.98] }
+
+  TAU_CETI:
+    - { name: "TAU CETI E", type: 0, radius: 2.15, orbit: [92.0, 0.9, 0.018, 0.28], spinSpeed: 0.14, hasRings: false, palette: [0.22, 0.56, 0.92, 0.16, 0.48, 0.24, 0.86, 0.94, 1.00], moons: [{ name: "TAU CETI E-1", type: 2, radius: 0.48, orbit: [4.5, 0.6, 0.09, 0.05], palette: [0.68, 0.66, 0.64, 0.34, 0.32, 0.32, 0.76, 0.76, 0.78] }] }
+    - { name: "TAU CETI F", type: 4, radius: 1.75, orbit: [168.0, 3.0, 0.010, 0.36], spinSpeed: 0.12, hasRings: false, palette: [0.86, 0.42, 0.22, 0.44, 0.20, 0.10, 0.96, 0.58, 0.34] }
+    - { name: "TAU CETI G", type: 1, radius: 6.00, orbit: [292.0, 5.2, 0.0049, 0.12], spinSpeed: 0.21, hasRings: true, palette: [0.90, 0.76, 0.54, 0.58, 0.44, 0.26, 0.84, 0.66, 0.44], moons: [{ name: "TAU CETI G-1", type: 7, radius: 0.52, orbit: [11.8, 1.5, 0.11, 0.02], palette: [0.82, 0.90, 0.98, 0.48, 0.60, 0.76, 0.90, 0.96, 1.00] }] }
+    - { name: "TAU CETI H", type: 5, radius: 3.85, orbit: [430.0, 2.1, 0.0029, 1.46], spinSpeed: 0.17, hasRings: false, palette: [0.38, 0.76, 0.94, 0.18, 0.44, 0.68, 0.76, 0.92, 0.98] }
+
+  EPSILON:
+    - { name: "AEGIR", type: 2, radius: 1.40, orbit: [70.0, 1.4, 0.021, 0.11], spinSpeed: 0.11, hasRings: false, palette: [0.76, 0.58, 0.44, 0.36, 0.26, 0.18, 0.86, 0.68, 0.54] }
+    - { name: "EPSILON II", type: 3, radius: 2.05, orbit: [140.0, 3.8, 0.013, 0.29], spinSpeed: 0.13, hasRings: false, palette: [0.92, 0.66, 0.32, 0.52, 0.34, 0.14, 0.98, 0.80, 0.46], moons: [{ name: "EPSILON II-A", type: 2, radius: 0.44, orbit: [4.4, 0.9, 0.09, 0.04], palette: [0.66, 0.60, 0.54, 0.32, 0.28, 0.24, 0.74, 0.68, 0.62] }] }
+    - { name: "EPSILON III", type: 1, radius: 6.10, orbit: [282.0, 0.3, 0.0051, 0.14], spinSpeed: 0.22, hasRings: false, palette: [0.88, 0.64, 0.38, 0.52, 0.32, 0.18, 0.94, 0.76, 0.48], moons: [{ name: "EPSILON III-A", type: 6, radius: 0.54, orbit: [11.6, 2.2, 0.11, 0.02], palette: [0.96, 0.62, 0.20, 0.50, 0.26, 0.08, 1.18, 0.40, 0.08] }, { name: "EPSILON III-B", type: 7, radius: 0.46, orbit: [15.4, 4.6, 0.075, 0.03], palette: [0.78, 0.88, 0.96, 0.44, 0.58, 0.72, 0.88, 0.94, 1.00] }] }
+    - { name: "EPSILON IV", type: 5, radius: 3.90, orbit: [420.0, 2.6, 0.0030, 0.50], spinSpeed: 0.18, hasRings: true, palette: [0.40, 0.72, 0.94, 0.18, 0.42, 0.68, 0.76, 0.90, 0.98] }
