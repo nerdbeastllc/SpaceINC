@@ -115,6 +115,9 @@ public class GameState {
         if (asteroidField != null) {
             asteroidField.setCoreFederation(node.isCoreFederation);
         }
+        for (Drone d : deployedDrones) {
+            d.targetPosSupplier = null;
+        }
         selectedTarget = null;
         activeStation = null;
         stationHangarOpen = false;
