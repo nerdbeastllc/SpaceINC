@@ -33,13 +33,13 @@ public final class MarketCatalog {
     }
 
     public static final List<MarketListing> LISTINGS = Arrays.asList(
-        new MarketListing("H2_CAN", "HYDROGEN CANISTER", "H2", "FUEL", 0.20, 2.00, 25, 18),
-        new MarketListing("XE_CAN", "XENON CANISTER", "XE", "FUEL", 1.50, 1.50, 85, 62),
-        new MarketListing("ORE_HEM", "HEMATITE ORE", "FE+", "ORE", 4.50, 0.80, 40, 28),
-        new MarketListing("ORE_CHA", "CHALCOPYRITE ORE", "CU+", "ORE", 3.80, 0.80, 55, 38),
-        new MarketListing("ORE_SPO", "SPODUMENE ORE", "LI+", "ORE", 2.60, 0.80, 75, 52),
-        new MarketListing("EL_TI", "REFINED TITANIUM", "TI", "ELEMENT", 4.50, 0.30, 160, 120),
-        new MarketListing("EL_AU", "REFINED GOLD", "AU", "ELEMENT", 19.3, 0.15, 420, 340)
+        new MarketListing("EL_H", "REFINED HYDROGEN", "H", "ELEMENT", 2.00, 0.25, 25, 18),
+        new MarketListing("EL_XE", "REFINED XENON", "XE", "ELEMENT", 2.00, 0.25, 85, 62),
+        new MarketListing("ORE_HEMATITE", "HEMATITE ORE", "HEM", "ORE", 3.80, 0.80, 40, 28),
+        new MarketListing("ORE_CHALCOPYRITE", "CHALCOPYRITE ORE", "CHA", "ORE", 3.80, 0.80, 55, 38),
+        new MarketListing("ORE_SPODUMENE", "SPODUMENE ORE", "SPO", "ORE", 3.80, 0.80, 75, 52),
+        new MarketListing("EL_TI", "REFINED TITANIUM", "TI", "ELEMENT", 2.00, 0.25, 160, 120),
+        new MarketListing("EL_AU", "REFINED GOLD", "AU", "ELEMENT", 2.00, 0.25, 420, 340)
     );
 
     public static MarketListing findById(String id) {

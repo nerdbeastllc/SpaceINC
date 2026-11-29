@@ -132,6 +132,7 @@ public class StarSystem {
         public final Vector3f colorC;
         public final Vector3f barycenter = new Vector3f();
         public final Vector3f position = new Vector3f();
+        public String parentStarId = null;
         public final List<Moon> moons = new ArrayList<>();
         public Mesh orbitMesh;
         public Mesh ringMesh;
@@ -216,27 +217,72 @@ public class StarSystem {
         }
     }
 
+    public static class StarBody {
+        public final String id;
+        public final String name;
+        public final StarType starType;
+        public final float orbitRadius;
+        public float angle;
+        public final float orbitSpeed;
+        public final float inclination;
+        public final Vector3f position = new Vector3f();
+
+        public StarBody(String id, String name, StarType starType, OrbitSpec orbit) {
+            this.id = id;
+            this.name = name;
+            this.starType = starType;
+            this.orbitRadius = orbit.orbitRadius;
+            this.angle = orbit.startAngle;
+            this.orbitSpeed = orbit.orbitSpeed;
+            this.inclination = orbit.inclinationOrTilt;
+            updatePosition(0f);
+        }
+
+        public void updatePosition(float orbitDt) {
+            angle += orbitDt * orbitSpeed;
+            if (orbitRadius <= 0.1f) { position.set(0f, 0f, 0f); return; }
+            position.set(
+                (float) Math.cos(angle) * orbitRadius,
+                (float) Math.sin(angle) * orbitRadius * (float) Math.sin(inclination),
+                (float) Math.sin(angle) * orbitRadius * (float) Math.cos(inclination)
+            );
+        }
+    }
+
     public String systemName = "SOL SYSTEM";
     public boolean isCoreFederation = true;
     public StarType starType = StarType.G_SOL_YELLOW;
     public final Vector3f starPos = new Vector3f(0f, 0f, 0f);
+    public final List<StarBody> stars = new ArrayList<>();
     public final List<Planet> planets = new ArrayList<>();
     public final List<JumpGate> jumpGates = new ArrayList<>();
     public final List<MarketStation> marketStations = new ArrayList<>();
 
     public StarSystem() {
+        stars.addAll(StarSystemConfig.loadSystemStars("SOL", "SOL", StarType.G_SOL_YELLOW));
         planets.addAll(StarSystemConfig.loadSystemPlanets("SOL"));
+    }
+
+    public StarBody findStar(String id) {
+        if (id == null) return null;
+        for (StarBody sb : stars) {
+            if (sb.id.equals(id)) return sb;
+        }
+        return null;
     }
 
     public void loadSystem(GalaxyMap.SystemNode node, GalaxyMap map) {
         dispose();
+        stars.clear();
         planets.clear();
         jumpGates.clear();
         marketStations.clear();
 
         this.systemName = node.name;
         this.isCoreFederation = node.isCoreFederation;
-        this.starType = node.starType;
+        stars.addAll(StarSystemConfig.loadSystemStars(node.id, node.name, node.starType));
+        this.starType = stars.isEmpty() ? node.starType : stars.get(0).starType;
+        if (!stars.isEmpty()) starPos.set(stars.get(0).position);
 
         planets.addAll(StarSystemConfig.loadSystemPlanets(node.id));
         refreshMoonDeposits();
@@ -261,7 +307,9 @@ public class StarSystem {
                 node.id + "_MARKET", node.id + " TRADE EXCHANGE", host, host.radius * 3.8f + 3.5f, 2.2f));
         }
         float lastPlanetOrbit = planets.isEmpty() ? 100.0f : planets.get(planets.size() - 1).orbitRadius;
-        float minGateR = lastPlanetOrbit + 35.0f;
+        float maxStarOrbit = 0f;
+        for (StarBody sb : stars) maxStarOrbit = Math.max(maxStarOrbit, sb.orbitRadius + 40f);
+        float minGateR = Math.max(lastPlanetOrbit, maxStarOrbit) + 35.0f;
         float maxGateR = Math.max(minGateR + 30.0f, 880.0f);
 
         int n = node.gateLinks.size();
@@ -290,9 +338,9 @@ public class StarSystem {
 
     public void update(float dt) {
         float orbitDt = dt / 3.0f;
-        for (Planet p : planets) {
-            updatePlanet(p, orbitDt);
-        }
+        for (StarBody sb : stars) sb.updatePosition(orbitDt);
+        if (!stars.isEmpty()) starPos.set(stars.get(0).position);
+        for (Planet p : planets) updatePlanet(p, orbitDt, resolvePlanetCenter(p));
         for (MarketStation ms : marketStations) {
             ms.angle += orbitDt * ms.orbitSpeed;
             ms.position.set(
@@ -303,9 +351,18 @@ public class StarSystem {
         }
     }
 
-    private static void updatePlanet(Planet p, float orbitDt) {
+    private Vector3f resolvePlanetCenter(Planet p) {
+        StarBody parent = findStar(p.parentStarId);
+        return (parent != null) ? parent.position : new Vector3f(0f, 0f, 0f);
+    }
+
+    private static void updatePlanet(Planet p, float orbitDt, Vector3f center) {
         p.angle += orbitDt * p.orbitSpeed;
-        p.barycenter.set((float) Math.cos(p.angle) * p.orbitRadius, 0f, (float) Math.sin(p.angle) * p.orbitRadius);
+        p.barycenter.set(
+            center.x + (float) Math.cos(p.angle) * p.orbitRadius,
+            center.y,
+            center.z + (float) Math.sin(p.angle) * p.orbitRadius
+        );
 
         if (p.isBinaryPluto && !p.moons.isEmpty()) {
             Moon charon = p.moons.get(0);
@@ -347,12 +404,14 @@ public class StarSystem {
     }
 
     private void pickStar(Vector3f rayOrigin, Vector3f rayDir, PickCandidate best) {
-        float t = raySphereHitT(rayOrigin, rayDir, starPos, starType.radius);
-        if (t < best.bestT) {
-            best.bestT = t;
-            best.info = new TargetInfo(starType.displayName, "CENTRAL STAR",
-                MineralRegistry.forStar(isCoreFederation),
-                isCoreFederation ? "FEDERATION CORE" : "UNCLAIMED", starType.radius, () -> starPos);
+        String faction = isCoreFederation ? "FEDERATION CORE" : "UNCLAIMED";
+        for (StarBody sb : stars) {
+            float t = raySphereHitT(rayOrigin, rayDir, sb.position, sb.starType.radius);
+            if (t < best.bestT) {
+                best.bestT = t;
+                best.info = new TargetInfo(sb.name, sb.starType.displayName,
+                    MineralRegistry.forStar(isCoreFederation), faction, sb.starType.radius, () -> sb.position);
+            }
         }
     }
 

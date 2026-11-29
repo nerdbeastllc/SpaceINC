@@ -38,6 +38,7 @@ public class UiController {
     }
 
     public void handleScroll(double yoff, float curX, float curY) {
+        if (tryMarketScroll(curX, curY, yoff)) return;
         if (invUi.tryScroll(curX, curY, yoff)) return;
         if (s.galaxyMapOpen) {
             s.mapZoom = Math.max(0.28f, Math.min(5.0f, s.mapZoom * (float) Math.pow(1.12, yoff)));
@@ -46,17 +47,30 @@ public class UiController {
         }
     }
 
+    private boolean tryMarketScroll(float curX, float curY, double yoff) {
+        if (s.marketMode == null || s.activeStation == null) return false;
+        ensureMarketPos();
+        if (!InventoryUiController.hitRect(curX, curY, s.marketX, s.marketY, s.marketW, s.marketH)) return false;
+        int delta = (yoff < 0) ? 1 : -1;
+        s.marketScrollRow = Math.max(0, Math.min(marketMaxScroll(), s.marketScrollRow + delta));
+        return true;
+    }
+
     private static final class Pt {
         final float x, y;
         Pt(float x, float y) { this.x = x; this.y = y; }
     }
 
     private static final class MarketCtx {
-        final float mx, rowY;
+        final float mx, mw, rowY;
+        final int visRows, scroll;
         final ShipInventory hangar;
-        MarketCtx(float mx, float rowY, ShipInventory hangar) {
+        MarketCtx(float mx, float mw, float rowY, int visRows, int scroll, ShipInventory hangar) {
             this.mx = mx;
+            this.mw = mw;
             this.rowY = rowY;
+            this.visRows = visRows;
+            this.scroll = scroll;
             this.hangar = hangar;
         }
     }
@@ -164,12 +178,17 @@ public class UiController {
     }
 
     private static boolean isActionableTarget(TargetInfo sel) {
-        return sel != null && sel.jumpTargetSystemId == null && sel.marketStation == null;
+        return sel != null && sel.jumpTargetSystemId == null && sel.marketStation == null && sel.cargoItem == null;
     }
 
     private void handleLeftRelease(float clickX, float clickY) {
         s.draggingInv = false;
+        s.resizingInv = false;
         s.draggingStationInv = false;
+        s.resizingStationInv = false;
+        s.draggingMarket = false;
+        s.resizingMarket = false;
+        s.draggingMarketScroll = false;
         s.draggingSlider = false;
         s.draggingScrollInv = null;
         refineryUi.handleMouseRelease();
@@ -225,25 +244,46 @@ public class UiController {
     }
 
     private boolean handleMarketClick(float clickX, float clickY) {
-        float mx = (s.winWidth - 540f) * 0.5f, my = (s.winHeight - 340f) * 0.5f;
-        if (InventoryUiController.hitRect(clickX, clickY, mx + 514f, my + 4f, 20f, 20f)) {
+        ensureMarketPos();
+        float mx = s.marketX, my = s.marketY, mw = s.marketW, mh = s.marketH;
+        if (InventoryUiController.hitRect(clickX, clickY, mx + mw - 26f, my + 4f, 20f, 20f)) {
             s.marketMode = null;
             s.setStatus("CLOSED MARKET TERMINAL");
             return true;
         }
+        if (InventoryUiController.hitRect(clickX, clickY, mx, my, mw, 28f)) {
+            s.draggingMarket = true;
+            s.marketDragOffX = clickX - mx;
+            s.marketDragOffY = clickY - my;
+            return true;
+        }
+        if (InventoryUiController.hitRect(clickX, clickY, mx + mw - 18f, my + mh - 18f, 18f, 18f)) {
+            s.resizingMarket = true;
+            return true;
+        }
+        float trackH = Math.max(48f, mh - 64f);
+        if (InventoryUiController.hitRect(clickX, clickY, mx + mw - 20f, my + 44f, 16f, trackH)) {
+            s.draggingMarketScroll = true;
+            updateMarketScrollFromMouse(clickY);
+            return true;
+        }
+        int visRows = marketVisRows(mh);
+        int scroll = Math.max(0, Math.min(s.marketScrollRow, marketMaxScroll()));
         Pt click = new Pt(clickX, clickY);
-        MarketCtx ctx = new MarketCtx(mx, my + 44f, s.getHangarFor(s.activeStation));
+        MarketCtx ctx = new MarketCtx(mx, mw, my + 44f, visRows, scroll, s.getHangarFor(s.activeStation));
         if ("BUY".equals(s.marketMode)) processMarketBuy(click, ctx);
         else if ("SELL".equals(s.marketMode)) processMarketSell(click, ctx);
-        return InventoryUiController.hitRect(clickX, clickY, mx, my, 540f, 340f);
+        return InventoryUiController.hitRect(clickX, clickY, mx, my, mw, mh);
     }
 
     private void processMarketBuy(Pt click, MarketCtx ctx) {
         float rowY = ctx.rowY;
-        for (MarketCatalog.MarketListing ml : MarketCatalog.LISTINGS) {
+        int end = Math.min(MarketCatalog.LISTINGS.size(), ctx.scroll + ctx.visRows);
+        for (int i = ctx.scroll; i < end; i++) {
+            MarketCatalog.MarketListing ml = MarketCatalog.LISTINGS.get(i);
             if (click.y >= rowY && click.y <= rowY + 26f) {
-                int qty = InventoryUiController.hitRect(click.x, click.y, ctx.mx + 340f, rowY, 82f, 26f) ? 1
-                    : (InventoryUiController.hitRect(click.x, click.y, ctx.mx + 434f, rowY, 82f, 26f) ? 5 : 0);
+                int qty = InventoryUiController.hitRect(click.x, click.y, ctx.mx + ctx.mw - 200f, rowY, 82f, 26f) ? 1
+                    : (InventoryUiController.hitRect(click.x, click.y, ctx.mx + ctx.mw - 106f, rowY, 82f, 26f) ? 5 : 0);
                 if (qty > 0) executeBuy(ml, qty, ctx.hangar);
                 return;
             }
@@ -264,11 +304,12 @@ public class UiController {
 
     private void processMarketSell(Pt click, MarketCtx ctx) {
         float rowY = ctx.rowY;
-        for (int i = 0; i < Math.min(7, ctx.hangar.items.size()); i++) {
+        int end = Math.min(ctx.hangar.items.size(), ctx.scroll + ctx.visRows);
+        for (int i = ctx.scroll; i < end; i++) {
             ShipInventory.CargoItem item = ctx.hangar.items.get(i);
             if (click.y >= rowY && click.y <= rowY + 26f) {
-                int qty = InventoryUiController.hitRect(click.x, click.y, ctx.mx + 340f, rowY, 82f, 26f) ? 1
-                    : (InventoryUiController.hitRect(click.x, click.y, ctx.mx + 434f, rowY, 88f, 26f) ? item.count : 0);
+                int qty = InventoryUiController.hitRect(click.x, click.y, ctx.mx + ctx.mw - 200f, rowY, 82f, 26f) ? 1
+                    : (InventoryUiController.hitRect(click.x, click.y, ctx.mx + ctx.mw - 106f, rowY, 88f, 26f) ? item.count : 0);
                 if (qty > 0) executeSell(item, qty, ctx.hangar);
                 return;
             }
@@ -308,14 +349,21 @@ public class UiController {
 
     private void activateStationTab(StarSystem.MarketStation st, int tab) {
         s.activeStation = st;
-        if (tab == 0) { s.marketMode = "BUY"; s.setStatus("OPENED " + st.name + " BUY TERMINAL"); }
-        else if (tab == 1) { s.marketMode = "SELL"; s.setStatus("OPENED " + st.name + " SELL TERMINAL"); }
+        if (tab == 0) { openMarketTerminal(st, "BUY"); }
+        else if (tab == 1) { openMarketTerminal(st, "SELL"); }
         else if (tab == 2) { s.stationHangarOpen = true; s.inventoryOpen = true; s.setStatus("OPENED " + st.name + " HANGAR"); }
         else { s.refineryOpen = true; s.setStatus("OPENED " + st.name + " REFINERY"); }
     }
 
+    private void openMarketTerminal(StarSystem.MarketStation st, String mode) {
+        s.marketMode = mode;
+        s.marketScrollRow = 0;
+        ensureMarketPos();
+        s.setStatus("OPENED " + st.name + " " + mode + " TERMINAL");
+    }
+
     private void handleGalaxyMapClick(float clickX, float clickY) {
-        float mw = 680f, mh = 430f;
+        float mw = GalaxyMap.panelWidth(s.winWidth), mh = GalaxyMap.panelHeight(s.winHeight);
         float mapCx = (s.winWidth - mw) * 0.5f + mw * 0.5f + s.mapPanX;
         float mapCy = (s.winHeight - mh) * 0.5f + mh * 0.54f + s.mapPanY;
         float scaleX = mw * 0.36f * s.mapZoom, scaleY = mh * 0.30f * s.mapZoom;
@@ -358,6 +406,7 @@ public class UiController {
     public void handleMouseMove(float xpos, float ypos) {
         invUi.handleMouseMove(xpos, ypos);
         refineryUi.handleMouseMove(xpos, ypos);
+        updateMarketDragResizeScroll(xpos, ypos);
         if (s.rightDragging) {
             float dx = (float) (xpos - s.lastMouseX), dy = (float) (ypos - s.lastMouseY);
             if (s.galaxyMapOpen) { s.mapPanX += dx; s.mapPanY += dy; }
@@ -365,6 +414,44 @@ public class UiController {
         }
         s.lastMouseX = xpos;
         s.lastMouseY = ypos;
+    }
+
+    private void updateMarketDragResizeScroll(float xpos, float ypos) {
+        if (s.draggingMarketScroll) updateMarketScrollFromMouse(ypos);
+        if (s.resizingMarket) {
+            s.marketW = clamp(xpos - s.marketX, 540f, s.winWidth - s.marketX - 16f);
+            s.marketH = clamp(ypos - s.marketY, 220f, s.winHeight - s.marketY - 16f);
+            s.marketScrollRow = Math.min(s.marketScrollRow, marketMaxScroll());
+        }
+        if (s.draggingMarket) {
+            s.marketX = clamp(xpos - s.marketDragOffX, 0f, s.winWidth - s.marketW);
+            s.marketY = clamp(ypos - s.marketDragOffY, 0f, s.winHeight - s.marketH);
+        }
+    }
+
+    private void updateMarketScrollFromMouse(float ypos) {
+        float trackY = s.marketY + 44f, trackH = Math.max(48f, s.marketH - 64f);
+        float t = clamp((ypos - trackY) / trackH, 0f, 1f);
+        s.marketScrollRow = Math.round(t * marketMaxScroll());
+    }
+
+    private void ensureMarketPos() {
+        if (s.marketX < 0f) s.marketX = (s.winWidth - s.marketW) * 0.5f;
+        if (s.marketY < 0f) s.marketY = (s.winHeight - s.marketH) * 0.5f;
+    }
+
+    private int marketMaxScroll() {
+        if (s.activeStation == null || s.marketMode == null) return 0;
+        int total = "BUY".equals(s.marketMode) ? MarketCatalog.LISTINGS.size() : s.getHangarFor(s.activeStation).items.size();
+        return Math.max(0, total - marketVisRows(s.marketH));
+    }
+
+    private static int marketVisRows(float mh) {
+        return Math.max(2, (int) ((mh - 64f) / 38f));
+    }
+
+    private static float clamp(float v, float min, float max) {
+        return Math.max(min, Math.min(max, v));
     }
 
     public void handleCharInput(int codepoint) {
@@ -449,7 +536,7 @@ public class UiController {
         if (key == GLFW_KEY_LEFT_BRACKET) { cycleStar(types, -1); return; }
         if (key == GLFW_KEY_RIGHT_BRACKET) { cycleStar(types, 1); return; }
         if (key == GLFW_KEY_TAB) {
-            int total = 2 + s.starSystem.planets.size();
+            int total = 1 + s.starSystem.stars.size() + s.starSystem.planets.size();
             int dir = ((mods & GLFW_MOD_SHIFT) != 0) ? -1 : 1;
             s.focusIndex = (s.focusIndex + dir + total) % total;
             s.setStatus("CAMERA FOCUS: " + s.getFocusName());

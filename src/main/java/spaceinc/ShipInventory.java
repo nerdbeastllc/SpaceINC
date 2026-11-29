@@ -79,11 +79,11 @@ public class ShipInventory {
         this.maxMassKg = maxMassKg;
         this.maxVolumeM3 = maxVolumeM3;
         if (populateStarterCargo) {
-            items.add(new CargoItem(new ItemSpec("H2_CAN", "HYDROGEN CANISTER", "H2", "FUEL", true, 0.20, 2.00), 12, 0, 0));
-            items.add(new CargoItem(new ItemSpec("XE_CAN", "XENON CANISTER", "XE", "FUEL", true, 1.50, 1.50), 8, 1, 0));
-            items.add(new CargoItem(new ItemSpec("ORE_HEM", "HEMATITE ORE", "FE+", "ORE", true, 4.50, 0.80), 25, 2, 0));
-            items.add(new CargoItem(new ItemSpec("ORE_CHA", "CHALCOPYRITE ORE", "CU+", "ORE", true, 3.80, 0.80), 14, 4, 0));
-            items.add(new CargoItem(new ItemSpec("EL_TI", "REFINED TITANIUM", "TI", "ELEMENT", true, 4.50, 0.30), 10, 0, 1));
+            items.add(new CargoItem(new ItemSpec("EL_H", "REFINED HYDROGEN", "H", "ELEMENT", true, 2.00, 0.25), 12, 0, 0));
+            items.add(new CargoItem(new ItemSpec("EL_XE", "REFINED XENON", "XE", "ELEMENT", true, 2.00, 0.25), 8, 1, 0));
+            items.add(new CargoItem(new ItemSpec("ORE_HEMATITE", "HEMATITE ORE", "HEM", "ORE", true, 3.80, 0.80), 25, 2, 0));
+            items.add(new CargoItem(new ItemSpec("ORE_CHALCOPYRITE", "CHALCOPYRITE ORE", "CHA", "ORE", true, 3.80, 0.80), 14, 4, 0));
+            items.add(new CargoItem(new ItemSpec("EL_TI", "REFINED TITANIUM", "TI", "ELEMENT", true, 2.00, 0.25), 10, 0, 1));
             items.add(new CargoItem(DroneType.MINING.toItemSpec(), 1, 1, 1));
             items.add(new CargoItem(DroneType.COMBAT.toItemSpec(), 1, 2, 1));
             items.add(new CargoItem(DroneType.BUILDER.toItemSpec(), 1, 3, 1));

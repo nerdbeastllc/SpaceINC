@@ -85,16 +85,22 @@ public class SceneRenderer {
         lineShader.setInt("uUseAlphaAttr", 0);
         lineShader.setVec3("uColor", 0.22f, 0.45f, 0.72f);
         lineShader.setFloat("uOpacity", 0.11f);
-        for (StarSystem.Planet p : s.starSystem.planets) p.orbitMesh.draw();
+        for (StarSystem.Planet p : s.starSystem.planets) {
+            StarSystem.StarBody parent = s.starSystem.findStar(p.parentStarId);
+            lineShader.setMat4("uView", (parent != null) ? new Matrix4f(view).translate(parent.position) : view);
+            p.orbitMesh.draw();
+        }
+        lineShader.setMat4("uView", view);
 
-        if (s.focusIndex >= 2) renderFocusedMoonOrbits(s, view);
+        if (s.focusIndex > s.starSystem.stars.size()) renderFocusedMoonOrbits(s, view);
         renderJumpGates(s, view);
         renderTargetReticle(s, view);
         glDisable(GL_BLEND);
     }
 
     private void renderFocusedMoonOrbits(GameState s, Matrix4f view) {
-        StarSystem.Planet fp = s.starSystem.planets.get(s.focusIndex - 2);
+        int planetIdx = s.focusIndex - 1 - s.starSystem.stars.size();
+        StarSystem.Planet fp = s.starSystem.planets.get(planetIdx);
         lineShader.setVec3("uColor", 0.35f, 0.68f, 0.85f);
         lineShader.setFloat("uOpacity", 0.14f);
         for (StarSystem.Moon m : fp.moons) {
@@ -131,8 +137,14 @@ public class SceneRenderer {
     }
 
     private void renderStarAndProminences(GameState s) {
-        StarSystem.StarType st = s.starSystem.starType;
-        Matrix4f starModel = new Matrix4f().translate(s.starSystem.starPos).rotateY(s.currentElapsed * 0.03f).scale(st.radius);
+        for (StarSystem.StarBody sb : s.starSystem.stars) {
+            renderSingleStar(s, sb);
+        }
+    }
+
+    private void renderSingleStar(GameState s, StarSystem.StarBody sb) {
+        StarSystem.StarType st = sb.starType;
+        Matrix4f starModel = new Matrix4f().translate(sb.position).rotateY(s.currentElapsed * 0.03f).scale(st.radius);
         starShader.use();
         starShader.setMat4("uModel", starModel);
         starShader.setMat4("uView", s.camera.getView());
@@ -164,6 +176,16 @@ public class SceneRenderer {
         glEnable(GL_CULL_FACE);
     }
 
+    private static void applyMultiStarUniforms(Shader shader, StarSystem sys) {
+        int count = Math.min(3, sys.stars.size());
+        shader.setInt("uStarCount", count);
+        for (int i = 0; i < count; i++) {
+            StarSystem.StarBody sb = sys.stars.get(i);
+            shader.setVec3("uStarPositions[" + i + "]", sb.position);
+            shader.setVec3("uStarColors[" + i + "]", sb.starType.lightColor);
+        }
+    }
+
     private void renderPlanetsAndMoons(GameState s) {
         StarSystem.StarType st = s.starSystem.starType;
         planetShader.use();
@@ -172,6 +194,7 @@ public class SceneRenderer {
         planetShader.setFloat("uTime", s.currentElapsed);
         planetShader.setVec3("uStarPos", s.starSystem.starPos);
         planetShader.setVec3("uStarLightColor", st.lightColor);
+        applyMultiStarUniforms(planetShader, s.starSystem);
         planetShader.setVec3("uCameraPos", s.camera.getEyePos());
 
         for (StarSystem.Planet p : s.starSystem.planets) {
@@ -220,6 +243,7 @@ public class SceneRenderer {
         shipShader.setMat4("uProjection", s.camera.getProjection());
         shipShader.setVec3("uStarPos", s.starSystem.starPos);
         shipShader.setVec3("uStarLightColor", s.starSystem.starType.lightColor);
+        applyMultiStarUniforms(shipShader, s.starSystem);
         shipShader.setVec3("uCameraPos", s.camera.getEyePos());
         shipShader.setFloat("uThrust", 0.85f);
         for (StarSystem.MarketStation ms : s.starSystem.marketStations) {
@@ -235,6 +259,7 @@ public class SceneRenderer {
         shipShader.setMat4("uProjection", s.camera.getProjection());
         shipShader.setVec3("uStarPos", s.starSystem.starPos);
         shipShader.setVec3("uStarLightColor", s.starSystem.starType.lightColor);
+        applyMultiStarUniforms(shipShader, s.starSystem);
         shipShader.setVec3("uCameraPos", s.camera.getEyePos());
         shipShader.setFloat("uThrust", s.ship.thrustLevel);
         shipMesh.draw();
@@ -251,6 +276,7 @@ public class SceneRenderer {
         shipShader.setMat4("uProjection", s.camera.getProjection());
         shipShader.setVec3("uStarPos", s.starSystem.starPos);
         shipShader.setVec3("uStarLightColor", s.starSystem.starType.lightColor);
+        applyMultiStarUniforms(shipShader, s.starSystem);
         shipShader.setVec3("uCameraPos", s.camera.getEyePos());
         shipShader.setFloat("uThrust", 0.90f);
         for (Drone d : s.deployedDrones) {
@@ -261,9 +287,10 @@ public class SceneRenderer {
     }
 
     private void renderCorona(GameState s) {
-        StarSystem.StarType st = s.starSystem.starType;
-        drawCoronaBillboard(st, s.starSystem.starPos, s.camera.getEyePos(), st.radius, st.radius * 3.4f,
-            s.camera.getView(), s.camera.getProjection(), s.currentElapsed);
+        for (StarSystem.StarBody sb : s.starSystem.stars) {
+            drawCoronaBillboard(sb.starType, sb.position, s.camera.getEyePos(), sb.starType.radius,
+                sb.starType.radius * 3.4f, s.camera.getView(), s.camera.getProjection(), s.currentElapsed);
+        }
     }
 
     private void renderGalaxyMapStars(GameState s) {
@@ -271,7 +298,8 @@ public class SceneRenderer {
         glEnable(GL_DEPTH_TEST);
         glEnable(GL_SCISSOR_TEST);
         float sx = (float) s.fbWidth / s.winWidth, sy = (float) s.fbHeight / s.winHeight;
-        float mw = 680f, mh = 430f, mx = (s.winWidth - mw) * 0.5f, my = (s.winHeight - mh) * 0.5f;
+        float mw = GalaxyMap.panelWidth(s.winWidth), mh = GalaxyMap.panelHeight(s.winHeight);
+        float mx = (s.winWidth - mw) * 0.5f, my = (s.winHeight - mh) * 0.5f;
         glScissor(Math.round((mx + 2) * sx), Math.round((s.winHeight - (my + mh - 2)) * sy),
             Math.round((mw - 4) * sx), Math.round((mh - 64) * sy));
 

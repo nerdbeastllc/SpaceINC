@@ -8,6 +8,9 @@ out vec4 FragColor;
 uniform float uTime;
 uniform vec3 uStarPos;
 uniform vec3 uStarLightColor;
+uniform int uStarCount;
+uniform vec3 uStarPositions[3];
+uniform vec3 uStarColors[3];
 uniform vec3 uCameraPos;
 uniform int uPlanetType;
 // 0 = Terran, 1 = Gas Giant, 2 = Cratered/Rocky, 3 = Venusian,
@@ -171,8 +174,26 @@ void main() {
     }
 
     vec3 ambient = surfaceColor * 0.035;
-    vec3 lit = surfaceColor * uStarLightColor * diffuse + uStarLightColor * spec * diffuse;
-    vec3 finalCol = ambient + lit + emissive + atmoColor * uStarLightColor * atmoStrength * 1.15;
+    int count = max(uStarCount, 1);
+    vec3 lit = vec3(0.0);
+    float totalAtmoDiff = 0.0;
+    vec3 avgLightCol = vec3(0.0);
+    for (int i = 0; i < count; i++) {
+        vec3 sPos = (uStarCount > 0) ? uStarPositions[i] : uStarPos;
+        vec3 sCol = (uStarCount > 0) ? uStarColors[i] : uStarLightColor;
+        vec3 toStar = sPos - vWorldPos;
+        float dist = length(toStar);
+        float atten = (count > 1) ? 1.0 / (1.0 + dist * 0.0020) : 1.0;
+        vec3 L_i = toStar / max(dist, 0.0001);
+        vec3 H_i = normalize(L_i + V);
+        float diff_i = smoothstep(-0.12, 0.95, dot(N, L_i));
+        float spec_i = (spec > 0.0) ? pow(max(dot(N, H_i), 0.0), 48.0) * 0.65 : 0.0;
+        if (count == 1) spec_i = spec;
+        lit += (surfaceColor * sCol * diff_i + sCol * spec_i * diff_i) * atten;
+        totalAtmoDiff = max(totalAtmoDiff, diff_i * atten);
+        avgLightCol += sCol * atten;
+    }
+    vec3 finalCol = ambient + lit + emissive + atmoColor * avgLightCol * atmoStrength * 1.15;
 
     FragColor = vec4(finalCol, 1.0);
 }

@@ -46,6 +46,26 @@ public final class StarSystemConfig {
     }
 
     @SuppressWarnings("unchecked")
+    public static List<StarSystem.StarBody> loadSystemStars(String systemId, String fallbackName, StarSystem.StarType fallbackType) {
+        Map<String, Object> allStars = (Map<String, Object>) ROOT.get("systemStars");
+        List<Map<String, Object>> list = (allStars != null) ? (List<Map<String, Object>>) allStars.get(systemId) : null;
+        if (list == null || list.isEmpty()) {
+            return Collections.singletonList(new StarSystem.StarBody("A", fallbackName, fallbackType,
+                new StarSystem.OrbitSpec(0f, 0f, 0f, 0f)));
+        }
+        List<StarSystem.StarBody> result = new ArrayList<>();
+        for (Map<String, Object> sm : list) {
+            result.add(new StarSystem.StarBody(
+                (String) sm.get("id"),
+                (String) sm.get("name"),
+                StarSystem.StarType.valueOf((String) sm.get("starType")),
+                toOrbit((List<Object>) sm.get("orbit"))
+            ));
+        }
+        return result;
+    }
+
+    @SuppressWarnings("unchecked")
     public static List<StarSystem.Planet> loadSystemPlanets(String systemId) {
         Map<String, Object> systems = (Map<String, Object>) ROOT.get("systems");
         if (systems == null) return Collections.emptyList();
@@ -73,6 +93,7 @@ public final class StarSystemConfig {
             binaryOff,
             toPalette((List<Object>) pm.get("palette"))
         );
+        p.parentStarId = (String) pm.get("parentStar");
         addMoons(p, (List<Map<String, Object>>) pm.get("moons"));
         return p;
     }

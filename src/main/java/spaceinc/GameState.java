@@ -46,7 +46,10 @@ public class GameState {
     public boolean inventoryOpen = false;
     public float invX = 40f;
     public float invY = 140f;
+    public float invW = 456f;
+    public float invH = 356f;
     public boolean draggingInv = false;
+    public boolean resizingInv = false;
     public float invDragOffX = 0f;
     public float invDragOffY = 0f;
 
@@ -81,14 +84,28 @@ public class GameState {
     public int refineryDropdownNodeId = 0;
     public float stationInvX = 520f;
     public float stationInvY = 180f;
+    public float stationInvW = 456f;
+    public float stationInvH = 356f;
     public boolean draggingStationInv = false;
+    public boolean resizingStationInv = false;
     public float stationDragOffX = 0f;
     public float stationDragOffY = 0f;
     public ShipInventory draggingFromInventory = null;
     public ShipInventory draggingScrollInv = null;
     public float draggingScrollWinY = 0f;
+    public float draggingScrollTrackH = 208f;
 
     public String marketMode = null; // null, "BUY", "SELL"
+    public float marketX = -1f;
+    public float marketY = -1f;
+    public float marketW = 540f;
+    public float marketH = 340f;
+    public int marketScrollRow = 0;
+    public boolean draggingMarket = false;
+    public boolean resizingMarket = false;
+    public boolean draggingMarketScroll = false;
+    public float marketDragOffX = 0f;
+    public float marketDragOffY = 0f;
     /** Status Banner (HUD toast/notification bar at top-left). */
     public String statusMsg = "";
     public float statusTimer = 0f;
@@ -134,13 +151,15 @@ public class GameState {
 
     public String getFocusName() {
         if (focusIndex == 0) return "PLAYER CORVETTE";
-        if (focusIndex == 1) return "CENTRAL STAR";
-        return starSystem.planets.get(focusIndex - 2).name;
+        int starCount = starSystem.stars.size();
+        if (focusIndex <= starCount) return starSystem.stars.get(focusIndex - 1).name;
+        return starSystem.planets.get(focusIndex - 1 - starCount).name;
     }
 
     public Vector3f getFocusTarget() {
         if (focusIndex == 0) return ship.position;
-        if (focusIndex == 1) return starSystem.starPos;
-        return starSystem.planets.get(focusIndex - 2).barycenter;
+        int starCount = starSystem.stars.size();
+        if (focusIndex <= starCount) return starSystem.stars.get(focusIndex - 1).position;
+        return starSystem.planets.get(focusIndex - 1 - starCount).barycenter;
     }
 }

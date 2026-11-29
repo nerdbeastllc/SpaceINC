@@ -229,6 +229,13 @@ public class AsteroidField {
         shader.setFloat("uTime", state.currentElapsed);
         shader.setVec3("uStarPos", state.starSystem.starPos);
         shader.setVec3("uStarLightColor", state.starSystem.starType.lightColor);
+        int count = Math.min(3, state.starSystem.stars.size());
+        shader.setInt("uStarCount", count);
+        for (int i = 0; i < count; i++) {
+            StarSystem.StarBody sb = state.starSystem.stars.get(i);
+            shader.setVec3("uStarPositions[" + i + "]", sb.position);
+            shader.setVec3("uStarColors[" + i + "]", sb.starType.lightColor);
+        }
         shader.setVec3("uCameraPos", state.camera.getEyePos());
 
         glBindVertexArray(vao);

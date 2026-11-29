@@ -16,6 +16,7 @@ public class TargetInfo {
     public final StarSystem.MarketStation marketStation;
     public Drone drone;
     public boolean isPlayerShip;
+    public ShipInventory.CargoItem cargoItem;
     private final Supplier<Vector3f> positionSupplier;
 
     public TargetInfo(String name, String category, List<MineralRegistry.OreDeposit> deposits,
@@ -56,6 +57,13 @@ public class TargetInfo {
         TargetInfo info = new TargetInfo("PLAYER CORVETTE", "PLAYER MINING / UTILITY VESSEL",
             Collections.emptyList(), "PLAYER FLEET", 2.2f, null, null, () -> ship.position);
         info.isPlayerShip = true;
+        return info;
+    }
+
+    public static TargetInfo forCargoItem(ShipInventory.CargoItem item, Ship ship) {
+        TargetInfo info = new TargetInfo(item.name + " (X" + item.count + ")", "CARGO // " + item.kind,
+            Collections.emptyList(), "PLAYER CARGO", 0.5f, null, null, () -> ship.position);
+        info.cargoItem = item;
         return info;
     }
 

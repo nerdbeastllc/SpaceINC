@@ -121,7 +121,7 @@ public final class RefineryController {
             "EL_" + el.symbol, "REFINED " + el.fullName.toUpperCase(), el.symbol, "ELEMENT", true, 2.00, 0.25);
     }
 
-    private static MineralRegistry.OreType oreFromItemId(String id) {
+    public static MineralRegistry.OreType oreFromItemId(String id) {
         if ("ORE_HEM".equals(id)) return MineralRegistry.OreType.HEMATITE;
         if ("ORE_CHA".equals(id)) return MineralRegistry.OreType.CHALCOPYRITE;
         if ("ORE_SPO".equals(id)) return MineralRegistry.OreType.SPODUMENE;

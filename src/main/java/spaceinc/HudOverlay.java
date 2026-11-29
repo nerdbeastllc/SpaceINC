@@ -91,12 +91,12 @@ public class HudOverlay {
     }
 
     private static class WindowSpec {
-        final float x, y;
+        final Pos pos, size;
         final String title;
         final Rgba accent;
         final String transferLabel;
-        WindowSpec(float x, float y, String title, Rgba accent, String transferLabel) {
-            this.x = x; this.y = y; this.title = title; this.accent = accent; this.transferLabel = transferLabel;
+        WindowSpec(Pos pos, Pos size, String title, Rgba accent, String transferLabel) {
+            this.pos = pos; this.size = size; this.title = title; this.accent = accent; this.transferLabel = transferLabel;
         }
     }
 
@@ -201,6 +201,7 @@ public class HudOverlay {
     private static float computeTargetCardHeight(TargetInfo sel, int miningDrones) {
         if (sel.jumpTargetSystemId != null) return 116f;
         if (sel.marketStation != null || sel.drone != null || sel.isPlayerShip) return 148f;
+        if (sel.cargoItem != null) return 156f;
         return 128f + sel.deposits.size() * 20f + (miningDrones > 0 ? 32f : 0f);
     }
 
@@ -215,9 +216,33 @@ public class HudOverlay {
             drawDroneTargetActions(origin.x, origin.y, sel.drone);
         } else if (sel.isPlayerShip) {
             drawPlayerShipTargetActions(origin.x, origin.y, miningDrones, s);
+        } else if (sel.cargoItem != null) {
+            drawCargoItemTargetDetails(origin.x, origin.y, sel.cargoItem);
         } else {
             drawOreDepositsList(origin.x, origin.y, sel, miningDrones);
         }
+    }
+
+    private void drawCargoItemTargetDetails(float cx, float cy, ShipInventory.CargoItem item) {
+        drawText(cx + 14, cy + 78, 1.35f,
+            String.format("UNIT:   %.2f KG / %.2f M3   STACKABLE: %s",
+                item.unitMassKg, item.unitVolumeM3, item.stackable ? "YES" : "NO"), WHITE);
+        drawText(cx + 14, cy + 98, 1.35f,
+            String.format("TOTAL:  %.1f KG / %.1f M3   QTY: %d",
+                item.getTotalMassKg(), item.getTotalVolumeM3(), item.count), CYAN);
+        String detail = describeCargoItem(item);
+        drawText(cx + 14, cy + 120, 1.35f, detail, GREEN);
+    }
+
+    private static String describeCargoItem(ShipInventory.CargoItem item) {
+        if ("ORE".equals(item.kind)) {
+            MineralRegistry.OreType ore = RefineryController.oreFromItemId(item.id);
+            if (ore != null) return "REFINES INTO: " + ore.elementListText;
+        }
+        MarketCatalog.MarketListing ml = MarketCatalog.findById(item.id);
+        if (ml != null) return "MARKET VALUE: " + ml.sellPrice + " CR / UNIT";
+        if ("DRONE".equals(item.kind)) return "ROLE: AUTONOMOUS " + item.name + " UNIT";
+        return "CODE: " + item.shortCode + " (" + item.kind + ")";
     }
 
     private void drawPlayerShipTargetActions(float cx, float cy, int miningDrones, GameState s) {
@@ -293,12 +318,14 @@ public class HudOverlay {
             String xfer = (s.activeStation != null && s.stationHangarOpen) ? "-> TO STATION" : null;
             boolean recall = DroneController.countDeployedInSystem(s, null) > 0;
             drawInventoryWindow(s.ship.inventory,
-                new WindowSpec(s.invX, s.invY, "CORVETTE CARGO HOLD", CYAN, xfer), s.draggingItem, recall);
+                new WindowSpec(new Pos(s.invX, s.invY), new Pos(s.invW, s.invH),
+                    "CORVETTE CARGO HOLD", CYAN, xfer), s.draggingItem, recall);
         }
         if (s.stationHangarOpen && s.activeStation != null) {
             ShipInventory hangar = s.getHangarFor(s.activeStation);
             drawInventoryWindow(hangar,
-                new WindowSpec(s.stationInvX, s.stationInvY, s.activeStation.name + " HANGAR", GOLD, "<- TO SHIP"),
+                new WindowSpec(new Pos(s.stationInvX, s.stationInvY), new Pos(s.stationInvW, s.stationInvH),
+                    s.activeStation.name + " HANGAR", GOLD, "<- TO SHIP"),
                 s.draggingItem, false);
         }
         drawContextPopupsAndDraggedItem(s);
@@ -323,7 +350,7 @@ public class HudOverlay {
 
     private void drawInventoryWindow(ShipInventory inv, WindowSpec spec, ShipInventory.CargoItem draggingItem,
                                      boolean showRecallAll) {
-        float wx = spec.x, wy = spec.y, w = 456f, h = 356f;
+        float wx = spec.pos.x, wy = spec.pos.y, w = spec.size.x, h = spec.size.y;
         drawRect(wx, wy, w, h, new Rgba(0.03f, 0.05f, 0.09f, 0.92f));
         drawRect(wx, wy, w, 28, new Rgba(0.08f, 0.14f, 0.22f, 0.96f));
         drawRect(wx, wy, w, 2, spec.accent);
@@ -336,10 +363,14 @@ public class HudOverlay {
         drawRect(wx + w - 26, wy + 4, 20, 20, new Rgba(0.32f, 0.08f, 0.10f, 0.92f));
         drawText(wx + w - 20, wy + 8, 1.5f, "X", WHITE);
 
+        int visRows = Math.max(2, (int) ((h - 140f) / 72f));
+        float trackH = Math.max(64f, h - 140f);
         drawCapacityBars(inv, wx, wy, w);
-        drawInventoryGrid(inv, wx + 16, wy + 72, draggingItem);
-        drawVerticalScrollbar(wx + w - 16, wy + 72, inv.scrollRow, spec.accent);
+        drawInventoryGrid(inv, new Pos(wx + 16, wy + 72), visRows, draggingItem);
+        drawVerticalScrollbar(new Pos(wx + w - 16, wy + 72),
+            new ScrollSpec(trackH, inv.scrollRow, visRows, ShipInventory.ROWS, spec.accent));
         drawInventoryFooter(inv, spec, w, h);
+        drawRect(wx + w - 14, wy + h - 14, 10, 10, spec.accent);
     }
 
     private void drawCapacityBars(ShipInventory inv, float wx, float wy, float w) {
@@ -356,19 +387,19 @@ public class HudOverlay {
         drawRect(volX, wy + 53, halfBarW * (float) Math.min(1.0, usedV / maxV), 7, CYAN);
     }
 
-    private void drawInventoryGrid(ShipInventory inv, float gridX, float gridY, ShipInventory.CargoItem draggingItem) {
+    private void drawInventoryGrid(ShipInventory inv, Pos gridPos, int visRows, ShipInventory.CargoItem draggingItem) {
         float cell = 64f, gap = 8f;
         for (ShipInventory.CargoItem item : inv.items) {
             if (item == draggingItem) continue;
             int visRow = item.gridRow - inv.scrollRow;
-            if (visRow < 0 || visRow >= ShipInventory.VISIBLE_ROWS) continue;
-            drawCargoTile(new Pos(gridX + item.gridCol * (cell + gap), gridY + visRow * (cell + gap)),
+            if (visRow < 0 || visRow >= visRows) continue;
+            drawCargoTile(new Pos(gridPos.x + item.gridCol * (cell + gap), gridPos.y + visRow * (cell + gap)),
                 cell, item, item == inv.selectedItem);
         }
     }
 
     private void drawInventoryFooter(ShipInventory inv, WindowSpec spec, float w, float h) {
-        float wx = spec.x, wy = spec.y, footY = wy + h - 54;
+        float wx = spec.pos.x, wy = spec.pos.y, footY = wy + h - 54;
         drawRect(wx + 12, footY, w - 24, 42, new Rgba(0.05f, 0.08f, 0.13f, 0.90f));
         if (inv.selectedItem == null) {
             drawText(wx + 20, footY + 14, 1.2f, "DRAG: MOVE   SHIFT+DRAG: HALF   CTRL+CLICK: SPLIT", MUTED);
@@ -392,8 +423,9 @@ public class HudOverlay {
 
     private void drawMarketModal(GameState s) {
         if (s.marketMode == null || s.activeStation == null) return;
-        float mw = 540f, mh = 340f;
-        float mx = (s.winWidth - mw) * 0.5f, my = (s.winHeight - mh) * 0.5f;
+        float mw = s.marketW, mh = s.marketH;
+        float mx = (s.marketX >= 0f) ? s.marketX : (s.winWidth - mw) * 0.5f;
+        float my = (s.marketY >= 0f) ? s.marketY : (s.winHeight - mh) * 0.5f;
 
         drawRect(mx, my, mw, mh, new Rgba(0.03f, 0.05f, 0.09f, 0.95f));
         drawRect(mx, my, mw, 28, new Rgba(0.10f, 0.16f, 0.24f, 0.96f));
@@ -402,40 +434,52 @@ public class HudOverlay {
         drawRect(mx + mw - 26, my + 4, 20, 20, new Rgba(0.32f, 0.08f, 0.10f, 0.92f));
         drawText(mx + mw - 20, my + 8, 1.5f, "X", WHITE);
 
+        int visRows = Math.max(2, (int) ((mh - 64f) / 38f));
+        float trackH = Math.max(48f, mh - 64f);
+        ShipInventory hangar = s.getHangarFor(s.activeStation);
+        int totalRows = "BUY".equals(s.marketMode) ? MarketCatalog.LISTINGS.size() : hangar.items.size();
+        int scroll = Math.max(0, Math.min(s.marketScrollRow, Math.max(0, totalRows - visRows)));
+
         if ("BUY".equals(s.marketMode)) {
-            drawMarketBuyRows(mx, my + 44);
+            drawMarketBuyRows(mx, my + 44, mw, visRows, scroll);
         } else if ("SELL".equals(s.marketMode)) {
-            drawMarketSellRows(mx, my + 44, s.getHangarFor(s.activeStation));
+            drawMarketSellRows(mx, my + 44, mw, visRows, scroll, hangar);
         }
+        drawVerticalScrollbar(new Pos(mx + mw - 16, my + 44),
+            new ScrollSpec(trackH, scroll, visRows, Math.max(1, totalRows), CYAN));
+        drawRect(mx + mw - 14, my + mh - 14, 10, 10, CYAN);
     }
 
-    private void drawMarketBuyRows(float mx, float rowY) {
-        for (MarketCatalog.MarketListing m : MarketCatalog.LISTINGS) {
+    private void drawMarketBuyRows(float mx, float rowY, float mw, int visRows, int scroll) {
+        int end = Math.min(MarketCatalog.LISTINGS.size(), scroll + visRows);
+        for (int i = scroll; i < end; i++) {
+            MarketCatalog.MarketListing m = MarketCatalog.LISTINGS.get(i);
             drawText(mx + 16, rowY + 8, 1.35f, m.name, WHITE);
-            drawText(mx + 250, rowY + 8, 1.35f, m.buyPrice + " CR", GOLD);
-            drawRect(mx + 340, rowY, 82, 26, new Rgba(0.10f, 0.25f, 0.34f, 0.95f));
-            drawText(mx + 354, rowY + 7, 1.3f, "BUY 1", WHITE);
-            drawRect(mx + 434, rowY, 82, 26, new Rgba(0.10f, 0.25f, 0.34f, 0.95f));
-            drawText(mx + 448, rowY + 7, 1.3f, "BUY 5", WHITE);
+            drawText(mx + mw - 290, rowY + 8, 1.35f, m.buyPrice + " CR", GOLD);
+            drawRect(mx + mw - 200, rowY, 82, 26, new Rgba(0.10f, 0.25f, 0.34f, 0.95f));
+            drawText(mx + mw - 186, rowY + 7, 1.3f, "BUY 1", WHITE);
+            drawRect(mx + mw - 106, rowY, 82, 26, new Rgba(0.10f, 0.25f, 0.34f, 0.95f));
+            drawText(mx + mw - 92, rowY + 7, 1.3f, "BUY 5", WHITE);
             rowY += 38;
         }
     }
 
-    private void drawMarketSellRows(float mx, float rowY, ShipInventory hangar) {
+    private void drawMarketSellRows(float mx, float rowY, float mw, int visRows, int scroll, ShipInventory hangar) {
         if (hangar.items.isEmpty()) {
             drawText(mx + 20, rowY + 16, 1.4f, "STATION HANGAR IS EMPTY. TRANSFER ITEMS TO SELL.", MUTED);
             return;
         }
-        for (int i = 0; i < Math.min(7, hangar.items.size()); i++) {
+        int end = Math.min(hangar.items.size(), scroll + visRows);
+        for (int i = scroll; i < end; i++) {
             ShipInventory.CargoItem item = hangar.items.get(i);
             MarketCatalog.MarketListing ml = MarketCatalog.findById(item.id);
             int price = (ml != null) ? ml.sellPrice : 20;
             drawText(mx + 16, rowY + 8, 1.35f, item.name + " X" + item.count, WHITE);
-            drawText(mx + 250, rowY + 8, 1.35f, price + " CR", GREEN);
-            drawRect(mx + 340, rowY, 82, 26, new Rgba(0.26f, 0.18f, 0.10f, 0.95f));
-            drawText(mx + 350, rowY + 7, 1.3f, "SELL 1", WHITE);
-            drawRect(mx + 434, rowY, 88, 26, new Rgba(0.26f, 0.18f, 0.10f, 0.95f));
-            drawText(mx + 440, rowY + 7, 1.3f, "SELL ALL", WHITE);
+            drawText(mx + mw - 290, rowY + 8, 1.35f, price + " CR", GREEN);
+            drawRect(mx + mw - 200, rowY, 82, 26, new Rgba(0.26f, 0.18f, 0.10f, 0.95f));
+            drawText(mx + mw - 190, rowY + 7, 1.3f, "SELL 1", WHITE);
+            drawRect(mx + mw - 106, rowY, 88, 26, new Rgba(0.26f, 0.18f, 0.10f, 0.95f));
+            drawText(mx + mw - 100, rowY + 7, 1.3f, "SELL ALL", WHITE);
             rowY += 38;
         }
     }
@@ -468,7 +512,7 @@ public class HudOverlay {
 
     private void drawGalaxyMap(GameState s) {
         if (!s.galaxyMapOpen) return;
-        float mw = 680, mh = 430;
+        float mw = GalaxyMap.panelWidth(s.winWidth), mh = GalaxyMap.panelHeight(s.winHeight);
         float mx = (s.winWidth - mw) * 0.5f, my = (s.winHeight - mh) * 0.5f;
         drawRect(mx, my, mw, mh, new Rgba(0.02f, 0.04f, 0.08f, 0.94f));
         drawRect(mx, my, mw, 2, CYAN);
@@ -599,13 +643,25 @@ public class HudOverlay {
         drawText(w - 364, h - 28, 1.4f, "SCROLL        : ZOOM", MUTED);
     }
 
-    private void drawVerticalScrollbar(float x, float y, int scrollRow, Rgba col) {
-        float h = 208f;
-        drawRect(x, y, 8, h, new Rgba(0.07f, 0.10f, 0.15f, 0.90f));
-        int maxScroll = Math.max(1, ShipInventory.ROWS - ShipInventory.VISIBLE_ROWS);
-        float thumbH = Math.max(24f, h * ((float) ShipInventory.VISIBLE_ROWS / ShipInventory.ROWS));
-        float thumbY = y + ((float) scrollRow / maxScroll) * (h - thumbH);
-        drawRect(x + 1, thumbY, 6, thumbH, new Rgba(col.r, col.g, col.b, 0.85f));
+    private static final class ScrollSpec {
+        final float h;
+        final int scrollRow, visRows, totalRows;
+        final Rgba col;
+        ScrollSpec(float h, int scrollRow, int visRows, int totalRows, Rgba col) {
+            this.h = h;
+            this.scrollRow = scrollRow;
+            this.visRows = visRows;
+            this.totalRows = totalRows;
+            this.col = col;
+        }
+    }
+
+    private void drawVerticalScrollbar(Pos pos, ScrollSpec sb) {
+        drawRect(pos.x, pos.y, 8, sb.h, new Rgba(0.07f, 0.10f, 0.15f, 0.90f));
+        int maxScroll = Math.max(1, sb.totalRows - sb.visRows);
+        float thumbH = (sb.totalRows <= sb.visRows) ? sb.h : Math.max(24f, sb.h * ((float) sb.visRows / sb.totalRows));
+        float thumbY = pos.y + ((sb.totalRows <= sb.visRows) ? 0f : ((float) sb.scrollRow / maxScroll) * (sb.h - thumbH));
+        drawRect(pos.x + 1, thumbY, 6, thumbH, new Rgba(sb.col.r, sb.col.g, sb.col.b, 0.85f));
     }
 
     private void drawCargoTile(Pos pos, float size, ShipInventory.CargoItem item, boolean selected) {

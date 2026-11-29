@@ -7,14 +7,15 @@ out vec4 FragColor;
 
 uniform vec3 uStarPos;
 uniform vec3 uStarLightColor;
+uniform int uStarCount;
+uniform vec3 uStarPositions[3];
+uniform vec3 uStarColors[3];
 uniform vec3 uCameraPos;
 uniform float uThrust;
 
 void main() {
     vec3 N = normalize(vWorldNormal);
-    vec3 L = normalize(uStarPos - vWorldPos);
     vec3 V = normalize(uCameraPos - vWorldPos);
-    vec3 H = normalize(L + V);
 
     if (vMatZone > 0.75) {
         // Emissive ion thruster & wingtip accents (HDR > 1.0 for bloom)
@@ -23,13 +24,24 @@ void main() {
         return;
     }
 
-    float diff = max(dot(N, L), 0.0);
-    float spec = pow(max(dot(N, H), 0.0), 32.0);
     float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-
     vec3 baseCol = (vMatZone > 0.35) ? vec3(0.06, 0.08, 0.12) : vec3(0.32, 0.36, 0.42);
     vec3 ambient = baseCol * 0.14 + vec3(0.04, 0.06, 0.10) * fresnel;
-    vec3 lit = baseCol * uStarLightColor * diff + uStarLightColor * spec * 0.55;
+
+    int count = max(uStarCount, 1);
+    vec3 lit = vec3(0.0);
+    for (int i = 0; i < count; i++) {
+        vec3 sPos = (uStarCount > 0) ? uStarPositions[i] : uStarPos;
+        vec3 sCol = (uStarCount > 0) ? uStarColors[i] : uStarLightColor;
+        vec3 toStar = sPos - vWorldPos;
+        float dist = length(toStar);
+        float atten = (count > 1) ? 1.0 / (1.0 + dist * 0.0022) : 1.0;
+        vec3 L = toStar / max(dist, 0.0001);
+        vec3 H = normalize(L + V);
+        float diff = max(dot(N, L), 0.0);
+        float spec = pow(max(dot(N, H), 0.0), 32.0);
+        lit += (baseCol * sCol * diff + sCol * spec * 0.55) * atten;
+    }
 
     FragColor = vec4(ambient + lit, 1.0);
 }

@@ -20,46 +20,61 @@ public class InventoryUiController {
 
     private static final class InvWin {
         final ShipInventory inv;
-        final float x, y;
-        InvWin(ShipInventory inv, float x, float y) {
+        final float x, y, w, h;
+        InvWin(ShipInventory inv, Pt pos, Pt size) {
             this.inv = inv;
-            this.x = x;
-            this.y = y;
+            this.x = pos.x;
+            this.y = pos.y;
+            this.w = size.x;
+            this.h = size.y;
         }
+    }
+
+    private static int visibleRows(float h) {
+        return Math.max(2, (int) ((h - 140f) / 72f));
     }
 
     public boolean tryScroll(float cx, float cy, double yoff) {
         Pt p = new Pt(cx, cy);
-        if (s.inventoryOpen && scrollIfInside(new InvWin(s.ship.inventory, s.invX, s.invY), p, yoff)) return true;
+        if (s.inventoryOpen && scrollIfInside(shipWin(), p, yoff)) return true;
         if (s.stationHangarOpen && s.activeStation != null) {
-            InvWin win = new InvWin(s.getHangarFor(s.activeStation), s.stationInvX, s.stationInvY);
-            return scrollIfInside(win, p, yoff);
+            return scrollIfInside(stationWin(), p, yoff);
         }
         return false;
     }
 
+    private InvWin shipWin() {
+        return new InvWin(s.ship.inventory, new Pt(s.invX, s.invY), new Pt(s.invW, s.invH));
+    }
+
+    private InvWin stationWin() {
+        return new InvWin(s.getHangarFor(s.activeStation), new Pt(s.stationInvX, s.stationInvY), new Pt(s.stationInvW, s.stationInvH));
+    }
+
     private static boolean scrollIfInside(InvWin win, Pt p, double yoff) {
-        if (!hitRect(p.x, p.y, win.x, win.y, 456f, 356f)) return false;
-        int maxScroll = ShipInventory.ROWS - ShipInventory.VISIBLE_ROWS;
+        if (!hitRect(p.x, p.y, win.x, win.y, win.w, win.h)) return false;
+        int maxScroll = Math.max(0, ShipInventory.ROWS - visibleRows(win.h));
         win.inv.scrollRow = Math.max(0, Math.min(maxScroll, win.inv.scrollRow - (int) Math.signum(yoff)));
         return true;
     }
 
     public boolean handleStationHangarClick(float clickX, float clickY, int mods) {
-        ShipInventory hangar = s.getHangarFor(s.activeStation);
-        InvWin win = new InvWin(hangar, s.stationInvX, s.stationInvY);
+        InvWin win = stationWin();
         Pt p = new Pt(clickX, clickY);
-        if (hitRect(p.x, p.y, win.x + 430f, win.y + 4f, 20f, 20f)) {
+        if (hitRect(p.x, p.y, win.x + win.w - 26f, win.y + 4f, 20f, 20f)) {
             s.stationHangarOpen = false;
             s.setStatus("CLOSED STATION HANGAR");
             return true;
         }
-
-        if (hangar.selectedItem != null && hitRect(p.x, p.y, win.x + 320f, win.y + 308f, 116f, 30f)) {
-            transferWholeStack(hangar.selectedItem, hangar, s.ship.inventory);
+        if (hitRect(p.x, p.y, win.x + win.w - 18f, win.y + win.h - 18f, 18f, 18f)) {
+            s.resizingStationInv = true;
             return true;
         }
-        if (!hitRect(p.x, p.y, win.x, win.y, 456f, 356f)) return false;
+        if (win.inv.selectedItem != null && hitRect(p.x, p.y, win.x + win.w - 136f, win.y + win.h - 48f, 116f, 30f)) {
+            transferWholeStack(win.inv.selectedItem, win.inv, s.ship.inventory);
+            return true;
+        }
+        if (!hitRect(p.x, p.y, win.x, win.y, win.w, win.h)) return false;
         if (tryScrollbarGrab(win, p)) return true;
         if (tryBeginItemInteraction(win, p, mods)) return true;
 
@@ -71,7 +86,7 @@ public class InventoryUiController {
 
     public boolean handleInventoryRightClick(float mx, float my) {
         if (!s.inventoryOpen) return false;
-        InvWin win = new InvWin(s.ship.inventory, s.invX, s.invY);
+        InvWin win = shipWin();
         ShipInventory.CargoItem hit = findItemAt(win, new Pt(mx, my));
         if (hit == null || !"DRONE".equals(hit.kind)) {
             s.droneMenuTarget = null;
@@ -94,14 +109,18 @@ public class InventoryUiController {
     }
 
     public boolean handleShipInventoryClick(float clickX, float clickY, int mods) {
-        InvWin win = new InvWin(s.ship.inventory, s.invX, s.invY);
+        InvWin win = shipWin();
         Pt p = new Pt(clickX, clickY);
-        if (hitRect(p.x, p.y, win.x + 430f, win.y + 4f, 20f, 20f)) {
+        if (hitRect(p.x, p.y, win.x + win.w - 26f, win.y + 4f, 20f, 20f)) {
             closeShipInventory();
             return true;
         }
+        if (hitRect(p.x, p.y, win.x + win.w - 18f, win.y + win.h - 18f, 18f, 18f)) {
+            s.resizingInv = true;
+            return true;
+        }
         if (tryRecallAllClick(p, win)) return true;
-        if (!hitRect(p.x, p.y, win.x, win.y, 456f, 356f)) return false;
+        if (!hitRect(p.x, p.y, win.x, win.y, win.w, win.h)) return false;
         if (tryShipCargoActions(p, win, mods)) return true;
 
         s.draggingInv = true;
@@ -120,7 +139,7 @@ public class InventoryUiController {
 
     private boolean tryRecallAllClick(Pt p, InvWin win) {
         if (DroneController.countDeployedInSystem(s, null) <= 0) return false;
-        if (!hitRect(p.x, p.y, win.x + 322f, win.y + 4f, 102f, 20f)) return false;
+        if (!hitRect(p.x, p.y, win.x + win.w - 134f, win.y + 4f, 102f, 20f)) return false;
         DroneController.recallAllInSystem(s);
         return true;
     }
@@ -141,30 +160,32 @@ public class InventoryUiController {
         ShipInventory.CargoItem sel = s.ship.inventory.selectedItem;
         if (sel == null || !"DRONE".equals(sel.kind)) return false;
         boolean transferShown = s.activeStation != null && s.stationHangarOpen;
-        float bx = transferShown ? (win.x + 204f) : (win.x + 310f);
+        float bx = transferShown ? (win.x + win.w - 252f) : (win.x + win.w - 146f);
         float bw = transferShown ? 98f : 126f;
-        return hitRect(p.x, p.y, bx, win.y + 308f, bw, 30f);
+        return hitRect(p.x, p.y, bx, win.y + win.h - 48f, bw, 30f);
     }
 
     private static ShipInventory.CargoItem findItemAt(InvWin win, Pt p) {
         float gridX = win.x + 16f, gridY = win.y + 72f, step = 72f;
         int col = (int) Math.floor((p.x - gridX) / step);
         int visRow = (int) Math.floor((p.y - gridY) / step);
-        if (!isInsideVisibleGrid(col, visRow)) return null;
+        if (!isInsideVisibleGrid(col, visRow, win.h)) return null;
         if (p.x > gridX + col * step + 64f || p.y > gridY + visRow * step + 64f) return null;
         return win.inv.getItemAt(col, visRow + win.inv.scrollRow);
     }
 
     private boolean canTransferToStation(Pt p, InvWin win) {
         return s.ship.inventory.selectedItem != null && s.activeStation != null && s.stationHangarOpen
-            && hitRect(p.x, p.y, win.x + 310f, win.y + 308f, 126f, 30f);
+            && hitRect(p.x, p.y, win.x + win.w - 146f, win.y + win.h - 48f, 126f, 30f);
     }
 
     private boolean tryScrollbarGrab(InvWin win, Pt p) {
-        if (!hitRect(p.x, p.y, win.x + 434f, win.y + 72f, 18f, 208f)) return false;
+        float trackH = Math.max(64f, win.h - 140f);
+        if (!hitRect(p.x, p.y, win.x + win.w - 22f, win.y + 72f, 18f, trackH)) return false;
         s.draggingScrollInv = win.inv;
         s.draggingScrollWinY = win.y;
-        updateScrollFromMouse(win.inv, win.y, p.y);
+        s.draggingScrollTrackH = trackH;
+        updateScrollFromMouse(win.inv, win.y, trackH, p.y);
         return true;
     }
 
@@ -204,34 +225,63 @@ public class InventoryUiController {
             updateSliderAmount(xpos, dx + 20f, 300f);
         }
         if (s.draggingScrollInv != null) {
-            updateScrollFromMouse(s.draggingScrollInv, s.draggingScrollWinY, ypos);
+            updateScrollFromMouse(s.draggingScrollInv, s.draggingScrollWinY, s.draggingScrollTrackH, ypos);
         }
+        updateWindowResize(xpos, ypos);
+        updateWindowDrag(xpos, ypos);
+    }
+
+    private void updateWindowResize(float xpos, float ypos) {
+        if (s.resizingInv && s.inventoryOpen) {
+            s.invW = clamp(xpos - s.invX, 456f, s.winWidth - s.invX - 16f);
+            s.invH = clamp(ypos - s.invY, 272f, s.winHeight - s.invY - 16f);
+            clampScroll(s.ship.inventory, s.invH);
+        }
+        if (s.resizingStationInv && isStationOpen()) {
+            s.stationInvW = clamp(xpos - s.stationInvX, 456f, s.winWidth - s.stationInvX - 16f);
+            s.stationInvH = clamp(ypos - s.stationInvY, 272f, s.winHeight - s.stationInvY - 16f);
+            clampScroll(s.getHangarFor(s.activeStation), s.stationInvH);
+        }
+    }
+
+    private void updateWindowDrag(float xpos, float ypos) {
         if (s.draggingInv && s.inventoryOpen) {
-            s.invX = clamp(xpos - s.invDragOffX, 0f, s.winWidth - 456f);
-            s.invY = clamp(ypos - s.invDragOffY, 0f, s.winHeight - 356f);
+            s.invX = clamp(xpos - s.invDragOffX, 0f, s.winWidth - s.invW);
+            s.invY = clamp(ypos - s.invDragOffY, 0f, s.winHeight - s.invH);
         }
         if (s.draggingStationInv && s.stationHangarOpen) {
-            s.stationInvX = clamp(xpos - s.stationDragOffX, 0f, s.winWidth - 456f);
-            s.stationInvY = clamp(ypos - s.stationDragOffY, 0f, s.winHeight - 356f);
+            s.stationInvX = clamp(xpos - s.stationDragOffX, 0f, s.winWidth - s.stationInvW);
+            s.stationInvY = clamp(ypos - s.stationDragOffY, 0f, s.winHeight - s.stationInvH);
         }
+    }
+
+    private boolean isStationOpen() {
+        return s.stationHangarOpen && s.activeStation != null;
+    }
+
+    private static void clampScroll(ShipInventory inv, float winH) {
+        int maxScroll = Math.max(0, ShipInventory.ROWS - visibleRows(winH));
+        inv.scrollRow = Math.min(inv.scrollRow, maxScroll);
     }
 
     private boolean tryBeginItemInteraction(InvWin win, Pt p, int mods) {
         float gridX = win.x + 16f, gridY = win.y + 72f, step = 72f;
         int col = (int) Math.floor((p.x - gridX) / step);
         int visRow = (int) Math.floor((p.y - gridY) / step);
-        if (!isInsideVisibleGrid(col, visRow)) return false;
+        if (!isInsideVisibleGrid(col, visRow, win.h)) return false;
         if (p.x > gridX + col * step + 64f || p.y > gridY + visRow * step + 64f) return false;
 
         ShipInventory.CargoItem hit = win.inv.getItemAt(col, visRow + win.inv.scrollRow);
         if (hit == null) return false;
         win.inv.selectedItem = hit;
+        s.selectedTarget = TargetInfo.forCargoItem(hit, s.ship);
+        s.setStatus("INSPECTING: " + hit.name);
         beginItemDragOrSplit(win, hit, p, mods);
         return true;
     }
 
-    private static boolean isInsideVisibleGrid(int col, int visRow) {
-        return col >= 0 && col < ShipInventory.COLS && visRow >= 0 && visRow < ShipInventory.VISIBLE_ROWS;
+    private static boolean isInsideVisibleGrid(int col, int visRow, float winH) {
+        return col >= 0 && col < ShipInventory.COLS && visRow >= 0 && visRow < visibleRows(winH);
     }
 
     private void beginItemDragOrSplit(InvWin win, ShipInventory.CargoItem hit, Pt p, int mods) {
@@ -279,11 +329,11 @@ public class InventoryUiController {
     }
 
     private InvWin findDropWindow(Pt p) {
-        if (s.inventoryOpen && hitRect(p.x, p.y, s.invX, s.invY, 456f, 356f)) {
-            return new InvWin(s.ship.inventory, s.invX, s.invY);
+        if (s.inventoryOpen && hitRect(p.x, p.y, s.invX, s.invY, s.invW, s.invH)) {
+            return shipWin();
         }
-        if (s.stationHangarOpen && s.activeStation != null && hitRect(p.x, p.y, s.stationInvX, s.stationInvY, 456f, 356f)) {
-            return new InvWin(s.getHangarFor(s.activeStation), s.stationInvX, s.stationInvY);
+        if (isStationOpen() && hitRect(p.x, p.y, s.stationInvX, s.stationInvY, s.stationInvW, s.stationInvH)) {
+            return stationWin();
         }
         return null;
     }
@@ -355,9 +405,10 @@ public class InventoryUiController {
         s.splitDialogAmount = Math.max(1, Math.min(maxTake, Math.round(1 + t * (maxTake - 1))));
     }
 
-    private static void updateScrollFromMouse(ShipInventory inv, float winY, float mouseY) {
-        float t = clamp((mouseY - (winY + 72f)) / 208f, 0f, 1f);
-        inv.scrollRow = Math.round(t * (ShipInventory.ROWS - ShipInventory.VISIBLE_ROWS));
+    private static void updateScrollFromMouse(ShipInventory inv, float winY, float trackH, float mouseY) {
+        float t = clamp((mouseY - (winY + 72f)) / Math.max(1f, trackH), 0f, 1f);
+        int visRows = visibleRows(trackH + 140f);
+        inv.scrollRow = Math.round(t * Math.max(0, ShipInventory.ROWS - visRows));
     }
 
     public static boolean hitRect(float px, float py, float rx, float ry, float rw, float rh) {
