@@ -1,0 +1,34 @@
+package spaceinc;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Every item definition in the game, read once from config/items.yaml.
+ */
+final class ItemCatalog {
+    private static final ItemCatalog INSTANCE = ItemConfigLoader.load("/config/items.yaml");
+
+    /** All items by item id. */
+    final Map<String, ShipInventory.ItemSpec> items = new LinkedHashMap<>();
+    /** Elements by symbol, ores and drones by config key, all in file order. */
+    final Map<String, MineralRegistry.Element> elements = new LinkedHashMap<>();
+    final Map<String, MineralRegistry.OreType> ores = new LinkedHashMap<>();
+    final Map<String, DroneType> drones = new LinkedHashMap<>();
+    final List<MarketCatalog.MarketListing> market = new ArrayList<>();
+    final List<ShipInventory.StarterStack> starterCargo = new ArrayList<>();
+    final Map<String, float[]> categoryColors = new HashMap<>();
+    float[] defaultTileColor;
+    int defaultSellPrice;
+
+    static ItemCatalog get() {
+        return INSTANCE;
+    }
+
+    float[] tileColor(String category) {
+        return categoryColors.getOrDefault(category, defaultTileColor);
+    }
+}

@@ -138,7 +138,7 @@ public class InventoryUiController {
     }
 
     private boolean tryRecallAllClick(Pt p, InvWin win) {
-        if (DroneController.countDeployedInSystem(s, null) <= 0) return false;
+        if (DroneController.countDeployedInSystem(s) <= 0) return false;
         if (!hitRect(p.x, p.y, win.x + win.w - 134f, win.y + 4f, 102f, 20f)) return false;
         DroneController.recallAllInSystem(s);
         return true;

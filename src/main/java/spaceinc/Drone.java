@@ -3,9 +3,10 @@ package spaceinc;
 import org.joml.Vector3f;
 
 import java.util.Collections;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.function.Supplier;
 
 /**
@@ -44,8 +45,8 @@ public class Drone {
     public List<MineralRegistry.OreDeposit> targetDeposits = Collections.emptyList();
     public Supplier<Vector3f> targetPosSupplier = null;
 
-    public final Map<MineralRegistry.OreType, Integer> cargoHold = new EnumMap<>(MineralRegistry.OreType.class);
-    public final Map<MineralRegistry.OreType, Integer> ratioCredits = new EnumMap<>(MineralRegistry.OreType.class);
+    public final Map<MineralRegistry.OreType, Integer> cargoHold = new TreeMap<>();
+    public final Map<MineralRegistry.OreType, Integer> ratioCredits = new HashMap<>();
     public int cargoCapacity = 8;
     public float miningProgress = 0f;
 

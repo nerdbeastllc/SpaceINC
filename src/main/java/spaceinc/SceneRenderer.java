@@ -18,7 +18,7 @@ public class SceneRenderer {
     private final Mesh stationMesh = Mesh.createStation();
     private final Mesh waypointRing = Mesh.createOrbitCircle(36, 1.4f);
     private final Mesh prominenceMesh = Mesh.createProminences(26, 32);
-    private final Map<DroneType, Mesh> droneMeshes = createDroneMeshes();
+    private final Map<DroneType.Model, Mesh> droneMeshes = createDroneMeshes();
 
     private final Shader skyboxShader = new Shader("shaders/skybox.vert", "shaders/skybox.frag");
     private final Shader starShader = new Shader("shaders/star.vert", "shaders/star.frag");
@@ -36,9 +36,9 @@ public class SceneRenderer {
         this.bloom = new BloomRenderer(fbWidth, fbHeight, quadMesh);
     }
 
-    private static Map<DroneType, Mesh> createDroneMeshes() {
-        Map<DroneType, Mesh> map = new EnumMap<>(DroneType.class);
-        for (DroneType t : DroneType.values()) map.put(t, DroneMeshFactory.createFor(t));
+    private static Map<DroneType.Model, Mesh> createDroneMeshes() {
+        Map<DroneType.Model, Mesh> map = new EnumMap<>(DroneType.Model.class);
+        for (DroneType.Model m : DroneType.Model.values()) map.put(m, DroneMeshFactory.createFor(m));
         return map;
     }
 
@@ -282,7 +282,7 @@ public class SceneRenderer {
         for (Drone d : s.deployedDrones) {
             if (!d.systemId.equals(s.currentSystemId)) continue;
             shipShader.setMat4("uModel", new Matrix4f().translate(d.position).rotateY(d.yaw).scale(1.1f));
-            droneMeshes.get(d.type).draw();
+            droneMeshes.get(d.type.model).draw();
         }
     }
 

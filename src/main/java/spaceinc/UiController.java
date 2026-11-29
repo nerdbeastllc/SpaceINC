@@ -151,7 +151,7 @@ public class UiController {
             DroneController.recallDrone(s, sel.drone);
             return true;
         }
-        int mining = DroneController.countDeployedInSystem(s, DroneType.MINING);
+        int mining = DroneController.countMinersInSystem(s);
         if (mining <= 0) return false;
         float btnY = 18f + 124f + sel.deposits.size() * 20f;
         if (!InventoryUiController.hitRect(cx, cy, cardX + 14f, btnY, 204f, 26f)) return false;
@@ -168,11 +168,11 @@ public class UiController {
         }
         if (InventoryUiController.hitRect(cx, cy, cardX + 150f, 122f, 154f, 30f)) {
             DroneController.setMiningDepositShip(s);
-            return DroneController.countDeployedInSystem(s, DroneType.MINING) > 0;
+            return DroneController.countMinersInSystem(s) > 0;
         }
         if (InventoryUiController.hitRect(cx, cy, cardX + 316f, 122f, 124f, 30f)) {
             DroneController.recallAllInSystem(s);
-            return DroneController.countDeployedInSystem(s, null) > 0;
+            return DroneController.countDeployedInSystem(s) > 0;
         }
         return false;
     }
@@ -294,9 +294,9 @@ public class UiController {
     private void executeBuy(MarketCatalog.MarketListing ml, int qty, ShipInventory hangar) {
         int cost = ml.buyPrice * qty;
         if (s.credits < cost) { s.setStatus("INSUFFICIENT CREDITS (NEED " + cost + " CR)"); return; }
-        if (hangar.addOrStack(ml.toItemSpec(), qty)) {
+        if (hangar.addOrStack(ml.item, qty)) {
             s.credits -= cost;
-            s.setStatus("BOUGHT " + qty + "X " + ml.name + " INTO STATION HANGAR");
+            s.setStatus("BOUGHT " + qty + "X " + ml.item.name + " INTO STATION HANGAR");
         } else {
             s.setStatus("STATION HANGAR FULL");
         }
@@ -318,8 +318,7 @@ public class UiController {
     }
 
     private void executeSell(ShipInventory.CargoItem item, int qty, ShipInventory hangar) {
-        MarketCatalog.MarketListing ml = MarketCatalog.findById(item.id);
-        int earn = ((ml != null) ? ml.sellPrice : 20) * qty;
+        int earn = MarketCatalog.sellPriceFor(item.id) * qty;
         hangar.removeUnits(item, qty);
         s.credits += earn;
         s.setStatus("SOLD " + qty + "X " + item.name + " FOR " + earn + " CR");
@@ -341,7 +340,7 @@ public class UiController {
     }
 
     private boolean tryDroneDropoffClick(float clickX, float cx) {
-        if (DroneController.countDeployedInSystem(s, DroneType.MINING) <= 0) return false;
+        if (DroneController.countMinersInSystem(s) <= 0) return false;
         if (clickX < cx + 424f || clickX > cx + 576f) return false;
         DroneController.setMiningDepositStation(s, s.selectedTarget.marketStation);
         return true;

@@ -22,15 +22,4 @@ public class RefineryNode {
     public String getFilterLabel() {
         return (filterOre == null) ? "ANY ORE" : filterOre.displayName;
     }
-
-    public void cycleFilterOre() {
-        MineralRegistry.OreType[] ores = MineralRegistry.OreType.values();
-        if (filterOre == null) {
-            filterOre = ores[0];
-        } else if (filterOre.ordinal() == ores.length - 1) {
-            filterOre = null;
-        } else {
-            filterOre = ores[filterOre.ordinal() + 1];
-        }
-    }
 }

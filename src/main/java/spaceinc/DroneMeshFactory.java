@@ -4,15 +4,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Builds distinct low-poly 3D placeholder meshes for each DroneType.
+ * Builds distinct low-poly 3D placeholder meshes for each drone model.
  * UV.x maps to shipShader surface materials: 0.1 = hull, 0.5 = dark frame, 0.9 = emissive core/thruster.
  */
 public final class DroneMeshFactory {
     private DroneMeshFactory() {}
 
-    public static Mesh createFor(DroneType type) {
-        if (type == DroneType.COMBAT) return createCombatDrone();
-        if (type == DroneType.BUILDER) return createBuilderDrone();
+    public static Mesh createFor(DroneType.Model model) {
+        if (model == DroneType.Model.COMBAT) return createCombatDrone();
+        if (model == DroneType.Model.BUILDER) return createBuilderDrone();
         return createMiningDrone();
     }
 

@@ -47,7 +47,7 @@ public class TargetInfo {
 
     public static TargetInfo forDrone(Drone d) {
         String name = d.type.displayName + " #" + d.id;
-        String cat = "AUTONOMOUS " + d.type.name() + " DRONE";
+        String cat = "AUTONOMOUS " + d.type.key + " DRONE";
         TargetInfo info = new TargetInfo(name, cat, Collections.emptyList(), "PLAYER FLEET", 0.7f, null, null, () -> d.position);
         info.drone = d;
         return info;

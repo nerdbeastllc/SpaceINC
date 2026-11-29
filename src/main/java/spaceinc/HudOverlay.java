@@ -184,7 +184,7 @@ public class HudOverlay {
         TargetInfo sel = s.selectedTarget;
         if (sel == null) return;
 
-        int miningDrones = DroneController.countDeployedInSystem(s, DroneType.MINING);
+        int miningDrones = DroneController.countMinersInSystem(s);
         float cardW = 590f;
         float cardH = computeTargetCardHeight(sel, miningDrones);
         float cx = s.winWidth - cardW - 18f;
@@ -206,7 +206,7 @@ public class HudOverlay {
     }
 
     private void drawTargetCardBody(Pos origin, TargetInfo sel, GameState s) {
-        int miningDrones = DroneController.countDeployedInSystem(s, DroneType.MINING);
+        int miningDrones = DroneController.countMinersInSystem(s);
         float dist = sel.getPosition().distance(s.ship.position);
         if (sel.jumpTargetSystemId != null) {
             drawText(origin.x + 14, origin.y + 82, 1.5f, "ACTION: PRESS [J] TO INITIATE STARGATE JUMP", GREEN);
@@ -236,7 +236,7 @@ public class HudOverlay {
 
     private static String describeCargoItem(ShipInventory.CargoItem item) {
         if ("ORE".equals(item.kind)) {
-            MineralRegistry.OreType ore = RefineryController.oreFromItemId(item.id);
+            MineralRegistry.OreType ore = MineralRegistry.oreForItem(item.id);
             if (ore != null) return "REFINES INTO: " + ore.elementListText;
         }
         MarketCatalog.MarketListing ml = MarketCatalog.findById(item.id);
@@ -246,7 +246,7 @@ public class HudOverlay {
     }
 
     private void drawPlayerShipTargetActions(float cx, float cy, int miningDrones, GameState s) {
-        int allDrones = DroneController.countDeployedInSystem(s, null);
+        int allDrones = DroneController.countDeployedInSystem(s);
         drawText(cx + 14, cy + 78, 1.35f,
             String.format("CARGO: %.0f / %.0f KG   DEPLOYED DRONES: %d",
                 s.ship.inventory.getUsedMassKg(), s.ship.inventory.maxMassKg, allDrones), WHITE);
@@ -316,7 +316,7 @@ public class HudOverlay {
     private void drawInventoryOverlays(GameState s) {
         if (s.inventoryOpen) {
             String xfer = (s.activeStation != null && s.stationHangarOpen) ? "-> TO STATION" : null;
-            boolean recall = DroneController.countDeployedInSystem(s, null) > 0;
+            boolean recall = DroneController.countDeployedInSystem(s) > 0;
             drawInventoryWindow(s.ship.inventory,
                 new WindowSpec(new Pos(s.invX, s.invY), new Pos(s.invW, s.invH),
                     "CORVETTE CARGO HOLD", CYAN, xfer), s.draggingItem, recall);
@@ -454,7 +454,7 @@ public class HudOverlay {
         int end = Math.min(MarketCatalog.LISTINGS.size(), scroll + visRows);
         for (int i = scroll; i < end; i++) {
             MarketCatalog.MarketListing m = MarketCatalog.LISTINGS.get(i);
-            drawText(mx + 16, rowY + 8, 1.35f, m.name, WHITE);
+            drawText(mx + 16, rowY + 8, 1.35f, m.item.name, WHITE);
             drawText(mx + mw - 290, rowY + 8, 1.35f, m.buyPrice + " CR", GOLD);
             drawRect(mx + mw - 200, rowY, 82, 26, new Rgba(0.10f, 0.25f, 0.34f, 0.95f));
             drawText(mx + mw - 186, rowY + 7, 1.3f, "BUY 1", WHITE);
@@ -472,8 +472,7 @@ public class HudOverlay {
         int end = Math.min(hangar.items.size(), scroll + visRows);
         for (int i = scroll; i < end; i++) {
             ShipInventory.CargoItem item = hangar.items.get(i);
-            MarketCatalog.MarketListing ml = MarketCatalog.findById(item.id);
-            int price = (ml != null) ? ml.sellPrice : 20;
+            int price = MarketCatalog.sellPriceFor(item.id);
             drawText(mx + 16, rowY + 8, 1.35f, item.name + " X" + item.count, WHITE);
             drawText(mx + mw - 290, rowY + 8, 1.35f, price + " CR", GREEN);
             drawRect(mx + mw - 200, rowY, 82, 26, new Rgba(0.26f, 0.18f, 0.10f, 0.95f));
@@ -690,19 +689,18 @@ public class HudOverlay {
 
     private static Rgba tileAccentColor(String kind, DroneType droneType) {
         if (droneType != null) return new Rgba(droneType.accentR, droneType.accentG, droneType.accentB, 1.0f);
-        if ("FUEL".equals(kind)) return new Rgba(0.14f, 0.42f, 0.62f, 1.0f);
-        if ("ORE".equals(kind)) return new Rgba(0.52f, 0.28f, 0.14f, 1.0f);
-        return new Rgba(0.24f, 0.48f, 0.38f, 1.0f);
+        float[] color = ItemCatalog.get().tileColor(kind);
+        return new Rgba(color[0], color[1], color[2], 1.0f);
     }
 
     private void drawDroneTileIcon(float x, float y, DroneType type, Rgba accent) {
         float cx = x + 32f, cy = y + 20f;
-        if (type == DroneType.MINING) {
+        if (type.model == DroneType.Model.MINING) {
             drawRect(cx - 10, cy - 5, 20, 12, accent);
             drawRect(cx - 14, cy - 11, 5, 8, WHITE);
             drawRect(cx + 9, cy - 11, 5, 8, WHITE);
             drawRect(cx - 3, cy - 10, 6, 5, CYAN);
-        } else if (type == DroneType.COMBAT) {
+        } else if (type.model == DroneType.Model.COMBAT) {
             drawRect(cx - 4, cy - 12, 8, 20, accent);
             drawRect(cx - 16, cy - 2, 32, 6, WHITE);
             drawRect(cx - 3, cy + 6, 6, 4, GOLD);

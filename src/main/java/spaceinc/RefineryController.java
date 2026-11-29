@@ -1,10 +1,10 @@
 package spaceinc;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Simulates active station refinery pipelines (INPUT -> REFINERY -> OUTPUT).
@@ -19,14 +19,14 @@ public final class RefineryController {
         int total = 0;
         for (ShipInventory.CargoItem item : hangar.items) {
             if (!"ORE".equals(item.kind) || item.count <= 0) continue;
-            MineralRegistry.OreType ore = oreFromItemId(item.id);
+            MineralRegistry.OreType ore = MineralRegistry.oreForItem(item.id);
             if (ore != null && (filter == null || ore == filter)) total += item.count;
         }
         return total;
     }
 
     public static List<MineralRegistry.OreType> getAvailableOres(ShipInventory hangar) {
-        Set<MineralRegistry.OreType> found = EnumSet.noneOf(MineralRegistry.OreType.class);
+        Set<MineralRegistry.OreType> found = new TreeSet<>();
         if (hangar != null) {
             for (ShipInventory.CargoItem item : hangar.items) {
                 addOreIfPresent(found, item);
@@ -37,7 +37,7 @@ public final class RefineryController {
 
     private static void addOreIfPresent(Set<MineralRegistry.OreType> found, ShipInventory.CargoItem item) {
         if (!"ORE".equals(item.kind) || item.count <= 0) return;
-        MineralRegistry.OreType ore = oreFromItemId(item.id);
+        MineralRegistry.OreType ore = MineralRegistry.oreForItem(item.id);
         if (ore != null) found.add(ore);
     }
 
@@ -97,7 +97,7 @@ public final class RefineryController {
     private static MineralRegistry.OreType pullOreFromHangar(ShipInventory hangar, MineralRegistry.OreType filter) {
         for (ShipInventory.CargoItem item : hangar.items) {
             if (!"ORE".equals(item.kind)) continue;
-            MineralRegistry.OreType ore = oreFromItemId(item.id);
+            MineralRegistry.OreType ore = MineralRegistry.oreForItem(item.id);
             if (ore == null) continue;
             if (filter != null && ore != filter) continue;
             hangar.removeUnits(item, 1);
@@ -109,27 +109,10 @@ public final class RefineryController {
     private static boolean depositRefinedElements(RefineryGraph graph, MineralRegistry.OreType ore, ShipInventory hangar) {
         int yield = graph.getYieldPerElement();
         for (MineralRegistry.Element el : ore.elements) {
-            ShipInventory.ItemSpec spec = elementToSpec(el);
+            ShipInventory.ItemSpec spec = el.item;
             if (!hangar.canFit(yield * spec.unitMassKg, yield * spec.unitVolumeM3)) return false;
             if (!hangar.addOrStack(spec, yield)) return false;
         }
         return true;
-    }
-
-    private static ShipInventory.ItemSpec elementToSpec(MineralRegistry.Element el) {
-        return new ShipInventory.ItemSpec(
-            "EL_" + el.symbol, "REFINED " + el.fullName.toUpperCase(), el.symbol, "ELEMENT", true, 2.00, 0.25);
-    }
-
-    public static MineralRegistry.OreType oreFromItemId(String id) {
-        if ("ORE_HEM".equals(id)) return MineralRegistry.OreType.HEMATITE;
-        if ("ORE_CHA".equals(id)) return MineralRegistry.OreType.CHALCOPYRITE;
-        if ("ORE_SPO".equals(id)) return MineralRegistry.OreType.SPODUMENE;
-        if (!id.startsWith("ORE_")) return null;
-        try {
-            return MineralRegistry.OreType.valueOf(id.substring(4));
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
     }
 }

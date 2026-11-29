@@ -65,6 +65,25 @@ public class ShipInventory {
         }
     }
 
+    /** One stack of the cargo a new ship starts with. */
+    static final class StarterStack {
+        final ItemSpec item;
+        final int count;
+        final int col;
+        final int row;
+
+        StarterStack(ItemSpec item, int count, int col, int row) {
+            this.item = item;
+            this.count = count;
+            this.col = col;
+            this.row = row;
+        }
+
+        boolean fitsGridBeside(List<StarterStack> others) {
+            return isInsideGrid(col, row) && others.stream().noneMatch(o -> o.col == col && o.row == row);
+        }
+    }
+
     public final double maxMassKg;
     public final double maxVolumeM3;
     public final List<CargoItem> items = new ArrayList<>();
@@ -78,15 +97,12 @@ public class ShipInventory {
     public ShipInventory(double maxMassKg, double maxVolumeM3, boolean populateStarterCargo) {
         this.maxMassKg = maxMassKg;
         this.maxVolumeM3 = maxVolumeM3;
-        if (populateStarterCargo) {
-            items.add(new CargoItem(new ItemSpec("EL_H", "REFINED HYDROGEN", "H", "ELEMENT", true, 2.00, 0.25), 12, 0, 0));
-            items.add(new CargoItem(new ItemSpec("EL_XE", "REFINED XENON", "XE", "ELEMENT", true, 2.00, 0.25), 8, 1, 0));
-            items.add(new CargoItem(new ItemSpec("ORE_HEMATITE", "HEMATITE ORE", "HEM", "ORE", true, 3.80, 0.80), 25, 2, 0));
-            items.add(new CargoItem(new ItemSpec("ORE_CHALCOPYRITE", "CHALCOPYRITE ORE", "CHA", "ORE", true, 3.80, 0.80), 14, 4, 0));
-            items.add(new CargoItem(new ItemSpec("EL_TI", "REFINED TITANIUM", "TI", "ELEMENT", true, 2.00, 0.25), 10, 0, 1));
-            items.add(new CargoItem(DroneType.MINING.toItemSpec(), 1, 1, 1));
-            items.add(new CargoItem(DroneType.COMBAT.toItemSpec(), 1, 2, 1));
-            items.add(new CargoItem(DroneType.BUILDER.toItemSpec(), 1, 3, 1));
+        if (populateStarterCargo) addStarterCargo();
+    }
+
+    private void addStarterCargo() {
+        for (StarterStack stack : ItemCatalog.get().starterCargo) {
+            items.add(new CargoItem(stack.item, stack.count, stack.col, stack.row));
         }
     }
 

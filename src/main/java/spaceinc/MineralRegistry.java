@@ -2,73 +2,54 @@ package spaceinc;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.stream.Collectors;
 
+/**
+ * Elements, ores and which ores each body contains. Element and ore definitions
+ * live in config/items.yaml.
+ */
 public final class MineralRegistry {
 
-    public enum Element {
-        H("H", "Hydrogen"), HE("HE", "Helium-3"), LI("LI", "Lithium"), BE("BE", "Beryllium"),
-        B("B", "Boron"), C("C", "Carbon"), N("N", "Nitrogen"), O("O", "Oxygen"),
-        F("F", "Fluorine"), NE("NE", "Neon"), NA("NA", "Sodium"), MG("MG", "Magnesium"),
-        AL("AL", "Aluminium"), SI("SI", "Silicon"), P("P", "Phosphorus"), S("S", "Sulfur"),
-        CL("CL", "Chlorine"), AR("AR", "Argon"), K("K", "Potassium"), CA("CA", "Calcium"),
-        TI("TI", "Titanium"), V("V", "Vanadium"), CR("CR", "Chromium"), MN("MN", "Manganese"),
-        FE("FE", "Iron"), CO("CO", "Cobalt"), NI("NI", "Nickel"), CU("CU", "Copper"),
-        ZN("ZN", "Zinc"), GA("GA", "Gallium"), Y("Y", "Yttrium"), PD("PD", "Palladium"),
-        AG("AG", "Silver"), SN("SN", "Tin"), XE("XE", "Xenon"), LA("LA", "Lanthanum"),
-        CE("CE", "Cerium"), ND("ND", "Neodymium"), W("W", "Tungsten"), IR("IR", "Iridium"),
-        PT("PT", "Platinum"), AU("AU", "Gold"), PB("PB", "Lead"), TH("TH", "Thorium"),
-        U("U", "Uranium");
-
+    /** A refined element. */
+    public static final class Element {
         public final String symbol;
-        public final String fullName;
+        public final ShipInventory.ItemSpec item;
 
-        Element(String symbol, String fullName) {
+        Element(String symbol, ShipInventory.ItemSpec item) {
             this.symbol = symbol;
-            this.fullName = fullName;
+            this.item = item;
         }
     }
 
-    public enum OreType {
-        SPODUMENE("SPODUMENE", Element.LI, Element.AL, Element.SI),
-        BERYL("BERYL", Element.BE, Element.AL, Element.SI),
-        BAUXITE("BAUXITE", Element.AL, Element.GA),
-        DOLOMITE("DOLOMITE", Element.MG, Element.CA, Element.C),
-        HALITE("HALITE", Element.NA, Element.K, Element.CL),
-        HEMATITE("HEMATITE", Element.FE, Element.MN),
-        ILMENITE("ILMENITE", Element.TI, Element.FE),
-        PENTLANDITE("PENTLANDITE", Element.NI, Element.FE, Element.CO),
-        CHROMITE("CHROMITE", Element.CR, Element.FE, Element.V),
-        WOLFRAMITE("WOLFRAMITE", Element.W, Element.MN),
-        CHALCOPYRITE("CHALCOPYRITE", Element.CU, Element.FE, Element.S),
-        ELECTRUM("ELECTRUM", Element.AU, Element.AG, Element.CU),
-        SPERRYLITE("SPERRYLITE", Element.PT, Element.PD, Element.IR),
-        CASSITERITE("CASSITERITE", Element.SN, Element.PB, Element.ZN),
-        QUARTZ("QUARTZ", Element.SI, Element.O),
-        GRAPHITE("GRAPHITE", Element.C, Element.N, Element.P),
-        BRIMSTONE("BRIMSTONE", Element.S, Element.FE),
-        FLUORITE("FLUORITE", Element.F, Element.B),
-        WATER_ICE("WATER ICE", Element.H, Element.O, Element.C),
-        MONAZITE("MONAZITE", Element.ND, Element.CE, Element.LA, Element.Y),
-        URANINITE("URANINITE", Element.U, Element.TH),
-        GAS_HARVEST("ATMOSPHERIC GAS", Element.H, Element.HE, Element.XE, Element.NE, Element.AR);
+    /** A minable ore. Ores sort in the order config lists them. */
+    public static final class OreType implements Comparable<OreType> {
+        private static final String ID_PREFIX = "ORE_";
 
+        /** Config key, also the ore name stored in saved games. */
+        public final String key;
         public final String displayName;
         public final List<Element> elements;
         public final String elementListText;
+        public final ShipInventory.ItemSpec item;
+        private final int order;
 
-        OreType(String displayName, Element... elements) {
+        OreType(String displayName, List<Element> elements, ShipInventory.ItemSpec item, int order) {
+            this.key = item.id.substring(ID_PREFIX.length());
             this.displayName = displayName;
-            this.elements = Arrays.asList(elements);
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < elements.length; i++) {
-                if (i > 0) sb.append(", ");
-                sb.append(elements[i].symbol);
-            }
-            this.elementListText = sb.toString();
+            this.elements = List.copyOf(elements);
+            this.elementListText = elements.stream().map(e -> e.symbol).collect(Collectors.joining(", "));
+            this.item = item;
+            this.order = order;
+        }
+
+        @Override
+        public int compareTo(OreType other) {
+            return Integer.compare(order, other.order);
         }
     }
 
@@ -84,38 +65,29 @@ public final class MineralRegistry {
         }
     }
 
-    private static final OreType[] ROCKY_ORES = {
-        OreType.HEMATITE, OreType.ILMENITE, OreType.CHALCOPYRITE, OreType.BAUXITE,
-        OreType.PENTLANDITE, OreType.SPODUMENE, OreType.BERYL, OreType.ELECTRUM,
-        OreType.SPERRYLITE, OreType.CHROMITE, OreType.WOLFRAMITE, OreType.CASSITERITE,
-        OreType.QUARTZ, OreType.MONAZITE, OreType.URANINITE, OreType.DOLOMITE
-    };
+    private static final OreType[] ROCKY_ORES = pool(
+        "HEMATITE", "ILMENITE", "CHALCOPYRITE", "BAUXITE",
+        "PENTLANDITE", "SPODUMENE", "BERYL", "ELECTRUM",
+        "SPERRYLITE", "CHROMITE", "WOLFRAMITE", "CASSITERITE",
+        "QUARTZ", "MONAZITE", "URANINITE", "DOLOMITE");
 
-    private static final OreType[] VOLCANIC_ORES = {
-        OreType.BRIMSTONE, OreType.ILMENITE, OreType.WOLFRAMITE, OreType.MONAZITE,
-        OreType.CHALCOPYRITE, OreType.FLUORITE, OreType.URANINITE
-    };
+    private static final OreType[] VOLCANIC_ORES = pool(
+        "BRIMSTONE", "ILMENITE", "WOLFRAMITE", "MONAZITE",
+        "CHALCOPYRITE", "FLUORITE", "URANINITE");
 
-    private static final OreType[] ICY_ORES = {
-        OreType.WATER_ICE, OreType.HALITE, OreType.GRAPHITE, OreType.QUARTZ,
-        OreType.SPODUMENE, OreType.FLUORITE, OreType.DOLOMITE
-    };
+    private static final OreType[] ICY_ORES = pool(
+        "WATER_ICE", "HALITE", "GRAPHITE", "QUARTZ",
+        "SPODUMENE", "FLUORITE", "DOLOMITE");
 
-    private static final OreType[] STONY_ORES = {
-        OreType.QUARTZ, OreType.SPODUMENE, OreType.BERYL, OreType.BAUXITE,
-        OreType.DOLOMITE, OreType.FLUORITE, OreType.MONAZITE, OreType.URANINITE,
-        OreType.GRAPHITE, OreType.BRIMSTONE
-    };
+    private static final OreType[] STONY_ORES = pool(
+        "QUARTZ", "SPODUMENE", "BERYL", "BAUXITE",
+        "DOLOMITE", "FLUORITE", "MONAZITE", "URANINITE",
+        "GRAPHITE", "BRIMSTONE");
 
-    private static final OreType[] METALLIC_ORES = {
-        OreType.HEMATITE, OreType.ILMENITE, OreType.PENTLANDITE, OreType.CHROMITE,
-        OreType.WOLFRAMITE, OreType.CHALCOPYRITE, OreType.ELECTRUM,
-        OreType.SPERRYLITE, OreType.CASSITERITE
-    };
-
-    private static final OreType[] GAS_ORES = {
-        OreType.GAS_HARVEST, OreType.WATER_ICE, OreType.GRAPHITE
-    };
+    private static final OreType[] METALLIC_ORES = pool(
+        "HEMATITE", "ILMENITE", "PENTLANDITE", "CHROMITE",
+        "WOLFRAMITE", "CHALCOPYRITE", "ELECTRUM",
+        "SPERRYLITE", "CASSITERITE");
 
     private static final Map<AsteroidType, OreType[]> ASTEROID_ORE_POOLS = createAsteroidOrePools();
 
@@ -129,11 +101,43 @@ public final class MineralRegistry {
 
     private MineralRegistry() {}
 
+    public static Collection<OreType> ores() {
+        return ItemCatalog.get().ores.values();
+    }
+
+    /** Returns null when config has no ore with this key. */
+    public static OreType findOre(String key) {
+        return ItemCatalog.get().ores.get(key);
+    }
+
+    /** For ores the game logic names directly: config must define them. */
+    public static OreType requireOre(String key) {
+        OreType ore = findOre(key);
+        if (ore == null) throw new IllegalStateException("config/items.yaml has no ore named " + key);
+        return ore;
+    }
+
+    /** Returns null when the item is not a raw ore. */
+    public static OreType oreForItem(String itemId) {
+        for (OreType ore : ores()) {
+            if (ore.item.id.equals(itemId)) return ore;
+        }
+        return null;
+    }
+
+    private static OreType[] pool(String... keys) {
+        return Arrays.stream(keys).map(MineralRegistry::requireOre).toArray(OreType[]::new);
+    }
+
+    private static OreDeposit deposit(String oreKey, int percent, int purityPercent) {
+        return new OreDeposit(requireOre(oreKey), percent, purityPercent);
+    }
+
     public static List<OreDeposit> forStar(boolean isCoreFederation) {
         int purity = isCoreFederation ? 18 : 82;
         return Arrays.asList(
-            new OreDeposit(OreType.GAS_HARVEST, 96, purity),
-            new OreDeposit(OreType.WATER_ICE, 4, purity)
+            deposit("GAS_HARVEST", 96, purity),
+            deposit("WATER_ICE", 4, purity)
         );
     }
 
@@ -141,41 +145,41 @@ public final class MineralRegistry {
         int basePurity = isCoreFederation ? 14 : 68;
         if ("EARTH".equals(name)) {
             return Arrays.asList(
-                new OreDeposit(OreType.HEMATITE, 32, 18),
-                new OreDeposit(OreType.BAUXITE, 26, 21),
-                new OreDeposit(OreType.WATER_ICE, 24, 24),
-                new OreDeposit(OreType.CHALCOPYRITE, 18, 15)
+                deposit("HEMATITE", 32, 18),
+                deposit("BAUXITE", 26, 21),
+                deposit("WATER_ICE", 24, 24),
+                deposit("CHALCOPYRITE", 18, 15)
             );
         }
         if ("MERCURY".equals(name)) {
             return Arrays.asList(
-                new OreDeposit(OreType.HEMATITE, 44, 22),
-                new OreDeposit(OreType.ILMENITE, 28, 16),
-                new OreDeposit(OreType.PENTLANDITE, 18, 14),
-                new OreDeposit(OreType.ELECTRUM, 10, 12)
+                deposit("HEMATITE", 44, 22),
+                deposit("ILMENITE", 28, 16),
+                deposit("PENTLANDITE", 18, 14),
+                deposit("ELECTRUM", 10, 12)
             );
         }
         if ("VENUS".equals(name)) {
             return Arrays.asList(
-                new OreDeposit(OreType.BRIMSTONE, 40, 20),
-                new OreDeposit(OreType.QUARTZ, 28, 18),
-                new OreDeposit(OreType.BAUXITE, 20, 15),
-                new OreDeposit(OreType.FLUORITE, 12, 14)
+                deposit("BRIMSTONE", 40, 20),
+                deposit("QUARTZ", 28, 18),
+                deposit("BAUXITE", 20, 15),
+                deposit("FLUORITE", 12, 14)
             );
         }
         if ("MARS".equals(name)) {
             return Arrays.asList(
-                new OreDeposit(OreType.HEMATITE, 42, 21),
-                new OreDeposit(OreType.QUARTZ, 24, 19),
-                new OreDeposit(OreType.WATER_ICE, 20, 16),
-                new OreDeposit(OreType.SPODUMENE, 14, 13)
+                deposit("HEMATITE", 42, 21),
+                deposit("QUARTZ", 24, 19),
+                deposit("WATER_ICE", 20, 16),
+                deposit("SPODUMENE", 14, 13)
             );
         }
         if (planetType == 1 || planetType == 5) {
             return Arrays.asList(
-                new OreDeposit(OreType.GAS_HARVEST, 78, basePurity + 4),
-                new OreDeposit(OreType.WATER_ICE, 14, basePurity),
-                new OreDeposit(OreType.GRAPHITE, 8, basePurity + 2)
+                deposit("GAS_HARVEST", 78, basePurity + 4),
+                deposit("WATER_ICE", 14, basePurity),
+                deposit("GRAPHITE", 8, basePurity + 2)
             );
         }
         return generateSeeded(name.hashCode(), ROCKY_ORES, 4, isCoreFederation);
@@ -184,9 +188,9 @@ public final class MineralRegistry {
     public static List<OreDeposit> forMoon(String name, int planetType, boolean isCoreFederation) {
         if ("TITAN".equals(name)) {
             return Arrays.asList(
-                new OreDeposit(OreType.GRAPHITE, 42, 22),
-                new OreDeposit(OreType.WATER_ICE, 36, 20),
-                new OreDeposit(OreType.GAS_HARVEST, 22, 16)
+                deposit("GRAPHITE", 42, 22),
+                deposit("WATER_ICE", 36, 20),
+                deposit("GAS_HARVEST", 22, 16)
             );
         }
         if (planetType == 6) {

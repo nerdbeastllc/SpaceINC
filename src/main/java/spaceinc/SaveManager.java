@@ -109,15 +109,15 @@ public final class SaveManager {
     private static RefineryNodeState toRefineryNodeProto(RefineryNode n) {
         RefineryNodeState.Builder b = RefineryNodeState.newBuilder()
             .setId(n.id).setKind(n.kind.name()).setX(n.x).setY(n.y).setProgress(n.progress);
-        if (n.filterOre != null) b.setFilterOre(n.filterOre.name());
-        if (n.processingOre != null) b.setProcessingOre(n.processingOre.name());
+        if (n.filterOre != null) b.setFilterOre(n.filterOre.key);
+        if (n.processingOre != null) b.setProcessingOre(n.processingOre.key);
         return b.build();
     }
 
     private static DeployedDroneState toDroneProto(Drone d) {
         DeployedDroneState.Builder b = DeployedDroneState.newBuilder()
             .setId(d.id)
-            .setType(d.type.name())
+            .setType(d.type.key)
             .setSystemId(d.systemId)
             .setX(d.position.x).setY(d.position.y).setZ(d.position.z)
             .setYaw(d.yaw)
@@ -130,7 +130,7 @@ public final class SaveManager {
         if (d.depositStationId != null) b.setDepositStationId(d.depositStationId);
         if (d.depositStationName != null) b.setDepositStationName(d.depositStationName);
         for (Map.Entry<MineralRegistry.OreType, Integer> e : d.cargoHold.entrySet()) {
-            b.putCargoHold(e.getKey().name(), e.getValue());
+            b.putCargoHold(e.getKey().key, e.getValue());
         }
         return b.build();
     }
@@ -184,7 +184,8 @@ public final class SaveManager {
             state.stationHangars.put(e.getKey(), parseItems(e.getValue()));
         }
         for (DeployedDroneState ds : proto.getDeployedDronesList()) {
-            state.deployedDrones.add(fromDroneProto(ds));
+            Drone drone = fromDroneProto(ds);
+            if (drone != null) state.deployedDrones.add(drone);
         }
         for (Map.Entry<String, RefineryGraphState> e : proto.getStationRefineriesMap().entrySet()) {
             state.stationRefineries.put(e.getKey(), fromRefineryProto(e.getValue()));
@@ -206,13 +207,15 @@ public final class SaveManager {
         RefineryNodeKind kind = RefineryNodeKind.valueOf(ns.getKind().isEmpty() ? "REFINERY" : ns.getKind());
         RefineryNode n = new RefineryNode(Math.max(1, ns.getId()), kind, ns.getX(), ns.getY());
         n.progress = ns.getProgress();
-        if (!ns.getFilterOre().isEmpty()) n.filterOre = MineralRegistry.OreType.valueOf(ns.getFilterOre());
-        if (!ns.getProcessingOre().isEmpty()) n.processingOre = MineralRegistry.OreType.valueOf(ns.getProcessingOre());
+        n.filterOre = MineralRegistry.findOre(ns.getFilterOre());
+        n.processingOre = MineralRegistry.findOre(ns.getProcessingOre());
         return n;
     }
 
+    /** Returns null when config no longer defines the saved drone's type. */
     private static Drone fromDroneProto(DeployedDroneState ds) {
-        DroneType type = DroneType.valueOf(ds.getType().isEmpty() ? "MINING" : ds.getType());
+        DroneType type = DroneType.find(ds.getType().isEmpty() ? "MINING" : ds.getType());
+        if (type == null) return null;
         String sysId = ds.getSystemId().isEmpty() ? "SOL" : ds.getSystemId();
         Drone d = new Drone(Math.max(1, ds.getId()), type, sysId, new Vector3f(ds.getX(), ds.getY(), ds.getZ()));
         d.yaw = ds.getYaw();
@@ -234,13 +237,17 @@ public final class SaveManager {
 
     private static void applyDroneCargoProto(DeployedDroneState ds, Drone d) {
         for (Map.Entry<String, Integer> e : ds.getCargoHoldMap().entrySet()) {
-            d.cargoHold.put(MineralRegistry.OreType.valueOf(e.getKey()), Math.max(0, e.getValue()));
+            addSavedOre(d, e.getKey(), Math.max(0, e.getValue()));
         }
-        if (d.cargoHold.isEmpty() && !ds.getCargoOre().isEmpty()) {
-            if (ds.getCargoCount() > 0) {
-                d.cargoHold.put(MineralRegistry.OreType.valueOf(ds.getCargoOre()), ds.getCargoCount());
-            }
+        if (d.cargoHold.isEmpty() && ds.getCargoCount() > 0) {
+            addSavedOre(d, ds.getCargoOre(), ds.getCargoCount());
         }
+    }
+
+    /** Ore that config no longer defines is dropped. */
+    private static void addSavedOre(Drone d, String oreKey, int count) {
+        MineralRegistry.OreType ore = MineralRegistry.findOre(oreKey);
+        if (ore != null) d.cargoHold.put(ore, count);
     }
 
     private static void applyShipProto(ShipState ship, LoadedState state) {
@@ -260,7 +267,13 @@ public final class SaveManager {
         return list;
     }
 
+    /** Known items take their current config definition; unknown ids keep what was saved. */
     private static ShipInventory.ItemSpec toItemSpec(CargoItemState c) {
+        ShipInventory.ItemSpec known = ItemCatalog.get().items.get(c.getId());
+        return (known != null) ? known : savedItemSpec(c);
+    }
+
+    private static ShipInventory.ItemSpec savedItemSpec(CargoItemState c) {
         return new ShipInventory.ItemSpec(
             c.getId().isEmpty() ? "UNKNOWN" : c.getId(),
             c.getName().isEmpty() ? "UNKNOWN ITEM" : c.getName(),

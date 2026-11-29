@@ -1,0 +1,150 @@
+# Every item in the game is defined once in this file. Other sections refer to an
+# item by its id:
+#   elements.<KEY> -> EL_<KEY>      ores.<KEY>   -> ORE_<KEY>
+#   drones.<KEY>   -> DRONE_<KEY>   goods.<ID>   -> <ID>
+# Mass and volume come from the item's category unless the item sets its own.
+# Saved games store these ids, so renaming a key orphans items already saved.
+# YAML reads words such as ON, OFF, YES and NO as true/false: quote such keys.
+
+# Credits paid for an item that is not listed under "market".
+defaultSellPrice: 20
+
+# Cargo tile color for a category that sets none.
+defaultTileColor: [0.24, 0.48, 0.38]
+
+categories:
+  ORE:     { massKg: 3.80, volumeM3: 0.80, color: [0.52, 0.28, 0.14] }
+  ELEMENT: { massKg: 2.00, volumeM3: 0.25, color: [0.24, 0.48, 0.38] }
+
+# Elements, produced by refining ore. The key is the element symbol and the item
+# takes the element's name.
+elements:
+  H:  { name: "HYDROGEN" }
+  HE: { name: "HELIUM-3" }
+  LI: { name: "LITHIUM" }
+  BE: { name: "BERYLLIUM" }
+  B:  { name: "BORON" }
+  C:  { name: "CARBON" }
+  N:  { name: "NITROGEN" }
+  O:  { name: "OXYGEN" }
+  F:  { name: "FLUORINE" }
+  NE: { name: "NEON" }
+  NA: { name: "SODIUM" }
+  MG: { name: "MAGNESIUM" }
+  AL: { name: "ALUMINIUM" }
+  SI: { name: "SILICON" }
+  P:  { name: "PHOSPHORUS" }
+  S:  { name: "SULFUR" }
+  CL: { name: "CHLORINE" }
+  AR: { name: "ARGON" }
+  K:  { name: "POTASSIUM" }
+  CA: { name: "CALCIUM" }
+  TI: { name: "TITANIUM" }
+  V:  { name: "VANADIUM" }
+  CR: { name: "CHROMIUM" }
+  MN: { name: "MANGANESE" }
+  FE: { name: "IRON" }
+  CO: { name: "COBALT" }
+  NI: { name: "NICKEL" }
+  CU: { name: "COPPER" }
+  ZN: { name: "ZINC" }
+  GA: { name: "GALLIUM" }
+  Y:  { name: "YTTRIUM" }
+  PD: { name: "PALLADIUM" }
+  AG: { name: "SILVER" }
+  SN: { name: "TIN" }
+  XE: { name: "XENON" }
+  LA: { name: "LANTHANUM" }
+  CE: { name: "CERIUM" }
+  ND: { name: "NEODYMIUM" }
+  W:  { name: "TUNGSTEN" }
+  IR: { name: "IRIDIUM" }
+  PT: { name: "PLATINUM" }
+  AU: { name: "GOLD" }
+  PB: { name: "LEAD" }
+  TH: { name: "THORIUM" }
+  U:  { name: "URANIUM" }
+
+# Raw ores. The item is "<name> ORE"; "yields" lists what a refinery produces.
+# The order here is the order ores appear in the refinery dropdown.
+# Which bodies contain an ore is still decided in MineralRegistry.java.
+ores:
+  SPODUMENE:    { name: "SPODUMENE",       code: "SPO", yields: [LI, AL, SI] }
+  BERYL:        { name: "BERYL",           code: "BER", yields: [BE, AL, SI] }
+  BAUXITE:      { name: "BAUXITE",         code: "BAU", yields: [AL, GA] }
+  DOLOMITE:     { name: "DOLOMITE",        code: "DOL", yields: [MG, CA, C] }
+  HALITE:       { name: "HALITE",          code: "HAL", yields: [NA, K, CL] }
+  HEMATITE:     { name: "HEMATITE",        code: "HEM", yields: [FE, MN] }
+  ILMENITE:     { name: "ILMENITE",        code: "ILM", yields: [TI, FE] }
+  PENTLANDITE:  { name: "PENTLANDITE",     code: "PEN", yields: [NI, FE, CO] }
+  CHROMITE:     { name: "CHROMITE",        code: "CHR", yields: [CR, FE, V] }
+  WOLFRAMITE:   { name: "WOLFRAMITE",      code: "WOL", yields: [W, MN] }
+  CHALCOPYRITE: { name: "CHALCOPYRITE",    code: "CHA", yields: [CU, FE, S] }
+  ELECTRUM:     { name: "ELECTRUM",        code: "ELE", yields: [AU, AG, CU] }
+  SPERRYLITE:   { name: "SPERRYLITE",      code: "SPE", yields: [PT, PD, IR] }
+  CASSITERITE:  { name: "CASSITERITE",     code: "CAS", yields: [SN, PB, ZN] }
+  QUARTZ:       { name: "QUARTZ",          code: "QUA", yields: [SI, O] }
+  GRAPHITE:     { name: "GRAPHITE",        code: "GRA", yields: [C, N, P] }
+  BRIMSTONE:    { name: "BRIMSTONE",       code: "BRI", yields: [S, FE] }
+  FLUORITE:     { name: "FLUORITE",        code: "FLU", yields: [F, B] }
+  WATER_ICE:    { name: "WATER ICE",       code: "ICE", yields: [H, O, C] }
+  MONAZITE:     { name: "MONAZITE",        code: "MON", yields: [ND, CE, LA, Y] }
+  URANINITE:    { name: "URANINITE",       code: "URA", yields: [U, TH] }
+  GAS_HARVEST:  { name: "ATMOSPHERIC GAS", code: "GAS", yields: [H, HE, XE, NE, AR] }
+
+# abilities: any of mine, combat, build
+# model:     built-in 3D mesh and cargo icon, one of mining, combat, builder
+drones:
+  MINING:
+    name: "MINING DRONE"
+    code: "M-DRN"
+    massKg: 12.0
+    volumeM3: 4.0
+    abilities: [mine]
+    model: mining
+    color: [1.00, 0.76, 0.24]
+  COMBAT:
+    name: "COMBAT DRONE"
+    code: "C-DRN"
+    massKg: 14.0
+    volumeM3: 4.5
+    abilities: [combat]
+    model: combat
+    color: [0.96, 0.30, 0.34]
+  BUILDER:
+    name: "BUILDER DRONE"
+    code: "B-DRN"
+    massKg: 16.0
+    volumeM3: 5.5
+    abilities: [build]
+    model: builder
+    color: [0.28, 0.88, 0.56]
+
+# Any other item. Each needs name, code and category, plus massKg and volumeM3
+# unless its category above provides them. Example:
+#   H2_CELL: { name: "HYDROGEN CELL", code: "H2", category: FUEL, massKg: 0.2, volumeM3: 2.0 }
+goods: {}
+
+# Items stations sell. The order here is the order on the market screen.
+market:
+  - { item: EL_H,             buy: 25,  sell: 18 }
+  - { item: EL_XE,            buy: 85,  sell: 62 }
+  - { item: ORE_HEMATITE,     buy: 40,  sell: 28 }
+  - { item: ORE_CHALCOPYRITE, buy: 55,  sell: 38 }
+  - { item: ORE_SPODUMENE,    buy: 75,  sell: 52 }
+  - { item: EL_TI,            buy: 160, sell: 120 }
+  - { item: EL_AU,            buy: 420, sell: 340 }
+  - { item: DRONE_MINING,      buy: 128000, sell: 92000}
+  - { item: DRONE_COMBAT,      buy: 128000, sell: 92000}
+  - { item: DRONE_BUILDER,      buy: 128000, sell: 92000}
+
+# Cargo aboard a new ship. slot is [column, row] in the 6 x 12 cargo grid.
+starterCargo:
+  - { item: EL_H,             count: 12, slot: [0, 0] }
+  - { item: EL_XE,            count: 8,  slot: [1, 0] }
+  - { item: ORE_HEMATITE,     count: 25, slot: [2, 0] }
+  - { item: ORE_CHALCOPYRITE, count: 14, slot: [4, 0] }
+  - { item: EL_TI,            count: 10, slot: [0, 1] }
+  - { item: DRONE_MINING,     count: 1,  slot: [1, 1] }
+  - { item: DRONE_COMBAT,     count: 1,  slot: [2, 1] }
+  - { item: DRONE_BUILDER,    count: 1,  slot: [3, 1] }

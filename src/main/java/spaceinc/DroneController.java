@@ -35,11 +35,18 @@ public final class DroneController {
         s.setStatus("DEPLOYED " + count + "X " + type.displayName);
     }
 
-    public static int countDeployedInSystem(GameState s, DroneType filterType) {
+    public static int countDeployedInSystem(GameState s) {
         int n = 0;
         for (Drone d : s.deployedDrones) {
-            if (!d.systemId.equals(s.currentSystemId) || d.state == Drone.State.RECALLING) continue;
-            if (filterType == null || d.type == filterType) n++;
+            if (d.systemId.equals(s.currentSystemId) && d.state != Drone.State.RECALLING) n++;
+        }
+        return n;
+    }
+
+    public static int countMinersInSystem(GameState s) {
+        int n = 0;
+        for (Drone d : s.deployedDrones) {
+            if (isAssignableMiner(d, s.currentSystemId)) n++;
         }
         return n;
     }
@@ -253,7 +260,7 @@ public final class DroneController {
 
     /** Smooth weighted round-robin so mined ores match the body's deposit percentages. */
     private static MineralRegistry.OreType pickProportionalOre(Drone d) {
-        if (d.targetDeposits == null || d.targetDeposits.isEmpty()) return MineralRegistry.OreType.HEMATITE;
+        if (d.targetDeposits == null || d.targetDeposits.isEmpty()) return MineralRegistry.requireOre("HEMATITE");
         int totalWeight = 0;
         MineralRegistry.OreType bestOre = d.targetDeposits.get(0).ore;
         int bestScore = Integer.MIN_VALUE;
@@ -336,7 +343,7 @@ public final class DroneController {
             Map.Entry<MineralRegistry.OreType, Integer> entry = it.next();
             int qty = entry.getValue();
             if (qty <= 0) { it.remove(); continue; }
-            if (!dest.addOrStack(oreToItemSpec(entry.getKey()), qty)) return false;
+            if (!dest.addOrStack(entry.getKey().item, qty)) return false;
             depositedTotal += qty;
             it.remove();
         }
@@ -344,19 +351,6 @@ public final class DroneController {
             s.setStatus("DRONE #" + d.id + " DEPOSITED " + depositedTotal + "X RAW ORE TO " + destName);
         }
         return true;
-    }
-
-    private static ShipInventory.ItemSpec oreToItemSpec(MineralRegistry.OreType ore) {
-        String id = "ORE_" + ore.name();
-        String code = rawOreShortCode(ore);
-        return new ShipInventory.ItemSpec(id, ore.displayName + " ORE", code, "ORE", true, 3.80, 0.80);
-    }
-
-    private static String rawOreShortCode(MineralRegistry.OreType ore) {
-        if (ore == MineralRegistry.OreType.WATER_ICE) return "ICE";
-        if (ore == MineralRegistry.OreType.GAS_HARVEST) return "GAS";
-        String n = ore.displayName.replace(" ", "");
-        return (n.length() <= 3) ? n : n.substring(0, 3);
     }
 
     private static void moveToward(Drone d, Vector3f goal, float dt, float speed) {
