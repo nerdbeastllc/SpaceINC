@@ -61,14 +61,14 @@ void main() {
     vec3 dir = normalize(vDir - uCameraPos);
 
     // Deep cosmic background
-    vec3 col = vec3(0.006, 0.009, 0.018);
+    vec3 col = vec3(0.002, 0.0025, 0.004);
 
     // Subtle galactic band & JWST-style cosmic dust nebula
     float band = exp(-abs(dir.y + dir.x * 0.35) * 4.5);
     float n1 = fbm(dir * 3.2 + vec3(1.4, -0.8, 2.1));
     float n2 = fbm(dir * 6.8 + n1 * 1.4);
-    col += vec3(0.035, 0.045, 0.095) * band * smoothstep(0.32, 0.85, n1);
-    col += vec3(0.085, 0.032, 0.025) * band * smoothstep(0.45, 0.90, n2) * 0.6;
+    col += vec3(0.014, 0.016, 0.028) * band * smoothstep(0.38, 0.88, n1);
+    col += vec3(0.045, 0.018, 0.014) * band * smoothstep(0.48, 0.92, n2) * 0.5;
 
     // Multi-scale crisp starfield
     col += starLayer(dir, 140.0, 0.965, 1.35);
