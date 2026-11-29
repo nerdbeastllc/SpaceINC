@@ -4,8 +4,8 @@ package spaceinc;
  * Handles mouse interactions inside the 80% Refinery Automation window.
  */
 public class RefineryUiController {
-    private static final float[] TOOL_X = { 14f, 130f, 264f, 386f, 490f };
-    private static final float[] TOOL_W = { 108f, 126f, 114f, 96f, 134f };
+    private static final float[] TOOL_X = { 14f, 130f, 264f, 386f, 490f, 632f };
+    private static final float[] TOOL_W = { 108f, 126f, 114f, 96f, 134f, 104f };
 
     private static final class Pt {
         final float x, y;
@@ -68,8 +68,8 @@ public class RefineryUiController {
         float mx = (s.winWidth - mw) * 0.5f, my = (s.winHeight - mh) * 0.5f;
         RefineryNode node = s.getRefineryFor(s.activeStation).findNode(s.draggingRefineryNodeId);
         if (node == null) return;
-        node.x = clamp(xpos - mx - s.refineryDragOffX, 16f, mw - RefineryOverlay.NODE_W - 16f);
-        node.y = clamp(ypos - my - s.refineryDragOffY, 80f, mh - RefineryOverlay.NODE_H - 32f);
+        node.x = clamp(xpos - mx - s.refineryDragOffX, RefineryLayout.MIN_X, RefineryLayout.maxX(mw));
+        node.y = clamp(ypos - my - s.refineryDragOffY, RefineryLayout.MIN_Y, RefineryLayout.maxY(mh));
     }
 
     private boolean isDraggingNode() {
@@ -98,7 +98,13 @@ public class RefineryUiController {
         else if (idx == 1) spawnNode(graph, RefineryNodeKind.REFINERY, 340f);
         else if (idx == 2) spawnNode(graph, RefineryNodeKind.OUTPUT, 620f);
         else if (idx == 3) toggleRun(graph);
-        else { graph.wires.clear(); s.setStatus("CLEARED REFINERY WIRES"); }
+        else if (idx == 4) { graph.wires.clear(); s.setStatus("CLEARED REFINERY WIRES"); }
+        else tidyUp(graph);
+    }
+
+    private void tidyUp(RefineryGraph graph) {
+        RefineryLayout.arrange(graph, s.winWidth * 0.80f, s.winHeight * 0.80f);
+        s.setStatus("TIDIED REFINERY LAYOUT");
     }
 
     private void spawnNode(RefineryGraph graph, RefineryNodeKind kind, float baseX) {

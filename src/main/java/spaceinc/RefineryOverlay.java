@@ -60,6 +60,7 @@ public final class RefineryOverlay {
         drawToolBtn(c.hud, new Pt(c.mx + 264f, by), 114f, "+ OUTPUT");
         drawToolBtn(c.hud, new Pt(c.mx + 386f, by), 96f, graph.running ? "PAUSE" : "START");
         drawToolBtn(c.hud, new Pt(c.mx + 490f, by), 134f, "CLEAR WIRES");
+        drawToolBtn(c.hud, new Pt(c.mx + 632f, by), 104f, "TIDY UP");
     }
 
     private static void drawToolBtn(HudOverlay hud, Pt pos, float bw, String label) {
