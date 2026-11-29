@@ -9,7 +9,7 @@ import java.util.Map;
 import static org.lwjgl.glfw.GLFW.*;
 
 /**
- * Handles keyboard, mouse, pause/save/load, market, galaxy map, and 3D world picking.
+ * Handles keyboard, mouse, pause/save/load/settings, market, galaxy map, and 3D world picking.
  */
 public class UiController {
     private static final Map<Integer, Integer> STAR_KEY_MAP = createStarKeyMap();
@@ -192,6 +192,7 @@ public class UiController {
         s.draggingSlider = false;
         s.draggingScrollInv = null;
         refineryUi.handleMouseRelease();
+        SettingsMenu.release(s);
         if (s.draggingItem != null) invUi.handleItemDrop(clickX, clickY);
     }
 
@@ -207,6 +208,7 @@ public class UiController {
     private void handlePauseMenuClick(float clickX, float clickY) {
         if ("SAVE".equals(s.menuSubMode)) { handleSavePromptClick(clickX, clickY); return; }
         if ("LOAD".equals(s.menuSubMode)) { handleLoadListClick(clickX, clickY); return; }
+        if (SettingsMenu.MODE.equals(s.menuSubMode)) { SettingsMenu.click(s, clickX, clickY); return; }
 
         float px = (s.winWidth - 320f) * 0.5f, py = (s.winHeight - 340f) * 0.5f;
         float btnX = px + 40f, startY = py + 58f;
@@ -220,6 +222,7 @@ public class UiController {
         if (idx == 0) s.pauseMenuOpen = false;
         else if (idx == 1) s.menuSubMode = "SAVE";
         else if (idx == 2) { s.availableSaves = SaveManager.listSaveNames(); s.menuSubMode = "LOAD"; }
+        else if (idx == 3) s.menuSubMode = SettingsMenu.MODE;
         else if (idx == 5) glfwSetWindowShouldClose(window, true);
     }
 
@@ -405,6 +408,7 @@ public class UiController {
     public void handleMouseMove(float xpos, float ypos) {
         invUi.handleMouseMove(xpos, ypos);
         refineryUi.handleMouseMove(xpos, ypos);
+        SettingsMenu.drag(s, xpos);
         updateMarketDragResizeScroll(xpos, ypos);
         if (s.rightDragging) {
             float dx = (float) (xpos - s.lastMouseX), dy = (float) (ypos - s.lastMouseY);

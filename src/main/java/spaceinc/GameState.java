@@ -39,7 +39,9 @@ public class GameState {
     public float mapZoom = 0.72f;
 
     public boolean pauseMenuOpen = false;
-    public String menuSubMode = null; // null, "SAVE", "LOAD"
+    public String menuSubMode = null; // null, "SAVE", "LOAD", "SETTINGS"
+    public final PlayerSettings settings = PlayerSettings.load(PlayerSettings.FILE);
+    public boolean draggingVolume = false;
     public String saveNameInput = "SAVE_1";
     public List<String> availableSaves = Collections.emptyList();
 

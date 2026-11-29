@@ -553,6 +553,8 @@ public class HudOverlay {
             drawSavePrompt(s);
         } else if ("LOAD".equals(s.menuSubMode)) {
             drawLoadList(s);
+        } else if (SettingsMenu.MODE.equals(s.menuSubMode)) {
+            SettingsMenu.draw(this, s);
         } else {
             drawMainMenuButtons(s);
         }
@@ -608,7 +610,7 @@ public class HudOverlay {
         drawText(px + 92, py + 18, 2.0f, "SPACEINC MENU", CYAN);
 
         String[] labels = { "CONTINUE", "SAVE", "LOAD", "SETTINGS", "ABOUT", "QUIT" };
-        boolean[] enabled = { true, true, true, false, false, true };
+        boolean[] enabled = { true, true, true, true, false, true };
         float btnW = 240, btnH = 36, btnX = px + (pw - btnW) * 0.5f, startY = py + 58;
 
         for (int i = 0; i < labels.length; i++) {

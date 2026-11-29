@@ -2,6 +2,7 @@ out/
 build/
 .gradle/
 saves/
+settings.yaml
 .DS_Store
 *.class
 *.log

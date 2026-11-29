@@ -23,7 +23,10 @@ public class Main {
 
     public void run() {
         initWindow();
-        loop();
+        try (MusicPlayer music = new MusicPlayer(Soundtrack.tracks(), state.settings::getMusicVolume)) {
+            music.start();
+            loop();
+        }
 
         glfwFreeCallbacks(window);
         glfwDestroyWindow(window);
