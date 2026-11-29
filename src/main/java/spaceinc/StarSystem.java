@@ -80,7 +80,7 @@ public class StarSystem {
         public final String name;
         public final int planetType;
         public final float orbitRadius;
-        public float angle;
+        public double angle;
         public final float orbitSpeed;
         public final float inclination;
         public final float radius;
@@ -119,7 +119,7 @@ public class StarSystem {
         public final String name;
         public final int planetType;
         public final float orbitRadius;
-        public float angle;
+        public double angle;
         public final float orbitSpeed;
         public final float radius;
         public final float axialTilt;
@@ -203,7 +203,7 @@ public class StarSystem {
         public final String name;
         public final Planet hostPlanet;
         public final float orbitRadius;
-        public float angle;
+        public double angle;
         public final float orbitSpeed = 0.045f;
         public final float radius = 2.4f;
         public final Vector3f position = new Vector3f();
@@ -222,7 +222,7 @@ public class StarSystem {
         public final String name;
         public final StarType starType;
         public final float orbitRadius;
-        public float angle;
+        public double angle;
         public final float orbitSpeed;
         public final float inclination;
         public final Vector3f position = new Vector3f();
@@ -248,6 +248,9 @@ public class StarSystem {
             );
         }
     }
+
+    /** How fast stars, planets, moons and asteroids orbit, relative to their listed speeds. */
+    public static final float ORBIT_TIME_SCALE = 0.2f;
 
     public String systemName = "SOL SYSTEM";
     public boolean isCoreFederation = true;
@@ -337,12 +340,13 @@ public class StarSystem {
     }
 
     public void update(float dt) {
-        float orbitDt = dt / 3.0f;
+        float stationDt = dt / 3.0f;
+        float orbitDt = stationDt * ORBIT_TIME_SCALE;
         for (StarBody sb : stars) sb.updatePosition(orbitDt);
         if (!stars.isEmpty()) starPos.set(stars.get(0).position);
         for (Planet p : planets) updatePlanet(p, orbitDt, resolvePlanetCenter(p));
         for (MarketStation ms : marketStations) {
-            ms.angle += orbitDt * ms.orbitSpeed;
+            ms.angle += stationDt * ms.orbitSpeed;
             ms.position.set(
                 ms.hostPlanet.position.x + (float) Math.cos(ms.angle) * ms.orbitRadius,
                 0.8f,

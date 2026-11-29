@@ -167,7 +167,7 @@ public class AsteroidField {
     private void populateRing(FloatBuffer buf, Random rng, RingSpec spec) {
         for (int i = 0; i < spec.count; i++) {
             float r = spec.minR + rng.nextFloat() * spec.spanR;
-            float speed = (spec.minSpeed + rng.nextFloat() * spec.spanSpeed) / 3.0f;
+            float speed = (spec.minSpeed + rng.nextFloat() * spec.spanSpeed) / 3.0f * StarSystem.ORBIT_TIME_SCALE;
             float yOff = (rng.nextFloat() - 0.5f) * spec.ySpread;
             float baseScale = spec.minScale + (float) Math.pow(rng.nextFloat(), spec.scalePow) * spec.spanScale;
             float angle = rng.nextFloat() * 2.0f * (float) Math.PI;
