@@ -67,6 +67,11 @@ public class TargetInfo {
         return info;
     }
 
+    /** True for anything out in space that the ship can fly to (not itself or its cargo). */
+    public boolean isInSpace() {
+        return !isPlayerShip && cargoItem == null;
+    }
+
     public Vector3f getPosition() {
         return positionSupplier.get();
     }

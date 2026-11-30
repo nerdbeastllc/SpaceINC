@@ -10,12 +10,35 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Loads StarType definitions and Sol system planets/moons from config/star_system.yaml.
+ * Loads star types, stars, planets and moons from config/star_system.yaml,
+ * applying the world scale to their sizes and distances.
  */
 public final class StarSystemConfig {
     private static final Map<String, Object> ROOT = loadRoot();
 
+    private static final float BODY_SCALE = loadScale("bodySize");
+    private static final float DISTANCE_SCALE = loadScale("distance");
+
     private StarSystemConfig() {}
+
+    /** How much larger stars, planets, moons and asteroids are than their base radius. */
+    public static float bodyScale() {
+        return BODY_SCALE;
+    }
+
+    /** How much farther apart things are than their base distance. */
+    public static float distanceScale() {
+        return DISTANCE_SCALE;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static float loadScale(String key) {
+        Map<String, Object> scale = (Map<String, Object>) ROOT.get("scale");
+        if (scale == null || !(scale.get(key) instanceof Number n) || n.floatValue() <= 0f) {
+            throw new IllegalStateException("star_system.yaml: scale." + key + " must be a number above 0");
+        }
+        return n.floatValue();
+    }
 
     @SuppressWarnings("unchecked")
     private static Map<String, Object> loadRoot() {
@@ -35,7 +58,7 @@ public final class StarSystemConfig {
         if (cfg == null) return;
 
         type.displayName = (String) cfg.get("displayName");
-        type.radius = toFloat(cfg.get("radius"));
+        type.radius = toFloat(cfg.get("radius")) * BODY_SCALE;
         type.granulationScale = toFloat(cfg.get("granulationScale"));
         type.hdrIntensity = toFloat(cfg.get("hdrIntensity"));
         type.hotColor.set(toVec3(cfg.get("hotColor")));
@@ -59,7 +82,7 @@ public final class StarSystemConfig {
                 (String) sm.get("id"),
                 (String) sm.get("name"),
                 StarSystem.StarType.valueOf((String) sm.get("starType")),
-                toOrbit((List<Object>) sm.get("orbit"))
+                toScaledOrbit((List<Object>) sm.get("orbit"))
             ));
         }
         return result;
@@ -71,22 +94,31 @@ public final class StarSystemConfig {
         if (systems == null) return Collections.emptyList();
         List<Map<String, Object>> list = (List<Map<String, Object>>) systems.get(systemId);
         if (list == null) return Collections.emptyList();
+        float[] distances = KeplerSpacing.distances(list.stream().map(StarSystemConfig::listedOrbit).toList());
         List<StarSystem.Planet> result = new ArrayList<>();
-        for (Map<String, Object> pm : list) {
-            result.add(buildPlanet(pm));
+        for (int i = 0; i < distances.length; i++) {
+            result.add(buildPlanet(list.get(i), distances[i] * DISTANCE_SCALE));
         }
         return result;
     }
 
     @SuppressWarnings("unchecked")
-    private static StarSystem.Planet buildPlanet(Map<String, Object> pm) {
+    private static KeplerSpacing.Orbit listedOrbit(Map<String, Object> pm) {
+        StarSystem.OrbitSpec orbit = toOrbit((List<Object>) pm.get("orbit"));
+        String center = String.valueOf(pm.get("parentStar"));
+        return new KeplerSpacing.Orbit(center, orbit.orbitRadius, orbit.orbitSpeed);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static StarSystem.Planet buildPlanet(Map<String, Object> pm, float distance) {
         boolean isBinary = Boolean.TRUE.equals(pm.get("isBinaryPluto"));
-        float binaryOff = pm.containsKey("binaryOffset") ? toFloat(pm.get("binaryOffset")) : 0f;
+        float binaryOff = pm.containsKey("binaryOffset") ? toFloat(pm.get("binaryOffset")) * DISTANCE_SCALE : 0f;
+        StarSystem.OrbitSpec listed = toOrbit((List<Object>) pm.get("orbit"));
         StarSystem.Planet p = new StarSystem.Planet(
             (String) pm.get("name"),
             toInt(pm.get("type")),
-            toFloat(pm.get("radius")),
-            toOrbit((List<Object>) pm.get("orbit")),
+            toFloat(pm.get("radius")) * BODY_SCALE,
+            withDistance(listed, distance),
             toFloat(pm.get("spinSpeed")),
             Boolean.TRUE.equals(pm.get("hasRings")),
             isBinary,
@@ -105,8 +137,8 @@ public final class StarSystemConfig {
             p.addMoon(new StarSystem.Moon(
                 (String) mm.get("name"),
                 toInt(mm.get("type")),
-                toFloat(mm.get("radius")),
-                toOrbit((List<Object>) mm.get("orbit")),
+                toFloat(mm.get("radius")) * BODY_SCALE,
+                toScaledOrbit((List<Object>) mm.get("orbit")),
                 toPalette((List<Object>) mm.get("palette"))
             ));
         }
@@ -115,6 +147,15 @@ public final class StarSystemConfig {
     private static StarSystem.OrbitSpec toOrbit(List<Object> vals) {
         return new StarSystem.OrbitSpec(
             toFloat(vals.get(0)), toFloat(vals.get(1)), toFloat(vals.get(2)), toFloat(vals.get(3)));
+    }
+
+    private static StarSystem.OrbitSpec toScaledOrbit(List<Object> vals) {
+        StarSystem.OrbitSpec orbit = toOrbit(vals);
+        return withDistance(orbit, orbit.orbitRadius * DISTANCE_SCALE);
+    }
+
+    private static StarSystem.OrbitSpec withDistance(StarSystem.OrbitSpec orbit, float distance) {
+        return new StarSystem.OrbitSpec(distance, orbit.startAngle, orbit.orbitSpeed, orbit.inclinationOrTilt);
     }
 
     private static StarSystem.BodyPalette toPalette(List<Object> vals) {

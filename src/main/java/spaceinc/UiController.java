@@ -20,6 +20,7 @@ public class UiController {
     private final long window;
     private final InventoryUiController invUi;
     private final RefineryUiController refineryUi;
+    private final WindowLayouts windowLayouts = new WindowLayouts();
 
     public UiController(GameState state, long window) {
         this.s = state;
@@ -40,6 +41,7 @@ public class UiController {
     public void handleScroll(double yoff, float curX, float curY) {
         if (tryMarketScroll(curX, curY, yoff)) return;
         if (invUi.tryScroll(curX, curY, yoff)) return;
+        if (ObjectListController.scroll(s, curX, curY, yoff)) return;
         if (s.galaxyMapOpen) {
             s.mapZoom = Math.max(0.28f, Math.min(5.0f, s.mapZoom * (float) Math.pow(1.12, yoff)));
         } else {
@@ -109,6 +111,7 @@ public class UiController {
             return;
         }
         if (action != GLFW_PRESS) return;
+        windowLayouts.mousePressed(s);
         if (tryModalClicks(clickX, clickY, mods)) return;
         if (s.galaxyMapOpen) { handleGalaxyMapClick(clickX, clickY); return; }
         pickWorldTarget(clickX, clickY);
@@ -128,12 +131,23 @@ public class UiController {
         return handleMarketClick(cx, cy);
     }
 
+    /** Clicks go to whatever is drawn on top: windows, then the object list, then the info panel. */
     private boolean tryHudPanelClick(float cx, float cy, int mods) {
-        if (handleTargetActionClick(cx, cy)) return true;
-        if (handleStationCardClick(cx, cy)) return true;
-        if (tryStationHangarClick(cx, cy, mods)) return true;
+        if (tryCargoWindowClick(cx, cy, mods)) return true;
+        if (ObjectListController.press(s, cx, cy)) return true;
+        return tryInfoPanelClick(cx, cy);
+    }
+
+    private boolean tryCargoWindowClick(float cx, float cy, int mods) {
         if (s.splitDialogTarget != null) { invUi.handleSplitDialogClick(cx, cy); return true; }
+        if (tryStationHangarClick(cx, cy, mods)) return true;
         return s.inventoryOpen && invUi.handleShipInventoryClick(cx, cy, mods);
+    }
+
+    private boolean tryInfoPanelClick(float cx, float cy) {
+        if (InfoPanelButtons.click(s, cx, cy)) return true;
+        if (handleTargetActionClick(cx, cy)) return true;
+        return handleStationCardClick(cx, cy);
     }
 
     private boolean tryStationHangarClick(float cx, float cy, int mods) {
@@ -193,7 +207,9 @@ public class UiController {
         s.draggingScrollInv = null;
         refineryUi.handleMouseRelease();
         SettingsMenu.release(s);
+        ObjectListController.release(s);
         if (s.draggingItem != null) invUi.handleItemDrop(clickX, clickY);
+        windowLayouts.mouseReleased(s);
     }
 
     private boolean handleShipContextMenuClick(float clickX, float clickY) {
@@ -409,6 +425,7 @@ public class UiController {
         invUi.handleMouseMove(xpos, ypos);
         refineryUi.handleMouseMove(xpos, ypos);
         SettingsMenu.drag(s, xpos);
+        ObjectListController.drag(s, xpos, ypos);
         updateMarketDragResizeScroll(xpos, ypos);
         if (s.rightDragging) {
             float dx = (float) (xpos - s.lastMouseX), dy = (float) (ypos - s.lastMouseY);
@@ -422,8 +439,8 @@ public class UiController {
     private void updateMarketDragResizeScroll(float xpos, float ypos) {
         if (s.draggingMarketScroll) updateMarketScrollFromMouse(ypos);
         if (s.resizingMarket) {
-            s.marketW = clamp(xpos - s.marketX, 540f, s.winWidth - s.marketX - 16f);
-            s.marketH = clamp(ypos - s.marketY, 220f, s.winHeight - s.marketY - 16f);
+            s.marketW = clamp(xpos - s.marketX, UiWindow.MARKET.minWidth, s.winWidth - s.marketX - 16f);
+            s.marketH = clamp(ypos - s.marketY, UiWindow.MARKET.minHeight, s.winHeight - s.marketY - 16f);
             s.marketScrollRow = Math.min(s.marketScrollRow, marketMaxScroll());
         }
         if (s.draggingMarket) {
@@ -539,10 +556,9 @@ public class UiController {
         if (key == GLFW_KEY_LEFT_BRACKET) { cycleStar(types, -1); return; }
         if (key == GLFW_KEY_RIGHT_BRACKET) { cycleStar(types, 1); return; }
         if (key == GLFW_KEY_TAB) {
-            int total = 1 + s.starSystem.stars.size() + s.starSystem.planets.size();
             int dir = ((mods & GLFW_MOD_SHIFT) != 0) ? -1 : 1;
-            s.focusIndex = (s.focusIndex + dir + total) % total;
-            s.setStatus("CAMERA FOCUS: " + s.getFocusName());
+            s.cameraFocus.cycle(s.starSystem, dir);
+            s.setStatus("CAMERA FOCUS: " + s.cameraFocus.name());
         }
     }
 

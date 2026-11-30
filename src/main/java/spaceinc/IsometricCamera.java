@@ -5,6 +5,12 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 public class IsometricCamera {
+    private static final float MIN_ZOOM = 4.5f;
+    /** Closest starting zoom when looking at a small object, so it keeps some surroundings. */
+    private static final float MIN_FRAMING_ZOOM = 12f;
+
+    /** How close the player may zoom: further out while looking at a large object. */
+    private float minDistance = MIN_ZOOM;
     private float yaw = 0.785398f;    // 45 deg
     private float pitch = 0.663225f;  // ~38 deg isometric elevation
     private float distance = 36.0f;
@@ -33,7 +39,10 @@ public class IsometricCamera {
         );
 
         view.identity().lookAt(eyePos, focusPos, new Vector3f(0f, 1f, 0f));
-        projection.identity().perspective((float) Math.toRadians(42.0), aspect, 0.3f, 9000.0f);
+        // The near plane moves out with the zoom to keep depth precision over long views.
+        float near = Math.max(0.3f, distance * 0.01f);
+        float far = 9000.0f * StarSystemConfig.distanceScale();
+        projection.identity().perspective((float) Math.toRadians(42.0), aspect, near, far);
     }
 
     public void orbit(float deltaYaw, float deltaPitch) {
@@ -43,7 +52,29 @@ public class IsometricCamera {
 
     public void zoom(float scrollDelta) {
         float factor = (float) Math.pow(0.88, scrollDelta);
-        targetDistance = Math.max(4.5f, Math.min(2800.0f, targetDistance * factor));
+        targetDistance = clampZoom(targetDistance * factor);
+    }
+
+    /** Zooms so an object of this radius fills a good part of the view without the camera entering it. */
+    void frame(float radius) {
+        minDistance = Math.max(MIN_ZOOM, radius * 1.3f);
+        targetDistance = clampZoom(Math.max(MIN_FRAMING_ZOOM, radius * 5f));
+    }
+
+    /** The zoom the camera is at, or moving towards. */
+    float getZoom() {
+        return targetDistance;
+    }
+
+    /** Returns to an earlier zoom, lifting any limit set by {@link #frame}. */
+    void restoreZoom(float zoom) {
+        minDistance = MIN_ZOOM;
+        targetDistance = clampZoom(zoom);
+    }
+
+    private float clampZoom(float zoom) {
+        float maxDistance = 2800.0f * StarSystemConfig.distanceScale();
+        return Math.max(minDistance, Math.min(maxDistance, zoom));
     }
 
     public Vector3f getForwardXZ() {

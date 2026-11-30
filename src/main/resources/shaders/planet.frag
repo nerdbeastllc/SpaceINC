@@ -11,6 +11,7 @@ uniform vec3 uStarLightColor;
 uniform int uStarCount;
 uniform vec3 uStarPositions[3];
 uniform vec3 uStarColors[3];
+uniform float uDistanceScale; // world scale of distances, so light fades over the same relative range
 uniform vec3 uCameraPos;
 uniform int uPlanetType;
 // 0 = Terran, 1 = Gas Giant, 2 = Cratered/Rocky, 3 = Venusian,
@@ -183,7 +184,7 @@ void main() {
         vec3 sCol = (uStarCount > 0) ? uStarColors[i] : uStarLightColor;
         vec3 toStar = sPos - vWorldPos;
         float dist = length(toStar);
-        float atten = (count > 1) ? 1.0 / (1.0 + dist * 0.0020) : 1.0;
+        float atten = (count > 1) ? 1.0 / (1.0 + dist / uDistanceScale * 0.0020) : 1.0;
         vec3 L_i = toStar / max(dist, 0.0001);
         vec3 H_i = normalize(L_i + V);
         float diff_i = smoothstep(-0.12, 0.95, dot(N, L_i));

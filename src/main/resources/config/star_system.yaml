@@ -1,3 +1,12 @@
+# World scale. The radii and distances below are base values that these multiply.
+scale:
+  bodySize: 4.0   # stars, planets, moons and asteroids (stations, ships, drones and jump gates keep their size)
+  distance: 10.0  # space between objects: orbits, asteroid belts, jump gates and the arrival point
+
+# A planet's orbit is [distance, start angle, speed, tilt]. Planets are spaced by
+# Kepler's third law, so the speed decides where a planet sits relative to the others
+# circling the same star. The listed distances only set the overall size of that group.
+
 starTypes:
   O_HYPERGIANT:
     displayName: "ZETA-CLASS O3V (BLUE HYPERGIANT)"

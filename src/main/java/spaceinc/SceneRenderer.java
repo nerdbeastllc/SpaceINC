@@ -92,15 +92,15 @@ public class SceneRenderer {
         }
         lineShader.setMat4("uView", view);
 
-        if (s.focusIndex > s.starSystem.stars.size()) renderFocusedMoonOrbits(s, view);
+        for (StarSystem.Planet p : s.starSystem.planets) {
+            if (s.cameraFocus.isViewing(p.position)) renderMoonOrbits(p, view);
+        }
         renderJumpGates(s, view);
         renderTargetReticle(s, view);
         glDisable(GL_BLEND);
     }
 
-    private void renderFocusedMoonOrbits(GameState s, Matrix4f view) {
-        int planetIdx = s.focusIndex - 1 - s.starSystem.stars.size();
-        StarSystem.Planet fp = s.starSystem.planets.get(planetIdx);
+    private void renderMoonOrbits(StarSystem.Planet fp, Matrix4f view) {
         lineShader.setVec3("uColor", 0.35f, 0.68f, 0.85f);
         lineShader.setFloat("uOpacity", 0.14f);
         for (StarSystem.Moon m : fp.moons) {
@@ -179,6 +179,7 @@ public class SceneRenderer {
     private static void applyMultiStarUniforms(Shader shader, StarSystem sys) {
         int count = Math.min(3, sys.stars.size());
         shader.setInt("uStarCount", count);
+        shader.setFloat("uDistanceScale", StarSystemConfig.distanceScale());
         for (int i = 0; i < count; i++) {
             StarSystem.StarBody sb = sys.stars.get(i);
             shader.setVec3("uStarPositions[" + i + "]", sb.position);
@@ -312,7 +313,8 @@ public class SceneRenderer {
         for (GalaxyMap.SystemNode node : s.galaxyMap.systems) {
             float nx = mapCx + node.mapX * scaleX;
             float ny = s.winHeight - (mapCy + node.mapY * scaleY);
-            float mapRadius = (11.0f + node.starType.radius * 0.52f) * zoomStarScale;
+            float baseRadius = node.starType.radius / StarSystemConfig.bodyScale();
+            float mapRadius = (11.0f + baseRadius * 0.52f) * zoomStarScale;
             drawMiniMapStar(node.starType, new Vector3f(nx, ny, 0f), mapRadius, mapView, mapProj, s.currentElapsed);
         }
         glDisable(GL_SCISSOR_TEST);

@@ -43,12 +43,21 @@ public class AsteroidField {
 
         private RingSpec() {}
 
+        private RingSpec scaled() {
+            float spread = StarSystemConfig.distanceScale();
+            float size = StarSystemConfig.bodyScale();
+            minR *= spread; spanR *= spread; ySpread *= spread;
+            minScale *= size; spanScale *= size;
+            return this;
+        }
+
         static RingSpec belt(int count) {
             RingSpec s = new RingSpec();
-            s.count = count; s.offset = 0; s.minR = 228f; s.spanR = 44f;
+            // Base radius 208 to 243 lies between the orbits of Mars and Jupiter.
+            s.count = count; s.offset = 0; s.minR = 208f; s.spanR = 35f;
             s.minSpeed = 0.0052f; s.spanSpeed = 0.0022f; s.ySpread = 9f;
             s.minScale = 0.28f; s.spanScale = 0.85f; s.scalePow = 2.4f; s.comet = false;
-            return s;
+            return s.scaled();
         }
 
         static RingSpec oort(int count, int offset) {
@@ -56,7 +65,7 @@ public class AsteroidField {
             s.count = count; s.offset = offset; s.minR = 910f; s.spanR = 315f;
             s.minSpeed = 0.00035f; s.spanSpeed = 0.00035f; s.ySpread = 18f;
             s.minScale = 0.45f; s.spanScale = 1.15f; s.scalePow = 2.0f; s.comet = true;
-            return s;
+            return s.scaled();
         }
     }
 
@@ -231,6 +240,7 @@ public class AsteroidField {
         shader.setVec3("uStarLightColor", state.starSystem.starType.lightColor);
         int count = Math.min(3, state.starSystem.stars.size());
         shader.setInt("uStarCount", count);
+        shader.setFloat("uDistanceScale", StarSystemConfig.distanceScale());
         for (int i = 0; i < count; i++) {
             StarSystem.StarBody sb = state.starSystem.stars.get(i);
             shader.setVec3("uStarPositions[" + i + "]", sb.position);

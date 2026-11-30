@@ -233,13 +233,13 @@ public class InventoryUiController {
 
     private void updateWindowResize(float xpos, float ypos) {
         if (s.resizingInv && s.inventoryOpen) {
-            s.invW = clamp(xpos - s.invX, 456f, s.winWidth - s.invX - 16f);
-            s.invH = clamp(ypos - s.invY, 272f, s.winHeight - s.invY - 16f);
+            s.invW = clamp(xpos - s.invX, UiWindow.SHIP_INVENTORY.minWidth, s.winWidth - s.invX - 16f);
+            s.invH = clamp(ypos - s.invY, UiWindow.SHIP_INVENTORY.minHeight, s.winHeight - s.invY - 16f);
             clampScroll(s.ship.inventory, s.invH);
         }
         if (s.resizingStationInv && isStationOpen()) {
-            s.stationInvW = clamp(xpos - s.stationInvX, 456f, s.winWidth - s.stationInvX - 16f);
-            s.stationInvH = clamp(ypos - s.stationInvY, 272f, s.winHeight - s.stationInvY - 16f);
+            s.stationInvW = clamp(xpos - s.stationInvX, UiWindow.STATION_HANGAR.minWidth, s.winWidth - s.stationInvX - 16f);
+            s.stationInvH = clamp(ypos - s.stationInvY, UiWindow.STATION_HANGAR.minHeight, s.winHeight - s.stationInvY - 16f);
             clampScroll(s.getHangarFor(s.activeStation), s.stationInvH);
         }
     }

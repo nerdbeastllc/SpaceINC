@@ -68,10 +68,7 @@ public class Main {
             state.fbWidth = Math.max(1, width);
             state.fbHeight = Math.max(1, height);
         });
-        glfwSetWindowSizeCallback(window, (w, width, height) -> {
-            state.winWidth = Math.max(1, width);
-            state.winHeight = Math.max(1, height);
-        });
+        glfwSetWindowSizeCallback(window, (w, width, height) -> state.resizeWindow(width, height));
         glfwSetScrollCallback(window, (w, xoff, yoff) -> {
             double[] mx = new double[1], my = new double[1];
             glfwGetCursorPos(window, mx, my);
@@ -99,8 +96,7 @@ public class Main {
 
             IntBuffer ww = stack.mallocInt(1), wh = stack.mallocInt(1);
             glfwGetWindowSize(window, ww, wh);
-            state.winWidth = Math.max(1, ww.get(0));
-            state.winHeight = Math.max(1, wh.get(0));
+            state.resizeWindow(ww.get(0), wh.get(0));
         }
     }
 
@@ -161,7 +157,7 @@ public class Main {
         state.ship.update(dt, moveInput, boost);
         DroneController.updateDrones(state, dt);
         RefineryController.updateRefineries(state, dt);
-        state.camera.update(dt, state.getFocusTarget(), (float) state.fbWidth / state.fbHeight);
+        state.camera.update(dt, state.cameraFocus.position(state.ship),(float) state.fbWidth / state.fbHeight);
     }
 
     private Vector3f readShipMoveInput() {

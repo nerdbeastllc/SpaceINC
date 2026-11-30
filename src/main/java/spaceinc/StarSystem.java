@@ -307,13 +307,14 @@ public class StarSystem {
         if (!planets.isEmpty()) {
             Planet host = ("SOL".equals(node.id) && planets.size() > 2) ? planets.get(2) : planets.get(0);
             marketStations.add(new MarketStation(
-                node.id + "_MARKET", node.id + " TRADE EXCHANGE", host, host.radius * 3.8f + 3.5f, 2.2f));
+                node.id + "_MARKET", node.id + " TRADE EXCHANGE", host, stationOrbit(host), 2.2f));
         }
-        float lastPlanetOrbit = planets.isEmpty() ? 100.0f : planets.get(planets.size() - 1).orbitRadius;
+        float spread = StarSystemConfig.distanceScale();
+        float lastPlanetOrbit = planets.isEmpty() ? 100.0f * spread : planets.get(planets.size() - 1).orbitRadius;
         float maxStarOrbit = 0f;
-        for (StarBody sb : stars) maxStarOrbit = Math.max(maxStarOrbit, sb.orbitRadius + 40f);
-        float minGateR = Math.max(lastPlanetOrbit, maxStarOrbit) + 35.0f;
-        float maxGateR = Math.max(minGateR + 30.0f, 880.0f);
+        for (StarBody sb : stars) maxStarOrbit = Math.max(maxStarOrbit, sb.orbitRadius + 40f * spread);
+        float minGateR = Math.max(lastPlanetOrbit, maxStarOrbit) + 35.0f * spread;
+        float maxGateR = Math.max(minGateR + 30.0f * spread, 880.0f * spread);
 
         int n = node.gateLinks.size();
         for (int i = 0; i < n; i++) {
@@ -325,9 +326,15 @@ public class StarSystem {
         }
     }
 
+    /** Centre-to-centre distance of a station from its planet, worked out from the base radius. */
+    private static float stationOrbit(Planet host) {
+        float baseRadius = host.radius / StarSystemConfig.bodyScale();
+        return (baseRadius * 3.8f + 3.5f) * StarSystemConfig.distanceScale();
+    }
+
     public void initMeshes() {
         for (Planet p : planets) {
-            p.orbitMesh = Mesh.createOrbitCircle(240, p.orbitRadius);
+            p.orbitMesh = Mesh.createOrbitCircle(720, p.orbitRadius);
             if (p.hasRings) {
                 p.ringMesh = "URANUS".equals(p.name)
                     ? Mesh.createRing(128, 1.45f, 1.95f)
@@ -408,13 +415,11 @@ public class StarSystem {
     }
 
     private void pickStar(Vector3f rayOrigin, Vector3f rayDir, PickCandidate best) {
-        String faction = isCoreFederation ? "FEDERATION CORE" : "UNCLAIMED";
         for (StarBody sb : stars) {
             float t = raySphereHitT(rayOrigin, rayDir, sb.position, sb.starType.radius);
             if (t < best.bestT) {
                 best.bestT = t;
-                best.info = new TargetInfo(sb.name, sb.starType.displayName,
-                    MineralRegistry.forStar(isCoreFederation), faction, sb.starType.radius, () -> sb.position);
+                best.info = describe(sb);
             }
         }
     }
@@ -439,8 +444,7 @@ public class StarSystem {
             float t = raySphereHitT(rayOrigin, rayDir, ms.position, sr);
             if (t < best.bestT) {
                 best.bestT = t;
-                best.info = new TargetInfo(ms.name, "NPC MARKET STATION", Collections.emptyList(),
-                    "FEDERATION COMMERCE", ms.radius, null, ms, () -> ms.position);
+                best.info = describe(ms);
             }
         }
     }
@@ -458,20 +462,39 @@ public class StarSystem {
         float t = raySphereHitT(rayOrigin, rayDir, p.position, pr);
         if (t < best.bestT) {
             best.bestT = t;
-            best.info = new TargetInfo(p.name, p.getCategory(), p.getDeposits(isCoreFederation), factionName(), p.radius, () -> p.position);
+            best.info = describe(p);
         }
     }
 
     private void pickPlanetMoons(Planet p, PickCandidate best, Vector3f rayOrigin, Vector3f rayDir) {
-        String faction = factionName();
         for (Moon m : p.moons) {
             float mr = Math.max(m.radius * 1.8f, m.position.distance(rayOrigin) * 0.013f);
             float mt = raySphereHitT(rayOrigin, rayDir, m.position, mr);
             if (mt < best.bestT) {
                 best.bestT = mt;
-                best.info = new TargetInfo(m.name, m.category, m.deposits, faction, m.radius, () -> m.position);
+                best.info = describe(m);
             }
         }
+    }
+
+    TargetInfo describe(StarBody sb) {
+        String faction = isCoreFederation ? "FEDERATION CORE" : "UNCLAIMED";
+        return new TargetInfo(sb.name, sb.starType.displayName,
+            MineralRegistry.forStar(isCoreFederation), faction, sb.starType.radius, () -> sb.position);
+    }
+
+    TargetInfo describe(Planet p) {
+        return new TargetInfo(p.name, p.getCategory(), p.getDeposits(isCoreFederation), factionName(), p.radius,
+            () -> p.position);
+    }
+
+    TargetInfo describe(Moon m) {
+        return new TargetInfo(m.name, m.category, m.deposits, factionName(), m.radius, () -> m.position);
+    }
+
+    TargetInfo describe(MarketStation ms) {
+        return new TargetInfo(ms.name, "NPC MARKET STATION", Collections.emptyList(),
+            "FEDERATION COMMERCE", ms.radius, null, ms, () -> ms.position);
     }
 
     private String factionName() {

@@ -129,6 +129,8 @@ public class HudOverlay {
 
         drawTopLeftPanel(s);
         drawTargetCard(s);
+        InfoPanelButtons.draw(this, s);
+        ObjectListOverlay.draw(this, s);
         drawInventoryOverlays(s);
         drawMarketModal(s);
         drawSplitDialog(s);
@@ -632,8 +634,9 @@ public class HudOverlay {
     private void drawBottomHud(GameState s, int fps) {
         int h = s.winHeight, w = s.winWidth;
         drawRect(18, h - 92, 410, 74, new Rgba(0.03f, 0.05f, 0.09f, 0.72f));
-        drawText(30, h - 80, 1.6f, String.format("SPEED: %5.1f M/S   MODE: MANUAL", s.ship.velocity.length()), WHITE);
-        drawText(30, h - 58, 1.6f, "CAM FOCUS [TAB]: " + s.getFocusName(), GREEN);
+        drawText(30, h - 80, 1.6f, String.format("SPEED: %5.1f M/S   MODE: %s",
+            s.ship.velocity.length(), s.ship.autopilot.modeLabel()), WHITE);
+        drawText(30, h - 58, 1.6f, "CAM FOCUS [TAB]: " + s.cameraFocus.name(), GREEN);
         drawText(30, h - 38, 1.4f, "FPS: " + fps, MUTED);
 
         drawRect(w - 378, h - 112, 360, 94, new Rgba(0.03f, 0.05f, 0.09f, 0.72f));

@@ -331,6 +331,8 @@ public final class DroneController {
             return false;
         }
         if (s.selectedTarget != null && s.selectedTarget.drone == d) s.selectedTarget = null;
+        s.ship.autopilot.release(d);
+        s.cameraFocus.release(d);
         s.setStatus("RECALLED " + d.type.displayName + " #" + d.id + " TO CARGO");
         return true;
     }

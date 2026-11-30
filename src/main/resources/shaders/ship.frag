@@ -10,6 +10,7 @@ uniform vec3 uStarLightColor;
 uniform int uStarCount;
 uniform vec3 uStarPositions[3];
 uniform vec3 uStarColors[3];
+uniform float uDistanceScale; // world scale of distances, so light fades over the same relative range
 uniform vec3 uCameraPos;
 uniform float uThrust;
 
@@ -35,7 +36,7 @@ void main() {
         vec3 sCol = (uStarCount > 0) ? uStarColors[i] : uStarLightColor;
         vec3 toStar = sPos - vWorldPos;
         float dist = length(toStar);
-        float atten = (count > 1) ? 1.0 / (1.0 + dist * 0.0022) : 1.0;
+        float atten = (count > 1) ? 1.0 / (1.0 + dist / uDistanceScale * 0.0022) : 1.0;
         vec3 L = toStar / max(dist, 0.0001);
         vec3 H = normalize(L + V);
         float diff = max(dot(N, L), 0.0);

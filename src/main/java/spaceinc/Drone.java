@@ -58,6 +58,15 @@ public class Drone {
         this.orbitAngle = (id * 2.1f) % (float) (Math.PI * 2.0);
     }
 
+    /** True while the drone is flying to or staying with the player's ship. */
+    public boolean isHeadingToShip() {
+        return switch (state) {
+            case FOLLOW_SHIP, WAITING_FOR_PLAYER, RECALLING -> true;
+            case RETURN_TO_SHIP -> depositMode == DepositMode.PLAYER_SHIP;
+            case TRANSIT_TO_TARGET, ORBIT_MINING -> false;
+        };
+    }
+
     public Vector3f resolveTargetPosition() {
         if (targetPosSupplier != null) {
             lastTargetPos.set(targetPosSupplier.get());

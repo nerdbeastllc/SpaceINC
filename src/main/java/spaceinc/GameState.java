@@ -1,7 +1,5 @@
 package spaceinc;
 
-import org.joml.Vector3f;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -24,6 +22,7 @@ public class GameState {
     public double rightPressY;
 
     public final IsometricCamera camera = new IsometricCamera();
+    public final CameraFocus cameraFocus = new CameraFocus(camera);
     public final GalaxyMap galaxyMap = new GalaxyMap();
     public final StarSystem starSystem = new StarSystem();
     public final Ship ship = new Ship();
@@ -31,7 +30,6 @@ public class GameState {
 
     public TargetInfo selectedTarget = null;
     public float currentElapsed = 0f;
-    public int focusIndex = 0;
 
     public boolean galaxyMapOpen = false;
     public float mapPanX = 0f;
@@ -44,6 +42,8 @@ public class GameState {
     public boolean draggingVolume = false;
     public String saveNameInput = "SAVE_1";
     public List<String> availableSaves = Collections.emptyList();
+
+    public final ObjectListState objectList = new ObjectListState();
 
     public boolean inventoryOpen = false;
     public float invX = 40f;
@@ -114,6 +114,13 @@ public class GameState {
     public int credits = 10000;
     public String currentSystemId = "SOL";
 
+    /** Takes on a new window size and puts the player's windows where they belong in it. */
+    public void resizeWindow(int width, int height) {
+        winWidth = Math.max(1, width);
+        winHeight = Math.max(1, height);
+        WindowLayouts.restore(this);
+    }
+
     /** Posts a timed notification to the HUD Status Banner. */
     public void setStatus(String msg) {
         this.statusMsg = msg;
@@ -138,6 +145,7 @@ public class GameState {
             d.targetPosSupplier = null;
         }
         selectedTarget = null;
+        objectList.scroll = 0;
         activeStation = null;
         stationHangarOpen = false;
         refineryOpen = false;
@@ -145,23 +153,10 @@ public class GameState {
         draggingRefineryNodeId = 0;
         refineryDropdownNodeId = 0;
         marketMode = null;
-        focusIndex = 0;
-        ship.position.set(0f, 0f, 118f);
+        cameraFocus.returnToShip();
+        ship.position.set(Ship.arrivalPoint());
         ship.velocity.set(0f, 0f, 0f);
+        ship.autopilot.disengage();
         setStatus("JUMPED TO " + node.name + " SYSTEM");
-    }
-
-    public String getFocusName() {
-        if (focusIndex == 0) return "PLAYER CORVETTE";
-        int starCount = starSystem.stars.size();
-        if (focusIndex <= starCount) return starSystem.stars.get(focusIndex - 1).name;
-        return starSystem.planets.get(focusIndex - 1 - starCount).name;
-    }
-
-    public Vector3f getFocusTarget() {
-        if (focusIndex == 0) return ship.position;
-        int starCount = starSystem.stars.size();
-        if (focusIndex <= starCount) return starSystem.stars.get(focusIndex - 1).position;
-        return starSystem.planets.get(focusIndex - 1 - starCount).barycenter;
     }
 }
