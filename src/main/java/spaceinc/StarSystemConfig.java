@@ -16,8 +16,12 @@ import java.util.Map;
 public final class StarSystemConfig {
     private static final Map<String, Object> ROOT = loadRoot();
 
-    private static final float BODY_SCALE = loadScale("bodySize");
-    private static final float DISTANCE_SCALE = loadScale("distance");
+    private static final float BODY_SCALE = positive("scale", "bodySize");
+    private static final float DISTANCE_SCALE = positive("scale", "distance");
+    private static final JumpGateStyle JUMP_GATE_STYLE = new JumpGateStyle(
+        positive("jumpGates", "radius"), positive("jumpGates", "minScreenRadius"),
+        positive("jumpGates", "lensRadius"), positive("jumpGates", "lensReach"),
+        positive("jumpGates", "glow"));
 
     private StarSystemConfig() {}
 
@@ -31,11 +35,15 @@ public final class StarSystemConfig {
         return DISTANCE_SCALE;
     }
 
+    public static JumpGateStyle jumpGateStyle() {
+        return JUMP_GATE_STYLE;
+    }
+
     @SuppressWarnings("unchecked")
-    private static float loadScale(String key) {
-        Map<String, Object> scale = (Map<String, Object>) ROOT.get("scale");
-        if (scale == null || !(scale.get(key) instanceof Number n) || n.floatValue() <= 0f) {
-            throw new IllegalStateException("star_system.yaml: scale." + key + " must be a number above 0");
+    private static float positive(String section, String key) {
+        Map<String, Object> values = (Map<String, Object>) ROOT.get(section);
+        if (values == null || !(values.get(key) instanceof Number n) || n.floatValue() <= 0f) {
+            throw new IllegalStateException("star_system.yaml: " + section + "." + key + " must be a number above 0");
         }
         return n.floatValue();
     }

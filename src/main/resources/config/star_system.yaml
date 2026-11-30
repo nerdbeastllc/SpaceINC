@@ -3,6 +3,15 @@ scale:
   bodySize: 4.0   # stars, planets, moons and asteroids (stations, ships, drones and jump gates keep their size)
   distance: 10.0  # space between objects: orbits, asteroid belts, jump gates and the arrival point
 
+# Jump gates look like black holes: they bend the light passing them and show the
+# system on the other side in the middle.
+jumpGates:
+  radius: 24.0          # radius of the central disc in km (not affected by scale.bodySize)
+  minScreenRadius: 9.0  # smallest on-screen radius in pixels, so far gates can still be found
+  lensRadius: 1.7       # size of the bright ring of bent light, in gate radii; higher bends more
+  lensReach: 4.5        # how far out light is bent, in gate radii
+  glow: 1.0             # brightness of the rim
+
 # A planet's orbit is [distance, start angle, speed, tilt]. Planets are spaced by
 # Kepler's third law, so the speed decides where a planet sits relative to the others
 # circling the same star. The listed distances only set the overall size of that group.

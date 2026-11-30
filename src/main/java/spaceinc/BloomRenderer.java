@@ -10,7 +10,7 @@ import static org.lwjgl.opengl.GL30.*;
 public class BloomRenderer {
     private int hdrFbo;
     private int hdrColorTex;
-    private int hdrDepthRbo;
+    private int hdrDepthTex;
 
     private final int[] pingPongFbo = new int[2];
     private final int[] pingPongTex = new int[2];
@@ -48,10 +48,16 @@ public class BloomRenderer {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, hdrColorTex, 0);
 
-        hdrDepthRbo = glGenRenderbuffers();
-        glBindRenderbuffer(GL_RENDERBUFFER, hdrDepthRbo);
-        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
-        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, hdrDepthRbo);
+        // Depth is a texture so that later passes can tell what is in front of what.
+        hdrDepthTex = glGenTextures();
+        glBindTexture(GL_TEXTURE_2D, hdrDepthTex);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH24_STENCIL8, width, height, 0,
+            GL_DEPTH_STENCIL, GL_UNSIGNED_INT_24_8, 0L);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, hdrDepthTex, 0);
 
         int bw = Math.max(1, width / 2);
         int bh = Math.max(1, height / 2);
@@ -87,7 +93,17 @@ public class BloomRenderer {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     }
 
-    public void endSceneAndComposite(float exposure) {
+    /** The colour of the scene drawn since {@link #beginScene}. */
+    int sceneColor() {
+        return hdrColorTex;
+    }
+
+    int sceneDepth() {
+        return hdrDepthTex;
+    }
+
+    /** Adds bloom to the finished picture, which is the scene or a processed copy of it. */
+    public void endSceneAndComposite(int imageTex, float exposure) {
         glDisable(GL_DEPTH_TEST);
 
         int bw = Math.max(1, width / 2);
@@ -98,7 +114,7 @@ public class BloomRenderer {
         glBindFramebuffer(GL_FRAMEBUFFER, pingPongFbo[0]);
         brightShader.use();
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, hdrColorTex);
+        glBindTexture(GL_TEXTURE_2D, imageTex);
         brightShader.setInt("uScene", 0);
         brightShader.setFloat("uThreshold", 1.35f);
         quad.draw();
@@ -126,7 +142,7 @@ public class BloomRenderer {
 
         compositeShader.use();
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, hdrColorTex);
+        glBindTexture(GL_TEXTURE_2D, imageTex);
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, srcTex);
         compositeShader.setInt("uScene", 0);
@@ -142,7 +158,7 @@ public class BloomRenderer {
     private void deleteTargets() {
         glDeleteFramebuffers(hdrFbo);
         glDeleteTextures(hdrColorTex);
-        glDeleteRenderbuffers(hdrDepthRbo);
+        glDeleteTextures(hdrDepthTex);
         for (int i = 0; i < 2; i++) {
             glDeleteFramebuffers(pingPongFbo[i]);
             glDeleteTextures(pingPongTex[i]);

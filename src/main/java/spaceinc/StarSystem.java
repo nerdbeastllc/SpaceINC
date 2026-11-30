@@ -188,7 +188,7 @@ public class StarSystem {
         public final String targetSystemName;
         public final boolean isFrontier;
         public final Vector3f position = new Vector3f();
-        public final float radius = 3.2f;
+        public final float radius = StarSystemConfig.jumpGateStyle().radius();
 
         public JumpGate(String targetSystemId, String targetSystemName, boolean isFrontier, Vector3f pos) {
             this.targetSystemId = targetSystemId;

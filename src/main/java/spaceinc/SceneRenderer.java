@@ -31,6 +31,7 @@ public class SceneRenderer {
     private final Shader lineShader = new Shader("shaders/line.vert", "shaders/line.frag");
 
     private final BloomRenderer bloom;
+    private final JumpGateRenderer jumpGates = new JumpGateRenderer(quadMesh, this::drawStarWithCorona);
 
     public SceneRenderer(int fbWidth, int fbHeight) {
         this.bloom = new BloomRenderer(fbWidth, fbHeight, quadMesh);
@@ -56,7 +57,8 @@ public class SceneRenderer {
         renderDrones(s);
         renderCorona(s);
 
-        bloom.endSceneAndComposite(1.15f);
+        int picture = jumpGates.apply(s, bloom.sceneColor(), bloom.sceneDepth());
+        bloom.endSceneAndComposite(picture, 1.15f);
         hud.render(s, fps);
         if (s.galaxyMapOpen && !s.pauseMenuOpen) {
             renderGalaxyMapStars(s);
@@ -95,7 +97,6 @@ public class SceneRenderer {
         for (StarSystem.Planet p : s.starSystem.planets) {
             if (s.cameraFocus.isViewing(p.position)) renderMoonOrbits(p, view);
         }
-        renderJumpGates(s, view);
         renderTargetReticle(s, view);
         glDisable(GL_BLEND);
     }
@@ -110,20 +111,6 @@ public class SceneRenderer {
                 .rotateX(fp.isBinaryPluto ? 0f : m.inclination);
             lineShader.setMat4("uView", mOrbView);
             m.orbitMesh.draw();
-        }
-    }
-
-    private void renderJumpGates(GameState s, Matrix4f view) {
-        for (StarSystem.JumpGate g : s.starSystem.jumpGates) {
-            lineShader.setMat4("uView", new Matrix4f(view).translate(g.position).scale(g.radius / 1.4f));
-            if (g.isFrontier) lineShader.setVec3("uColor", 1.00f, 0.55f, 0.20f);
-            else lineShader.setVec3("uColor", 0.35f, 0.85f, 1.00f);
-            lineShader.setFloat("uOpacity", 0.90f);
-            waypointRing.draw();
-
-            lineShader.setMat4("uView", new Matrix4f(view).translate(g.position)
-                .rotateX(1.1f).rotateZ(s.currentElapsed * 0.4f).scale(g.radius * 0.72f / 1.4f));
-            waypointRing.draw();
         }
     }
 
@@ -265,8 +252,6 @@ public class SceneRenderer {
         shipShader.setFloat("uThrust", s.ship.thrustLevel);
         shipMesh.draw();
 
-        lineShader.setInt("uUseAlphaAttr", 1);
-        lineShader.setFloat("uOpacity", 0.85f);
         s.ship.drawTrail(lineShader, s.camera.getView(), s.camera.getProjection());
     }
 
@@ -315,27 +300,28 @@ public class SceneRenderer {
             float ny = s.winHeight - (mapCy + node.mapY * scaleY);
             float baseRadius = node.starType.radius / StarSystemConfig.bodyScale();
             float mapRadius = (11.0f + baseRadius * 0.52f) * zoomStarScale;
-            drawMiniMapStar(node.starType, new Vector3f(nx, ny, 0f), mapRadius, mapView, mapProj, s.currentElapsed);
+            Viewpoint from = new Viewpoint(mapView, mapProj, new Vector3f(nx, ny, 120f));
+            drawStarWithCorona(node.starType, new Vector3f(nx, ny, 0f), mapRadius, from, s.currentElapsed);
         }
         glDisable(GL_SCISSOR_TEST);
     }
 
-    private void drawMiniMapStar(StarSystem.StarType nst, Vector3f pos, float radius,
-                                 Matrix4f mapView, Matrix4f mapProj, float elapsed) {
-        Vector3f camPos = new Vector3f(pos.x, pos.y, 120f);
+    /** A small stand-alone star, as on the galaxy map and in jump gate previews. */
+    private void drawStarWithCorona(StarSystem.StarType nst, Vector3f pos, float radius,
+                                    Viewpoint from, float elapsed) {
         starShader.use();
         starShader.setMat4("uModel", new Matrix4f().translate(pos).rotateY(elapsed * 0.25f).scale(radius));
-        starShader.setMat4("uView", mapView);
-        starShader.setMat4("uProjection", mapProj);
+        starShader.setMat4("uView", from.view());
+        starShader.setMat4("uProjection", from.projection());
         starShader.setFloat("uTime", elapsed);
-        starShader.setVec3("uCameraPos", camPos);
+        starShader.setVec3("uCameraPos", from.eye());
         starShader.setVec3("uHotColor", nst.hotColor);
         starShader.setVec3("uMidColor", nst.midColor);
         starShader.setVec3("uCoolColor", nst.coolColor);
         starShader.setFloat("uGranulationScale", nst.granulationScale);
         starShader.setFloat("uHdrIntensity", nst.hdrIntensity * 1.15f);
         sphereMesh.draw();
-        drawCoronaBillboard(nst, pos, camPos, radius, radius * 2.6f, mapView, mapProj, elapsed);
+        drawCoronaBillboard(nst, pos, from.eye(), radius, radius * 2.6f, from.view(), from.projection(), elapsed);
     }
 
     private void drawCoronaBillboard(StarSystem.StarType st, Vector3f starPos, Vector3f camPos,
@@ -379,6 +365,7 @@ public class SceneRenderer {
         asteroidShader.dispose();
         shipShader.dispose();
         lineShader.dispose();
+        jumpGates.dispose();
         bloom.dispose();
     }
 }

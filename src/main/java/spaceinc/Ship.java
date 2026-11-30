@@ -175,6 +175,8 @@ public class Ship {
         lineShader.setMat4("uView", view);
         lineShader.setMat4("uProjection", proj);
         lineShader.setVec3("uColor", 1.75f, 0.78f, 0.14f);
+        lineShader.setInt("uUseAlphaAttr", 1); // fade along the trail
+        lineShader.setFloat("uOpacity", 0.85f);
 
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE);
