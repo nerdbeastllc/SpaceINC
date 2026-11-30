@@ -456,13 +456,9 @@ goods: {}
 
 # Items stations sell. The order here is the order on the market screen.
 market:
-  - { item: EL_H,             buy: 25,  sell: 18 }
-  - { item: EL_XE,            buy: 85,  sell: 62 }
   - { item: ORE_HEMATITE,     buy: 40,  sell: 28 }
   - { item: ORE_CHALCOPYRITE, buy: 55,  sell: 38 }
   - { item: ORE_SPODUMENE,    buy: 75,  sell: 52 }
-  - { item: EL_TI,            buy: 160, sell: 120 }
-  - { item: EL_AU,            buy: 420, sell: 340 }
   - { item: DRONE_MINING,     buy: 128000, sell: 92000 }
   - { item: DRONE_COMBAT,     buy: 128000, sell: 92000 }
   - { item: DRONE_BUILDER,    buy: 128000, sell: 92000 }
@@ -482,6 +478,52 @@ market:
   - { item: MOD_CARGO_EXPANDER, buy: 1900,  sell: 1300 }
   - { item: MOD_DRONE_LINK,     buy: 3200,  sell: 2200 }
   - { item: MOD_ORE_SCANNER,    buy: 2800,  sell: 1900 }
+  # Refined elements, in the same order as under "elements".
+  - { item: EL_H,  buy: 18,   sell: 13 }
+  - { item: EL_HE, buy: 520,  sell: 405 }
+  - { item: EL_LI, buy: 52,   sell: 37 }
+  - { item: EL_BE, buy: 190,  sell: 142 }
+  - { item: EL_B,  buy: 70,   sell: 50 }
+  - { item: EL_C,  buy: 20,   sell: 14 }
+  - { item: EL_N,  buy: 14,   sell: 9 }
+  - { item: EL_O,  buy: 12,   sell: 8 }
+  - { item: EL_F,  buy: 55,   sell: 39 }
+  - { item: EL_NE, buy: 65,   sell: 46 }
+  - { item: EL_NA, buy: 22,   sell: 16 }
+  - { item: EL_MG, buy: 38,   sell: 27 }
+  - { item: EL_AL, buy: 21,   sell: 15 }
+  - { item: EL_SI, buy: 10,   sell: 7 }
+  - { item: EL_P,  buy: 45,   sell: 31 }
+  - { item: EL_S,  buy: 15,   sell: 10 }
+  - { item: EL_CL, buy: 28,   sell: 19 }
+  - { item: EL_AR, buy: 30,   sell: 21 }
+  - { item: EL_K,  buy: 32,   sell: 22 }
+  - { item: EL_CA, buy: 24,   sell: 17 }
+  - { item: EL_TI, buy: 165,  sell: 124 }
+  - { item: EL_V,  buy: 140,  sell: 105 }
+  - { item: EL_CR, buy: 110,  sell: 82 }
+  - { item: EL_MN, buy: 34,   sell: 24 }
+  - { item: EL_FE, buy: 17,   sell: 12 }
+  - { item: EL_CO, buy: 175,  sell: 132 }
+  - { item: EL_NI, buy: 95,   sell: 70 }
+  - { item: EL_CU, buy: 50,   sell: 36 }
+  - { item: EL_ZN, buy: 42,   sell: 29 }
+  - { item: EL_GA, buy: 240,  sell: 185 }
+  - { item: EL_Y,  buy: 270,  sell: 208 }
+  - { item: EL_PD, buy: 860,  sell: 700 }
+  - { item: EL_AG, buy: 310,  sell: 245 }
+  - { item: EL_SN, buy: 85,   sell: 62 }
+  - { item: EL_XE, buy: 210,  sell: 160 }
+  - { item: EL_LA, buy: 130,  sell: 97 }
+  - { item: EL_CE, buy: 105,  sell: 78 }
+  - { item: EL_ND, buy: 360,  sell: 285 }
+  - { item: EL_W,  buy: 230,  sell: 178 }
+  - { item: EL_IR, buy: 1000, sell: 830 }
+  - { item: EL_PT, buy: 940,  sell: 770 }
+  - { item: EL_AU, buy: 780,  sell: 630 }
+  - { item: EL_PB, buy: 36,   sell: 25 }
+  - { item: EL_TH, buy: 430,  sell: 340 }
+  - { item: EL_U,  buy: 640,  sell: 510 }
 
 # Blueprints sold exclusively at Factory Stations (unlimited use, high cost).
 factoryMarket:
