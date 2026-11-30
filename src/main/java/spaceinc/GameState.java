@@ -55,6 +55,20 @@ public class GameState {
     public float invDragOffX = 0f;
     public float invDragOffY = 0f;
 
+    public boolean fittingOpen = false;
+    public float fittingX = 140f;
+    public float fittingY = 120f;
+    public float fittingW = 620f;
+    public float fittingH = 420f;
+    public boolean draggingFitting = false;
+    public boolean resizingFitting = false;
+    public float fittingDragOffX = 0f;
+    public float fittingDragOffY = 0f;
+    public ModSlotType selectedFitCategory = null;
+    public int selectedFitSlot = -1;
+    public ModSlotType draggingFitCategory = null;
+    public int draggingFitSlot = -1;
+
     public ShipInventory.CargoItem draggingItem = null;
     public ShipInventory.CargoItem splitSourceItem = null;
     public ShipInventory.CargoItem splitDialogTarget = null;

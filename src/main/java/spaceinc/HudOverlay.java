@@ -132,6 +132,7 @@ public class HudOverlay {
         InfoPanelButtons.draw(this, s);
         ObjectListOverlay.draw(this, s);
         drawInventoryOverlays(s);
+        FittingOverlay.draw(this, s);
         drawMarketModal(s);
         drawSplitDialog(s);
         drawGalaxyMap(s);
@@ -266,6 +267,9 @@ public class HudOverlay {
             drawRect(cx + 316, btnY, 124, 1.5f, GOLD);
             drawText(cx + 328, btnY + 9, 1.35f, "RECALL ALL", WHITE);
         }
+        drawRect(cx + 452, btnY, 114, 30, new Rgba(0.09f, 0.20f, 0.28f, 0.95f));
+        drawRect(cx + 452, btnY, 114, 1.5f, CYAN);
+        drawText(cx + 474, btnY + 9, 1.35f, "FITTING", WHITE);
     }
 
     private void drawDroneTargetActions(float cx, float cy, Drone d) {

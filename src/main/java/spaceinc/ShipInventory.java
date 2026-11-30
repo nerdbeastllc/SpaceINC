@@ -84,8 +84,10 @@ public class ShipInventory {
         }
     }
 
-    public final double maxMassKg;
-    public final double maxVolumeM3;
+    public final double baseMaxMassKg;
+    public final double baseMaxVolumeM3;
+    public double maxMassKg;
+    public double maxVolumeM3;
     public final List<CargoItem> items = new ArrayList<>();
     public CargoItem selectedItem = null;
     public int scrollRow = 0;
@@ -95,9 +97,16 @@ public class ShipInventory {
     }
 
     public ShipInventory(double maxMassKg, double maxVolumeM3, boolean populateStarterCargo) {
+        this.baseMaxMassKg = maxMassKg;
+        this.baseMaxVolumeM3 = maxVolumeM3;
         this.maxMassKg = maxMassKg;
         this.maxVolumeM3 = maxVolumeM3;
         if (populateStarterCargo) addStarterCargo();
+    }
+
+    public void setCapacityBonus(double bonusMassKg, double bonusVolumeM3) {
+        this.maxMassKg = baseMaxMassKg + bonusMassKg;
+        this.maxVolumeM3 = baseMaxVolumeM3 + bonusVolumeM3;
     }
 
     private void addStarterCargo() {

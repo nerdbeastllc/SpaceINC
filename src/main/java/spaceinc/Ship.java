@@ -22,10 +22,16 @@ public class Ship {
 
     public final Autopilot autopilot = new Autopilot();
     public final ShipInventory inventory = new ShipInventory();
+    public final ShipFitting fitting = new ShipFitting(3, 2, 2, 2);
 
     /** How fast manual piloting brings the ship back to the flight plane, in km per second. */
     private static final float LEVEL_OUT_SPEED = 12.0f;
+    private static final float BASE_CRUISE_SPEED = 20.0f;
+    private static final float BASE_BOOST_SPEED = 44.0f;
     private static final float CRUISE_ACCEL = 18.0f;
+    private static final float BOOST_ACCEL = 38.0f;
+    private static final float BASE_TURN_RATE = 5.5f;
+    private static final float BASE_HULL_HP = 500.0f;
 
     /** Where the ship appears at the start of a game and after a jump. */
     public static Vector3f arrivalPoint() {
@@ -77,12 +83,34 @@ public class Ship {
         recordTrail(dt);
     }
 
-    private static float maxSpeed(boolean boost) {
-        return boost ? 44.0f : 20.0f;
+    public void syncFittingStats() {
+        inventory.setCapacityBonus(fitting.sumStat("cargoMass"), fitting.sumStat("cargoVolume"));
     }
 
-    private static float acceleration(boolean boost) {
-        return boost ? 38.0f : CRUISE_ACCEL;
+    public float maxSpeed(boolean boost) {
+        float bonus = (float) fitting.sumStat(boost ? "boostSpeed" : "cruiseSpeed");
+        return (boost ? BASE_BOOST_SPEED : BASE_CRUISE_SPEED) + bonus;
+    }
+
+    public float acceleration(boolean boost) {
+        float bonus = (float) fitting.sumStat("accel");
+        return (boost ? BOOST_ACCEL : CRUISE_ACCEL) + bonus;
+    }
+
+    public float turnRate() {
+        return BASE_TURN_RATE + (float) fitting.sumStat("turnRate");
+    }
+
+    public float maxShieldHp() {
+        return (float) fitting.sumStat("shieldHp");
+    }
+
+    public float shieldRegen() {
+        return (float) fitting.sumStat("shieldRegen");
+    }
+
+    public float maxHullHp() {
+        return BASE_HULL_HP + (float) fitting.sumStat("hullHp");
     }
 
     private void steer(float dt, Vector3f direction, boolean boost) {
@@ -90,15 +118,16 @@ public class Ship {
         Vector3f forward = new Vector3f((float) Math.sin(yaw), 0f, (float) Math.cos(yaw));
         velocity.y = 0f;
         velocity.add(forward.mul(acceleration(boost) * dt));
-        if (velocity.length() > maxSpeed(boost)) {
-            velocity.normalize().mul(maxSpeed(boost));
+        float limit = maxSpeed(boost);
+        if (velocity.length() > limit) {
+            velocity.normalize().mul(limit);
         }
         position.y -= Math.signum(position.y) * Math.min(Math.abs(position.y), LEVEL_OUT_SPEED * dt);
         easeThrust(dt, boost ? 1.5f : 1.0f);
     }
 
     private void followAutopilot(float dt, boolean boost) {
-        Vector3f change = autopilot.desiredVelocity(position, dt, maxSpeed(boost), CRUISE_ACCEL).sub(velocity);
+        Vector3f change = autopilot.desiredVelocity(position, dt, maxSpeed(boost), acceleration(false)).sub(velocity);
         float limit = acceleration(boost) * dt;
         if (change.length() > limit) change.normalize(limit);
         velocity.add(change);
@@ -119,7 +148,7 @@ public class Ship {
     private void turnToward(float dt, Vector3f direction) {
         float targetYaw = (float) Math.atan2(direction.x, direction.z);
         float diff = normalizeAngle(targetYaw - yaw);
-        yaw = normalizeAngle(yaw + diff * Math.min(1.0f, dt * 5.5f));
+        yaw = normalizeAngle(yaw + diff * Math.min(1.0f, dt * turnRate()));
 
         float targetBank = Math.max(-0.55f, Math.min(0.55f, -diff * 0.9f));
         bank += (targetBank - bank) * Math.min(1.0f, dt * 6.0f);

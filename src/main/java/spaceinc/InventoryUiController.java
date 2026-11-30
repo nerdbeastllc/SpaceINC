@@ -323,9 +323,17 @@ public class InventoryUiController {
         else if (dest.inv == srcInv) dropInSameInventory(dest, p);
         else if (s.activeStation != null) dropAcrossInventories(srcInv, dest, p);
 
+        clearDragState();
+    }
+
+    public void clearDragState() {
         s.draggingItem = null;
         s.splitSourceItem = null;
         s.draggingFromInventory = null;
+    }
+
+    public void restoreSplitOnExternalDrop() {
+        restoreSplitIfNeeded();
     }
 
     private InvWin findDropWindow(Pt p) {

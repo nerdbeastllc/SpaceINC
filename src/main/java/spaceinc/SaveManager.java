@@ -3,6 +3,7 @@ package spaceinc;
 import org.joml.Vector3f;
 import spaceinc.proto.CargoItemState;
 import spaceinc.proto.DeployedDroneState;
+import spaceinc.proto.FittedModState;
 import spaceinc.proto.InventoryState;
 import spaceinc.proto.RefineryGraphState;
 import spaceinc.proto.RefineryNodeState;
@@ -136,13 +137,25 @@ public final class SaveManager {
     }
 
     private static ShipState buildShipProto(Ship ship) {
-        return ShipState.newBuilder()
+        ShipState.Builder b = ShipState.newBuilder()
             .setX(ship.position.x)
             .setY(ship.position.y)
             .setZ(ship.position.z)
             .setYaw(ship.yaw)
-            .setInventory(buildInventoryProto(ship.inventory.items))
-            .build();
+            .setInventory(buildInventoryProto(ship.inventory.items));
+        for (ModSlotType type : ModSlotType.values()) {
+            for (int i = 0; i < ship.fitting.slotCount(type); i++) {
+                ModSpec mod = ship.fitting.get(type, i);
+                if (mod != null) {
+                    b.addFittedMods(FittedModState.newBuilder()
+                        .setSlotType(type.name())
+                        .setSlotIndex(i)
+                        .setItemId(mod.item().id)
+                        .build());
+                }
+            }
+        }
+        return b.build();
     }
 
     private static InventoryState buildInventoryProto(List<ShipInventory.CargoItem> items) {
@@ -256,6 +269,14 @@ public final class SaveManager {
         if (ship.hasInventory()) {
             state.shipItems = parseItems(ship.getInventory());
         }
+        for (FittedModState fm : ship.getFittedModsList()) {
+            try {
+                state.fittedMods.add(new SavedFit(
+                    ModSlotType.valueOf(fm.getSlotType()), fm.getSlotIndex(), fm.getItemId()));
+            } catch (IllegalArgumentException ignored) {
+                // Unknown slot category from a newer/removed config is skipped safely.
+            }
+        }
     }
 
     private static List<ShipInventory.CargoItem> parseItems(InventoryState inv) {
@@ -285,6 +306,8 @@ public final class SaveManager {
         );
     }
 
+    public record SavedFit(ModSlotType slotType, int slotIndex, String itemId) {}
+
     public static class LoadedState {
         public int schemaVersion = 1;
         public String currentSystemId = "SOL";
@@ -292,6 +315,7 @@ public final class SaveManager {
         public final Vector3f shipPos = new Vector3f(0f, 0f, 118f);
         public float shipYaw = (float) Math.PI;
         public List<ShipInventory.CargoItem> shipItems = new ArrayList<>();
+        public final List<SavedFit> fittedMods = new ArrayList<>();
         public final Map<String, List<ShipInventory.CargoItem>> stationHangars = new HashMap<>();
         public final List<Drone> deployedDrones = new ArrayList<>();
         public final Map<String, RefineryGraph> stationRefineries = new HashMap<>();

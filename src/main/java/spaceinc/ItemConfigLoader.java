@@ -3,6 +3,7 @@ package spaceinc;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -12,6 +13,12 @@ import java.util.Set;
  * Builds the {@link ItemCatalog} from YAML and rejects mistakes at startup.
  */
 final class ItemConfigLoader {
+    private static final List<String> MOD_STAT_KEYS = List.of(
+        "damage", "fireRate", "range", "shieldHp", "shieldRegen", "hullHp",
+        "cruiseSpeed", "boostSpeed", "accel", "turnRate",
+        "cargoMass", "cargoVolume", "droneSpeed", "miningYield"
+    );
+
     private final ItemCatalog catalog = new ItemCatalog();
     private final Map<String, YamlSection> categories;
     private final YamlSection root;
@@ -32,6 +39,7 @@ final class ItemConfigLoader {
         root.namedBlocks("elements").forEach(this::readElement);
         root.namedBlocks("ores").forEach(this::readOre);
         root.namedBlocks("drones").forEach(this::readDrone);
+        if (root.has("mods")) root.namedBlocks("mods").forEach(this::readMod);
         root.namedBlocks("goods").forEach(this::readGood);
         root.blocks("market").forEach(this::readListing);
         root.blocks("starterCargo").forEach(this::readStarterStack);
@@ -74,6 +82,18 @@ final class ItemConfigLoader {
         DroneType.Look look = new DroneType.Look(
             option(DroneType.Model.values(), "model", def.text("model"), def), def.numbers("color", 3));
         catalog.drones.put(key, new DroneType(register(label, def), abilities, look));
+    }
+
+    private void readMod(String key, YamlSection def) {
+        ModSlotType slotType = option(ModSlotType.values(), "slotType", def.text("slotType"), def);
+        String category = "MOD_" + slotType.name();
+        Label label = new Label("MOD_" + key, def.text("name"), def.text("code"), category);
+        ShipInventory.ItemSpec item = register(label, def);
+        Map<String, Double> stats = new LinkedHashMap<>();
+        for (String statKey : MOD_STAT_KEYS) {
+            if (def.has(statKey)) stats.put(statKey, def.optionalNumber(statKey, 0.0));
+        }
+        catalog.mods.put(item.id, new ModSpec(item, slotType, def.text("summary"), Map.copyOf(stats)));
     }
 
     private void readGood(String id, YamlSection def) {

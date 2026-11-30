@@ -13,8 +13,12 @@ defaultSellPrice: 20
 defaultTileColor: [0.24, 0.48, 0.38]
 
 categories:
-  ORE:     { massKg: 3.80, volumeM3: 0.80, color: [0.52, 0.28, 0.14] }
-  ELEMENT: { massKg: 2.00, volumeM3: 0.25, color: [0.24, 0.48, 0.38] }
+  ORE:            { massKg: 3.80, volumeM3: 0.80, color: [0.52, 0.28, 0.14] }
+  ELEMENT:        { massKg: 2.00, volumeM3: 0.25, color: [0.24, 0.48, 0.38] }
+  MOD_WEAPON:     { massKg: 18.0, volumeM3: 3.00, color: [0.95, 0.36, 0.30] }
+  MOD_SHIELD:     { massKg: 22.0, volumeM3: 4.00, color: [0.28, 0.78, 1.00] }
+  MOD_PROPULSION: { massKg: 16.0, volumeM3: 3.20, color: [1.00, 0.76, 0.24] }
+  MOD_UTILITY:    { massKg: 12.0, volumeM3: 2.50, color: [0.36, 0.88, 0.58] }
 
 # Elements, produced by refining ore. The key is the element symbol and the item
 # takes the element's name.
@@ -120,6 +124,122 @@ drones:
     model: builder
     color: [0.28, 0.88, 0.56]
 
+# Ship modifications. Key <KEY> -> item id MOD_<KEY>.
+mods:
+  PULSE_LASER:
+    name: "PULSE LASER MK I"
+    code: "PLS-L"
+    slotType: WEAPON
+    summary: "RAPID ENERGY EMITTER (PLACEHOLDER)"
+    damage: 24
+    fireRate: 2.2
+    range: 42
+  BEAM_LASER:
+    name: "FOCUSING BEAM LASER"
+    code: "BM-LSR"
+    slotType: WEAPON
+    summary: "LONG-RANGE COHERENT BEAM (PLACEHOLDER)"
+    damage: 42
+    fireRate: 1.1
+    range: 68
+  AUTOCANNON:
+    name: "40MM AUTOCANNON"
+    code: "40MM-AC"
+    slotType: WEAPON
+    summary: "RAPID KINETIC BALLISTICS (PLACEHOLDER)"
+    damage: 18
+    fireRate: 3.8
+    range: 36
+  RAILGUN:
+    name: "MAGNETIC RAILGUN"
+    code: "RAIL-G"
+    slotType: WEAPON
+    summary: "HIGH-VELOCITY SLUG LAUNCHER (PLACEHOLDER)"
+    damage: 110
+    fireRate: 0.45
+    range: 85
+  MISSILE_POD:
+    name: "MICRO-MISSILE POD"
+    code: "MSL-PD"
+    slotType: WEAPON
+    summary: "GUIDED SWARM SALVO (PLACEHOLDER)"
+    damage: 65
+    fireRate: 0.85
+    range: 64
+  TORPEDO_BAY:
+    name: "HEAVY TORPEDO BAY"
+    code: "TORP-B"
+    slotType: WEAPON
+    summary: "ANTI-CAPITAL ORDNANCE (PLACEHOLDER)"
+    damage: 180
+    fireRate: 0.28
+    range: 75
+  SHIELD_GEN_1:
+    name: "DEFLECTOR SHIELD MK I"
+    code: "SHD-1"
+    slotType: SHIELD
+    summary: "PROJECTS PROTECTIVE ENERGY BUBBLE"
+    shieldHp: 250
+    shieldRegen: 8
+  SHIELD_GEN_2:
+    name: "AEGIS BARRIER ARRAY"
+    code: "AEGIS"
+    slotType: SHIELD
+    summary: "HEAVY ORBITAL DEFLECTOR MATRIX"
+    shieldHp: 550
+    shieldRegen: 14
+  SHIELD_BOOSTER:
+    name: "CAPACITOR SHD BOOSTER"
+    code: "SHD-B"
+    slotType: SHIELD
+    summary: "ACCELERATES SHIELD RECHARGE"
+    shieldRegen: 18
+  HULL_PLATING:
+    name: "TITANIUM HULL PLATING"
+    code: "HULL-P"
+    slotType: SHIELD
+    summary: "REINFORCED COMPOSITE ARMOR"
+    hullHp: 320
+  AFTERBURNER:
+    name: "ION AFTERBURNER"
+    code: "AFB-1"
+    slotType: PROPULSION
+    summary: "+18 BOOST SPEED  +14 BOOST ACCEL"
+    boostSpeed: 18
+    accel: 14
+  CRUISE_DRIVE:
+    name: "OVERDRIVE THRUSTER"
+    code: "CRZ-D"
+    slotType: PROPULSION
+    summary: "+8 CRUISE SPEED  +8 ACCEL"
+    cruiseSpeed: 8
+    accel: 8
+  RCS_GYROS:
+    name: "VECTORED RCS GYROS"
+    code: "RCS-G"
+    slotType: PROPULSION
+    summary: "+2.5 TURN RATE AGILITY"
+    turnRate: 2.5
+  CARGO_EXPANDER:
+    name: "MODULAR CARGO POD"
+    code: "CRG-EX"
+    slotType: UTILITY
+    summary: "+4000 KG  +1500 M3 CARGO"
+    cargoMass: 4000
+    cargoVolume: 1500
+  DRONE_LINK:
+    name: "DRONE TELEMETRY LINK"
+    code: "DRN-LK"
+    slotType: UTILITY
+    summary: "+25% DRONE SPEED"
+    droneSpeed: 0.25
+  ORE_SCANNER:
+    name: "DEEP-CORE ORE SCANNER"
+    code: "ORE-SC"
+    slotType: UTILITY
+    summary: "+25% MINING YIELD"
+    miningYield: 0.25
+
 # Any other item. Each needs name, code and category, plus massKg and volumeM3
 # unless its category above provides them. Example:
 #   H2_CELL: { name: "HYDROGEN CELL", code: "H2", category: FUEL, massKg: 0.2, volumeM3: 2.0 }
@@ -134,9 +254,25 @@ market:
   - { item: ORE_SPODUMENE,    buy: 75,  sell: 52 }
   - { item: EL_TI,            buy: 160, sell: 120 }
   - { item: EL_AU,            buy: 420, sell: 340 }
-  - { item: DRONE_MINING,      buy: 128000, sell: 92000}
-  - { item: DRONE_COMBAT,      buy: 128000, sell: 92000}
-  - { item: DRONE_BUILDER,      buy: 128000, sell: 92000}
+  - { item: DRONE_MINING,     buy: 128000, sell: 92000 }
+  - { item: DRONE_COMBAT,     buy: 128000, sell: 92000 }
+  - { item: DRONE_BUILDER,    buy: 128000, sell: 92000 }
+  - { item: MOD_PULSE_LASER,    buy: 1800,  sell: 1200 }
+  - { item: MOD_BEAM_LASER,     buy: 3400,  sell: 2300 }
+  - { item: MOD_AUTOCANNON,     buy: 1500,  sell: 1000 }
+  - { item: MOD_RAILGUN,        buy: 5200,  sell: 3600 }
+  - { item: MOD_MISSILE_POD,    buy: 2900,  sell: 1950 }
+  - { item: MOD_TORPEDO_BAY,    buy: 6400,  sell: 4400 }
+  - { item: MOD_SHIELD_GEN_1,   buy: 2200,  sell: 1500 }
+  - { item: MOD_SHIELD_GEN_2,   buy: 5800,  sell: 4000 }
+  - { item: MOD_SHIELD_BOOSTER, buy: 3100,  sell: 2100 }
+  - { item: MOD_HULL_PLATING,   buy: 2400,  sell: 1650 }
+  - { item: MOD_AFTERBURNER,    buy: 2600,  sell: 1800 }
+  - { item: MOD_CRUISE_DRIVE,   buy: 2100,  sell: 1450 }
+  - { item: MOD_RCS_GYROS,      buy: 1700,  sell: 1150 }
+  - { item: MOD_CARGO_EXPANDER, buy: 1900,  sell: 1300 }
+  - { item: MOD_DRONE_LINK,     buy: 3200,  sell: 2200 }
+  - { item: MOD_ORE_SCANNER,    buy: 2800,  sell: 1900 }
 
 # Cargo aboard a new ship. slot is [column, row] in the 6 x 12 cargo grid.
 starterCargo:

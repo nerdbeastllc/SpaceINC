@@ -64,6 +64,20 @@ enum UiWindow {
             s.objectList.width = r.width();
             s.objectList.height = r.height();
         }
+    },
+    SHIP_FITTING("shipFitting", 560f, 360f) {
+        @Override
+        WindowRect read(GameState s) {
+            return new WindowRect(s.fittingX, s.fittingY, s.fittingW, s.fittingH);
+        }
+
+        @Override
+        void apply(GameState s, WindowRect r) {
+            s.fittingX = r.x();
+            s.fittingY = r.y();
+            s.fittingW = r.width();
+            s.fittingH = r.height();
+        }
     };
 
     /** Name in the settings file. */

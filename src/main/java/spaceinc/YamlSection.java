@@ -52,6 +52,13 @@ final class YamlSection {
         throw error(key, "must be a number above 0");
     }
 
+    double optionalNumber(String key, double fallback) {
+        Object val = values.get(key);
+        if (val == null) return fallback;
+        if (val instanceof Number n) return n.doubleValue();
+        throw error(key, "must be a number");
+    }
+
     int wholeNumber(String key, int min) {
         if (require(key) instanceof Integer n && n >= min) return n;
         throw error(key, "must be a whole number of at least " + min);

@@ -28,6 +28,7 @@ public class SceneRenderer {
     private final Shader ringShader = new Shader("shaders/ring.vert", "shaders/ring.frag");
     private final Shader asteroidShader = new Shader("shaders/asteroid.vert", "shaders/asteroid.frag");
     private final Shader shipShader = new Shader("shaders/ship.vert", "shaders/ship.frag");
+    private final Shader shieldShader = new Shader("shaders/shield.vert", "shaders/shield.frag");
     private final Shader lineShader = new Shader("shaders/line.vert", "shaders/line.frag");
 
     private final BloomRenderer bloom;
@@ -253,6 +254,27 @@ public class SceneRenderer {
         shipMesh.draw();
 
         s.ship.drawTrail(lineShader, s.camera.getView(), s.camera.getProjection());
+        if (s.ship.fitting.hasShieldGenerator()) {
+            renderShieldBubble(s.ship.position, 1.85f, s.ship.maxShieldHp(), s);
+        }
+    }
+
+    private void renderShieldBubble(Vector3f pos, float radius, float shieldHp, GameState s) {
+        shieldShader.use();
+        shieldShader.setMat4("uModel", new Matrix4f().translate(pos).scale(radius));
+        shieldShader.setMat4("uView", s.camera.getView());
+        shieldShader.setMat4("uProjection", s.camera.getProjection());
+        shieldShader.setVec3("uCameraPos", s.camera.getEyePos());
+        shieldShader.setFloat("uTime", s.currentElapsed);
+        if (shieldHp >= 500f) shieldShader.setVec3("uShieldColor", 0.35f, 0.85f, 1.25f);
+        else shieldShader.setVec3("uShieldColor", 0.20f, 0.75f, 1.10f);
+
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+        glDepthMask(false);
+        sphereMesh.draw();
+        glDepthMask(true);
+        glDisable(GL_BLEND);
     }
 
     private void renderDrones(GameState s) {
@@ -364,6 +386,7 @@ public class SceneRenderer {
         ringShader.dispose();
         asteroidShader.dispose();
         shipShader.dispose();
+        shieldShader.dispose();
         lineShader.dispose();
         jumpGates.dispose();
         bloom.dispose();

@@ -73,6 +73,13 @@ message ShipState {
   float z = 3;
   float yaw = 4;
   InventoryState inventory = 5;
+  repeated FittedModState fitted_mods = 6;
+}
+
+message FittedModState {
+  string slot_type = 1;
+  int32 slot_index = 2;
+  string item_id = 3;
 }
 
 message InventoryState {

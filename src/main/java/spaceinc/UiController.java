@@ -20,6 +20,7 @@ public class UiController {
     private final long window;
     private final InventoryUiController invUi;
     private final RefineryUiController refineryUi;
+    private final FittingUiController fittingUi;
     private final WindowLayouts windowLayouts = new WindowLayouts();
 
     public UiController(GameState state, long window) {
@@ -27,6 +28,7 @@ public class UiController {
         this.window = window;
         this.invUi = new InventoryUiController(state);
         this.refineryUi = new RefineryUiController(state);
+        this.fittingUi = new FittingUiController(state);
     }
 
     private static Map<Integer, Integer> createStarKeyMap() {
@@ -67,10 +69,10 @@ public class UiController {
         final float mx, mw, rowY;
         final int visRows, scroll;
         final ShipInventory hangar;
-        MarketCtx(float mx, float mw, float rowY, int visRows, int scroll, ShipInventory hangar) {
-            this.mx = mx;
+        MarketCtx(Pt origin, float mw, int visRows, int scroll, ShipInventory hangar) {
+            this.mx = origin.x;
+            this.rowY = origin.y;
             this.mw = mw;
-            this.rowY = rowY;
             this.visRows = visRows;
             this.scroll = scroll;
             this.hangar = hangar;
@@ -140,6 +142,7 @@ public class UiController {
 
     private boolean tryCargoWindowClick(float cx, float cy, int mods) {
         if (s.splitDialogTarget != null) { invUi.handleSplitDialogClick(cx, cy); return true; }
+        if (fittingUi.handleMouseClick(cx, cy)) return true;
         if (tryStationHangarClick(cx, cy, mods)) return true;
         return s.inventoryOpen && invUi.handleShipInventoryClick(cx, cy, mods);
     }
@@ -188,6 +191,11 @@ public class UiController {
             DroneController.recallAllInSystem(s);
             return DroneController.countDeployedInSystem(s) > 0;
         }
+        if (InventoryUiController.hitRect(cx, cy, cardX + 452f, 122f, 114f, 30f)) {
+            s.fittingOpen = true;
+            s.setStatus("OPENED CORVETTE SHIP FITTING");
+            return true;
+        }
         return false;
     }
 
@@ -206,10 +214,22 @@ public class UiController {
         s.draggingSlider = false;
         s.draggingScrollInv = null;
         refineryUi.handleMouseRelease();
+        fittingUi.handleMouseRelease(clickX, clickY);
         SettingsMenu.release(s);
         ObjectListController.release(s);
-        if (s.draggingItem != null) invUi.handleItemDrop(clickX, clickY);
+        handleDraggedCargoRelease(clickX, clickY);
         windowLayouts.mouseReleased(s);
+    }
+
+    private void handleDraggedCargoRelease(float clickX, float clickY) {
+        if (s.draggingItem == null) return;
+        ShipInventory srcInv = (s.draggingFromInventory != null) ? s.draggingFromInventory : s.ship.inventory;
+        if (fittingUi.tryDropCargoItem(srcInv, s.draggingItem, clickX, clickY)) {
+            invUi.restoreSplitOnExternalDrop();
+            invUi.clearDragState();
+        } else {
+            invUi.handleItemDrop(clickX, clickY);
+        }
     }
 
     private boolean handleShipContextMenuClick(float clickX, float clickY) {
@@ -289,7 +309,7 @@ public class UiController {
         int visRows = marketVisRows(mh);
         int scroll = Math.max(0, Math.min(s.marketScrollRow, marketMaxScroll()));
         Pt click = new Pt(clickX, clickY);
-        MarketCtx ctx = new MarketCtx(mx, mw, my + 44f, visRows, scroll, s.getHangarFor(s.activeStation));
+        MarketCtx ctx = new MarketCtx(new Pt(mx, my + 44f), mw, visRows, scroll, s.getHangarFor(s.activeStation));
         if ("BUY".equals(s.marketMode)) processMarketBuy(click, ctx);
         else if ("SELL".equals(s.marketMode)) processMarketSell(click, ctx);
         return InventoryUiController.hitRect(clickX, clickY, mx, my, mw, mh);
@@ -424,6 +444,7 @@ public class UiController {
     public void handleMouseMove(float xpos, float ypos) {
         invUi.handleMouseMove(xpos, ypos);
         refineryUi.handleMouseMove(xpos, ypos);
+        fittingUi.handleMouseMove(xpos, ypos);
         SettingsMenu.drag(s, xpos);
         ObjectListController.drag(s, xpos, ypos);
         updateMarketDragResizeScroll(xpos, ypos);
@@ -494,10 +515,24 @@ public class UiController {
     }
 
     private boolean handleGlobalShortcutKey(int key) {
+        if (togglePanelKey(key)) return true;
+        if (key == GLFW_KEY_J && canJumpSelectedGate()) {
+            s.jumpToSystem(s.galaxyMap.findById(s.selectedTarget.jumpTargetSystemId));
+            return true;
+        }
+        return tryMapNumberShortcut(key);
+    }
+
+    private boolean togglePanelKey(int key) {
         if (key == GLFW_KEY_I) {
             s.inventoryOpen = !s.inventoryOpen;
             s.shipMenuOpen = false;
             s.setStatus(s.inventoryOpen ? "OPENED CORVETTE CARGO HOLD" : "CLOSED CORVETTE CARGO HOLD");
+            return true;
+        }
+        if (key == GLFW_KEY_F) {
+            s.fittingOpen = !s.fittingOpen;
+            s.setStatus(s.fittingOpen ? "OPENED CORVETTE SHIP FITTING" : "CLOSED CORVETTE SHIP FITTING");
             return true;
         }
         if (key == GLFW_KEY_M) {
@@ -505,11 +540,6 @@ public class UiController {
             s.setStatus(s.galaxyMapOpen ? "OPENED GALAXY MAP" : "CLOSED GALAXY MAP");
             return true;
         }
-        if (key == GLFW_KEY_J && canJumpSelectedGate()) {
-            s.jumpToSystem(s.galaxyMap.findById(s.selectedTarget.jumpTargetSystemId));
-            return true;
-        }
-        if (tryMapNumberShortcut(key)) return true;
         return false;
     }
 
@@ -588,6 +618,7 @@ public class UiController {
             s.ship.inventory.items.clear();
             s.ship.inventory.items.addAll(st.shipItems);
             s.ship.inventory.selectedItem = null;
+            restoreFittedMods(st.fittedMods);
 
             s.stationHangars.clear();
             for (Map.Entry<String, List<ShipInventory.CargoItem>> e : st.stationHangars.entrySet()) {
@@ -604,6 +635,15 @@ public class UiController {
         } catch (Exception e) {
             s.setStatus("LOAD FAILED: " + e.getMessage());
         }
+    }
+
+    private void restoreFittedMods(List<SaveManager.SavedFit> saved) {
+        s.ship.fitting.clear();
+        for (SaveManager.SavedFit fit : saved) {
+            ModSpec mod = ItemCatalog.get().mods.get(fit.itemId());
+            if (mod != null) s.ship.fitting.fit(fit.slotType(), fit.slotIndex(), mod);
+        }
+        s.ship.syncFittingStats();
     }
 
     private void restoreLoadedDrones(List<Drone> drones) {
