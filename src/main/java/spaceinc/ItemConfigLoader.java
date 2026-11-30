@@ -40,8 +40,11 @@ final class ItemConfigLoader {
         root.namedBlocks("ores").forEach(this::readOre);
         root.namedBlocks("drones").forEach(this::readDrone);
         if (root.has("mods")) root.namedBlocks("mods").forEach(this::readMod);
+        if (root.has("subcomponents")) root.namedBlocks("subcomponents").forEach(this::readSubcomponent);
+        if (root.has("blueprints")) root.namedBlocks("blueprints").forEach(this::readBlueprint);
         root.namedBlocks("goods").forEach(this::readGood);
-        root.blocks("market").forEach(this::readListing);
+        root.blocks("market").forEach(d -> readListing(d, catalog.market));
+        if (root.has("factoryMarket")) root.blocks("factoryMarket").forEach(d -> readListing(d, catalog.factoryMarket));
         root.blocks("starterCargo").forEach(this::readStarterStack);
         return catalog;
     }
@@ -96,15 +99,44 @@ final class ItemConfigLoader {
         catalog.mods.put(item.id, new ModSpec(item, slotType, def.text("summary"), Map.copyOf(stats)));
     }
 
+    private void readSubcomponent(String key, YamlSection def) {
+        Label label = new Label("SUB_" + key, def.text("name"), def.text("code"), "SUBCOMPONENT");
+        ShipInventory.ItemSpec item = register(label, def);
+        catalog.subcomponents.put(item.id, item);
+    }
+
+    private void readBlueprint(String key, YamlSection def) {
+        Label label = new Label("BP_" + key, def.text("name"), def.text("code"), "BLUEPRINT");
+        ShipInventory.ItemSpec bpItem = register(label, def);
+        String outId = def.text("output");
+        ShipInventory.ItemSpec outItem = catalog.items.get(outId);
+        if (outItem == null) throw def.error("output", "names unknown item " + outId);
+        int outCount = def.wholeNumber("outputCount", 1);
+        float buildSec = (float) def.positiveNumber("buildTimeSec");
+        List<BlueprintSpec.Ingredient> inputs = readBlueprintInputs(def);
+        catalog.blueprints.put(bpItem.id, new BlueprintSpec(bpItem, outItem, outCount, buildSec, inputs));
+    }
+
+    private List<BlueprintSpec.Ingredient> readBlueprintInputs(YamlSection def) {
+        List<BlueprintSpec.Ingredient> list = new ArrayList<>();
+        for (YamlSection in : def.blocks("inputs")) {
+            list.add(new BlueprintSpec.Ingredient(knownItem(in), in.wholeNumber("count", 1)));
+        }
+        if (list.isEmpty() || list.size() > 7) {
+            throw def.error("inputs", "must have between 1 and 7 ingredients");
+        }
+        return List.copyOf(list);
+    }
+
     private void readGood(String id, YamlSection def) {
         register(new Label(id, def.text("name"), def.text("code"), def.text("category")), def);
     }
 
-    private void readListing(YamlSection def) {
+    private void readListing(YamlSection def, List<MarketCatalog.MarketListing> target) {
         ShipInventory.ItemSpec item = knownItem(def);
-        boolean listed = catalog.market.stream().anyMatch(m -> m.item == item);
+        boolean listed = target.stream().anyMatch(m -> m.item == item);
         if (listed) throw def.error("item", "lists " + item.id + " twice");
-        catalog.market.add(new MarketCatalog.MarketListing(
+        target.add(new MarketCatalog.MarketListing(
             item, def.wholeNumber("buy", 1), def.wholeNumber("sell", 0)));
     }
 

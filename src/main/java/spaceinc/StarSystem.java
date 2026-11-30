@@ -206,14 +206,21 @@ public class StarSystem {
         public double angle;
         public final float orbitSpeed = 0.045f;
         public final float radius = 2.4f;
+        public final boolean isFactory;
         public final Vector3f position = new Vector3f();
 
         public MarketStation(String id, String name, Planet hostPlanet, float orbitRadius, float startAngle) {
+            this(id, name, hostPlanet, orbitRadius, startAngle, false);
+        }
+
+        public MarketStation(String id, String name, Planet hostPlanet, float orbitRadius, float startAngle,
+                             boolean isFactory) {
             this.id = id;
             this.name = name;
             this.hostPlanet = hostPlanet;
             this.orbitRadius = orbitRadius;
             this.angle = startAngle;
+            this.isFactory = isFactory;
         }
     }
 
@@ -307,7 +314,12 @@ public class StarSystem {
         if (!planets.isEmpty()) {
             Planet host = ("SOL".equals(node.id) && planets.size() > 2) ? planets.get(2) : planets.get(0);
             marketStations.add(new MarketStation(
-                node.id + "_MARKET", node.id + " TRADE EXCHANGE", host, stationOrbit(host), 2.2f));
+                node.id + "_MARKET", node.id + " TRADE EXCHANGE", host, stationOrbit(host), 2.2f, false));
+            if ("SOL".equals(node.id)) {
+                Planet factoryHost = (planets.size() > 3) ? planets.get(3) : host;
+                marketStations.add(new MarketStation(
+                    "SOL_FACTORY", "SOL FABRICATION YARD", factoryHost, stationOrbit(factoryHost), 5.0f, true));
+            }
         }
         float spread = StarSystemConfig.distanceScale();
         float lastPlanetOrbit = planets.isEmpty() ? 100.0f * spread : planets.get(planets.size() - 1).orbitRadius;

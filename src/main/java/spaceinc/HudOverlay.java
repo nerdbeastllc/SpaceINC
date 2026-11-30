@@ -137,6 +137,8 @@ public class HudOverlay {
         drawSplitDialog(s);
         drawGalaxyMap(s);
         RefineryOverlay.draw(this, s);
+        FactoryOverlay.draw(this, s);
+        BuildOverlay.draw(this, s);
         drawPauseMenu(s);
         drawBottomHud(s, fps);
 
@@ -204,6 +206,7 @@ public class HudOverlay {
     private static float computeTargetCardHeight(TargetInfo sel, int miningDrones) {
         if (sel.jumpTargetSystemId != null) return 116f;
         if (sel.marketStation != null || sel.drone != null || sel.isPlayerShip) return 148f;
+        if (sel.playerStructure != null) return 164f;
         if (sel.cargoItem != null) return 156f;
         return 128f + sel.deposits.size() * 20f + (miningDrones > 0 ? 32f : 0f);
     }
@@ -214,9 +217,11 @@ public class HudOverlay {
         if (sel.jumpTargetSystemId != null) {
             drawText(origin.x + 14, origin.y + 82, 1.5f, "ACTION: PRESS [J] TO INITIATE STARGATE JUMP", GREEN);
         } else if (sel.marketStation != null) {
-            drawStationTargetActions(origin.x, origin.y, dist, miningDrones);
+            drawStationTargetActions(origin.x, origin.y, dist, miningDrones, sel.marketStation.isFactory);
         } else if (sel.drone != null) {
             drawDroneTargetActions(origin.x, origin.y, sel.drone);
+        } else if (sel.playerStructure != null) {
+            drawStructureTargetActions(origin.x, origin.y, sel.playerStructure, s);
         } else if (sel.isPlayerShip) {
             drawPlayerShipTargetActions(origin.x, origin.y, miningDrones, s);
         } else if (sel.cargoItem != null) {
@@ -272,6 +277,27 @@ public class HudOverlay {
         drawText(cx + 474, btnY + 9, 1.35f, "FITTING", WHITE);
     }
 
+    private void drawStructureTargetActions(float cx, float cy, PlayerStructure ps, GameState s) {
+        if (ps.proto) {
+            int pct = Math.round(ps.completionFraction() * 100f);
+            drawText(cx + 14, cy + 78, 1.35f,
+                String.format("CONSTRUCTION: %d / %d PARTS (%d%%)", ps.totalDelivered(), ps.totalRequired(), pct), GOLD);
+            String nextId = ps.nextNeededItemId();
+            ShipInventory.ItemSpec nextSpec = (nextId != null) ? ItemCatalog.get().items.get(nextId) : null;
+            String nextLabel = (nextSpec != null) ? (nextSpec.name + " (" + ps.remainingFor(nextId) + " LEFT)") : "COMPLETE";
+            drawText(cx + 14, cy + 98, 1.2f, "NEXT NEEDED: " + nextLabel, MUTED);
+            if (DroneController.countBuildersInSystem(s) > 0) {
+                drawStationBtn(cx + 14, cy + 120, 186, "ASSIGN BUILDERS", GREEN);
+            }
+            return;
+        }
+        drawText(cx + 14, cy + 78, 1.35f, "STATUS: OPERATIONAL // STATIC ANCHOR", GREEN);
+        drawStationBtn(cx + 14, cy + 112, 114, "INVENTORY", CYAN);
+        if (ps.type == StructureType.ORBITAL_FACTORY) {
+            drawStationBtn(cx + 136, cy + 112, 108, "FACTORY", CYAN);
+        }
+    }
+
     private void drawDroneTargetActions(float cx, float cy, Drone d) {
         String targetTxt = (d.targetName != null) ? (" -> " + d.targetName) : "";
         drawText(cx + 14, cy + 76, 1.35f, "STATE:  " + d.state.name() + targetTxt, GREEN);
@@ -281,7 +307,7 @@ public class HudOverlay {
         drawText(cx + 28, cy + 121, 1.35f, "RECALL DRONE", WHITE);
     }
 
-    private void drawStationTargetActions(float cx, float cy, float dist, int miningDrones) {
+    private void drawStationTargetActions(float cx, float cy, float dist, int miningDrones, boolean isFactory) {
         boolean inRange = dist <= 22.0f;
         String msg = inRange ? "DOCKING PROXIMITY: IN RANGE (TRANSFER READY)" : "PROXIMITY: APPROACH <= 22.0 KM TO TRANSFER";
         drawText(cx + 14, cy + 78, 1.35f, msg, inRange ? GREEN : new Rgba(1.0f, 0.65f, 0.25f, 1.0f));
@@ -290,7 +316,7 @@ public class HudOverlay {
         drawStationBtn(cx + 14, btnY, 78, "BUY", CYAN);
         drawStationBtn(cx + 100, btnY, 78, "SELL", CYAN);
         drawStationBtn(cx + 186, btnY, 114, "INVENTORY", CYAN);
-        drawStationBtn(cx + 308, btnY, 108, "REFINERY", GOLD);
+        drawStationBtn(cx + 308, btnY, 108, isFactory ? "FACTORY" : "REFINERY", isFactory ? CYAN : GOLD);
         if (miningDrones > 0) {
             drawStationBtn(cx + 424, btnY, 152, "DRONE DROPOFF", GOLD);
         }
@@ -443,11 +469,12 @@ public class HudOverlay {
         int visRows = Math.max(2, (int) ((mh - 64f) / 38f));
         float trackH = Math.max(48f, mh - 64f);
         ShipInventory hangar = s.getHangarFor(s.activeStation);
-        int totalRows = "BUY".equals(s.marketMode) ? MarketCatalog.LISTINGS.size() : hangar.items.size();
+        java.util.List<MarketCatalog.MarketListing> listings = MarketCatalog.listingsFor(s.activeStation);
+        int totalRows = "BUY".equals(s.marketMode) ? listings.size() : hangar.items.size();
         int scroll = Math.max(0, Math.min(s.marketScrollRow, Math.max(0, totalRows - visRows)));
 
         if ("BUY".equals(s.marketMode)) {
-            drawMarketBuyRows(mx, my + 44, mw, visRows, scroll);
+            drawMarketBuyRows(listings, new Pos(mx, my + 44), mw, visRows, scroll);
         } else if ("SELL".equals(s.marketMode)) {
             drawMarketSellRows(mx, my + 44, mw, visRows, scroll, hangar);
         }
@@ -456,10 +483,12 @@ public class HudOverlay {
         drawRect(mx + mw - 14, my + mh - 14, 10, 10, CYAN);
     }
 
-    private void drawMarketBuyRows(float mx, float rowY, float mw, int visRows, int scroll) {
-        int end = Math.min(MarketCatalog.LISTINGS.size(), scroll + visRows);
+    private void drawMarketBuyRows(java.util.List<MarketCatalog.MarketListing> listings, Pos pos,
+                                   float mw, int visRows, int scroll) {
+        float mx = pos.x, rowY = pos.y;
+        int end = Math.min(listings.size(), scroll + visRows);
         for (int i = scroll; i < end; i++) {
-            MarketCatalog.MarketListing m = MarketCatalog.LISTINGS.get(i);
+            MarketCatalog.MarketListing m = listings.get(i);
             drawText(mx + 16, rowY + 8, 1.35f, m.item.name, WHITE);
             drawText(mx + mw - 290, rowY + 8, 1.35f, m.buyPrice + " CR", GOLD);
             drawRect(mx + mw - 200, rowY, 82, 26, new Rgba(0.10f, 0.25f, 0.34f, 0.95f));

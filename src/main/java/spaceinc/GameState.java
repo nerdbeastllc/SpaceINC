@@ -1,5 +1,7 @@
 package spaceinc;
 
+import org.joml.Vector3f;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -90,9 +92,26 @@ public class GameState {
 
     public final Map<String, ShipInventory> stationHangars = new HashMap<>();
     public final Map<String, RefineryGraph> stationRefineries = new HashMap<>();
+    public final Map<String, FactoryGraph> stationFactories = new HashMap<>();
     public StarSystem.MarketStation activeStation = null;
     public boolean stationHangarOpen = false;
     public boolean refineryOpen = false;
+    public boolean factoryOpen = false;
+    public String activeFactoryId = null;
+    public String activeFactoryTitle = null;
+    public int activeFactoryMaxAssemblers = 3;
+    public ShipInventory activeFactoryHangar = null;
+    public boolean buildMenuOpen = false;
+    public StructureType placingStructureType = null;
+    public final Vector3f placementPos = new Vector3f();
+    public boolean placementValid = false;
+    public final List<PlayerStructure> playerStructures = new ArrayList<>();
+    public int nextStructureId = 1;
+    public int draggingFactoryNodeId = 0;
+    public float factoryDragOffX = 0f;
+    public float factoryDragOffY = 0f;
+    public int factoryWiringFromNodeId = 0;
+    public int factoryDropdownNodeId = 0;
     public int draggingRefineryNodeId = 0;
     public float refineryDragOffX = 0f;
     public float refineryDragOffY = 0f;
@@ -147,6 +166,33 @@ public class GameState {
 
     public RefineryGraph getRefineryFor(StarSystem.MarketStation st) {
         return stationRefineries.computeIfAbsent(st.id, k -> RefineryGraph.createDefault());
+    }
+
+    public FactoryGraph getFactoryFor(String stationId) {
+        return stationFactories.computeIfAbsent(stationId, k -> FactoryGraph.createDefault());
+    }
+
+    public FactoryGraph getFactoryFor(StarSystem.MarketStation st) {
+        return getFactoryFor(st.id);
+    }
+
+    public void openFactoryForStation(StarSystem.MarketStation st) {
+        activeStation = st;
+        activeFactoryId = st.id;
+        activeFactoryTitle = st.name;
+        activeFactoryMaxAssemblers = 3;
+        activeFactoryHangar = getHangarFor(st);
+        factoryOpen = true;
+        setStatus("OPENED " + st.name + " FACTORY (MAX 3 ASSEMBLERS)");
+    }
+
+    public void openFactoryForStructure(PlayerStructure ps) {
+        activeFactoryId = ps.id;
+        activeFactoryTitle = ps.type.displayName;
+        activeFactoryMaxAssemblers = 6;
+        activeFactoryHangar = ps.inventory;
+        factoryOpen = true;
+        setStatus("OPENED " + ps.type.displayName + " FACTORY (MAX 6 ASSEMBLERS)");
     }
 
     public void jumpToSystem(GalaxyMap.SystemNode node) {

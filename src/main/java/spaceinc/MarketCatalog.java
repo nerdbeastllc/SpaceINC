@@ -23,8 +23,18 @@ public final class MarketCatalog {
     public static final List<MarketListing> LISTINGS =
         Collections.unmodifiableList(ItemCatalog.get().market);
 
+    public static final List<MarketListing> FACTORY_LISTINGS =
+        Collections.unmodifiableList(ItemCatalog.get().factoryMarket);
+
+    public static List<MarketListing> listingsFor(StarSystem.MarketStation st) {
+        return (st != null && st.isFactory) ? FACTORY_LISTINGS : LISTINGS;
+    }
+
     public static MarketListing findById(String id) {
         for (MarketListing m : LISTINGS) {
+            if (m.item.id.equals(id)) return m;
+        }
+        for (MarketListing m : FACTORY_LISTINGS) {
             if (m.item.id.equals(id)) return m;
         }
         return null;

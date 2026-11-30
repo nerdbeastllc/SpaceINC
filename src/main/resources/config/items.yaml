@@ -19,6 +19,8 @@ categories:
   MOD_SHIELD:     { massKg: 22.0, volumeM3: 4.00, color: [0.28, 0.78, 1.00] }
   MOD_PROPULSION: { massKg: 16.0, volumeM3: 3.20, color: [1.00, 0.76, 0.24] }
   MOD_UTILITY:    { massKg: 12.0, volumeM3: 2.50, color: [0.36, 0.88, 0.58] }
+  SUBCOMPONENT:   { massKg: 14.0, volumeM3: 2.50, color: [0.68, 0.56, 0.24] }
+  BLUEPRINT:      { massKg: 0.50, volumeM3: 0.10, color: [0.18, 0.52, 0.88] }
 
 # Elements, produced by refining ore. The key is the element symbol and the item
 # takes the element's name.
@@ -240,6 +242,213 @@ mods:
     summary: "+25% MINING YIELD"
     miningYield: 0.25
 
+# Manufactured sub-components. Key <KEY> -> item id SUB_<KEY>.
+subcomponents:
+  WIRE_HARNESS:     { name: "WIRE HARNESS",      code: "WR-HRN" }
+  HULL_PLATE:       { name: "HULL PLATE",        code: "HL-PLT" }
+  STRUCTURAL_BEAM:  { name: "STRUCTURAL BEAM",   code: "ST-BM" }
+  ARMORED_WINDOW:   { name: "ARMORED WINDOW",    code: "AR-WIN" }
+  AUTOMATION_EQUIP: { name: "AUTOMATION RIG",    code: "AU-RIG" }
+  DECK_PLATING:     { name: "DECK PLATING",      code: "DK-PLT" }
+  SHIELD_COIL:      { name: "SHIELD COIL",       code: "SH-CL" }
+  ENGINE_COMP:      { name: "ENGINE COMPONENT",  code: "EN-CMP" }
+  COMPUTER_CORE:    { name: "COMPUTER CORE",     code: "CM-CR" }
+  LIFE_SUPPORT:     { name: "LIFE SUPPORT UNIT", code: "LF-SUP" }
+  POWER_CONDUIT:    { name: "POWER CONDUIT",     code: "PW-CND" }
+  CAPACITOR_ARRAY:  { name: "CAPACITOR ARRAY",   code: "CP-ARR" }
+  THERMAL_RADIATOR: { name: "THERMAL RADIATOR",  code: "TH-RAD" }
+  SENSOR_MATRIX:    { name: "SENSOR MATRIX",     code: "SN-MTX" }
+
+# Unlimited-use manufacturing blueprints. Key <KEY> -> item id BP_<KEY>.
+blueprints:
+  WIRE_HARNESS:
+    name: "BP: WIRE HARNESS"
+    code: "BP-WR"
+    output: SUB_WIRE_HARNESS
+    outputCount: 4
+    buildTimeSec: 8.0
+    inputs:
+      - { item: EL_CU, count: 6 }
+      - { item: EL_C,  count: 3 }
+  HULL_PLATE:
+    name: "BP: HULL PLATE"
+    code: "BP-HL"
+    output: SUB_HULL_PLATE
+    outputCount: 4
+    buildTimeSec: 10.0
+    inputs:
+      - { item: EL_FE, count: 8 }
+      - { item: EL_TI, count: 4 }
+  STRUCTURAL_BEAM:
+    name: "BP: STRUCTURAL BEAM"
+    code: "BP-ST"
+    output: SUB_STRUCTURAL_BEAM
+    outputCount: 4
+    buildTimeSec: 10.0
+    inputs:
+      - { item: EL_FE, count: 10 }
+      - { item: EL_AL, count: 4 }
+  ARMORED_WINDOW:
+    name: "BP: ARMORED WINDOW"
+    code: "BP-WN"
+    output: SUB_ARMORED_WINDOW
+    outputCount: 2
+    buildTimeSec: 12.0
+    inputs:
+      - { item: EL_SI, count: 8 }
+      - { item: EL_AL, count: 4 }
+      - { item: EL_TI, count: 2 }
+  DECK_PLATING:
+    name: "BP: DECK PLATING"
+    code: "BP-DK"
+    output: SUB_DECK_PLATING
+    outputCount: 4
+    buildTimeSec: 10.0
+    inputs:
+      - { item: EL_FE, count: 6 }
+      - { item: EL_AL, count: 6 }
+      - { item: EL_MG, count: 2 }
+  POWER_CONDUIT:
+    name: "BP: POWER CONDUIT"
+    code: "BP-PW"
+    output: SUB_POWER_CONDUIT
+    outputCount: 3
+    buildTimeSec: 12.0
+    inputs:
+      - { item: EL_CU, count: 6 }
+      - { item: EL_AG, count: 2 }
+      - { item: SUB_WIRE_HARNESS, count: 1 }
+  CAPACITOR_ARRAY:
+    name: "BP: CAPACITOR ARRAY"
+    code: "BP-CP"
+    output: SUB_CAPACITOR_ARRAY
+    outputCount: 2
+    buildTimeSec: 14.0
+    inputs:
+      - { item: EL_LI, count: 6 }
+      - { item: EL_CU, count: 4 }
+      - { item: EL_CO, count: 2 }
+      - { item: SUB_WIRE_HARNESS, count: 1 }
+  THERMAL_RADIATOR:
+    name: "BP: THERMAL RADIATOR"
+    code: "BP-TH"
+    output: SUB_THERMAL_RADIATOR
+    outputCount: 2
+    buildTimeSec: 12.0
+    inputs:
+      - { item: EL_AL, count: 8 }
+      - { item: EL_CU, count: 4 }
+      - { item: EL_NA, count: 2 }
+  SHIELD_COIL:
+    name: "BP: SHIELD COIL"
+    code: "BP-SH"
+    output: SUB_SHIELD_COIL
+    outputCount: 2
+    buildTimeSec: 16.0
+    inputs:
+      - { item: EL_CU, count: 6 }
+      - { item: EL_ND, count: 2 }
+      - { item: EL_PT, count: 1 }
+      - { item: SUB_POWER_CONDUIT, count: 1 }
+  ENGINE_COMP:
+    name: "BP: ENGINE COMPONENT"
+    code: "BP-EN"
+    output: SUB_ENGINE_COMP
+    outputCount: 2
+    buildTimeSec: 16.0
+    inputs:
+      - { item: EL_TI, count: 6 }
+      - { item: EL_NI, count: 4 }
+      - { item: EL_W,  count: 2 }
+      - { item: SUB_THERMAL_RADIATOR, count: 1 }
+  COMPUTER_CORE:
+    name: "BP: COMPUTER CORE"
+    code: "BP-CM"
+    output: SUB_COMPUTER_CORE
+    outputCount: 2
+    buildTimeSec: 16.0
+    inputs:
+      - { item: EL_SI, count: 8 }
+      - { item: EL_AU, count: 2 }
+      - { item: EL_CU, count: 4 }
+      - { item: SUB_WIRE_HARNESS, count: 2 }
+  AUTOMATION_EQUIP:
+    name: "BP: AUTOMATION RIG"
+    code: "BP-AU"
+    output: SUB_AUTOMATION_EQUIP
+    outputCount: 2
+    buildTimeSec: 18.0
+    inputs:
+      - { item: EL_FE, count: 6 }
+      - { item: EL_TI, count: 4 }
+      - { item: SUB_WIRE_HARNESS, count: 2 }
+      - { item: SUB_COMPUTER_CORE, count: 1 }
+  LIFE_SUPPORT:
+    name: "BP: LIFE SUPPORT UNIT"
+    code: "BP-LF"
+    output: SUB_LIFE_SUPPORT
+    outputCount: 2
+    buildTimeSec: 16.0
+    inputs:
+      - { item: EL_O,  count: 8 }
+      - { item: EL_N,  count: 4 }
+      - { item: EL_H,  count: 4 }
+      - { item: SUB_POWER_CONDUIT, count: 1 }
+      - { item: SUB_THERMAL_RADIATOR, count: 1 }
+  SENSOR_MATRIX:
+    name: "BP: SENSOR MATRIX"
+    code: "BP-SN"
+    output: SUB_SENSOR_MATRIX
+    outputCount: 2
+    buildTimeSec: 16.0
+    inputs:
+      - { item: EL_SI, count: 6 }
+      - { item: EL_GA, count: 2 }
+      - { item: EL_Y,  count: 1 }
+      - { item: SUB_COMPUTER_CORE, count: 1 }
+  DRONE_MINING:
+    name: "BP: MINING DRONE"
+    code: "BP-MD"
+    output: DRONE_MINING
+    outputCount: 1
+    buildTimeSec: 25.0
+    inputs:
+      - { item: SUB_STRUCTURAL_BEAM, count: 2 }
+      - { item: SUB_HULL_PLATE, count: 2 }
+      - { item: SUB_WIRE_HARNESS, count: 2 }
+      - { item: SUB_ENGINE_COMP, count: 1 }
+      - { item: SUB_COMPUTER_CORE, count: 1 }
+      - { item: SUB_AUTOMATION_EQUIP, count: 1 }
+      - { item: SUB_POWER_CONDUIT, count: 1 }
+  DRONE_COMBAT:
+    name: "BP: COMBAT DRONE"
+    code: "BP-CD"
+    output: DRONE_COMBAT
+    outputCount: 1
+    buildTimeSec: 25.0
+    inputs:
+      - { item: SUB_STRUCTURAL_BEAM, count: 2 }
+      - { item: SUB_HULL_PLATE, count: 3 }
+      - { item: SUB_ENGINE_COMP, count: 2 }
+      - { item: SUB_COMPUTER_CORE, count: 1 }
+      - { item: SUB_CAPACITOR_ARRAY, count: 1 }
+      - { item: SUB_SENSOR_MATRIX, count: 1 }
+      - { item: SUB_POWER_CONDUIT, count: 1 }
+  DRONE_BUILDER:
+    name: "BP: BUILDER DRONE"
+    code: "BP-BD"
+    output: DRONE_BUILDER
+    outputCount: 1
+    buildTimeSec: 28.0
+    inputs:
+      - { item: SUB_STRUCTURAL_BEAM, count: 3 }
+      - { item: SUB_HULL_PLATE, count: 2 }
+      - { item: SUB_WIRE_HARNESS, count: 2 }
+      - { item: SUB_AUTOMATION_EQUIP, count: 2 }
+      - { item: SUB_ENGINE_COMP, count: 1 }
+      - { item: SUB_COMPUTER_CORE, count: 1 }
+      - { item: SUB_POWER_CONDUIT, count: 1 }
+
 # Any other item. Each needs name, code and category, plus massKg and volumeM3
 # unless its category above provides them. Example:
 #   H2_CELL: { name: "HYDROGEN CELL", code: "H2", category: FUEL, massKg: 0.2, volumeM3: 2.0 }
@@ -273,6 +482,26 @@ market:
   - { item: MOD_CARGO_EXPANDER, buy: 1900,  sell: 1300 }
   - { item: MOD_DRONE_LINK,     buy: 3200,  sell: 2200 }
   - { item: MOD_ORE_SCANNER,    buy: 2800,  sell: 1900 }
+
+# Blueprints sold exclusively at Factory Stations (unlimited use, high cost).
+factoryMarket:
+  - { item: BP_WIRE_HARNESS,     buy: 250000,  sell: 150000 }
+  - { item: BP_HULL_PLATE,       buy: 300000,  sell: 180000 }
+  - { item: BP_STRUCTURAL_BEAM,  buy: 300000,  sell: 180000 }
+  - { item: BP_ARMORED_WINDOW,   buy: 380000,  sell: 220000 }
+  - { item: BP_DECK_PLATING,     buy: 350000,  sell: 210000 }
+  - { item: BP_POWER_CONDUIT,    buy: 480000,  sell: 280000 }
+  - { item: BP_CAPACITOR_ARRAY,  buy: 620000,  sell: 360000 }
+  - { item: BP_THERMAL_RADIATOR, buy: 520000,  sell: 310000 }
+  - { item: BP_SHIELD_COIL,      buy: 850000,  sell: 500000 }
+  - { item: BP_ENGINE_COMP,      buy: 820000,  sell: 490000 }
+  - { item: BP_COMPUTER_CORE,    buy: 900000,  sell: 540000 }
+  - { item: BP_AUTOMATION_EQUIP, buy: 1200000, sell: 720000 }
+  - { item: BP_LIFE_SUPPORT,     buy: 950000,  sell: 570000 }
+  - { item: BP_SENSOR_MATRIX,    buy: 1100000, sell: 660000 }
+  - { item: BP_DRONE_MINING,     buy: 1500000, sell: 900000 }
+  - { item: BP_DRONE_COMBAT,     buy: 1650000, sell: 990000 }
+  - { item: BP_DRONE_BUILDER,    buy: 1800000, sell: 1080000 }
 
 # Cargo aboard a new ship. slot is [column, row] in the 6 x 12 cargo grid.
 starterCargo:

@@ -51,6 +51,14 @@ public final class DroneController {
         return n;
     }
 
+    public static int countBuildersInSystem(GameState s) {
+        int n = 0;
+        for (Drone d : s.deployedDrones) {
+            if (d.systemId.equals(s.currentSystemId) && d.type.canBuild && d.state != Drone.State.RECALLING) n++;
+        }
+        return n;
+    }
+
     public static void assignMiningDrones(GameState s, TargetInfo target) {
         if (!hasDeposits(target)) return;
         int assigned = 0;
@@ -155,6 +163,7 @@ public final class DroneController {
     }
 
     private static boolean stepDroneInSystem(GameState s, Drone d, float dt) {
+        if (d.type.canBuild && BuilderDroneController.step(s, d, dt)) return false;
         if (needsTargetLink(d)) ensureTargetLinked(s, d);
         if (d.state == Drone.State.WAITING_FOR_PLAYER) d.state = Drone.State.RETURN_TO_SHIP;
         if (d.state == Drone.State.FOLLOW_SHIP) { updateFollow(s, d, dt); return false; }

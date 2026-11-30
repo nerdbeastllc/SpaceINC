@@ -15,6 +15,7 @@ public class TargetInfo {
     public final String jumpTargetSystemId;
     public final StarSystem.MarketStation marketStation;
     public Drone drone;
+    public PlayerStructure playerStructure;
     public boolean isPlayerShip;
     public ShipInventory.CargoItem cargoItem;
     private final Supplier<Vector3f> positionSupplier;
@@ -50,6 +51,14 @@ public class TargetInfo {
         String cat = "AUTONOMOUS " + d.type.key + " DRONE";
         TargetInfo info = new TargetInfo(name, cat, Collections.emptyList(), "PLAYER FLEET", 0.7f, null, null, () -> d.position);
         info.drone = d;
+        return info;
+    }
+
+    public static TargetInfo forStructure(PlayerStructure ps) {
+        String cat = ps.proto ? "PROTO STRUCTURE (UNDER CONSTRUCTION)" : ps.type.description;
+        TargetInfo info = new TargetInfo(ps.type.displayName, cat, Collections.emptyList(), "PLAYER EMPIRE",
+            ps.type.radius, null, null, () -> ps.position);
+        info.playerStructure = ps;
         return info;
     }
 

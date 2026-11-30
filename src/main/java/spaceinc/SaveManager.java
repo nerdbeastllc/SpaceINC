@@ -3,8 +3,10 @@ package spaceinc;
 import org.joml.Vector3f;
 import spaceinc.proto.CargoItemState;
 import spaceinc.proto.DeployedDroneState;
+import spaceinc.proto.FactoryGraphState;
 import spaceinc.proto.FittedModState;
 import spaceinc.proto.InventoryState;
+import spaceinc.proto.PlayerStructureState;
 import spaceinc.proto.RefineryGraphState;
 import spaceinc.proto.RefineryNodeState;
 import spaceinc.proto.RefineryWireState;
@@ -92,6 +94,12 @@ public final class SaveManager {
         for (Map.Entry<String, RefineryGraph> e : state.stationRefineries.entrySet()) {
             builder.putStationRefineries(e.getKey(), toRefineryProto(e.getValue()));
         }
+        for (Map.Entry<String, FactoryGraph> e : state.stationFactories.entrySet()) {
+            builder.putStationFactories(e.getKey(), SaveStructureHelper.toFactoryProto(e.getValue()));
+        }
+        for (PlayerStructure ps : state.playerStructures) {
+            builder.addPlayerStructures(SaveStructureHelper.toStructureProto(ps));
+        }
         return builder.build();
     }
 
@@ -133,6 +141,9 @@ public final class SaveManager {
         for (Map.Entry<MineralRegistry.OreType, Integer> e : d.cargoHold.entrySet()) {
             b.putCargoHold(e.getKey().key, e.getValue());
         }
+        if (d.buildStructureId != null) b.setBuildStructureId(d.buildStructureId);
+        if (d.supplyStationId != null) b.setSupplyStationId(d.supplyStationId);
+        b.putAllBuildCargo(d.buildCargo);
         return b.build();
     }
 
@@ -158,7 +169,7 @@ public final class SaveManager {
         return b.build();
     }
 
-    private static InventoryState buildInventoryProto(List<ShipInventory.CargoItem> items) {
+    static InventoryState buildInventoryProto(List<ShipInventory.CargoItem> items) {
         InventoryState.Builder builder = InventoryState.newBuilder();
         for (ShipInventory.CargoItem it : items) {
             builder.addItems(toItemProto(it));
@@ -193,6 +204,11 @@ public final class SaveManager {
         if (!proto.getCurrentSystemId().isEmpty()) state.currentSystemId = proto.getCurrentSystemId();
         state.credits = proto.getCredits();
         if (proto.hasShip()) applyShipProto(proto.getShip(), state);
+        loadStationAndStructureData(proto, state);
+        return state;
+    }
+
+    private static void loadStationAndStructureData(SaveGame proto, LoadedState state) {
         for (Map.Entry<String, InventoryState> e : proto.getStationHangarsMap().entrySet()) {
             state.stationHangars.put(e.getKey(), parseItems(e.getValue()));
         }
@@ -203,7 +219,12 @@ public final class SaveManager {
         for (Map.Entry<String, RefineryGraphState> e : proto.getStationRefineriesMap().entrySet()) {
             state.stationRefineries.put(e.getKey(), fromRefineryProto(e.getValue()));
         }
-        return state;
+        for (Map.Entry<String, FactoryGraphState> e : proto.getStationFactoriesMap().entrySet()) {
+            state.stationFactories.put(e.getKey(), SaveStructureHelper.fromFactoryProto(e.getValue()));
+        }
+        for (PlayerStructureState ss : proto.getPlayerStructuresList()) {
+            state.playerStructures.add(SaveStructureHelper.fromStructureProto(ss));
+        }
     }
 
     private static RefineryGraph fromRefineryProto(RefineryGraphState gs) {
@@ -238,7 +259,14 @@ public final class SaveManager {
         if (ds.getTargetRadius() > 0f) d.targetRadius = ds.getTargetRadius();
         applyDroneDepositProto(ds, d);
         applyDroneCargoProto(ds, d);
+        applyDroneBuildProto(ds, d);
         return d;
+    }
+
+    private static void applyDroneBuildProto(DeployedDroneState ds, Drone d) {
+        if (!ds.getBuildStructureId().isEmpty()) d.buildStructureId = ds.getBuildStructureId();
+        if (!ds.getSupplyStationId().isEmpty()) d.supplyStationId = ds.getSupplyStationId();
+        d.buildCargo.putAll(ds.getBuildCargoMap());
     }
 
     private static void applyDroneDepositProto(DeployedDroneState ds, Drone d) {
@@ -279,7 +307,7 @@ public final class SaveManager {
         }
     }
 
-    private static List<ShipInventory.CargoItem> parseItems(InventoryState inv) {
+    static List<ShipInventory.CargoItem> parseItems(InventoryState inv) {
         List<ShipInventory.CargoItem> list = new ArrayList<>();
         for (CargoItemState c : inv.getItemsList()) {
             int count = Math.max(1, c.getCount());
@@ -319,5 +347,7 @@ public final class SaveManager {
         public final Map<String, List<ShipInventory.CargoItem>> stationHangars = new HashMap<>();
         public final List<Drone> deployedDrones = new ArrayList<>();
         public final Map<String, RefineryGraph> stationRefineries = new HashMap<>();
+        public final Map<String, FactoryGraph> stationFactories = new HashMap<>();
+        public final List<PlayerStructure> playerStructures = new ArrayList<>();
     }
 }

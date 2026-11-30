@@ -19,7 +19,9 @@ public class Drone {
         ORBIT_MINING,
         RETURN_TO_SHIP,
         WAITING_FOR_PLAYER,
-        RECALLING
+        RECALLING,
+        TRANSIT_TO_SUPPLY,
+        ORBIT_BUILDING
     }
 
     public enum DepositMode {
@@ -50,6 +52,12 @@ public class Drone {
     public int cargoCapacity = 8;
     public float miningProgress = 0f;
 
+    public String buildStructureId = null;
+    public String supplyStationId = null;
+    public final Map<String, Integer> buildCargo = new java.util.LinkedHashMap<>();
+    public int buildCapacity = 6;
+    public float buildProgress = 0f;
+
     public Drone(int id, DroneType type, String systemId, Vector3f spawnPos) {
         this.id = id;
         this.type = type;
@@ -63,7 +71,8 @@ public class Drone {
         return switch (state) {
             case FOLLOW_SHIP, WAITING_FOR_PLAYER, RECALLING -> true;
             case RETURN_TO_SHIP -> depositMode == DepositMode.PLAYER_SHIP;
-            case TRANSIT_TO_TARGET, ORBIT_MINING -> false;
+            case TRANSIT_TO_SUPPLY -> supplyStationId == null;
+            case TRANSIT_TO_TARGET, ORBIT_MINING, ORBIT_BUILDING -> false;
         };
     }
 
@@ -97,6 +106,12 @@ public class Drone {
         this.depositStationName = null;
     }
 
+    public int getBuildCargoCount() {
+        int total = 0;
+        for (int n : buildCargo.values()) total += n;
+        return total;
+    }
+
     public int getTotalCargoCount() {
         int total = 0;
         for (int n : cargoHold.values()) total += n;
@@ -109,6 +124,10 @@ public class Drone {
     }
 
     public String getCargoSummary() {
+        if (type.canBuild) {
+            int bTotal = getBuildCargoCount();
+            return (bTotal <= 0) ? ("EMPTY (0/" + buildCapacity + ")") : (bTotal + "/" + buildCapacity + " SUB-COMPONENTS");
+        }
         int total = getTotalCargoCount();
         if (total <= 0) return "EMPTY (0/" + cargoCapacity + ")";
         StringBuilder sb = new StringBuilder();

@@ -19,7 +19,10 @@ final class ItemCatalog {
     final Map<String, MineralRegistry.OreType> ores = new LinkedHashMap<>();
     final Map<String, DroneType> drones = new LinkedHashMap<>();
     final Map<String, ModSpec> mods = new LinkedHashMap<>();
+    final Map<String, ShipInventory.ItemSpec> subcomponents = new LinkedHashMap<>();
+    final Map<String, BlueprintSpec> blueprints = new LinkedHashMap<>();
     final List<MarketCatalog.MarketListing> market = new ArrayList<>();
+    final List<MarketCatalog.MarketListing> factoryMarket = new ArrayList<>();
     final List<ShipInventory.StarterStack> starterCargo = new ArrayList<>();
     final Map<String, float[]> categoryColors = new HashMap<>();
     float[] defaultTileColor;

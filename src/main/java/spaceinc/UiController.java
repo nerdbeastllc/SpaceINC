@@ -20,7 +20,9 @@ public class UiController {
     private final long window;
     private final InventoryUiController invUi;
     private final RefineryUiController refineryUi;
+    private final FactoryUiController factoryUi;
     private final FittingUiController fittingUi;
+    private final BuildUiController buildUi;
     private final WindowLayouts windowLayouts = new WindowLayouts();
 
     public UiController(GameState state, long window) {
@@ -28,7 +30,9 @@ public class UiController {
         this.window = window;
         this.invUi = new InventoryUiController(state);
         this.refineryUi = new RefineryUiController(state);
+        this.factoryUi = new FactoryUiController(state);
         this.fittingUi = new FittingUiController(state);
+        this.buildUi = new BuildUiController(state);
     }
 
     private static Map<Integer, Integer> createStarKeyMap() {
@@ -89,6 +93,11 @@ public class UiController {
         if (action != GLFW_RELEASE) return;
         s.rightDragging = false;
         if (!isRightClickValid(mx, my)) return;
+        if (s.placingStructureType != null) {
+            s.placingStructureType = null;
+            s.setStatus("CANCELLED STRUCTURE PLACEMENT");
+            return;
+        }
         if (invUi.handleInventoryRightClick(mx, my)) return;
 
         Vector3f rayOrigin = new Vector3f(), rayDir = new Vector3f();
@@ -126,7 +135,9 @@ public class UiController {
 
     private boolean tryMenuOrMarketClick(float cx, float cy) {
         if (s.pauseMenuOpen) { handlePauseMenuClick(cx, cy); return true; }
+        if (buildUi.handleLeftClick(cx, cy)) return true;
         if (refineryUi.handleMouseClick(cx, cy)) return true;
+        if (factoryUi.handleMouseClick(cx, cy)) return true;
         if (invUi.handleDroneMenuClick(cx, cy)) return true;
         if (handleShipContextMenuClick(cx, cy)) return true;
         if (s.marketMode == null || s.activeStation == null) return false;
@@ -163,6 +174,7 @@ public class UiController {
         if (!isActionableTarget(sel)) return false;
         float cardX = s.winWidth - 590f - 18f;
         if (sel.isPlayerShip) return handlePlayerShipCardClick(cx, cy, cardX);
+        if (sel.playerStructure != null) return handleStructureCardClick(cx, cy, cardX, sel.playerStructure);
         if (sel.drone != null) {
             if (!InventoryUiController.hitRect(cx, cy, cardX + 14f, 132f, 156f, 26f)) return false;
             DroneController.recallDrone(s, sel.drone);
@@ -174,6 +186,26 @@ public class UiController {
         if (!InventoryUiController.hitRect(cx, cy, cardX + 14f, btnY, 204f, 26f)) return false;
         DroneController.assignMiningDrones(s, sel);
         return true;
+    }
+
+    private boolean handleStructureCardClick(float cx, float cy, float cardX, PlayerStructure ps) {
+        if (ps.proto) {
+            if (InventoryUiController.hitRect(cx, cy, cardX + 14f, 138f, 186f, 30f)) {
+                BuilderDroneController.assignBuildTarget(s, ps);
+                return DroneController.countBuildersInSystem(s) > 0;
+            }
+            return false;
+        }
+        if (InventoryUiController.hitRect(cx, cy, cardX + 14f, 130f, 114f, 30f)) {
+            s.inventoryOpen = true;
+            s.setStatus("OPENED " + ps.type.displayName + " STORAGE");
+            return true;
+        }
+        if (ps.type == StructureType.ORBITAL_FACTORY && InventoryUiController.hitRect(cx, cy, cardX + 136f, 130f, 108f, 30f)) {
+            s.openFactoryForStructure(ps);
+            return true;
+        }
+        return false;
     }
 
     private boolean handlePlayerShipCardClick(float cx, float cy, float cardX) {
@@ -214,6 +246,7 @@ public class UiController {
         s.draggingSlider = false;
         s.draggingScrollInv = null;
         refineryUi.handleMouseRelease();
+        factoryUi.handleMouseRelease();
         fittingUi.handleMouseRelease(clickX, clickY);
         SettingsMenu.release(s);
         ObjectListController.release(s);
@@ -317,9 +350,10 @@ public class UiController {
 
     private void processMarketBuy(Pt click, MarketCtx ctx) {
         float rowY = ctx.rowY;
-        int end = Math.min(MarketCatalog.LISTINGS.size(), ctx.scroll + ctx.visRows);
+        List<MarketCatalog.MarketListing> listings = MarketCatalog.listingsFor(s.activeStation);
+        int end = Math.min(listings.size(), ctx.scroll + ctx.visRows);
         for (int i = ctx.scroll; i < end; i++) {
-            MarketCatalog.MarketListing ml = MarketCatalog.LISTINGS.get(i);
+            MarketCatalog.MarketListing ml = listings.get(i);
             if (click.y >= rowY && click.y <= rowY + 26f) {
                 int qty = InventoryUiController.hitRect(click.x, click.y, ctx.mx + ctx.mw - 200f, rowY, 82f, 26f) ? 1
                     : (InventoryUiController.hitRect(click.x, click.y, ctx.mx + ctx.mw - 106f, rowY, 82f, 26f) ? 5 : 0);
@@ -390,6 +424,7 @@ public class UiController {
         if (tab == 0) { openMarketTerminal(st, "BUY"); }
         else if (tab == 1) { openMarketTerminal(st, "SELL"); }
         else if (tab == 2) { s.stationHangarOpen = true; s.inventoryOpen = true; s.setStatus("OPENED " + st.name + " HANGAR"); }
+        else if (st.isFactory) { s.openFactoryForStation(st); }
         else { s.refineryOpen = true; s.setStatus("OPENED " + st.name + " REFINERY"); }
     }
 
@@ -425,14 +460,35 @@ public class UiController {
         int astIdx = (s.asteroidField != null) ? s.asteroidField.pick(rayOrigin, rayDir, s.currentElapsed) : -1;
         TargetInfo astHit = (astIdx >= 0) ? s.asteroidField.getTargetInfo(astIdx, () -> s.currentElapsed) : null;
         TargetInfo droneHit = DroneController.pickDrone(s, rayOrigin, rayDir);
+        TargetInfo structHit = pickStructure(rayOrigin, rayDir);
         TargetInfo shipHit = s.ship.hitTest(rayOrigin, rayDir) ? TargetInfo.forPlayerShip(s.ship) : null;
 
         TargetInfo best = closerHit(rayOrigin, celHit, astHit);
         best = closerHit(rayOrigin, best, droneHit);
+        best = closerHit(rayOrigin, best, structHit);
         s.selectedTarget = closerHit(rayOrigin, best, shipHit);
         if (s.selectedTarget != null) {
             s.setStatus("TARGET LOCKED: " + s.selectedTarget.name);
         }
+    }
+
+    private TargetInfo pickStructure(Vector3f rayOrigin, Vector3f rayDir) {
+        PlayerStructure best = null;
+        float bestT = Float.MAX_VALUE;
+        Vector3f oc = new Vector3f();
+        for (PlayerStructure ps : s.playerStructures) {
+            if (!ps.systemId.equals(s.currentSystemId)) continue;
+            float r = Math.max(ps.type.radius, ps.position.distance(rayOrigin) * 0.025f);
+            oc.set(ps.position).sub(rayOrigin);
+            float proj = oc.dot(rayDir);
+            if (proj <= 0f) continue;
+            float d2 = oc.lengthSquared() - proj * proj;
+            if (d2 <= r * r && proj < bestT) {
+                bestT = proj;
+                best = ps;
+            }
+        }
+        return (best != null) ? TargetInfo.forStructure(best) : null;
     }
 
     private static TargetInfo closerHit(Vector3f origin, TargetInfo a, TargetInfo b) {
@@ -444,7 +500,9 @@ public class UiController {
     public void handleMouseMove(float xpos, float ypos) {
         invUi.handleMouseMove(xpos, ypos);
         refineryUi.handleMouseMove(xpos, ypos);
+        factoryUi.handleMouseMove(xpos, ypos);
         fittingUi.handleMouseMove(xpos, ypos);
+        buildUi.updatePlacementCursor(xpos, ypos);
         SettingsMenu.drag(s, xpos);
         ObjectListController.drag(s, xpos, ypos);
         updateMarketDragResizeScroll(xpos, ypos);
@@ -483,7 +541,9 @@ public class UiController {
 
     private int marketMaxScroll() {
         if (s.activeStation == null || s.marketMode == null) return 0;
-        int total = "BUY".equals(s.marketMode) ? MarketCatalog.LISTINGS.size() : s.getHangarFor(s.activeStation).items.size();
+        int total = "BUY".equals(s.marketMode)
+            ? MarketCatalog.listingsFor(s.activeStation).size()
+            : s.getHangarFor(s.activeStation).items.size();
         return Math.max(0, total - marketVisRows(s.marketH));
     }
 
@@ -533,6 +593,16 @@ public class UiController {
         if (key == GLFW_KEY_F) {
             s.fittingOpen = !s.fittingOpen;
             s.setStatus(s.fittingOpen ? "OPENED CORVETTE SHIP FITTING" : "CLOSED CORVETTE SHIP FITTING");
+            return true;
+        }
+        return toggleBuildOrMapKey(key);
+    }
+
+    private boolean toggleBuildOrMapKey(int key) {
+        if (key == GLFW_KEY_B) {
+            s.buildMenuOpen = !s.buildMenuOpen;
+            s.placingStructureType = null;
+            s.setStatus(s.buildMenuOpen ? "OPENED ORBITAL BUILD MENU" : "CLOSED ORBITAL BUILD MENU");
             return true;
         }
         if (key == GLFW_KEY_M) {
@@ -629,6 +699,11 @@ public class UiController {
             restoreLoadedDrones(st.deployedDrones);
             s.stationRefineries.clear();
             s.stationRefineries.putAll(st.stationRefineries);
+            s.stationFactories.clear();
+            s.stationFactories.putAll(st.stationFactories);
+            s.playerStructures.clear();
+            s.playerStructures.addAll(st.playerStructures);
+            s.nextStructureId = st.playerStructures.size() + 1;
             s.menuSubMode = null;
             s.pauseMenuOpen = false;
             s.setStatus("LOADED SAVE: " + saveName + ".PB (V" + st.schemaVersion + ")");

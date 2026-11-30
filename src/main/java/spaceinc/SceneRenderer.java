@@ -29,6 +29,7 @@ public class SceneRenderer {
     private final Shader asteroidShader = new Shader("shaders/asteroid.vert", "shaders/asteroid.frag");
     private final Shader shipShader = new Shader("shaders/ship.vert", "shaders/ship.frag");
     private final Shader shieldShader = new Shader("shaders/shield.vert", "shaders/shield.frag");
+    private final Shader protoShader = new Shader("shaders/shield.vert", "shaders/proto.frag");
     private final Shader lineShader = new Shader("shaders/line.vert", "shaders/line.frag");
 
     private final BloomRenderer bloom;
@@ -239,6 +240,46 @@ public class SceneRenderer {
             shipShader.setMat4("uModel", new Matrix4f().translate(ms.position).rotateY(s.currentElapsed * 0.12f).scale(1.1f));
             stationMesh.draw();
         }
+        renderPlayerStructures(s);
+        if (s.placingStructureType != null) {
+            float scale = s.placingStructureType.radius * 0.45f;
+            if (s.placementValid) renderProtoMesh(s.placementPos, scale, 0.25f, 0.95f, 0.55f, 0.75f, s);
+            else renderProtoMesh(s.placementPos, scale, 1.00f, 0.25f, 0.25f, 0.75f, s);
+        }
+    }
+
+    private void renderPlayerStructures(GameState s) {
+        for (PlayerStructure ps : s.playerStructures) {
+            if (!ps.systemId.equals(s.currentSystemId)) continue;
+            float scale = ps.type.radius * 0.45f;
+            if (ps.proto) {
+                renderProtoMesh(ps.position, scale, 0.30f, 0.85f, 1.00f, 0.85f, s);
+            } else {
+                shipShader.use();
+                shipShader.setMat4("uModel", new Matrix4f().translate(ps.position).scale(scale));
+                stationMesh.draw();
+                if (ps.type == StructureType.SHIELD_ARRAY) {
+                    renderShieldBubble(ps.position, ps.type.radius * 2.2f, 550f, s);
+                }
+            }
+        }
+    }
+
+    private void renderProtoMesh(Vector3f pos, float scale, float r, float g, float b, float alpha, GameState s) {
+        protoShader.use();
+        protoShader.setMat4("uModel", new Matrix4f().translate(pos).scale(scale));
+        protoShader.setMat4("uView", s.camera.getView());
+        protoShader.setMat4("uProjection", s.camera.getProjection());
+        protoShader.setVec3("uCameraPos", s.camera.getEyePos());
+        protoShader.setFloat("uTime", s.currentElapsed);
+        protoShader.setVec3("uProtoColor", r, g, b);
+        protoShader.setFloat("uAlpha", alpha);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+        glDepthMask(false);
+        stationMesh.draw();
+        glDepthMask(true);
+        glDisable(GL_BLEND);
     }
 
     private void renderShip(GameState s) {
@@ -387,6 +428,7 @@ public class SceneRenderer {
         asteroidShader.dispose();
         shipShader.dispose();
         shieldShader.dispose();
+        protoShader.dispose();
         lineShader.dispose();
         jumpGates.dispose();
         bloom.dispose();

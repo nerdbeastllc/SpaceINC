@@ -167,6 +167,7 @@ public class Main {
         state.ship.update(dt, moveInput, boost);
         DroneController.updateDrones(state, dt);
         RefineryController.updateRefineries(state, dt);
+        FactoryController.updateFactories(state, dt);
         state.camera.update(dt, state.cameraFocus.position(state.ship),(float) state.fbWidth / state.fbHeight);
     }
 
