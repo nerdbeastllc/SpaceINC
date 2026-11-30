@@ -65,6 +65,20 @@ enum UiWindow {
             s.objectList.height = r.height();
         }
     },
+    FLEET_COMMAND("fleetCommand", FleetLayout.MIN_WIDTH, FleetLayout.MIN_HEIGHT) {
+        @Override
+        WindowRect read(GameState s) {
+            return FleetLayout.of(s).bounds();
+        }
+
+        @Override
+        void apply(GameState s, WindowRect r) {
+            s.fleet.x = r.x();
+            s.fleet.y = r.y();
+            s.fleet.width = r.width();
+            s.fleet.height = r.height();
+        }
+    },
     SHIP_FITTING("shipFitting", 560f, 360f) {
         @Override
         WindowRect read(GameState s) {

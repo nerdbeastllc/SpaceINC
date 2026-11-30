@@ -6,7 +6,7 @@ import java.util.Iterator;
 import java.util.Map;
 
 /**
- * Manages drone deployment, mining target assignment, recall, 3D picking, and AI simulation.
+ * Manages drone deployment, 3D picking and AI simulation. Orders are given by FleetCommand.
  */
 public final class DroneController {
     private static final float DRONE_SPEED = 16.0f;
@@ -41,90 +41,6 @@ public final class DroneController {
             if (d.systemId.equals(s.currentSystemId) && d.state != Drone.State.RECALLING) n++;
         }
         return n;
-    }
-
-    public static int countMinersInSystem(GameState s) {
-        int n = 0;
-        for (Drone d : s.deployedDrones) {
-            if (isAssignableMiner(d, s.currentSystemId)) n++;
-        }
-        return n;
-    }
-
-    public static int countBuildersInSystem(GameState s) {
-        int n = 0;
-        for (Drone d : s.deployedDrones) {
-            if (d.systemId.equals(s.currentSystemId) && d.type.canBuild && d.state != Drone.State.RECALLING) n++;
-        }
-        return n;
-    }
-
-    public static void assignMiningDrones(GameState s, TargetInfo target) {
-        if (!hasDeposits(target)) return;
-        int assigned = 0;
-        for (Drone d : s.deployedDrones) {
-            if (isAssignableMiner(d, s.currentSystemId)) {
-                d.assignMiningTarget(target);
-                assigned++;
-            }
-        }
-        if (assigned > 0) {
-            s.setStatus("ASSIGNED " + assigned + " MINING DRONE(S) TO " + target.name);
-        }
-    }
-
-    public static void setMiningDepositStation(GameState s, StarSystem.MarketStation station) {
-        if (station == null) return;
-        int count = 0;
-        for (Drone d : s.deployedDrones) {
-            if (isAssignableMiner(d, s.currentSystemId)) {
-                d.assignDepositStation(station);
-                count++;
-            }
-        }
-        if (count > 0) {
-            s.setStatus("MINING DRONES (" + count + ") DROPOFF SET TO " + station.name);
-        }
-    }
-
-    public static void setMiningDepositShip(GameState s) {
-        int count = 0;
-        for (Drone d : s.deployedDrones) {
-            if (isAssignableMiner(d, s.currentSystemId)) {
-                d.assignDepositShip();
-                count++;
-            }
-        }
-        if (count > 0) {
-            s.setStatus("MINING DRONES (" + count + ") DROPOFF SET TO PLAYER CORVETTE");
-        }
-    }
-
-    private static boolean hasDeposits(TargetInfo target) {
-        return target != null && target.deposits != null && !target.deposits.isEmpty();
-    }
-
-    private static boolean isAssignableMiner(Drone d, String sysId) {
-        return d.systemId.equals(sysId) && d.type.canMine && d.state != Drone.State.RECALLING;
-    }
-
-    public static void recallDrone(GameState s, Drone drone) {
-        if (drone == null || !drone.systemId.equals(s.currentSystemId)) return;
-        drone.state = Drone.State.RECALLING;
-        s.setStatus("RECALLING " + drone.type.displayName + " #" + drone.id);
-    }
-
-    public static void recallAllInSystem(GameState s) {
-        int count = 0;
-        for (Drone d : s.deployedDrones) {
-            if (d.systemId.equals(s.currentSystemId)) {
-                d.state = Drone.State.RECALLING;
-                count++;
-            }
-        }
-        if (count > 0) {
-            s.setStatus("RECALLING " + count + " DRONE(S) TO SHIP");
-        }
     }
 
     public static TargetInfo pickDrone(GameState s, Vector3f rayOrigin, Vector3f rayDir) {
@@ -166,7 +82,7 @@ public final class DroneController {
         if (d.type.canBuild && BuilderDroneController.step(s, d, dt)) return false;
         if (needsTargetLink(d)) ensureTargetLinked(s, d);
         if (d.state == Drone.State.WAITING_FOR_PLAYER) d.state = Drone.State.RETURN_TO_SHIP;
-        if (d.state == Drone.State.FOLLOW_SHIP) { updateFollow(s, d, dt); return false; }
+        if (d.state == Drone.State.FOLLOW_SHIP) { updateFollow(s, d, dt); resumeWhenRoom(s, d); return false; }
         if (d.state == Drone.State.TRANSIT_TO_TARGET) { updateTransitToTarget(d, dt); return false; }
         if (d.state == Drone.State.ORBIT_MINING) { updateOrbitMining(d, dt); return false; }
         if (d.state == Drone.State.RETURN_TO_SHIP) { updateReturnToShip(s, d, dt); return false; }
@@ -178,6 +94,7 @@ public final class DroneController {
     }
 
     private static void ensureTargetLinked(GameState s, Drone d) {
+        if (tryLinkStar(s, d)) return;
         for (StarSystem.Planet p : s.starSystem.planets) {
             if (p.name.equals(d.targetName)) {
                 linkTarget(d, p.radius, p.getDeposits(s.starSystem.isCoreFederation), () -> p.position);
@@ -186,6 +103,17 @@ public final class DroneController {
             if (tryLinkMoon(d, p)) return;
         }
         linkAsteroidTarget(s, d);
+    }
+
+    private static boolean tryLinkStar(GameState s, Drone d) {
+        for (StarSystem.StarBody star : s.starSystem.stars) {
+            if (star.name.equals(d.targetName)) {
+                linkTarget(d, star.starType.radius,
+                    MineralRegistry.forStar(s.starSystem.isCoreFederation), () -> star.position);
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean tryLinkMoon(Drone d, StarSystem.Planet p) {
@@ -227,6 +155,24 @@ public final class DroneController {
             s.ship.position.z + (float) Math.sin(d.orbitAngle) * 3.4f
         );
         moveToward(d, goal, dt, DRONE_SPEED);
+    }
+
+    /** A drone left holding ore for want of room delivers it as soon as some of it fits. */
+    private static void resumeWhenRoom(GameState s, Drone d) {
+        if (d.cargoHold.isEmpty()) return;
+        ShipInventory dest = isBoundForStation(d) ? hangarFor(s, d) : s.ship.inventory;
+        boolean room = d.cargoHold.entrySet().stream()
+            .anyMatch(e -> dest.canAccept(e.getKey().item, e.getValue()));
+        if (room) d.state = Drone.State.RETURN_TO_SHIP;
+    }
+
+    private static boolean isBoundForStation(Drone d) {
+        return d.depositMode == Drone.DepositMode.STATION && d.depositStationId != null;
+    }
+
+    private static ShipInventory hangarFor(GameState s, Drone d) {
+        return s.stationHangars.computeIfAbsent(
+            d.depositStationId, k -> new ShipInventory(500_000.0, 250_000.0, false));
     }
 
     private static void updateTransitToTarget(Drone d, float dt) {
@@ -288,7 +234,7 @@ public final class DroneController {
     }
 
     private static void updateReturnToShip(GameState s, Drone d, float dt) {
-        if (d.depositMode == Drone.DepositMode.STATION && d.depositStationId != null) {
+        if (isBoundForStation(d)) {
             deliverToStation(s, d, dt);
             return;
         }
@@ -308,8 +254,7 @@ public final class DroneController {
         moveToward(d, dropPos, dt, DRONE_SPEED);
         if (d.position.distance(dropPos) > DOCK_DISTANCE + 0.6f) return;
 
-        ShipInventory hangar = s.stationHangars.computeIfAbsent(
-            d.depositStationId, k -> new ShipInventory(500_000.0, 250_000.0, false));
+        ShipInventory hangar = hangarFor(s, d);
         String label = (d.depositStationName != null) ? d.depositStationName : "STATION";
         if (!tryDepositOreTo(s, d, hangar, label)) {
             s.setStatus(label + " HANGAR FULL - DRONE HOLDING ORE");
@@ -333,9 +278,9 @@ public final class DroneController {
         moveToward(d, s.ship.position, dt, DRONE_SPEED * 1.25f);
         if (d.position.distance(s.ship.position) > DOCK_DISTANCE) return false;
 
-        tryDepositOreTo(s, d, s.ship.inventory, "SHIP CARGO");
-        if (!s.ship.inventory.addOrStack(d.type.toItemSpec(), 1)) {
+        if (!tryStow(s, d)) {
             s.setStatus("SHIP CARGO FULL - CANNOT RECALL DRONE");
+            d.clearJob();
             d.state = Drone.State.FOLLOW_SHIP;
             return false;
         }
@@ -346,6 +291,25 @@ public final class DroneController {
         return true;
     }
 
+    /** Moves what the drone carries, then the drone itself, into the ship's cargo hold. */
+    private static boolean tryStow(GameState s, Drone d) {
+        boolean oreOut = tryDepositOreTo(s, d, s.ship.inventory, "SHIP CARGO");
+        boolean partsOut = tryUnloadParts(s.ship.inventory, d);
+        return oreOut && partsOut && s.ship.inventory.addOrStack(d.type.toItemSpec(), 1);
+    }
+
+    /** Parts that config no longer defines are dropped. */
+    private static boolean tryUnloadParts(ShipInventory dest, Drone d) {
+        Iterator<Map.Entry<String, Integer>> it = d.buildCargo.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<String, Integer> entry = it.next();
+            ShipInventory.ItemSpec spec = ItemCatalog.get().items.get(entry.getKey());
+            if (spec == null || dest.addOrStack(spec, entry.getValue())) it.remove();
+        }
+        return d.buildCargo.isEmpty();
+    }
+
+    /** Returns true if the drone's hold is empty afterwards. */
     private static boolean tryDepositOreTo(GameState s, Drone d, ShipInventory dest, String destName) {
         if (d.cargoHold.isEmpty()) return true;
         int depositedTotal = 0;
@@ -354,14 +318,14 @@ public final class DroneController {
             Map.Entry<MineralRegistry.OreType, Integer> entry = it.next();
             int qty = entry.getValue();
             if (qty <= 0) { it.remove(); continue; }
-            if (!dest.addOrStack(entry.getKey().item, qty)) return false;
+            if (!dest.addOrStack(entry.getKey().item, qty)) continue;
             depositedTotal += qty;
             it.remove();
         }
         if (depositedTotal > 0) {
             s.setStatus("DRONE #" + d.id + " DEPOSITED " + depositedTotal + "X RAW ORE TO " + destName);
         }
-        return true;
+        return d.cargoHold.isEmpty();
     }
 
     private static void moveToward(Drone d, Vector3f goal, float dt, float speed) {

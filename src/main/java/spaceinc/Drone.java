@@ -14,14 +14,21 @@ import java.util.function.Supplier;
  */
 public class Drone {
     public enum State {
-        FOLLOW_SHIP,
-        TRANSIT_TO_TARGET,
-        ORBIT_MINING,
-        RETURN_TO_SHIP,
-        WAITING_FOR_PLAYER,
-        RECALLING,
-        TRANSIT_TO_SUPPLY,
-        ORBIT_BUILDING
+        FOLLOW_SHIP("FOLLOWING"),
+        TRANSIT_TO_TARGET("EN ROUTE"),
+        ORBIT_MINING("MINING"),
+        RETURN_TO_SHIP("DELIVERING"),
+        WAITING_FOR_PLAYER("WAITING"),
+        RECALLING("RECALLING"),
+        TRANSIT_TO_SUPPLY("GETTING PARTS"),
+        ORBIT_BUILDING("BUILDING");
+
+        /** What the player is told the drone is doing. */
+        final String label;
+
+        State(String label) {
+            this.label = label;
+        }
     }
 
     public enum DepositMode {
@@ -90,7 +97,25 @@ public class Drone {
         this.targetPosSupplier = target::getPosition;
         this.lastTargetPos.set(target.getPosition());
         this.ratioCredits.clear();
+        this.buildStructureId = null;
         this.state = State.TRANSIT_TO_TARGET;
+    }
+
+    /** True while the drone has something it was told to work on. */
+    boolean hasJob() {
+        return targetName != null || buildStructureId != null;
+    }
+
+    /** Forgets what the drone was told to work on. What it carries stays aboard. */
+    void clearJob() {
+        targetName = null;
+        targetPosSupplier = null;
+        targetDeposits = Collections.emptyList();
+        ratioCredits.clear();
+        miningProgress = 0f;
+        buildStructureId = null;
+        supplyStationId = null;
+        buildProgress = 0f;
     }
 
     public void assignDepositStation(StarSystem.MarketStation station) {

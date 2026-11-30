@@ -1,0 +1,68 @@
+package spaceinc;
+
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * What the fleet command window lists: one row for every drone the player has out,
+ * those in this system first.
+ */
+final class FleetRoster {
+    static final List<String> HEADINGS = List.of("DRONE", "STATUS", "TARGET", "DROPOFF", "CARGO");
+    private static final String NONE = "-";
+
+    /**
+     * One drone's line.
+     *
+     * @param here  true if the drone is in the system the player is in
+     * @param cells the text under each heading
+     */
+    record Row(Drone drone, boolean here, List<String> cells) {}
+
+    private FleetRoster() {}
+
+    static List<Row> rows(GameState s) {
+        Comparator<Drone> order = Comparator
+            .comparing((Drone d) -> !d.systemId.equals(s.currentSystemId))
+            .thenComparing(d -> d.systemId)
+            .thenComparingInt(d -> d.id);
+        return s.deployedDrones.stream().sorted(order).map(d -> row(s, d)).toList();
+    }
+
+    private static Row row(GameState s, Drone d) {
+        boolean here = d.systemId.equals(s.currentSystemId);
+        String status = here ? status(d) : "AWAY";
+        String target = here ? orNone(d.targetName) : "IN " + s.galaxyMap.findById(d.systemId).name;
+        return new Row(d, here, List.of("#" + d.id + " " + d.type.key, status, target, dropoff(d), cargo(d)));
+    }
+
+    /**
+     * What the drone is doing, in the player's words. A drone beside the ship with ore
+     * aboard is waiting for room to put it.
+     */
+    static String status(Drone d) {
+        if (d.state != Drone.State.FOLLOW_SHIP) return d.state.label;
+        if (!d.cargoHold.isEmpty()) return "NO ROOM";
+        return d.hasJob() ? d.state.label : "IDLE";
+    }
+
+    /** True for a drone with nothing to do. */
+    static boolean isIdle(Drone d) {
+        return d.state == Drone.State.FOLLOW_SHIP && !d.hasJob() && d.cargoHold.isEmpty();
+    }
+
+    private static String dropoff(Drone d) {
+        if (!d.type.canMine) return NONE;
+        boolean station = d.depositMode == Drone.DepositMode.STATION;
+        return station ? orNone(d.depositStationName) : "SHIP";
+    }
+
+    private static String cargo(Drone d) {
+        if (d.type.canBuild) return d.getBuildCargoCount() + "/" + d.buildCapacity;
+        return d.type.canMine ? d.getTotalCargoCount() + "/" + d.cargoCapacity : NONE;
+    }
+
+    private static String orNone(String text) {
+        return text == null ? NONE : text;
+    }
+}

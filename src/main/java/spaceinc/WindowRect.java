@@ -4,6 +4,10 @@ package spaceinc;
  * Position and size of a window the player can move or resize.
  */
 record WindowRect(float x, float y, float width, float height) {
+    boolean contains(float px, float py) {
+        return InventoryUiController.hitRect(px, py, x, y, width, height);
+    }
+
     /** The same window, at least its minimum size and kept inside a screen of the given size. */
     WindowRect fittedInto(UiWindow window, float screenWidth, float screenHeight) {
         float w = within(width, window.minWidth, screenWidth);

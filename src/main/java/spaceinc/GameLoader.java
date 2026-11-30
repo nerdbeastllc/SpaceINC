@@ -82,6 +82,7 @@ final class GameLoader {
         s.pauseMenuOpen = false;
         s.galaxyMapOpen = false;
         s.factoryOpen = false;
+        s.fleet.open = false;
         s.buildMenuOpen = false;
         s.placingStructureType = null;
         s.shipMenuOpen = false;

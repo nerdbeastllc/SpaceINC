@@ -3,6 +3,7 @@ package spaceinc;
 import org.joml.Vector3f;
 
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -17,36 +18,43 @@ final class BuilderDroneController {
 
     static void assignBuildTarget(GameState s, PlayerStructure ps) {
         if (ps == null || !ps.proto) return;
-        int count = 0;
-        for (Drone d : s.deployedDrones) {
-            if (!isAssignableBuilder(d, s.currentSystemId)) continue;
+        List<Drone> builders = FleetCommand.builders(s);
+        for (Drone d : builders) {
+            d.clearJob();
             d.buildStructureId = ps.id;
             d.targetName = ps.type.displayName;
             d.targetRadius = ps.type.radius;
             d.lastTargetPos.set(ps.position);
             d.state = (d.getBuildCargoCount() > 0) ? Drone.State.TRANSIT_TO_TARGET : Drone.State.TRANSIT_TO_SUPPLY;
-            count++;
         }
-        if (count > 0) {
-            s.setStatus("ASSIGNED " + count + " BUILDER DRONE(S) TO " + ps.type.displayName);
+        if (!builders.isEmpty()) {
+            s.setStatus("ASSIGNED " + builders.size() + " BUILDER DRONE(S) TO " + ps.type.displayName);
         }
     }
 
-    private static boolean isAssignableBuilder(Drone d, String systemId) {
-        return d.systemId.equals(systemId) && d.type.canBuild && d.state != Drone.State.RECALLING;
-    }
-
+    /** Returns true if the drone spent this step on construction work. */
     static boolean step(GameState s, Drone d, float dt) {
+        if (d.state == Drone.State.RECALLING || !hasBuildWork(d)) return false;
         PlayerStructure ps = findStructure(s, d.buildStructureId);
         if (ps == null || !ps.proto) {
-            d.buildStructureId = null;
-            d.state = Drone.State.FOLLOW_SHIP;
+            endJob(d);
             return false;
         }
         if (d.state == Drone.State.TRANSIT_TO_SUPPLY) { stepTransitToSupply(s, d, ps, dt); return true; }
         if (d.state == Drone.State.TRANSIT_TO_TARGET) { stepTransitToBuild(d, ps, dt); return true; }
         if (d.state == Drone.State.ORBIT_BUILDING) { stepOrbitBuilding(s, d, ps, dt); return true; }
         return false;
+    }
+
+    private static boolean hasBuildWork(Drone d) {
+        return d.buildStructureId != null
+            || d.state == Drone.State.TRANSIT_TO_SUPPLY
+            || d.state == Drone.State.ORBIT_BUILDING;
+    }
+
+    private static void endJob(Drone d) {
+        d.clearJob();
+        d.state = Drone.State.FOLLOW_SHIP;
     }
 
     private static void stepTransitToSupply(GameState s, Drone d, PlayerStructure ps, float dt) {
@@ -99,8 +107,7 @@ final class BuilderDroneController {
         }
         if (!ps.proto) {
             s.setStatus(ps.type.displayName + " CONSTRUCTION COMPLETE!");
-            d.buildStructureId = null;
-            d.state = Drone.State.FOLLOW_SHIP;
+            endJob(d);
         } else if (d.getBuildCargoCount() <= 0) {
             d.state = Drone.State.TRANSIT_TO_SUPPLY;
         }

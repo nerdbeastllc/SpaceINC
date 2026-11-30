@@ -47,13 +47,19 @@ public class UiController {
     public void handleScroll(double yoff, float curX, float curY) {
         if (SaveList.scrollShown(s, yoff)) return;
         if (tryMarketScroll(curX, curY, yoff)) return;
-        if (invUi.tryScroll(curX, curY, yoff)) return;
-        if (ObjectListController.scroll(s, curX, curY, yoff)) return;
+        if (tryWindowScroll(curX, curY, yoff)) return;
         if (s.galaxyMapOpen) {
             s.mapZoom = Math.max(0.28f, Math.min(5.0f, s.mapZoom * (float) Math.pow(1.12, yoff)));
         } else {
             s.camera.zoom((float) yoff);
         }
+    }
+
+    /** The wheel goes to whatever is drawn on top. */
+    private boolean tryWindowScroll(float curX, float curY, double yoff) {
+        return FleetController.scroll(s, curX, curY, yoff)
+            || invUi.tryScroll(curX, curY, yoff)
+            || ObjectListController.scroll(s, curX, curY, yoff);
     }
 
     private boolean tryMarketScroll(float curX, float curY, double yoff) {
@@ -160,6 +166,7 @@ public class UiController {
 
     private boolean tryCargoWindowClick(float cx, float cy, int mods) {
         if (s.splitDialogTarget != null) { invUi.handleSplitDialogClick(cx, cy); return true; }
+        if (FleetController.press(s, cx, cy)) return true;
         if (fittingUi.handleMouseClick(cx, cy)) return true;
         if (tryStationHangarClick(cx, cy, mods)) return true;
         return s.inventoryOpen && invUi.handleShipInventoryClick(cx, cy, mods);
@@ -182,16 +189,11 @@ public class UiController {
         float cardX = s.winWidth - 590f - 18f;
         if (sel.isPlayerShip) return handlePlayerShipCardClick(cx, cy, cardX);
         if (sel.playerStructure != null) return handleStructureCardClick(cx, cy, cardX, sel.playerStructure);
-        if (sel.drone != null) {
-            if (!InventoryUiController.hitRect(cx, cy, cardX + 14f, 132f, 156f, 26f)) return false;
-            DroneController.recallDrone(s, sel.drone);
-            return true;
-        }
-        int mining = DroneController.countMinersInSystem(s);
-        if (mining <= 0) return false;
+        if (sel.drone != null) return DroneCard.click(s, new HudOverlay.Pos(cardX, 18f), cx, cy);
+        if (FleetCommand.miners(s).isEmpty()) return false;
         float btnY = 18f + 124f + sel.deposits.size() * 20f;
         if (!InventoryUiController.hitRect(cx, cy, cardX + 14f, btnY, 204f, 26f)) return false;
-        DroneController.assignMiningDrones(s, sel);
+        FleetCommand.assignMiningTarget(s, sel);
         return true;
     }
 
@@ -199,7 +201,7 @@ public class UiController {
         if (ps.proto) {
             if (InventoryUiController.hitRect(cx, cy, cardX + 14f, 138f, 186f, 30f)) {
                 BuilderDroneController.assignBuildTarget(s, ps);
-                return DroneController.countBuildersInSystem(s) > 0;
+                return !FleetCommand.builders(s).isEmpty();
             }
             return false;
         }
@@ -222,11 +224,11 @@ public class UiController {
             return true;
         }
         if (InventoryUiController.hitRect(cx, cy, cardX + 150f, 122f, 154f, 30f)) {
-            DroneController.setMiningDepositShip(s);
-            return DroneController.countMinersInSystem(s) > 0;
+            FleetCommand.dropOffAtShip(s);
+            return !FleetCommand.miners(s).isEmpty();
         }
         if (InventoryUiController.hitRect(cx, cy, cardX + 316f, 122f, 124f, 30f)) {
-            DroneController.recallAllInSystem(s);
+            FleetCommand.recallAll(s);
             return DroneController.countDeployedInSystem(s) > 0;
         }
         if (InventoryUiController.hitRect(cx, cy, cardX + 452f, 122f, 114f, 30f)) {
@@ -256,6 +258,7 @@ public class UiController {
         fittingUi.handleMouseRelease(clickX, clickY);
         SettingsMenu.release(s);
         ObjectListController.release(s);
+        FleetController.release(s);
         handleDraggedCargoRelease(clickX, clickY);
         windowLayouts.mouseReleased(s);
     }
@@ -392,9 +395,9 @@ public class UiController {
     }
 
     private boolean tryDroneDropoffClick(float clickX, float cx) {
-        if (DroneController.countMinersInSystem(s) <= 0) return false;
+        if (FleetCommand.miners(s).isEmpty()) return false;
         if (clickX < cx + 424f || clickX > cx + 576f) return false;
-        DroneController.setMiningDepositStation(s, s.selectedTarget.marketStation);
+        FleetCommand.dropOffAtStation(s, s.selectedTarget.marketStation);
         return true;
     }
 
@@ -467,6 +470,7 @@ public class UiController {
         buildUi.updatePlacementCursor(xpos, ypos);
         SettingsMenu.drag(s, xpos);
         ObjectListController.drag(s, xpos, ypos);
+        FleetController.drag(s, xpos, ypos);
         updateMarketDragResizeScroll(xpos, ypos);
         if (s.rightDragging) {
             float dx = (float) (xpos - s.lastMouseX), dy = (float) (ypos - s.lastMouseY);
@@ -539,6 +543,10 @@ public class UiController {
     }
 
     private boolean togglePanelKey(int key) {
+        if (key == GLFW_KEY_C) {
+            FleetController.toggle(s);
+            return true;
+        }
         if (key == GLFW_KEY_I) {
             s.inventoryOpen = !s.inventoryOpen;
             s.shipMenuOpen = false;
@@ -575,6 +583,7 @@ public class UiController {
 
     private void handleEscape() {
         if (s.menuSubMode != null) SaveMenu.leave(s);
+        else if (!s.pauseMenuOpen && FleetController.cancelChoice(s)) return;
         else if (s.refineryOpen) { s.refineryOpen = false; s.wiringFromNodeId = 0; }
         else if (s.galaxyMapOpen) s.galaxyMapOpen = false;
         else s.pauseMenuOpen = !s.pauseMenuOpen;

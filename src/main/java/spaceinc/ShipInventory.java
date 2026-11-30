@@ -120,20 +120,30 @@ public class ShipInventory {
             && getUsedVolumeM3() + addVolumeM3 <= maxVolumeM3 + 1e-6;
     }
 
+    /** True if this many of the item would go in, for weight, space and a slot. */
+    boolean canAccept(ItemSpec spec, int count) {
+        return count > 0 && canFit(count * spec.unitMassKg, count * spec.unitVolumeM3)
+            && (stackOf(spec) != null || findFirstEmptySlot() != null);
+    }
+
     public boolean addOrStack(ItemSpec spec, int count) {
-        if (count <= 0 || !canFit(count * spec.unitMassKg, count * spec.unitVolumeM3)) {
-            return false;
-        }
-        for (CargoItem item : items) {
-            if (item.stackable && item.id.equals(spec.id)) {
-                item.count += count;
-                return true;
-            }
+        if (!canAccept(spec, count)) return false;
+        CargoItem stack = stackOf(spec);
+        if (stack != null) {
+            stack.count += count;
+            return true;
         }
         int[] empty = findFirstEmptySlot();
-        if (empty == null) return false;
         items.add(new CargoItem(spec, count, empty[0], empty[1]));
         return true;
+    }
+
+    /** The stack more of this item would join, or null if it needs a slot of its own. */
+    private CargoItem stackOf(ItemSpec spec) {
+        for (CargoItem item : items) {
+            if (item.stackable && item.id.equals(spec.id)) return item;
+        }
+        return null;
     }
 
     public void removeUnits(CargoItem item, int count) {

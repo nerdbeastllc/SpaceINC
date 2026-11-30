@@ -50,6 +50,7 @@ public class GameState {
     String saveToOverwrite = null;
 
     public final ObjectListState objectList = new ObjectListState();
+    final FleetState fleet = new FleetState();
 
     public boolean inventoryOpen = false;
     public float invX = 40f;
@@ -220,6 +221,7 @@ public class GameState {
         for (Drone d : deployedDrones) {
             d.targetPosSupplier = null;
         }
+        fleet.reset();
         selectedTarget = null;
         objectList.scroll = 0;
         activeStation = null;

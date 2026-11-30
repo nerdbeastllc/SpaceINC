@@ -135,6 +135,7 @@ public class HudOverlay {
         ObjectListOverlay.draw(this, s);
         drawInventoryOverlays(s);
         FittingOverlay.draw(this, s);
+        FleetOverlay.draw(this, s);
         drawMarketModal(s);
         drawSplitDialog(s);
         drawGalaxyMap(s);
@@ -180,7 +181,7 @@ public class HudOverlay {
         int starTotal = StarSystem.StarType.values().length;
         drawText(30, 50, 1.5f, "STAR [" + starNum + "/" + starTotal + "]: " + s.starSystem.starType.displayName, GOLD);
         drawText(30, 70, 1.45f, String.format("CREDITS: %d CR   [I] INVENTORY   [M] GALAXY MAP", s.credits), GREEN);
-        drawText(30, 90, 1.35f, "[ / ] CYCLE STAR   [J] JUMP GATE   [ESC] MENU", MUTED);
+        drawText(30, 90, 1.35f, "[ / ] CYCLE STAR  [J] JUMP GATE  [C] FLEET  [ESC] MENU", MUTED);
 
         if (s.statusMsg != null && !s.statusMsg.isEmpty()) {
             drawRect(18, 132, 560, 28, new Rgba(0.16f, 0.09f, 0.04f, 0.92f));
@@ -192,9 +193,8 @@ public class HudOverlay {
         TargetInfo sel = s.selectedTarget;
         if (sel == null) return;
 
-        int miningDrones = DroneController.countMinersInSystem(s);
         float cardW = 590f;
-        float cardH = computeTargetCardHeight(sel, miningDrones);
+        float cardH = computeTargetCardHeight(sel, FleetCommand.hasMiners(s));
         float cx = s.winWidth - cardW - 18f;
         float cy = 18f;
 
@@ -206,23 +206,23 @@ public class HudOverlay {
         drawTargetCardBody(new Pos(cx, cy), sel, s);
     }
 
-    private static float computeTargetCardHeight(TargetInfo sel, int miningDrones) {
+    private static float computeTargetCardHeight(TargetInfo sel, boolean hasMiners) {
         if (sel.jumpTargetSystemId != null) return 116f;
         if (sel.marketStation != null || sel.drone != null || sel.isPlayerShip) return 148f;
         if (sel.playerStructure != null) return 164f;
         if (sel.cargoItem != null) return 156f;
-        return 128f + sel.deposits.size() * 20f + (miningDrones > 0 ? 32f : 0f);
+        return 128f + sel.deposits.size() * 20f + (hasMiners ? 32f : 0f);
     }
 
     private void drawTargetCardBody(Pos origin, TargetInfo sel, GameState s) {
-        int miningDrones = DroneController.countMinersInSystem(s);
+        int miningDrones = FleetCommand.miners(s).size();
         float dist = sel.getPosition().distance(s.ship.position);
         if (sel.jumpTargetSystemId != null) {
             drawGateTargetAction(origin, s);
         } else if (sel.marketStation != null) {
             drawStationTargetActions(origin.x, origin.y, dist, miningDrones, sel.marketStation.isFactory);
         } else if (sel.drone != null) {
-            drawDroneTargetActions(origin.x, origin.y, sel.drone);
+            DroneCard.draw(this, s, origin);
         } else if (sel.playerStructure != null) {
             drawStructureTargetActions(origin.x, origin.y, sel.playerStructure, s);
         } else if (sel.isPlayerShip) {
@@ -230,7 +230,17 @@ public class HudOverlay {
         } else if (sel.cargoItem != null) {
             drawCargoItemTargetDetails(origin.x, origin.y, sel.cargoItem);
         } else {
-            drawOreDepositsList(origin.x, origin.y, sel, miningDrones);
+            drawMiningSection(origin, sel, s);
+        }
+    }
+
+    /** The ores of a body, and why there is no button if the selection leaves out every miner. */
+    private void drawMiningSection(Pos origin, TargetInfo sel, GameState s) {
+        int miners = FleetCommand.miners(s).size();
+        drawOreDepositsList(origin.x, origin.y, sel, miners);
+        if (miners == 0 && FleetCommand.hasMiners(s)) {
+            drawText(origin.x + 14, origin.y + 128 + sel.deposits.size() * 20, 1.25f,
+                "NO MINING DRONES SELECTED - PRESS [C]", MUTED);
         }
     }
 
@@ -274,7 +284,7 @@ public class HudOverlay {
         if (miningDrones > 0) {
             drawRect(cx + 150, btnY, 154, 30, new Rgba(0.24f, 0.16f, 0.06f, 0.95f));
             drawRect(cx + 150, btnY, 154, 1.5f, GOLD);
-            drawText(cx + 160, btnY + 9, 1.30f, "DRONE DROPOFF", GOLD);
+            drawText(cx + 160, btnY + 9, 1.25f, "DRONE DROPOFF (" + miningDrones + ")", GOLD);
         }
         if (allDrones > 0) {
             drawRect(cx + 316, btnY, 124, 30, new Rgba(0.28f, 0.14f, 0.10f, 0.95f));
@@ -295,8 +305,11 @@ public class HudOverlay {
             ShipInventory.ItemSpec nextSpec = (nextId != null) ? ItemCatalog.get().items.get(nextId) : null;
             String nextLabel = (nextSpec != null) ? (nextSpec.name + " (" + ps.remainingFor(nextId) + " LEFT)") : "COMPLETE";
             drawText(cx + 14, cy + 98, 1.2f, "NEXT NEEDED: " + nextLabel, MUTED);
-            if (DroneController.countBuildersInSystem(s) > 0) {
-                drawStationBtn(cx + 14, cy + 120, 186, "ASSIGN BUILDERS", GREEN);
+            int builders = FleetCommand.builders(s).size();
+            if (builders > 0) {
+                drawStationBtn(cx + 14, cy + 120, 186, "ASSIGN BUILDERS (" + builders + ")", GREEN);
+            } else if (FleetCommand.hasBuilders(s)) {
+                drawText(cx + 14, cy + 130, 1.25f, "NO BUILDER DRONES SELECTED - PRESS [C]", MUTED);
             }
             return;
         }
@@ -305,15 +318,6 @@ public class HudOverlay {
         if (ps.type == StructureType.ORBITAL_FACTORY) {
             drawStationBtn(cx + 136, cy + 112, 108, "FACTORY", CYAN);
         }
-    }
-
-    private void drawDroneTargetActions(float cx, float cy, Drone d) {
-        String targetTxt = (d.targetName != null) ? (" -> " + d.targetName) : "";
-        drawText(cx + 14, cy + 76, 1.35f, "STATE:  " + d.state.name() + targetTxt, GREEN);
-        drawText(cx + 14, cy + 94, 1.35f, "CARGO:  " + d.getCargoSummary(), WHITE);
-        drawRect(cx + 14, cy + 114, 156, 26, new Rgba(0.28f, 0.14f, 0.10f, 0.95f));
-        drawRect(cx + 14, cy + 114, 156, 1.5f, GOLD);
-        drawText(cx + 28, cy + 121, 1.35f, "RECALL DRONE", WHITE);
     }
 
     private void drawStationTargetActions(float cx, float cy, float dist, int miningDrones, boolean isFactory) {
@@ -328,7 +332,7 @@ public class HudOverlay {
         drawStationBtn(cx + 186, btnY, 114, "INVENTORY", CYAN);
         drawStationBtn(cx + 308, btnY, 108, isFactory ? "FACTORY" : "REFINERY", isFactory ? CYAN : GOLD);
         if (miningDrones > 0) {
-            drawStationBtn(cx + 424, btnY, 152, "DRONE DROPOFF", GOLD);
+            drawStationBtn(cx + 424, btnY, 152, "DRONE DROPOFF (" + miningDrones + ")", GOLD);
         }
     }
 

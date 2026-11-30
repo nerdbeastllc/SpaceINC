@@ -1,0 +1,109 @@
+package spaceinc;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * Orders for the player's drones. They go to the selected drones, or to every drone in
+ * this system when none is selected. A drone in another system, or on its way back into
+ * the cargo hold, takes no orders.
+ */
+final class FleetCommand {
+    private FleetCommand() {}
+
+    static boolean isCommandable(GameState s, Drone d) {
+        return d.systemId.equals(s.currentSystemId) && d.state != Drone.State.RECALLING;
+    }
+
+    static List<Drone> commandable(GameState s) {
+        return s.deployedDrones.stream().filter(d -> isCommandable(s, d)).toList();
+    }
+
+    static List<Drone> selected(GameState s) {
+        return commandable(s).stream().filter(d -> s.fleet.isSelected(d.id)).toList();
+    }
+
+    /** The drones the next order goes to. */
+    static List<Drone> ordered(GameState s) {
+        List<Drone> selected = selected(s);
+        return selected.isEmpty() ? commandable(s) : selected;
+    }
+
+    static List<Drone> miners(GameState s) {
+        return ordered(s).stream().filter(d -> d.type.canMine).toList();
+    }
+
+    static List<Drone> builders(GameState s) {
+        return ordered(s).stream().filter(d -> d.type.canBuild).toList();
+    }
+
+    /** True if any drone here could mine, whether or not it is selected. */
+    static boolean hasMiners(GameState s) {
+        return commandable(s).stream().anyMatch(d -> d.type.canMine);
+    }
+
+    /** True if any drone here could build, whether or not it is selected. */
+    static boolean hasBuilders(GameState s) {
+        return commandable(s).stream().anyMatch(d -> d.type.canBuild);
+    }
+
+    static void assignMiningTarget(GameState s, TargetInfo target) {
+        if (!hasDeposits(target)) return;
+        int count = giveEach(miners(s), d -> d.assignMiningTarget(target));
+        if (count > 0) s.setStatus("ASSIGNED " + count + " MINING DRONE(S) TO " + target.name);
+    }
+
+    static boolean hasDeposits(TargetInfo target) {
+        return target != null && target.deposits != null && !target.deposits.isEmpty();
+    }
+
+    static void dropOffAtStation(GameState s, StarSystem.MarketStation station) {
+        if (station == null) return;
+        int count = giveEach(miners(s), d -> d.assignDepositStation(station));
+        if (count > 0) s.setStatus("MINING DRONES (" + count + ") DROPOFF SET TO " + station.name);
+    }
+
+    static void dropOffAtShip(GameState s) {
+        int count = giveEach(miners(s), Drone::assignDepositShip);
+        if (count > 0) s.setStatus("MINING DRONES (" + count + ") DROPOFF SET TO PLAYER CORVETTE");
+    }
+
+    /** Ends the drones' jobs. A miner delivers the ore it holds, then follows the ship. */
+    static void stop(GameState s) {
+        int count = giveEach(ordered(s), d -> {
+            d.clearJob();
+            d.state = d.cargoHold.isEmpty() ? Drone.State.FOLLOW_SHIP : Drone.State.RETURN_TO_SHIP;
+        });
+        if (count > 0) s.setStatus("STOPPED " + count + " DRONE(S)");
+    }
+
+    /** Brings the ordered drones back into the cargo hold. */
+    static void recall(GameState s) {
+        int count = giveEach(ordered(s), d -> startRecall(s, d));
+        if (count > 0) s.setStatus("RECALLING " + count + " DRONE(S) TO SHIP");
+    }
+
+    static void recall(GameState s, Drone drone) {
+        if (drone == null || !drone.systemId.equals(s.currentSystemId)) return;
+        startRecall(s, drone);
+        s.setStatus("RECALLING " + drone.type.displayName + " #" + drone.id);
+    }
+
+    /** Recalls every drone in this system, selected or not. */
+    static void recallAll(GameState s) {
+        int count = giveEach(s.deployedDrones.stream().filter(d -> d.systemId.equals(s.currentSystemId)).toList(),
+            d -> startRecall(s, d));
+        if (count > 0) s.setStatus("RECALLING " + count + " DRONE(S) TO SHIP");
+    }
+
+    private static void startRecall(GameState s, Drone d) {
+        d.state = Drone.State.RECALLING;
+        s.fleet.deselect(d.id);
+    }
+
+    /** Returns how many drones got the order. The list is fixed before any of them changes. */
+    private static int giveEach(List<Drone> drones, Consumer<Drone> order) {
+        drones.forEach(order);
+        return drones.size();
+    }
+}
