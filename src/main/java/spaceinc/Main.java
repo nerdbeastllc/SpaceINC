@@ -16,6 +16,7 @@ public class Main {
     private long window;
     private final GameState state = new GameState();
     private UiController ui;
+    private GameWindowMemory windowMemory;
 
     public static void main(String[] args) {
         new Main().run();
@@ -27,6 +28,7 @@ public class Main {
             music.start();
             loop();
         }
+        windowMemory.save();
 
         glfwFreeCallbacks(window);
         glfwDestroyWindow(window);
@@ -46,11 +48,13 @@ public class Main {
         glfwMakeContextCurrent(window);
         glfwSwapInterval(1);
         GL.createCapabilities();
+        windowMemory = new GameWindowMemory(window, state);
+        windowMemory.restore();
         updateSizes();
 
         ui = new UiController(state, window);
         registerCallbacks();
-        glfwShowWindow(window);
+        windowMemory.show();
     }
 
     private static void configureWindowHints() {
@@ -68,7 +72,12 @@ public class Main {
             state.fbWidth = Math.max(1, width);
             state.fbHeight = Math.max(1, height);
         });
-        glfwSetWindowSizeCallback(window, (w, width, height) -> state.resizeWindow(width, height));
+        glfwSetWindowSizeCallback(window, (w, width, height) -> {
+            state.resizeWindow(width, height);
+            windowMemory.changed();
+        });
+        glfwSetWindowPosCallback(window, (w, x, y) -> windowMemory.changed());
+        glfwSetWindowMaximizeCallback(window, (w, maximized) -> windowMemory.changed());
         glfwSetScrollCallback(window, (w, xoff, yoff) -> {
             double[] mx = new double[1], my = new double[1];
             glfwGetCursorPos(window, mx, my);
@@ -130,6 +139,7 @@ public class Main {
             }
 
             glfwPollEvents();
+            windowMemory.update();
             updateSimulation(dt);
             renderer.renderFrame(state, hud, currentFps);
             glfwSwapBuffers(window);
