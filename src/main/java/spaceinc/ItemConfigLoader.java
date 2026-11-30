@@ -33,6 +33,7 @@ final class ItemConfigLoader {
     }
 
     private ItemCatalog read() {
+        catalog.economy = EconomyConfigLoader.read(root.block("economy"));
         catalog.defaultSellPrice = root.wholeNumber("defaultSellPrice", 0);
         catalog.defaultTileColor = root.numbers("defaultTileColor", 3);
         categories.forEach(this::readCategory);
@@ -46,6 +47,7 @@ final class ItemConfigLoader {
         root.blocks("market").forEach(d -> readListing(d, catalog.market));
         if (root.has("factoryMarket")) root.blocks("factoryMarket").forEach(d -> readListing(d, catalog.factoryMarket));
         root.blocks("starterCargo").forEach(this::readStarterStack);
+        catalog.survival = SurvivalConfigLoader.read(root.block("survival"), catalog.items.keySet());
         return catalog;
     }
 
@@ -55,7 +57,8 @@ final class ItemConfigLoader {
 
     private void readElement(String symbol, YamlSection def) {
         Label label = new Label("EL_" + symbol, def.text("name"), symbol, "ELEMENT");
-        catalog.elements.put(symbol, new MineralRegistry.Element(symbol, register(label, def)));
+        ElementRarity rarity = option(ElementRarity.values(), "rarity", def.text("rarity"), def);
+        catalog.elements.put(symbol, new MineralRegistry.Element(symbol, register(label, def), rarity));
     }
 
     private void readOre(String key, YamlSection def) {
@@ -136,8 +139,8 @@ final class ItemConfigLoader {
         ShipInventory.ItemSpec item = knownItem(def);
         boolean listed = target.stream().anyMatch(m -> m.item == item);
         if (listed) throw def.error("item", "lists " + item.id + " twice");
-        target.add(new MarketCatalog.MarketListing(
-            item, def.wholeNumber("buy", 1), def.wholeNumber("sell", 0)));
+        int buy = def.has("buy") ? def.wholeNumber("buy", 1) : 0;
+        target.add(new MarketCatalog.MarketListing(item, buy, def.wholeNumber("sell", 0)));
     }
 
     private void readStarterStack(YamlSection def) {

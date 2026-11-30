@@ -75,6 +75,7 @@ public class HudOverlay {
         FONT.put('#', new int[]{0x0A,0x0A,0x1F,0x0A,0x1F,0x0A,0x0A});
         FONT.put('+', new int[]{0x00,0x04,0x04,0x1F,0x04,0x04,0x00});
         FONT.put('>', new int[]{0x10,0x08,0x04,0x02,0x04,0x08,0x10});
+        FONT.put('?', new int[]{0x0E,0x11,0x01,0x02,0x04,0x00,0x04});
         FONT.put('@', new int[]{0x0E,0x11,0x17,0x15,0x17,0x10,0x0E});
         FONT.put('_', new int[]{0x00,0x00,0x00,0x00,0x00,0x00,0x1F});
         FONT.put(' ', new int[]{0x00,0x00,0x00,0x00,0x00,0x00,0x00});
@@ -128,6 +129,7 @@ public class HudOverlay {
         buffer.clear();
 
         drawTopLeftPanel(s);
+        TankGauges.draw(this, s);
         drawTargetCard(s);
         InfoPanelButtons.draw(this, s);
         ObjectListOverlay.draw(this, s);
@@ -141,6 +143,7 @@ public class HudOverlay {
         BuildOverlay.draw(this, s);
         drawPauseMenu(s);
         drawBottomHud(s, fps);
+        SurvivalOverlay.draw(this, s);
 
         flushToScreen(s.winWidth, s.winHeight);
     }
@@ -215,7 +218,7 @@ public class HudOverlay {
         int miningDrones = DroneController.countMinersInSystem(s);
         float dist = sel.getPosition().distance(s.ship.position);
         if (sel.jumpTargetSystemId != null) {
-            drawText(origin.x + 14, origin.y + 82, 1.5f, "ACTION: PRESS [J] TO INITIATE STARGATE JUMP", GREEN);
+            drawGateTargetAction(origin, s);
         } else if (sel.marketStation != null) {
             drawStationTargetActions(origin.x, origin.y, dist, miningDrones, sel.marketStation.isFactory);
         } else if (sel.drone != null) {
@@ -229,6 +232,12 @@ public class HudOverlay {
         } else {
             drawOreDepositsList(origin.x, origin.y, sel, miningDrones);
         }
+    }
+
+    private void drawGateTargetAction(Pos origin, GameState s) {
+        boolean atGate = JumpController.isAtSelectedGate(s);
+        String action = atGate ? "AT THE GATE: PRESS [J] TO JUMP" : "FLY TO THE GATE (GO TO), THEN PRESS [J]";
+        drawText(origin.x + 14, origin.y + 82, 1.5f, action, atGate ? GREEN : GOLD);
     }
 
     private void drawCargoItemTargetDetails(float cx, float cy, ShipInventory.CargoItem item) {
@@ -308,8 +317,9 @@ public class HudOverlay {
     }
 
     private void drawStationTargetActions(float cx, float cy, float dist, int miningDrones, boolean isFactory) {
-        boolean inRange = dist <= 22.0f;
-        String msg = inRange ? "DOCKING PROXIMITY: IN RANGE (TRANSFER READY)" : "PROXIMITY: APPROACH <= 22.0 KM TO TRANSFER";
+        boolean inRange = dist <= StorageWindow.TRANSFER_RANGE;
+        String msg = inRange ? "DOCKING PROXIMITY: IN RANGE (TRANSFER READY)"
+            : String.format("PROXIMITY: APPROACH <= %.1f KM TO TRANSFER", StorageWindow.TRANSFER_RANGE);
         drawText(cx + 14, cy + 78, 1.35f, msg, inRange ? GREEN : new Rgba(1.0f, 0.65f, 0.25f, 1.0f));
 
         float btnY = cy + 104;
@@ -347,18 +357,19 @@ public class HudOverlay {
 
     private void drawInventoryOverlays(GameState s) {
         if (s.inventoryOpen) {
-            String xfer = (s.activeStation != null && s.stationHangarOpen) ? "-> TO STATION" : null;
+            String xfer = StorageWindow.isOpen(s) ? StorageWindow.sendLabel(s) : null;
             boolean recall = DroneController.countDeployedInSystem(s) > 0;
             drawInventoryWindow(s.ship.inventory,
                 new WindowSpec(new Pos(s.invX, s.invY), new Pos(s.invW, s.invH),
                     "CORVETTE CARGO HOLD", CYAN, xfer), s.draggingItem, recall);
+            InventorySortButton.draw(this, InventorySortButton.onShipWindow(s));
         }
-        if (s.stationHangarOpen && s.activeStation != null) {
-            ShipInventory hangar = s.getHangarFor(s.activeStation);
-            drawInventoryWindow(hangar,
+        if (StorageWindow.isOpen(s)) {
+            drawInventoryWindow(StorageWindow.inventory(s),
                 new WindowSpec(new Pos(s.stationInvX, s.stationInvY), new Pos(s.stationInvW, s.stationInvH),
-                    s.activeStation.name + " HANGAR", GOLD, "<- TO SHIP"),
+                    StorageWindow.title(s), GOLD, "<- TO SHIP"),
                 s.draggingItem, false);
+            InventorySortButton.draw(this, InventorySortButton.onHangarWindow(s));
         }
         drawContextPopupsAndDraggedItem(s);
     }
@@ -476,7 +487,7 @@ public class HudOverlay {
         if ("BUY".equals(s.marketMode)) {
             drawMarketBuyRows(listings, new Pos(mx, my + 44), mw, visRows, scroll);
         } else if ("SELL".equals(s.marketMode)) {
-            drawMarketSellRows(mx, my + 44, mw, visRows, scroll, hangar);
+            MarketSellOverlay.draw(this, s, new MarketSellOverlay.Rows(mx, my + 44, mw, visRows, scroll));
         }
         drawVerticalScrollbar(new Pos(mx + mw - 16, my + 44),
             new ScrollSpec(trackH, scroll, visRows, Math.max(1, totalRows), CYAN));
@@ -495,25 +506,6 @@ public class HudOverlay {
             drawText(mx + mw - 186, rowY + 7, 1.3f, "BUY 1", WHITE);
             drawRect(mx + mw - 106, rowY, 82, 26, new Rgba(0.10f, 0.25f, 0.34f, 0.95f));
             drawText(mx + mw - 92, rowY + 7, 1.3f, "BUY 5", WHITE);
-            rowY += 38;
-        }
-    }
-
-    private void drawMarketSellRows(float mx, float rowY, float mw, int visRows, int scroll, ShipInventory hangar) {
-        if (hangar.items.isEmpty()) {
-            drawText(mx + 20, rowY + 16, 1.4f, "STATION HANGAR IS EMPTY. TRANSFER ITEMS TO SELL.", MUTED);
-            return;
-        }
-        int end = Math.min(hangar.items.size(), scroll + visRows);
-        for (int i = scroll; i < end; i++) {
-            ShipInventory.CargoItem item = hangar.items.get(i);
-            int price = MarketCatalog.sellPriceFor(item.id);
-            drawText(mx + 16, rowY + 8, 1.35f, item.name + " X" + item.count, WHITE);
-            drawText(mx + mw - 290, rowY + 8, 1.35f, price + " CR", GREEN);
-            drawRect(mx + mw - 200, rowY, 82, 26, new Rgba(0.26f, 0.18f, 0.10f, 0.95f));
-            drawText(mx + mw - 190, rowY + 7, 1.3f, "SELL 1", WHITE);
-            drawRect(mx + mw - 106, rowY, 88, 26, new Rgba(0.26f, 0.18f, 0.10f, 0.95f));
-            drawText(mx + mw - 100, rowY + 7, 1.3f, "SELL ALL", WHITE);
             rowY += 38;
         }
     }
@@ -551,7 +543,7 @@ public class HudOverlay {
         drawRect(mx, my, mw, mh, new Rgba(0.02f, 0.04f, 0.08f, 0.94f));
         drawRect(mx, my, mw, 2, CYAN);
         drawText(mx + 20, my + 16, 1.9f, "MILKY WAY SECTOR MAP // 16 SYSTEMS (12 STAR CLASSES)", CYAN);
-        drawText(mx + 20, my + 42, 1.3f, "CLICK ANY STAR TO JUMP   R-DRAG: PAN   SCROLL: ZOOM   [M] CLOSE", MUTED);
+        drawText(mx + 20, my + 42, 1.3f, "CLICK A STAR TO JUMP WITH THE XENON DRIVE   R-DRAG: PAN   SCROLL: ZOOM   [M] CLOSE", MUTED);
 
         float mapCx = mx + mw * 0.5f + s.mapPanX;
         float mapCy = my + mh * 0.54f + s.mapPanY;
@@ -584,57 +576,15 @@ public class HudOverlay {
     private void drawPauseMenu(GameState s) {
         if (!s.pauseMenuOpen) return;
         drawRect(0, 0, s.winWidth, s.winHeight, new Rgba(0.0f, 0.01f, 0.02f, 0.55f));
-        if ("SAVE".equals(s.menuSubMode)) {
-            drawSavePrompt(s);
-        } else if ("LOAD".equals(s.menuSubMode)) {
-            drawLoadList(s);
+        if (SaveMenu.MODE.equals(s.menuSubMode)) {
+            SaveMenuOverlay.draw(this, s);
+        } else if (LoadMenu.MODE.equals(s.menuSubMode)) {
+            LoadMenu.draw(this, s);
         } else if (SettingsMenu.MODE.equals(s.menuSubMode)) {
             SettingsMenu.draw(this, s);
         } else {
             drawMainMenuButtons(s);
         }
-    }
-
-    private void drawSavePrompt(GameState s) {
-        float dw = 380, dh = 180;
-        float dx = (s.winWidth - dw) * 0.5f, dy = (s.winHeight - dh) * 0.5f;
-        drawRect(dx, dy, dw, dh, new Rgba(0.03f, 0.05f, 0.09f, 0.96f));
-        drawRect(dx, dy, dw, 2, CYAN);
-        drawText(dx + 18, dy + 16, 1.75f, "SAVE GAME (JSON)", CYAN);
-        drawText(dx + 18, dy + 44, 1.3f, "ENTER SAVE FILE NAME:", MUTED);
-        drawRect(dx + 18, dy + 64, dw - 36, 34, new Rgba(0.06f, 0.09f, 0.14f, 0.95f));
-        drawRect(dx + 18, dy + 64, dw - 36, 1.5f, CYAN);
-        drawText(dx + 28, dy + 74, 1.55f, s.saveNameInput + "_", WHITE);
-
-        float btnW = 156, btnH = 34, btnY = dy + dh - 48;
-        drawRect(dx + 18, btnY, btnW, btnH, new Rgba(0.10f, 0.28f, 0.34f, 0.95f));
-        drawRect(dx + 18, btnY, btnW, 1.5f, CYAN);
-        drawText(dx + 64, btnY + 10, 1.5f, "SAVE", WHITE);
-        drawRect(dx + dw - 18 - btnW, btnY, btnW, btnH, new Rgba(0.16f, 0.10f, 0.12f, 0.95f));
-        drawText(dx + dw - 18 - btnW + 46, btnY + 10, 1.5f, "CANCEL", MUTED);
-    }
-
-    private void drawLoadList(GameState s) {
-        float dw = 400, dh = 340;
-        float dx = (s.winWidth - dw) * 0.5f, dy = (s.winHeight - dh) * 0.5f;
-        drawRect(dx, dy, dw, dh, new Rgba(0.03f, 0.05f, 0.09f, 0.96f));
-        drawRect(dx, dy, dw, 2, CYAN);
-        drawText(dx + 18, dy + 16, 1.75f, "LOAD GAME", CYAN);
-
-        List<String> saves = s.availableSaves;
-        if (saves.isEmpty()) {
-            drawText(dx + 22, dy + 70, 1.4f, "NO SAVE FILES FOUND IN SAVES/", MUTED);
-        } else {
-            float ry = dy + 56;
-            for (int i = 0; i < Math.min(6, saves.size()); i++) {
-                drawRect(dx + 18, ry, dw - 36, 32, new Rgba(0.08f, 0.14f, 0.22f, 0.95f));
-                drawRect(dx + 18, ry, dw - 36, 1.5f, CYAN);
-                drawText(dx + 28, ry + 9, 1.45f, saves.get(i) + ".PB", WHITE);
-                ry += 38;
-            }
-        }
-        drawRect(dx + 18, dy + dh - 48, dw - 36, 34, new Rgba(0.16f, 0.10f, 0.12f, 0.95f));
-        drawText(dx + 162, dy + dh - 38, 1.5f, "BACK", MUTED);
     }
 
     private void drawMainMenuButtons(GameState s) {

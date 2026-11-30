@@ -48,6 +48,10 @@ public final class RefineryOverlay {
 
         c.hud.drawRect(c.mx + c.mw - 28, c.my + 7, 20, 20, new HudOverlay.Rgba(0.32f, 0.08f, 0.10f, 0.92f));
         c.hud.drawText(c.mx + c.mw - 22, c.my + 11, 1.45f, "X", HudOverlay.WHITE);
+        EconomyRules.Refining rules = ItemCatalog.get().economy.refining();
+        c.hud.drawText(c.mx + 14, c.my + c.mh - 42, 1.2f,
+            "MAX " + rules.maxRefineries() + " REFINERIES   FEE: " + rules.feePerOre()
+                + " CR PER ORE   YIELD: COMMON / UNCOMMON / RARE", HudOverlay.GOLD);
         c.hud.drawText(c.mx + 14, c.my + c.mh - 24, 1.2f,
             "DRAG NODES TO MOVE   CLICK OUTPUT PORT -> INPUT PORT TO WIRE   CLICK INPUT MATERIAL TO CYCLE",
             HudOverlay.MUTED);
@@ -98,13 +102,12 @@ public final class RefineryOverlay {
     }
 
     private static void drawNodes(Canvas c, GameState s, RefineryGraph graph) {
-        ShipInventory hangar = s.getHangarFor(s.activeStation);
         for (RefineryNode n : graph.nodes) {
-            drawSingleNode(c.hud, graph, hangar, n, new Pt(c.mx + n.x, c.my + n.y));
+            drawSingleNode(c.hud, s, graph, n, new Pt(c.mx + n.x, c.my + n.y));
         }
     }
 
-    private static void drawSingleNode(HudOverlay hud, RefineryGraph graph, ShipInventory hangar,
+    private static void drawSingleNode(HudOverlay hud, GameState s, RefineryGraph graph,
                                        RefineryNode n, Pt pos) {
         float nx = pos.x, ny = pos.y;
         HudOverlay.Rgba accent = new HudOverlay.Rgba(n.kind.accentR, n.kind.accentG, n.kind.accentB, 1.0f);
@@ -116,29 +119,41 @@ public final class RefineryOverlay {
         hud.drawRect(nx + NODE_W - 20, ny + 4, 16, 16, new HudOverlay.Rgba(0.32f, 0.08f, 0.10f, 0.92f));
         hud.drawText(nx + NODE_W - 15, ny + 6, 1.15f, "X", HudOverlay.WHITE);
 
-        drawNodeBody(hud, graph, hangar, n, pos);
+        drawNodeBody(hud, s, graph, n, pos);
         drawNodePorts(hud, n, pos, accent);
     }
 
-    private static void drawNodeBody(HudOverlay hud, RefineryGraph graph, ShipInventory hangar,
+    private static void drawNodeBody(HudOverlay hud, GameState s, RefineryGraph graph,
                                      RefineryNode n, Pt pos) {
         float nx = pos.x, ny = pos.y;
         if (n.kind == RefineryNodeKind.INPUT) {
-            int qty = RefineryController.countAvailableOre(hangar, n.filterOre);
+            int qty = RefineryController.countAvailableOre(s.getHangarFor(s.activeStation), n.filterOre);
             hud.drawText(nx + 10, ny + 32, 1.15f, "STATION QTY: " + qty, HudOverlay.GOLD);
             hud.drawRect(nx + 10, ny + 52, NODE_W - 20, 28, new HudOverlay.Rgba(0.09f, 0.20f, 0.28f, 0.95f));
             hud.drawText(nx + 16, ny + 60, 1.10f, n.getFilterLabel(), HudOverlay.WHITE);
             hud.drawText(nx + NODE_W - 24, ny + 60, 1.10f, "V", HudOverlay.CYAN);
         } else if (n.kind == RefineryNodeKind.REFINERY) {
-            String oreTxt = (n.processingOre != null) ? n.processingOre.displayName : "IDLE";
-            hud.drawText(nx + 10, ny + 32, 1.15f, "ORE: " + oreTxt, HudOverlay.WHITE);
-            hud.drawText(nx + 10, ny + 49, 1.1f, "YIELD: " + graph.getYieldPerElement() + "/10 PER EL", HudOverlay.GOLD);
+            hud.drawText(nx + 10, ny + 32, 1.15f, refineryStatus(s, graph, n), HudOverlay.WHITE);
+            hud.drawText(nx + 10, ny + 49, 1.1f, yieldText(graph), HudOverlay.GOLD);
             hud.drawRect(nx + 10, ny + 70, NODE_W - 20, 12, new HudOverlay.Rgba(0.09f, 0.12f, 0.18f, 0.95f));
             hud.drawRect(nx + 10, ny + 70, (NODE_W - 20) * n.progress, 12, HudOverlay.GOLD);
         } else {
             hud.drawText(nx + 10, ny + 36, 1.15f, "DEPOSITS ELEMENTS", HudOverlay.MUTED);
             hud.drawText(nx + 10, ny + 56, 1.2f, "-> STATION HANGAR", HudOverlay.GREEN);
         }
+    }
+
+    /** The ore a refinery is working on, or why it cannot take one. */
+    private static String refineryStatus(GameState s, RefineryGraph graph, RefineryNode n) {
+        if (!graph.isWithinLimit(n)) return "OVER STATION LIMIT";
+        if (n.processingOre != null) return "ORE: " + n.processingOre.displayName;
+        boolean canPay = s.credits >= ItemCatalog.get().economy.refining().feePerOre();
+        return canPay ? "ORE: IDLE" : "CANNOT PAY FEE";
+    }
+
+    private static String yieldText(RefineryGraph graph) {
+        return "YIELD: " + graph.getYield(ElementRarity.COMMON) + " / " + graph.getYield(ElementRarity.UNCOMMON)
+            + " / " + graph.getYield(ElementRarity.RARE) + " PER EL";
     }
 
     private static void drawNodePorts(HudOverlay hud, RefineryNode n, Pt pos, HudOverlay.Rgba accent) {

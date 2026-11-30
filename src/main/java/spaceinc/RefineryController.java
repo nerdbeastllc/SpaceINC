@@ -41,39 +41,49 @@ public final class RefineryController {
         if (ore != null) found.add(ore);
     }
 
+    /** One station's refinery during one frame. */
+    private record Station(GameState game, RefineryGraph graph, ShipInventory hangar, float dt) {}
+
     public static void updateRefineries(GameState s, float dt) {
         for (Map.Entry<String, RefineryGraph> entry : s.stationRefineries.entrySet()) {
             RefineryGraph graph = entry.getValue();
             if (!graph.running) continue;
             ShipInventory hangar = s.stationHangars.get(entry.getKey());
-            if (hangar != null) stepGraph(graph, hangar, dt);
+            if (hangar != null) stepGraph(new Station(s, graph, hangar, dt));
         }
     }
 
-    private static void stepGraph(RefineryGraph graph, ShipInventory hangar, float dt) {
-        for (RefineryNode node : graph.nodes) {
-            if (node.kind == RefineryNodeKind.REFINERY) {
-                stepRefineryNode(graph, node, hangar, dt);
+    private static void stepGraph(Station station) {
+        for (RefineryNode node : station.graph().nodes) {
+            if (station.graph().isWithinLimit(node)) {
+                stepRefineryNode(station, node);
             }
         }
     }
 
-    private static void stepRefineryNode(RefineryGraph graph, RefineryNode refinery, ShipInventory hangar, float dt) {
-        RefineryNode input = findConnectedUpstream(graph, refinery.id, RefineryNodeKind.INPUT);
-        RefineryNode output = findConnectedDownstream(graph, refinery.id, RefineryNodeKind.OUTPUT);
+    private static void stepRefineryNode(Station station, RefineryNode refinery) {
+        RefineryNode input = findConnectedUpstream(station.graph(), refinery.id, RefineryNodeKind.INPUT);
+        RefineryNode output = findConnectedDownstream(station.graph(), refinery.id, RefineryNodeKind.OUTPUT);
         if (input == null || output == null) return;
+        if (refinery.processingOre == null && !startOre(station, refinery, input.filterOre)) return;
 
-        if (refinery.processingOre == null) {
-            refinery.processingOre = pullOreFromHangar(hangar, input.filterOre);
-            refinery.progress = 0f;
-            if (refinery.processingOre == null) return;
-        }
-
-        refinery.progress = Math.min(1.0f, refinery.progress + dt / CYCLE_SECONDS);
-        if (refinery.progress >= 1.0f && depositRefinedElements(graph, refinery.processingOre, hangar)) {
+        refinery.progress = Math.min(1.0f, refinery.progress + station.dt() / CYCLE_SECONDS);
+        if (refinery.progress >= 1.0f && depositRefinedElements(station, refinery.processingOre)) {
             refinery.processingOre = null;
             refinery.progress = 0f;
         }
+    }
+
+    /** Takes the next ore and charges the refining fee; false when there is no ore or no money. */
+    private static boolean startOre(Station station, RefineryNode refinery, MineralRegistry.OreType filter) {
+        GameState game = station.game();
+        int fee = ItemCatalog.get().economy.refining().feePerOre();
+        if (game.credits < fee) return false;
+        refinery.processingOre = pullOreFromHangar(station.hangar(), filter);
+        refinery.progress = 0f;
+        if (refinery.processingOre == null) return false;
+        game.credits -= fee;
+        return true;
     }
 
     private static RefineryNode findConnectedUpstream(RefineryGraph graph, int toId, RefineryNodeKind kind) {
@@ -106,10 +116,11 @@ public final class RefineryController {
         return null;
     }
 
-    private static boolean depositRefinedElements(RefineryGraph graph, MineralRegistry.OreType ore, ShipInventory hangar) {
-        int yield = graph.getYieldPerElement();
+    private static boolean depositRefinedElements(Station station, MineralRegistry.OreType ore) {
+        ShipInventory hangar = station.hangar();
         for (MineralRegistry.Element el : ore.elements) {
             ShipInventory.ItemSpec spec = el.item;
+            int yield = station.graph().getYield(el.rarity);
             if (!hangar.canFit(yield * spec.unitMassKg, yield * spec.unitVolumeM3)) return false;
             if (!hangar.addOrStack(spec, yield)) return false;
         }

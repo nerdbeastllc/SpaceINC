@@ -84,6 +84,11 @@ final class YamlSection {
         return result;
     }
 
+    /** The block under a key. */
+    YamlSection block(String key) {
+        return new YamlSection(path + "." + key, require(key));
+    }
+
     /** The blocks listed under a key, in file order. */
     List<YamlSection> blocks(String key) {
         List<?> list = sequence(key);

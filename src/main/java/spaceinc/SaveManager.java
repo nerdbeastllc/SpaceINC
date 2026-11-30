@@ -6,12 +6,14 @@ import spaceinc.proto.DeployedDroneState;
 import spaceinc.proto.FactoryGraphState;
 import spaceinc.proto.FittedModState;
 import spaceinc.proto.InventoryState;
+import spaceinc.proto.MarketGlutState;
 import spaceinc.proto.PlayerStructureState;
 import spaceinc.proto.RefineryGraphState;
 import spaceinc.proto.RefineryNodeState;
 import spaceinc.proto.RefineryWireState;
 import spaceinc.proto.SaveGame;
 import spaceinc.proto.ShipState;
+import spaceinc.proto.TankState;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -70,6 +72,11 @@ public final class SaveManager {
             || (c >= '0' && c <= '9') || c == '_' || c == '-';
     }
 
+    /** True if saving under this name would replace a saved game. */
+    static boolean exists(String rawName) {
+        return Files.exists(SAVE_DIR.resolve(sanitizeFileName(rawName) + SAVE_EXT));
+    }
+
     public static void saveGame(String rawName, GameState state) throws IOException {
         Files.createDirectories(SAVE_DIR);
         Path target = SAVE_DIR.resolve(sanitizeFileName(rawName) + SAVE_EXT);
@@ -84,7 +91,8 @@ public final class SaveManager {
             .setSchemaVersion(CURRENT_SCHEMA_VERSION)
             .setCurrentSystemId(state.currentSystemId)
             .setCredits(state.credits)
-            .setShip(buildShipProto(state.ship));
+            .setShip(buildShipProto(state.ship))
+            .setTanks(toTankProto(state.ship.tanks));
         for (Map.Entry<String, ShipInventory> entry : state.stationHangars.entrySet()) {
             builder.putStationHangars(entry.getKey(), buildInventoryProto(entry.getValue().items));
         }
@@ -100,7 +108,32 @@ public final class SaveManager {
         for (PlayerStructure ps : state.playerStructures) {
             builder.addPlayerStructures(SaveStructureHelper.toStructureProto(ps));
         }
+        for (MarketDemand.Glut glut : state.marketDemand.snapshot()) {
+            builder.addMarketGluts(toGlutProto(glut));
+        }
         return builder.build();
+    }
+
+    private static TankState toTankProto(ShipTanks tanks) {
+        return TankState.newBuilder()
+            .setOxygen(tanks.level(ShipTanks.Tank.OXYGEN))
+            .setHydrogen(tanks.level(ShipTanks.Tank.HYDROGEN))
+            .setXenon(tanks.level(ShipTanks.Tank.XENON))
+            .build();
+    }
+
+    private static void applyTankProto(TankState saved, ShipTanks tanks) {
+        tanks.setLevel(ShipTanks.Tank.OXYGEN, saved.getOxygen());
+        tanks.setLevel(ShipTanks.Tank.HYDROGEN, saved.getHydrogen());
+        tanks.setLevel(ShipTanks.Tank.XENON, saved.getXenon());
+    }
+
+    private static MarketGlutState toGlutProto(MarketDemand.Glut glut) {
+        return MarketGlutState.newBuilder()
+            .setStationId(glut.stationId())
+            .setItemId(glut.itemId())
+            .setLevel(glut.level())
+            .build();
     }
 
     private static RefineryGraphState toRefineryProto(RefineryGraph g) {
@@ -204,7 +237,11 @@ public final class SaveManager {
         if (!proto.getCurrentSystemId().isEmpty()) state.currentSystemId = proto.getCurrentSystemId();
         state.credits = proto.getCredits();
         if (proto.hasShip()) applyShipProto(proto.getShip(), state);
+        if (proto.hasTanks()) applyTankProto(proto.getTanks(), state.tanks);
         loadStationAndStructureData(proto, state);
+        for (MarketGlutState g : proto.getMarketGlutsList()) {
+            state.marketGluts.add(new MarketDemand.Glut(g.getStationId(), g.getItemId(), g.getLevel()));
+        }
         return state;
     }
 
@@ -339,8 +376,10 @@ public final class SaveManager {
     public static class LoadedState {
         public int schemaVersion = 1;
         public String currentSystemId = "SOL";
-        public int credits = 10000;
-        public final Vector3f shipPos = new Vector3f(0f, 0f, 118f);
+        public int credits;
+        final List<MarketDemand.Glut> marketGluts = new ArrayList<>();
+        public final Vector3f shipPos = Ship.arrivalPoint();
+        final ShipTanks tanks = new ShipTanks();
         public float shipYaw = (float) Math.PI;
         public List<ShipInventory.CargoItem> shipItems = new ArrayList<>();
         public final List<SavedFit> fittedMods = new ArrayList<>();

@@ -45,6 +45,7 @@ public class UiController {
     }
 
     public void handleScroll(double yoff, float curX, float curY) {
+        if (SaveList.scrollShown(s, yoff)) return;
         if (tryMarketScroll(curX, curY, yoff)) return;
         if (invUi.tryScroll(curX, curY, yoff)) return;
         if (ObjectListController.scroll(s, curX, curY, yoff)) return;
@@ -112,7 +113,7 @@ public class UiController {
     }
 
     private boolean isRightClickValid(float mx, float my) {
-        if (s.pauseMenuOpen || s.galaxyMapOpen) return false;
+        if (s.isPaused() || s.galaxyMapOpen) return false;
         return Math.hypot(mx - s.rightPressX, my - s.rightPressY) < 6.0;
     }
 
@@ -122,9 +123,10 @@ public class UiController {
             return;
         }
         if (action != GLFW_PRESS) return;
+        if (s.peril != Peril.NONE) { SurvivalUiController.click(s, clickX, clickY); return; }
         windowLayouts.mousePressed(s);
         if (tryModalClicks(clickX, clickY, mods)) return;
-        if (s.galaxyMapOpen) { handleGalaxyMapClick(clickX, clickY); return; }
+        if (s.galaxyMapOpen) { GalaxyMapController.click(s, clickX, clickY); return; }
         pickWorldTarget(clickX, clickY);
     }
 
@@ -135,13 +137,18 @@ public class UiController {
 
     private boolean tryMenuOrMarketClick(float cx, float cy) {
         if (s.pauseMenuOpen) { handlePauseMenuClick(cx, cy); return true; }
-        if (buildUi.handleLeftClick(cx, cy)) return true;
-        if (refineryUi.handleMouseClick(cx, cy)) return true;
-        if (factoryUi.handleMouseClick(cx, cy)) return true;
+        if (tryAutomationClick(cx, cy)) return true;
         if (invUi.handleDroneMenuClick(cx, cy)) return true;
         if (handleShipContextMenuClick(cx, cy)) return true;
         if (s.marketMode == null || s.activeStation == null) return false;
         return handleMarketClick(cx, cy);
+    }
+
+    /** The build menu and the refinery and factory windows, topmost first. */
+    private boolean tryAutomationClick(float cx, float cy) {
+        return buildUi.handleLeftClick(cx, cy)
+            || refineryUi.handleMouseClick(cx, cy)
+            || factoryUi.handleMouseClick(cx, cy);
     }
 
     /** Clicks go to whatever is drawn on top: windows, then the object list, then the info panel. */
@@ -165,7 +172,7 @@ public class UiController {
     }
 
     private boolean tryStationHangarClick(float cx, float cy, int mods) {
-        if (!s.stationHangarOpen || s.activeStation == null) return false;
+        if (!StorageWindow.isOpen(s)) return false;
         return invUi.handleStationHangarClick(cx, cy, mods);
     }
 
@@ -197,8 +204,7 @@ public class UiController {
             return false;
         }
         if (InventoryUiController.hitRect(cx, cy, cardX + 14f, 130f, 114f, 30f)) {
-            s.inventoryOpen = true;
-            s.setStatus("OPENED " + ps.type.displayName + " STORAGE");
+            StorageWindow.showStructure(s, ps);
             return true;
         }
         if (ps.type == StructureType.ORBITAL_FACTORY && InventoryUiController.hitRect(cx, cy, cardX + 136f, 130f, 108f, 30f)) {
@@ -275,8 +281,8 @@ public class UiController {
     }
 
     private void handlePauseMenuClick(float clickX, float clickY) {
-        if ("SAVE".equals(s.menuSubMode)) { handleSavePromptClick(clickX, clickY); return; }
-        if ("LOAD".equals(s.menuSubMode)) { handleLoadListClick(clickX, clickY); return; }
+        if (SaveMenu.MODE.equals(s.menuSubMode)) { SaveMenu.click(s, clickX, clickY); return; }
+        if (LoadMenu.MODE.equals(s.menuSubMode)) { LoadMenu.click(s, clickX, clickY); return; }
         if (SettingsMenu.MODE.equals(s.menuSubMode)) { SettingsMenu.click(s, clickX, clickY); return; }
 
         float px = (s.winWidth - 320f) * 0.5f, py = (s.winHeight - 340f) * 0.5f;
@@ -289,30 +295,10 @@ public class UiController {
 
     private void applyPauseMenuAction(int idx) {
         if (idx == 0) s.pauseMenuOpen = false;
-        else if (idx == 1) s.menuSubMode = "SAVE";
-        else if (idx == 2) { s.availableSaves = SaveManager.listSaveNames(); s.menuSubMode = "LOAD"; }
+        else if (idx == 1) SaveMenu.open(s);
+        else if (idx == 2) LoadMenu.open(s);
         else if (idx == 3) s.menuSubMode = SettingsMenu.MODE;
         else if (idx == 5) glfwSetWindowShouldClose(window, true);
-    }
-
-    private void handleSavePromptClick(float clickX, float clickY) {
-        float dx = (s.winWidth - 380f) * 0.5f, dy = (s.winHeight - 180f) * 0.5f;
-        float btnY = dy + 132f;
-        if (InventoryUiController.hitRect(clickX, clickY, dx + 18f, btnY, 156f, 34f)) performSave();
-        else if (InventoryUiController.hitRect(clickX, clickY, dx + 206f, btnY, 156f, 34f)) s.menuSubMode = null;
-    }
-
-    private void handleLoadListClick(float clickX, float clickY) {
-        float dx = (s.winWidth - 400f) * 0.5f, dy = (s.winHeight - 340f) * 0.5f;
-        float ry = dy + 56f;
-        for (int i = 0; i < Math.min(6, s.availableSaves.size()); i++) {
-            if (InventoryUiController.hitRect(clickX, clickY, dx + 18f, ry, 364f, 32f)) {
-                performLoad(s.availableSaves.get(i));
-                return;
-            }
-            ry += 38f;
-        }
-        if (InventoryUiController.hitRect(clickX, clickY, dx + 18f, dy + 292f, 364f, 34f)) s.menuSubMode = null;
     }
 
     private boolean handleMarketClick(float clickX, float clickY) {
@@ -383,18 +369,11 @@ public class UiController {
             if (click.y >= rowY && click.y <= rowY + 26f) {
                 int qty = InventoryUiController.hitRect(click.x, click.y, ctx.mx + ctx.mw - 200f, rowY, 82f, 26f) ? 1
                     : (InventoryUiController.hitRect(click.x, click.y, ctx.mx + ctx.mw - 106f, rowY, 88f, 26f) ? item.count : 0);
-                if (qty > 0) executeSell(item, qty, ctx.hangar);
+                if (qty > 0) MarketSales.sell(s, ctx.hangar, item, qty);
                 return;
             }
             rowY += 38f;
         }
-    }
-
-    private void executeSell(ShipInventory.CargoItem item, int qty, ShipInventory hangar) {
-        int earn = MarketCatalog.sellPriceFor(item.id) * qty;
-        hangar.removeUnits(item, qty);
-        s.credits += earn;
-        s.setStatus("SOLD " + qty + "X " + item.name + " FOR " + earn + " CR");
     }
 
     private boolean handleStationCardClick(float clickX, float clickY) {
@@ -423,7 +402,7 @@ public class UiController {
         s.activeStation = st;
         if (tab == 0) { openMarketTerminal(st, "BUY"); }
         else if (tab == 1) { openMarketTerminal(st, "SELL"); }
-        else if (tab == 2) { s.stationHangarOpen = true; s.inventoryOpen = true; s.setStatus("OPENED " + st.name + " HANGAR"); }
+        else if (tab == 2) { StorageWindow.showStation(s, st); }
         else if (st.isFactory) { s.openFactoryForStation(st); }
         else { s.refineryOpen = true; s.setStatus("OPENED " + st.name + " REFINERY"); }
     }
@@ -433,23 +412,6 @@ public class UiController {
         s.marketScrollRow = 0;
         ensureMarketPos();
         s.setStatus("OPENED " + st.name + " " + mode + " TERMINAL");
-    }
-
-    private void handleGalaxyMapClick(float clickX, float clickY) {
-        float mw = GalaxyMap.panelWidth(s.winWidth), mh = GalaxyMap.panelHeight(s.winHeight);
-        float mapCx = (s.winWidth - mw) * 0.5f + mw * 0.5f + s.mapPanX;
-        float mapCy = (s.winHeight - mh) * 0.5f + mh * 0.54f + s.mapPanY;
-        float scaleX = mw * 0.36f * s.mapZoom, scaleY = mh * 0.30f * s.mapZoom;
-        float hitR = 26f * Math.max(0.75f, Math.min(1.8f, s.mapZoom));
-
-        for (GalaxyMap.SystemNode node : s.galaxyMap.systems) {
-            float nx = mapCx + node.mapX * scaleX, ny = mapCy + node.mapY * scaleY;
-            if (Math.abs(clickX - nx) < hitR && Math.abs(clickY - ny) < hitR) {
-                s.jumpToSystem(node);
-                s.galaxyMapOpen = false;
-                return;
-            }
-        }
     }
 
     private void pickWorldTarget(float clickX, float clickY) {
@@ -556,20 +518,13 @@ public class UiController {
     }
 
     public void handleCharInput(int codepoint) {
-        if (!s.pauseMenuOpen || !"SAVE".equals(s.menuSubMode)) return;
-        char c = (char) codepoint;
-        if (isValidSaveChar(c) && s.saveNameInput.length() < 20) {
-            s.saveNameInput += Character.toUpperCase(c);
-        }
-    }
-
-    private static boolean isValidSaveChar(char c) {
-        return Character.isLetterOrDigit(c) || c == '_' || c == '-' || c == ' ';
+        SaveMenu.type(s, codepoint);
     }
 
     public void handleKeyPress(int key, int mods) {
+        if (s.peril != Peril.NONE) return;
         if (key == GLFW_KEY_ESCAPE) { handleEscape(); return; }
-        if (s.pauseMenuOpen) { handleSaveTypingKey(key); return; }
+        if (s.pauseMenuOpen) { SaveMenu.key(s, key); return; }
         if (handleGlobalShortcutKey(key)) return;
         handleStarAndFocusKeys(key, mods);
     }
@@ -577,10 +532,10 @@ public class UiController {
     private boolean handleGlobalShortcutKey(int key) {
         if (togglePanelKey(key)) return true;
         if (key == GLFW_KEY_J && canJumpSelectedGate()) {
-            s.jumpToSystem(s.galaxyMap.findById(s.selectedTarget.jumpTargetSystemId));
+            JumpController.useSelectedGate(s);
             return true;
         }
-        return tryMapNumberShortcut(key);
+        return GalaxyMapController.pressNumberKey(s, key);
     }
 
     private boolean togglePanelKey(int key) {
@@ -607,42 +562,22 @@ public class UiController {
         }
         if (key == GLFW_KEY_M) {
             s.galaxyMapOpen = !s.galaxyMapOpen;
+            s.unconfirmedJumpId = null;
             s.setStatus(s.galaxyMapOpen ? "OPENED GALAXY MAP" : "CLOSED GALAXY MAP");
             return true;
         }
         return false;
     }
 
-    private boolean tryMapNumberShortcut(int key) {
-        if (!s.galaxyMapOpen || key < GLFW_KEY_1 || key > GLFW_KEY_9) return false;
-        jumpToMapIndex(key - GLFW_KEY_1);
-        return true;
-    }
-
     private boolean canJumpSelectedGate() {
         return s.selectedTarget != null && s.selectedTarget.jumpTargetSystemId != null;
     }
 
-    private void jumpToMapIndex(int idx) {
-        if (idx >= s.galaxyMap.systems.size()) return;
-        s.jumpToSystem(s.galaxyMap.systems.get(idx));
-        s.galaxyMapOpen = false;
-    }
-
     private void handleEscape() {
-        if (s.menuSubMode != null) s.menuSubMode = null;
+        if (s.menuSubMode != null) SaveMenu.leave(s);
         else if (s.refineryOpen) { s.refineryOpen = false; s.wiringFromNodeId = 0; }
         else if (s.galaxyMapOpen) s.galaxyMapOpen = false;
         else s.pauseMenuOpen = !s.pauseMenuOpen;
-    }
-
-    private void handleSaveTypingKey(int key) {
-        if (!"SAVE".equals(s.menuSubMode)) return;
-        if (key == GLFW_KEY_BACKSPACE && !s.saveNameInput.isEmpty()) {
-            s.saveNameInput = s.saveNameInput.substring(0, s.saveNameInput.length() - 1);
-        } else if (key == GLFW_KEY_ENTER) {
-            performSave();
-        }
     }
 
     private void handleStarAndFocusKeys(int key, int mods) {
@@ -678,56 +613,4 @@ public class UiController {
         }
     }
 
-    private void performLoad(String saveName) {
-        try {
-            SaveManager.LoadedState st = SaveManager.loadGame(saveName);
-            s.jumpToSystem(s.galaxyMap.findById(st.currentSystemId));
-            s.credits = st.credits;
-            s.ship.position.set(st.shipPos);
-            s.ship.yaw = st.shipYaw;
-            s.ship.inventory.items.clear();
-            s.ship.inventory.items.addAll(st.shipItems);
-            s.ship.inventory.selectedItem = null;
-            restoreFittedMods(st.fittedMods);
-
-            s.stationHangars.clear();
-            for (Map.Entry<String, List<ShipInventory.CargoItem>> e : st.stationHangars.entrySet()) {
-                ShipInventory inv = new ShipInventory(500_000.0, 250_000.0, false);
-                inv.items.addAll(e.getValue());
-                s.stationHangars.put(e.getKey(), inv);
-            }
-            restoreLoadedDrones(st.deployedDrones);
-            s.stationRefineries.clear();
-            s.stationRefineries.putAll(st.stationRefineries);
-            s.stationFactories.clear();
-            s.stationFactories.putAll(st.stationFactories);
-            s.playerStructures.clear();
-            s.playerStructures.addAll(st.playerStructures);
-            s.nextStructureId = st.playerStructures.size() + 1;
-            s.menuSubMode = null;
-            s.pauseMenuOpen = false;
-            s.setStatus("LOADED SAVE: " + saveName + ".PB (V" + st.schemaVersion + ")");
-        } catch (Exception e) {
-            s.setStatus("LOAD FAILED: " + e.getMessage());
-        }
-    }
-
-    private void restoreFittedMods(List<SaveManager.SavedFit> saved) {
-        s.ship.fitting.clear();
-        for (SaveManager.SavedFit fit : saved) {
-            ModSpec mod = ItemCatalog.get().mods.get(fit.itemId());
-            if (mod != null) s.ship.fitting.fit(fit.slotType(), fit.slotIndex(), mod);
-        }
-        s.ship.syncFittingStats();
-    }
-
-    private void restoreLoadedDrones(List<Drone> drones) {
-        s.deployedDrones.clear();
-        int maxId = 0;
-        for (Drone d : drones) {
-            s.deployedDrones.add(d);
-            if (d.id > maxId) maxId = d.id;
-        }
-        s.nextDroneId = maxId + 1;
-    }
 }

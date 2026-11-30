@@ -23,6 +23,10 @@ public class Ship {
     public final Autopilot autopilot = new Autopilot();
     public final ShipInventory inventory = new ShipInventory();
     public final ShipFitting fitting = new ShipFitting(3, 2, 2, 2);
+    final ShipTanks tanks = new ShipTanks();
+    private boolean afterburning;
+    /** Below this speed, in km per second, the ship counts as at rest and burns no fuel. */
+    private static final float AT_REST_SPEED = 0.5f;
 
     /** How fast manual piloting brings the ship back to the flight plane, in km per second. */
     private static final float LEVEL_OUT_SPEED = 12.0f;
@@ -70,6 +74,7 @@ public class Ship {
     public void update(float dt, Vector3f manualInputDir, boolean boost) {
         boolean hasManual = manualInputDir.lengthSquared() > 0.01f;
         if (hasManual) autopilot.disengage(); // Manual piloting overrides the autopilot
+        afterburning = boost && (hasManual || autopilot.isActive());
 
         if (autopilot.isActive()) {
             followAutopilot(dt, boost);
@@ -81,6 +86,15 @@ public class Ship {
 
         position.add(new Vector3f(velocity).mul(dt));
         recordTrail(dt);
+    }
+
+    boolean isMoving() {
+        return velocity.length() > AT_REST_SPEED;
+    }
+
+    /** True while the engines are being driven with the afterburner. */
+    boolean isAfterburning() {
+        return afterburning;
     }
 
     public void syncFittingStats() {

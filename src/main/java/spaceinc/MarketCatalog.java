@@ -1,6 +1,5 @@
 package spaceinc;
 
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -10,7 +9,9 @@ public final class MarketCatalog {
 
     public static class MarketListing {
         public final ShipInventory.ItemSpec item;
+        /** 0 when stations buy the item but do not sell it. */
         public final int buyPrice;
+        /** The price a station pays before demand lowers it. */
         public final int sellPrice;
 
         MarketListing(ShipInventory.ItemSpec item, int buyPrice, int sellPrice) {
@@ -18,32 +19,40 @@ public final class MarketCatalog {
             this.buyPrice = buyPrice;
             this.sellPrice = sellPrice;
         }
+
+        boolean isForSale() {
+            return buyPrice > 0;
+        }
     }
 
-    public static final List<MarketListing> LISTINGS =
-        Collections.unmodifiableList(ItemCatalog.get().market);
+    private static final List<MarketListing> FOR_SALE = forSale(ItemCatalog.get().market);
+    private static final List<MarketListing> FACTORY_FOR_SALE = forSale(ItemCatalog.get().factoryMarket);
 
-    public static final List<MarketListing> FACTORY_LISTINGS =
-        Collections.unmodifiableList(ItemCatalog.get().factoryMarket);
-
+    /** What a station offers on its BUY terminal. */
     public static List<MarketListing> listingsFor(StarSystem.MarketStation st) {
-        return (st != null && st.isFactory) ? FACTORY_LISTINGS : LISTINGS;
+        return (st != null && st.isFactory) ? FACTORY_FOR_SALE : FOR_SALE;
     }
 
     public static MarketListing findById(String id) {
-        for (MarketListing m : LISTINGS) {
-            if (m.item.id.equals(id)) return m;
-        }
-        for (MarketListing m : FACTORY_LISTINGS) {
-            if (m.item.id.equals(id)) return m;
-        }
-        return null;
+        MarketListing listing = findIn(ItemCatalog.get().market, id);
+        return (listing != null) ? listing : findIn(ItemCatalog.get().factoryMarket, id);
     }
 
-    /** Credits paid per unit, including items the market does not list. */
+    /** Listed credits paid per unit, including items the market does not list. */
     public static int sellPriceFor(String id) {
         MarketListing listing = findById(id);
         return (listing != null) ? listing.sellPrice : ItemCatalog.get().defaultSellPrice;
+    }
+
+    private static List<MarketListing> forSale(List<MarketListing> listings) {
+        return listings.stream().filter(MarketListing::isForSale).toList();
+    }
+
+    private static MarketListing findIn(List<MarketListing> listings, String id) {
+        for (MarketListing m : listings) {
+            if (m.item.id.equals(id)) return m;
+        }
+        return null;
     }
 
     private MarketCatalog() {}

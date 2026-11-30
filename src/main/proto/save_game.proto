@@ -19,6 +19,23 @@ message SaveGame {
   map<string, RefineryGraphState> station_refineries = 7;
   map<string, FactoryGraphState> station_factories = 8;
   repeated PlayerStructureState player_structures = 9;
+  repeated MarketGlutState market_gluts = 10;
+  // Absent in older saves, which load with full tanks.
+  TankState tanks = 11;
+}
+
+// How full the ship's tanks are, from 0 to 1.
+message TankState {
+  double oxygen = 1;
+  double hydrogen = 2;
+  double xenon = 3;
+}
+
+// One item at one station whose sell price has not fully recovered.
+message MarketGlutState {
+  string station_id = 1;
+  string item_id = 2;
+  double level = 3;
 }
 
 message FactoryGraphState {

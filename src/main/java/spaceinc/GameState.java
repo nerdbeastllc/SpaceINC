@@ -44,6 +44,10 @@ public class GameState {
     public boolean draggingVolume = false;
     public String saveNameInput = "SAVE_1";
     public List<String> availableSaves = Collections.emptyList();
+    /** The first save shown in the list on the save screen. */
+    int saveScroll = 0;
+    /** The existing save the player is being asked to confirm replacing, or null. */
+    String saveToOverwrite = null;
 
     public final ObjectListState objectList = new ObjectListState();
 
@@ -95,6 +99,8 @@ public class GameState {
     public final Map<String, FactoryGraph> stationFactories = new HashMap<>();
     public StarSystem.MarketStation activeStation = null;
     public boolean stationHangarOpen = false;
+    /** The player's structure whose storage the hangar window shows, or null for the station's hangar. */
+    PlayerStructure openStructure = null;
     public boolean refineryOpen = false;
     public boolean factoryOpen = false;
     public String activeFactoryId = null;
@@ -144,8 +150,17 @@ public class GameState {
     /** Status Banner (HUD toast/notification bar at top-left). */
     public String statusMsg = "";
     public float statusTimer = 0f;
-    public int credits = 10000;
+    public int credits = ItemCatalog.get().economy.startingCredits();
+    final MarketDemand marketDemand = new MarketDemand(ItemCatalog.get().economy.demand());
     public String currentSystemId = "SOL";
+    Peril peril = Peril.NONE;
+    /** A one-way jump the player has asked for once and must ask for again. */
+    String unconfirmedJumpId = null;
+
+    /** The game stands still behind the pause menu and the rescue and game over screens. */
+    boolean isPaused() {
+        return pauseMenuOpen || peril != Peril.NONE;
+    }
 
     /** Takes on a new window size and puts the player's windows where they belong in it. */
     public void resizeWindow(int width, int height) {
@@ -197,6 +212,7 @@ public class GameState {
 
     public void jumpToSystem(GalaxyMap.SystemNode node) {
         currentSystemId = node.id;
+        unconfirmedJumpId = null;
         starSystem.loadSystem(node, galaxyMap);
         if (asteroidField != null) {
             asteroidField.setCoreFederation(node.isCoreFederation);
@@ -208,6 +224,7 @@ public class GameState {
         objectList.scroll = 0;
         activeStation = null;
         stationHangarOpen = false;
+        openStructure = null;
         refineryOpen = false;
         wiringFromNodeId = 0;
         draggingRefineryNodeId = 0;

@@ -19,10 +19,12 @@ public final class MineralRegistry {
     public static final class Element {
         public final String symbol;
         public final ShipInventory.ItemSpec item;
+        final ElementRarity rarity;
 
-        Element(String symbol, ShipInventory.ItemSpec item) {
+        Element(String symbol, ShipInventory.ItemSpec item, ElementRarity rarity) {
             this.symbol = symbol;
             this.item = item;
+            this.rarity = rarity;
         }
     }
 

@@ -81,7 +81,22 @@ public class RefineryGraph {
         return 100 - getEfficiencyPercent();
     }
 
-    public int getYieldPerElement() {
-        return Math.max(1, (int) Math.floor(BASE_MAX_YIELD * getEffectiveEfficiency()));
+    /** Units of an element recovered from one ore; scarcer elements yield less. */
+    int getYield(ElementRarity rarity) {
+        int full = Math.max(1, (int) Math.floor(BASE_MAX_YIELD * getEffectiveEfficiency()));
+        double share = ItemCatalog.get().economy.refining().yieldShare().get(rarity);
+        return Math.max(1, (int) Math.floor(full * share + 1e-6));
+    }
+
+    int countRefineries() {
+        return (int) nodes.stream().filter(n -> n.kind == RefineryNodeKind.REFINERY).count();
+    }
+
+    /** A station runs only so many refinery nodes at once: the ones added first. */
+    boolean isWithinLimit(RefineryNode node) {
+        return nodes.stream()
+            .filter(n -> n.kind == RefineryNodeKind.REFINERY)
+            .limit(ItemCatalog.get().economy.refining().maxRefineries())
+            .anyMatch(n -> n == node);
     }
 }

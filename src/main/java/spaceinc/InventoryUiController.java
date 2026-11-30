@@ -37,7 +37,7 @@ public class InventoryUiController {
     public boolean tryScroll(float cx, float cy, double yoff) {
         Pt p = new Pt(cx, cy);
         if (s.inventoryOpen && scrollIfInside(shipWin(), p, yoff)) return true;
-        if (s.stationHangarOpen && s.activeStation != null) {
+        if (StorageWindow.isOpen(s)) {
             return scrollIfInside(stationWin(), p, yoff);
         }
         return false;
@@ -48,7 +48,7 @@ public class InventoryUiController {
     }
 
     private InvWin stationWin() {
-        return new InvWin(s.getHangarFor(s.activeStation), new Pt(s.stationInvX, s.stationInvY), new Pt(s.stationInvW, s.stationInvH));
+        return new InvWin(StorageWindow.inventory(s), new Pt(s.stationInvX, s.stationInvY), new Pt(s.stationInvW, s.stationInvH));
     }
 
     private static boolean scrollIfInside(InvWin win, Pt p, double yoff) {
@@ -63,17 +63,14 @@ public class InventoryUiController {
         Pt p = new Pt(clickX, clickY);
         if (hitRect(p.x, p.y, win.x + win.w - 26f, win.y + 4f, 20f, 20f)) {
             s.stationHangarOpen = false;
-            s.setStatus("CLOSED STATION HANGAR");
+            s.setStatus("CLOSED " + StorageWindow.title(s));
             return true;
         }
         if (hitRect(p.x, p.y, win.x + win.w - 18f, win.y + win.h - 18f, 18f, 18f)) {
             s.resizingStationInv = true;
             return true;
         }
-        if (win.inv.selectedItem != null && hitRect(p.x, p.y, win.x + win.w - 136f, win.y + win.h - 48f, 116f, 30f)) {
-            transferWholeStack(win.inv.selectedItem, win.inv, s.ship.inventory);
-            return true;
-        }
+        if (tryStationButtons(p, win)) return true;
         if (!hitRect(p.x, p.y, win.x, win.y, win.w, win.h)) return false;
         if (tryScrollbarGrab(win, p)) return true;
         if (tryBeginItemInteraction(win, p, mods)) return true;
@@ -81,6 +78,17 @@ public class InventoryUiController {
         s.draggingStationInv = true;
         s.stationDragOffX = p.x - win.x;
         s.stationDragOffY = p.y - win.y;
+        return true;
+    }
+
+    /** The hangar window's SORT button and its transfer to the ship. */
+    private boolean tryStationButtons(Pt p, InvWin win) {
+        if (trySortClick(InventorySortButton.onHangarWindow(s), win.inv, p)) return true;
+        if (win.inv.selectedItem == null
+            || !hitRect(p.x, p.y, win.x + win.w - 136f, win.y + win.h - 48f, 116f, 30f)) {
+            return false;
+        }
+        transferWholeStack(win.inv.selectedItem, win.inv, s.ship.inventory);
         return true;
     }
 
@@ -145,21 +153,28 @@ public class InventoryUiController {
     }
 
     private boolean tryShipCargoActions(Pt p, InvWin win, int mods) {
+        if (trySortClick(InventorySortButton.onShipWindow(s), win.inv, p)) return true;
         if (canDeploySelectedDrone(p, win)) {
             DroneController.deployStack(s, s.ship.inventory, s.ship.inventory.selectedItem);
             return true;
         }
         if (canTransferToStation(p, win)) {
-            transferWholeStack(s.ship.inventory.selectedItem, s.ship.inventory, s.getHangarFor(s.activeStation));
+            transferWholeStack(s.ship.inventory.selectedItem, s.ship.inventory, StorageWindow.inventory(s));
             return true;
         }
         return tryScrollbarGrab(win, p) || tryBeginItemInteraction(win, p, mods);
     }
 
+    private boolean trySortClick(WindowRect button, ShipInventory inv, Pt p) {
+        if (!InventorySortButton.isHit(button, p.x, p.y)) return false;
+        InventorySortButton.sort(s, inv);
+        return true;
+    }
+
     private boolean canDeploySelectedDrone(Pt p, InvWin win) {
         ShipInventory.CargoItem sel = s.ship.inventory.selectedItem;
         if (sel == null || !"DRONE".equals(sel.kind)) return false;
-        boolean transferShown = s.activeStation != null && s.stationHangarOpen;
+        boolean transferShown = StorageWindow.isOpen(s);
         float bx = transferShown ? (win.x + win.w - 252f) : (win.x + win.w - 146f);
         float bw = transferShown ? 98f : 126f;
         return hitRect(p.x, p.y, bx, win.y + win.h - 48f, bw, 30f);
@@ -175,7 +190,7 @@ public class InventoryUiController {
     }
 
     private boolean canTransferToStation(Pt p, InvWin win) {
-        return s.ship.inventory.selectedItem != null && s.activeStation != null && s.stationHangarOpen
+        return s.ship.inventory.selectedItem != null && StorageWindow.isOpen(s)
             && hitRect(p.x, p.y, win.x + win.w - 146f, win.y + win.h - 48f, 126f, 30f);
     }
 
@@ -237,10 +252,10 @@ public class InventoryUiController {
             s.invH = clamp(ypos - s.invY, UiWindow.SHIP_INVENTORY.minHeight, s.winHeight - s.invY - 16f);
             clampScroll(s.ship.inventory, s.invH);
         }
-        if (s.resizingStationInv && isStationOpen()) {
+        if (s.resizingStationInv && StorageWindow.isOpen(s)) {
             s.stationInvW = clamp(xpos - s.stationInvX, UiWindow.STATION_HANGAR.minWidth, s.winWidth - s.stationInvX - 16f);
             s.stationInvH = clamp(ypos - s.stationInvY, UiWindow.STATION_HANGAR.minHeight, s.winHeight - s.stationInvY - 16f);
-            clampScroll(s.getHangarFor(s.activeStation), s.stationInvH);
+            clampScroll(StorageWindow.inventory(s), s.stationInvH);
         }
     }
 
@@ -253,10 +268,6 @@ public class InventoryUiController {
             s.stationInvX = clamp(xpos - s.stationDragOffX, 0f, s.winWidth - s.stationInvW);
             s.stationInvY = clamp(ypos - s.stationDragOffY, 0f, s.winHeight - s.stationInvH);
         }
-    }
-
-    private boolean isStationOpen() {
-        return s.stationHangarOpen && s.activeStation != null;
     }
 
     private static void clampScroll(ShipInventory inv, float winH) {
@@ -321,7 +332,7 @@ public class InventoryUiController {
 
         if (dest == null) restoreSplitIfNeeded();
         else if (dest.inv == srcInv) dropInSameInventory(dest, p);
-        else if (s.activeStation != null) dropAcrossInventories(srcInv, dest, p);
+        else if (StorageWindow.isOpen(s)) dropAcrossInventories(srcInv, dest, p);
 
         clearDragState();
     }
@@ -340,7 +351,7 @@ public class InventoryUiController {
         if (s.inventoryOpen && hitRect(p.x, p.y, s.invX, s.invY, s.invW, s.invH)) {
             return shipWin();
         }
-        if (isStationOpen() && hitRect(p.x, p.y, s.stationInvX, s.stationInvY, s.stationInvW, s.stationInvH)) {
+        if (StorageWindow.isOpen(s) && hitRect(p.x, p.y, s.stationInvX, s.stationInvY, s.stationInvW, s.stationInvH)) {
             return stationWin();
         }
         return null;
@@ -354,9 +365,7 @@ public class InventoryUiController {
     }
 
     private void dropAcrossInventories(ShipInventory srcInv, InvWin dest, Pt p) {
-        float dist = s.ship.position.distance(s.activeStation.position);
-        if (dist > 22.0f) {
-            s.setStatus(String.format("TOO FAR FROM STATION (%.1f KM > 22.0 KM)", dist));
+        if (!StorageWindow.isInRange(s)) {
             restoreSplitIfNeeded();
             return;
         }
@@ -395,8 +404,7 @@ public class InventoryUiController {
     }
 
     private void transferWholeStack(ShipInventory.CargoItem item, ShipInventory from, ShipInventory to) {
-        float dist = s.ship.position.distance(s.activeStation.position);
-        if (dist > 22.0f) { s.setStatus(String.format("TOO FAR FROM STATION (%.1f KM > 22.0 KM)", dist)); return; }
+        if (!StorageWindow.isInRange(s)) return;
         int qty = item.count;
         if (to.addOrStack(item.spec, qty)) {
             from.removeUnits(item, qty);

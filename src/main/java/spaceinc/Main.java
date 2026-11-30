@@ -160,6 +160,11 @@ public class Main {
         if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) state.camera.orbit(-1.5f * dt, 0f);
         if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) state.camera.orbit(1.5f * dt, 0f);
 
+        if (!state.isPaused()) updateWorld(dt);
+        state.camera.update(dt, state.cameraFocus.position(state.ship),(float) state.fbWidth / state.fbHeight);
+    }
+
+    private void updateWorld(float dt) {
         Vector3f moveInput = readShipMoveInput();
         boolean boost = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS;
 
@@ -168,7 +173,8 @@ public class Main {
         DroneController.updateDrones(state, dt);
         RefineryController.updateRefineries(state, dt);
         FactoryController.updateFactories(state, dt);
-        state.camera.update(dt, state.cameraFocus.position(state.ship),(float) state.fbWidth / state.fbHeight);
+        state.marketDemand.recover(dt);
+        SurvivalController.update(state, dt);
     }
 
     private Vector3f readShipMoveInput() {

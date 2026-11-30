@@ -27,6 +27,8 @@ final class ItemCatalog {
     final Map<String, float[]> categoryColors = new HashMap<>();
     float[] defaultTileColor;
     int defaultSellPrice;
+    EconomyRules economy;
+    SurvivalRules survival;
 
     static ItemCatalog get() {
         return INSTANCE;

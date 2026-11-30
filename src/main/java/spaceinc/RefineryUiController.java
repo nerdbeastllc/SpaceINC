@@ -108,6 +108,11 @@ public class RefineryUiController {
     }
 
     private void spawnNode(RefineryGraph graph, RefineryNodeKind kind, float baseX) {
+        int max = ItemCatalog.get().economy.refining().maxRefineries();
+        if (kind == RefineryNodeKind.REFINERY && graph.countRefineries() >= max) {
+            s.setStatus("THIS STATION RUNS AT MOST " + max + " REFINERIES");
+            return;
+        }
         float offsetY = 120f + (graph.nodes.size() % 4) * 32f;
         graph.addNode(kind, baseX + (graph.nodes.size() % 3) * 20f, offsetY);
         s.setStatus("ADDED " + kind.label + " NODE");
