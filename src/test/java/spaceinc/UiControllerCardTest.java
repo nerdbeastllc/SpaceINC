@@ -324,7 +324,7 @@ class UiControllerCardTest {
     }
 
     @Test
-    void aCargoHoldHiddenUnderTheMapCannotBeUsed() {
+    void aCargoHoldOpenOverTheMapCanStillBeUsed() {
         game.inventoryOpen = true;
         game.invX = 200f;
         game.invY = 200f;
@@ -335,6 +335,7 @@ class UiControllerCardTest {
 
         ui.press(game.invX + 40f, game.invY + 100f);
 
-        assertNull(game.draggingItem);
+        // The windows are drawn over the map, so they take the click.
+        assertNotNull(game.draggingItem);
     }
 }

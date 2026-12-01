@@ -44,9 +44,9 @@ public class UiController {
     public void handleScroll(double yoff, float curX, float curY) {
         if (s.legal.isOpen()) { LegalController.scroll(s, yoff); return; }
         if (SaveList.scrollShown(s, yoff) || s.atTitle) return;
-        if (tryRefineryScroll(curX, curY, yoff)) return;
         if (tryMarketScroll(curX, curY, yoff)) return;
         if (tryWindowScroll(curX, curY, yoff)) return;
+        if (tryRefineryScroll(curX, curY, yoff)) return;
         if (s.galaxyMapOpen) {
             s.mapZoom = Math.max(0.28f, Math.min(5.0f, s.mapZoom * (float) Math.pow(1.12, yoff)));
         } else {
@@ -157,12 +157,13 @@ public class UiController {
 
     private boolean tryModalClicks(float cx, float cy, int mods) {
         if (tryMenuOrMarketClick(cx, cy)) return true;
-        return tryHudPanelClick(cx, cy, mods);
+        if (tryCargoWindowClick(cx, cy, mods)) return true;
+        if (tryAutomationClick(cx, cy)) return true;
+        return tryHudPanelClick(cx, cy);
     }
 
     private boolean tryMenuOrMarketClick(float cx, float cy) {
         if (s.pauseMenuOpen) { handlePauseMenuClick(cx, cy); return true; }
-        if (tryAutomationClick(cx, cy)) return true;
         // The split dialog is drawn over the market and the cargo windows.
         if (s.splitDialogTarget != null) { invUi.handleSplitDialogClick(cx, cy); return true; }
         if (invUi.handleDroneMenuClick(cx, cy)) return true;
@@ -171,18 +172,17 @@ public class UiController {
         return handleMarketClick(cx, cy);
     }
 
-    /** The build menu and the refinery and factory windows, topmost first. */
+    /** The build menu and the refinery and factory windows, which are under all other windows. */
     private boolean tryAutomationClick(float cx, float cy) {
         return buildUi.handleLeftClick(cx, cy)
             || refineryUi.handleMouseClick(cx, cy)
             || factoryUi.handleMouseClick(cx, cy);
     }
 
-    /** Clicks go to whatever is drawn on top: windows, then the object list, then the info panel. */
-    private boolean tryHudPanelClick(float cx, float cy, int mods) {
-        // The galaxy map is drawn over the windows and panels that were open before it.
+    /** The panels under the windows: the object list, then the info panel. */
+    private boolean tryHudPanelClick(float cx, float cy) {
+        // The galaxy map is drawn over the panels, and under every window.
         if (s.galaxyMapOpen && GalaxyMap.panel(s.winWidth, s.winHeight).contains(cx, cy)) return false;
-        if (tryCargoWindowClick(cx, cy, mods)) return true;
         if (ObjectListController.press(s, cx, cy)) return true;
         return tryInfoPanelClick(cx, cy);
     }

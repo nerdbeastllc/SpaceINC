@@ -179,19 +179,20 @@ public class HudOverlay {
         drawTargetCard(s);
         InfoPanelButtons.draw(this, s);
         ObjectListOverlay.draw(this, s);
-        drawInventoryOverlays(s);
-        FittingOverlay.draw(this, s);
-        FleetOverlay.draw(this, s);
-        drawMarketModal(s);
-        drawSplitDialog(s);
         drawGalaxyMap(s);
         if (s.galaxyMapOpen && !s.pauseMenuOpen) {
             flush();
             drawMapStars.run();
         }
+        // The refinery and factory windows are the lowest of the windows.
         RefineryOverlay.draw(this, s);
         FactoryOverlay.draw(this, s);
         BuildOverlay.draw(this, s);
+        drawInventoryOverlays(s);
+        FittingOverlay.draw(this, s);
+        FleetOverlay.draw(this, s);
+        drawMarketModal(s);
+        drawSplitDialog(s);
         drawPauseMenu(s);
         drawBottomHud(s, fps);
         SurvivalOverlay.draw(this, s);
