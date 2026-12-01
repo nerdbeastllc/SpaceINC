@@ -42,7 +42,11 @@ public class GameState {
     public String menuSubMode = null; // null, "SAVE", "LOAD", "SETTINGS"
     public final PlayerSettings settings = PlayerSettings.load(PlayerSettings.FILE);
     public boolean draggingVolume = false;
-    public String saveNameInput = "SAVE_1";
+    /** The name the running game was loaded from or saved as; a new game gets an unused one. */
+    String gameName = AutosaveFiles.unusedGameName();
+    final Autosave autosave = new Autosave();
+    /** The text on the save screen, filled in from the game's name when the screen opens. */
+    public String saveNameInput = "";
     public List<String> availableSaves = Collections.emptyList();
     /** The first save shown in the list on the save screen. */
     int saveScroll = 0;

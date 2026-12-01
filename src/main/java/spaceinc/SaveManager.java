@@ -72,14 +72,22 @@ public final class SaveManager {
             || (c >= '0' && c <= '9') || c == '_' || c == '-';
     }
 
+    /** The file a game saved under this name goes in. */
+    static Path path(String rawName) {
+        return SAVE_DIR.resolve(sanitizeFileName(rawName) + SAVE_EXT);
+    }
+
     /** True if saving under this name would replace a saved game. */
     static boolean exists(String rawName) {
-        return Files.exists(SAVE_DIR.resolve(sanitizeFileName(rawName) + SAVE_EXT));
+        return Files.exists(path(rawName));
     }
 
     public static void saveGame(String rawName, GameState state) throws IOException {
+        write(path(rawName), state);
+    }
+
+    static void write(Path target, GameState state) throws IOException {
         Files.createDirectories(SAVE_DIR);
-        Path target = SAVE_DIR.resolve(sanitizeFileName(rawName) + SAVE_EXT);
         SaveGame proto = buildSaveProto(state);
         try (OutputStream out = Files.newOutputStream(target)) {
             proto.writeTo(out);
@@ -226,9 +234,8 @@ public final class SaveManager {
     }
 
     public static LoadedState loadGame(String saveName) throws IOException {
-        Path target = SAVE_DIR.resolve(sanitizeFileName(saveName) + SAVE_EXT);
         SaveGame proto;
-        try (InputStream in = Files.newInputStream(target)) {
+        try (InputStream in = Files.newInputStream(path(saveName))) {
             proto = SaveGame.parseFrom(in);
         }
 

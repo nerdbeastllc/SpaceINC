@@ -14,6 +14,7 @@ final class GameLoader {
         try {
             SaveManager.LoadedState st = SaveManager.loadGame(saveName);
             apply(s, st);
+            s.gameName = AutosaveFiles.gameNameOf(saveName);
             s.setStatus("LOADED SAVE: " + saveName + ".PB (V" + st.schemaVersion + ")");
         } catch (Exception e) {
             s.setStatus("LOAD FAILED: " + e.getMessage());
@@ -25,6 +26,7 @@ final class GameLoader {
         st.credits = ItemCatalog.get().economy.startingCredits();
         st.shipItems = new ShipInventory().items;
         apply(s, st);
+        s.gameName = AutosaveFiles.unusedGameName();
         s.setStatus("STARTED A NEW GAME");
     }
 
@@ -38,6 +40,7 @@ final class GameLoader {
         s.playerStructures.clear();
         s.playerStructures.addAll(st.playerStructures);
         s.nextStructureId = st.playerStructures.size() + 1;
+        s.autosave.restart();
         closeWindows(s);
     }
 

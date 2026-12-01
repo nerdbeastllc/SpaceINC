@@ -24,7 +24,10 @@ final class SaveMenu {
     private SaveMenu() {}
 
     static void open(GameState s) {
-        s.availableSaves = SaveManager.listSaveNames();
+        // Autosaves are not offered: the game replaces and deletes them itself.
+        s.availableSaves = SaveManager.listSaveNames().stream()
+            .filter(name -> !AutosaveFiles.isAutosave(name)).toList();
+        s.saveNameInput = s.gameName;
         s.saveScroll = 0;
         s.saveToOverwrite = null;
         s.menuSubMode = MODE;
@@ -89,7 +92,8 @@ final class SaveMenu {
     }
 
     private static void requestSave(GameState s) {
-        String name = SaveManager.sanitizeFileName(s.saveNameInput);
+        // A name ending like an autosave's would be rotated away, so the ending is dropped.
+        String name = AutosaveFiles.gameNameOf(SaveManager.sanitizeFileName(s.saveNameInput));
         if (SaveManager.exists(name)) s.saveToOverwrite = name;
         else write(s, name);
     }
@@ -98,6 +102,7 @@ final class SaveMenu {
         s.saveToOverwrite = null;
         try {
             SaveManager.saveGame(name, s);
+            s.gameName = name;
             s.setStatus("SAVED GAME: " + name + ".PB");
             s.menuSubMode = null;
             s.pauseMenuOpen = false;

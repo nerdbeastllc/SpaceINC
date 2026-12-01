@@ -175,6 +175,7 @@ public class Main {
         FactoryController.updateFactories(state, dt);
         state.marketDemand.recover(dt);
         SurvivalController.update(state, dt);
+        state.autosave.update(state, dt);
     }
 
     private Vector3f readShipMoveInput() {
