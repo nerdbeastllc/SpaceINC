@@ -1,0 +1,51 @@
+THIRD-PARTY NOTICES
+
+SpaceINC includes the third-party software listed below. Each is licensed under its own terms, not under the SpaceINC license agreement. The full license texts are in the legal/licenses folder supplied with the game, and the Java runtime's licenses are in its runtime/legal folder.
+
+LIGHTWEIGHT JAVA GAME LIBRARY (LWJGL) 3.3.6
+Copyright (c) 2012-present Lightweight Java Game Library. All rights reserved.
+License: BSD 3-Clause (LWJGL.txt)
+
+GLFW, INCLUDED WITH LWJGL
+Copyright (c) 2002-2006 Marcus Geelnard
+Copyright (c) 2006-2019 Camilla Löwy
+License: zlib/libpng (GLFW.txt)
+
+LIBFFI, INCLUDED WITH LWJGL
+Copyright (c) 1996-2026 Anthony Green, Red Hat, Inc and others.
+License: MIT (libffi.txt)
+
+JOML 1.10.7
+Copyright (c) 2015-2024 JOML
+License: MIT (JOML.txt)
+
+PROTOCOL BUFFERS 4.29.3
+Copyright 2008 Google Inc. All rights reserved.
+License: BSD 3-Clause (protobuf.txt)
+
+SNAKEYAML 2.3
+Copyright (c) the SnakeYAML authors.
+License: Apache License 2.0 (Apache-2.0.txt)
+
+KOTLIN STANDARD LIBRARY 1.8.20 AND JETBRAINS ANNOTATIONS 13.0
+Copyright (c) JetBrains s.r.o. and contributors.
+License: Apache License 2.0 (Apache-2.0.txt)
+
+SIMPLEX NOISE SHADER CODE (WEBGL-NOISE)
+Copyright (C) 2011 by Ashima Arts (Simplex noise)
+Copyright (C) 2011-2016 by Stefan Gustavson (Classic noise and others)
+License: MIT (webgl-noise.txt)
+
+JLAYER 1.0.1 (MP3 DECODER)
+Copyright (c) JavaZoom and the JLayer authors.
+License: GNU Library General Public License version 2 or any later version, distributed here under the GNU Lesser General Public License 2.1 (LGPL-2.1.txt).
+JLayer is used unmodified and is shipped as a separate file, jlayer-1.0.1.jar, which you may replace with your own modified version of the library. Its source code is in the legal/source folder supplied with the game.
+
+JAVA RUNTIME (OPENJDK)
+Packaged copies of the game include a Java runtime built from OpenJDK.
+Copyright (c) Oracle and/or its affiliates and other contributors.
+License: GNU General Public License version 2 with the Classpath Exception, with further notices for the components it contains, all in the runtime/legal folder. Source code is available from the OpenJDK project at https://openjdk.org and from the supplier of the runtime.
+On Windows the runtime also contains Microsoft Visual C++ and Universal C runtime files, Copyright (c) Microsoft Corporation, redistributed under Microsoft's terms.
+
+OFFER OF SOURCE CODE
+For three years from the day you receive the game, NERDBEAST LLC will give you the corresponding source code of any component above whose license requires it, including JLayer and the Java runtime, for no more than the cost of providing it. Write to nerdbeastllc@gmail.com.

@@ -21,12 +21,14 @@ import java.io.OutputStream;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Versioned Protocol Buffers Save/Load Manager.
@@ -39,7 +41,7 @@ import java.util.Map;
 public final class SaveManager {
     public static final int CURRENT_SCHEMA_VERSION = 1;
     private static final String SAVE_EXT = ".pb";
-    private static final Path SAVE_DIR = Paths.get("saves");
+    private static final Path SAVE_DIR = DataFolder.resolve("saves");
 
     private SaveManager() {}
 
@@ -54,6 +56,20 @@ public final class SaveManager {
         } catch (IOException ignored) {}
         Collections.sort(names);
         return names;
+    }
+
+    /** The save or autosave written most recently, if there is any. */
+    static Optional<String> newestSaveName() {
+        return listSaveNames().stream().max(Comparator.comparing(SaveManager::writtenAt));
+    }
+
+    /** A save whose time cannot be read counts as the oldest. */
+    private static FileTime writtenAt(String saveName) {
+        try {
+            return Files.getLastModifiedTime(path(saveName));
+        } catch (IOException e) {
+            return FileTime.fromMillis(0);
+        }
     }
 
     public static String sanitizeFileName(String raw) {

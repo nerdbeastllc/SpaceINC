@@ -19,6 +19,10 @@ final class SurvivalUiController {
             GameLoader.newGame(s);
             return;
         }
+        if (SurvivalLayout.contains(SurvivalLayout.mainMenuButton(s), x, y)) {
+            TitleMenu.open(s);
+            return;
+        }
         SurvivalLayout.saveList(s).clicked(s, x, y).ifPresent(name -> GameLoader.load(s, name));
     }
 }

@@ -55,6 +55,11 @@ public class GameState {
 
     public final ObjectListState objectList = new ObjectListState();
     final FleetState fleet = new FleetState();
+    final LegalState legal = new LegalState();
+    /** True while the main menu is up and no game is being played. */
+    boolean atTitle = false;
+    /** The save the main menu's CONTINUE button loads, or null if there is none. */
+    String continueSave = null;
 
     public boolean inventoryOpen = false;
     public float invX = 40f;
@@ -162,9 +167,9 @@ public class GameState {
     /** A one-way jump the player has asked for once and must ask for again. */
     String unconfirmedJumpId = null;
 
-    /** The game stands still behind the pause menu and the rescue and game over screens. */
+    /** The game stands still behind the menus and the license, rescue and game over screens. */
     boolean isPaused() {
-        return pauseMenuOpen || peril != Peril.NONE;
+        return atTitle || pauseMenuOpen || peril != Peril.NONE || legal.isOpen();
     }
 
     /** Takes on a new window size and puts the player's windows where they belong in it. */

@@ -78,8 +78,9 @@ final class GameLoader {
         s.nextDroneId = drones.stream().mapToInt(d -> d.id).max().orElse(0) + 1;
     }
 
-    /** Closes whatever was open on the replaced game. */
-    private static void closeWindows(GameState s) {
+    /** Closes whatever was open on the replaced game, the main menu included. */
+    static void closeWindows(GameState s) {
+        s.atTitle = false;
         s.peril = Peril.NONE;
         s.menuSubMode = null;
         s.pauseMenuOpen = false;

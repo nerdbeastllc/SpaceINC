@@ -8,6 +8,10 @@ group = 'spaceinc'
 version = '1.0.0'
 
 ext {
+    // Not called 'owner', which Groovy already defines inside every block.
+    legalOwner = 'NERDBEAST LLC'
+    copyrightNotice = "Copyright (C) 2026 ${legalOwner}. All rights reserved."
+
     lwjglVersion = '3.3.6'
     jomlVersion = '1.10.7'
 
@@ -73,6 +77,41 @@ tasks.named('run', JavaExec) {
 
 def jlinkOutputDir = layout.buildDirectory.dir('jlink-image')
 def jpackageOutputDir = layout.buildDirectory.dir('jpackage')
+def legalDir = layout.buildDirectory.dir('legal')
+
+// The LGPL requires JLayer's source code to be offered with the game.
+configurations {
+    lgplSources { transitive = false }
+}
+dependencies {
+    lgplSources 'javazoom:jlayer:1.0.1:sources'
+}
+
+// The agreement, notices and license texts that ship beside the game.
+tasks.register('legalBundle', Sync) {
+    from 'src/main/resources/legal'
+    from(configurations.lgplSources) { into 'source' }
+    into legalDir
+}
+
+distributions {
+    main {
+        contents {
+            from(tasks.named('legalBundle')) { into 'legal' }
+        }
+    }
+}
+
+tasks.named('jar', Jar) {
+    manifest {
+        attributes(
+            'Implementation-Title': project.name,
+            'Implementation-Version': project.version,
+            'Implementation-Vendor': legalOwner,
+            'Copyright': copyrightNotice
+        )
+    }
+}
 
 tasks.register('jlinkImage', Exec) {
     group = 'distribution'
@@ -87,7 +126,8 @@ tasks.register('jlinkImage', Exec) {
         def javaBin = launcherTool.get().metadata.installationPath.asFile.toPath().resolve('bin/jlink').toString()
         commandLine(
             javaBin,
-            '--add-modules', 'java.base,java.desktop,jdk.unsupported',
+            // java.logging is needed by protobuf, which reads and writes saved games.
+            '--add-modules', 'java.base,java.desktop,java.logging,jdk.unsupported',
             '--strip-debug',
             '--no-man-pages',
             '--no-header-files',
@@ -100,14 +140,20 @@ tasks.register('jlinkImage', Exec) {
 tasks.register('jpackageApp', Exec) {
     group = 'distribution'
     description = 'Packages SpaceINC as a self-contained native app bundle via jpackage + jlink.'
-    dependsOn 'installDist', 'jlinkImage'
+    dependsOn 'installDist', 'jlinkImage', 'legalBundle'
 
     def launcherTool = javaToolchains.launcherFor {
         languageVersion = JavaLanguageVersion.of(25)
     }
     doFirst {
         def outDir = jpackageOutputDir.get().asFile
-        if (outDir.exists()) outDir.deleteDir()
+        if (outDir.exists()) {
+            // jpackage makes the launcher read-only, which stops Windows deleting it.
+            outDir.eachFileRecurse { it.setWritable(true) }
+            if (!outDir.deleteDir()) {
+                throw new GradleException("Could not delete ${outDir}. Is the packaged game still running?")
+            }
+        }
         outDir.mkdirs()
 
         def distLibDir = layout.buildDirectory.dir("install/${project.name}/lib").get().asFile
@@ -119,13 +165,17 @@ tasks.register('jpackageApp', Exec) {
             '--type', 'app-image',
             '--name', 'SpaceINC',
             '--app-version', project.version.toString(),
+            '--vendor', legalOwner,
+            '--copyright', copyrightNotice,
+            '--app-content', legalDir.get().asFile.absolutePath,
             '--input', distLibDir.absolutePath,
             '--main-jar', "${project.name}-${project.version}.jar",
             '--main-class', 'spaceinc.Main',
             '--runtime-image', jlinkDir.absolutePath,
             '--dest', outDir.absolutePath
         ]
-        appJvmArgs.each { args += ['--java-options', it] }
+        // The packaged game keeps saves and settings in the player's own data folder.
+        (appJvmArgs + '-Dspaceinc.packaged=true').each { args += ['--java-options', it] }
         commandLine(args)
     }
 }

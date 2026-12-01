@@ -9,7 +9,7 @@ final class SurvivalLayout {
     private static final int LISTED_SAVES = 6;
 
     private static final float PANEL_WIDTH = 520f;
-    private static final float DEAD_HEIGHT = 440f;
+    private static final float DEAD_HEIGHT = 480f;
     private static final float STRANDED_HEIGHT = 250f;
     private static final float MARGIN = 24f;
     private static final float BUTTON_HEIGHT = 32f;
@@ -29,6 +29,10 @@ final class SurvivalLayout {
     }
 
     static WindowRect newGameButton(GameState s) {
+        return button(deadPanel(s), DEAD_HEIGHT - 96f);
+    }
+
+    static WindowRect mainMenuButton(GameState s) {
         return button(deadPanel(s), DEAD_HEIGHT - 56f);
     }
 

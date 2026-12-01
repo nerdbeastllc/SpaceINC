@@ -28,6 +28,8 @@ public class Main {
             music.start();
             loop();
         }
+        // Closing the window leaves the game too, so it can be continued next time.
+        if (!state.autosave.leave(state)) System.err.println(state.statusMsg);
         windowMemory.save();
 
         glfwFreeCallbacks(window);
@@ -42,7 +44,7 @@ public class Main {
         if (!glfwInit()) throw new IllegalStateException("Unable to initialize GLFW");
 
         configureWindowHints();
-        window = glfwCreateWindow(state.winWidth, state.winHeight, "SpaceINC — 3D Isometric Space PoC (Java 25)", NULL, NULL);
+        window = glfwCreateWindow(state.winWidth, state.winHeight, "SpaceINC — 3D Space Simulation", NULL, NULL);
         if (window == NULL) throw new RuntimeException("Failed to create GLFW window");
 
         glfwMakeContextCurrent(window);
@@ -53,6 +55,8 @@ public class Main {
         updateSizes();
 
         ui = new UiController(state, window);
+        TitleMenu.open(state);
+        LegalController.requireAcceptanceIfNeeded(state);
         registerCallbacks();
         windowMemory.show();
     }

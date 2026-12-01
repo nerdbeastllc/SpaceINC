@@ -4,6 +4,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.lwjgl.opengl.GL11.*;
@@ -34,6 +35,15 @@ public class SceneRenderer {
 
     private final BloomRenderer bloom;
     private final JumpGateRenderer jumpGates = new JumpGateRenderer(quadMesh, this::drawStarWithCorona);
+    private final TitleScene titleScene = new TitleScene();
+
+    /**
+     * Stars and planets to draw, the camera they are seen from, and the time to show.
+     *
+     * @param system holds the planets, and the stars that light them
+     * @param stars  the stars to be seen, which in a game are the system's own
+     */
+    private record Sky(Viewpoint from, StarSystem system, List<StarSystem.StarBody> stars, float time) {}
 
     public SceneRenderer(int fbWidth, int fbHeight) {
         this.bloom = new BloomRenderer(fbWidth, fbHeight, quadMesh);
@@ -48,18 +58,7 @@ public class SceneRenderer {
     public void renderFrame(GameState s, HudOverlay hud, int fps) {
         bloom.resize(s.fbWidth, s.fbHeight);
         bloom.beginScene();
-
-        renderSkybox(s);
-        renderOrbitsAndReticles(s);
-        renderStarAndProminences(s);
-        renderPlanetsAndMoons(s);
-        s.asteroidField.draw(asteroidShader, s);
-        renderStations(s);
-        renderShip(s);
-        renderDrones(s);
-        renderCorona(s);
-
-        int picture = jumpGates.apply(s, bloom.sceneColor(), bloom.sceneDepth());
+        int picture = s.atTitle ? renderTitleScene(s) : renderGame(s);
         bloom.endSceneAndComposite(picture, 1.15f);
         hud.render(s, fps);
         if (s.galaxyMapOpen && !s.pauseMenuOpen) {
@@ -67,13 +66,44 @@ public class SceneRenderer {
         }
     }
 
-    private void renderSkybox(GameState s) {
-        Matrix4f invVP = new Matrix4f(s.camera.getProjection()).mul(s.camera.getView()).invert();
+    /** Draws the world being played and returns the texture holding the finished picture. */
+    private int renderGame(GameState s) {
+        Viewpoint from = new Viewpoint(s.camera.getView(), s.camera.getProjection(), s.camera.getEyePos());
+        Sky sky = new Sky(from, s.starSystem, s.starSystem.stars, s.currentElapsed);
+
+        renderSkybox(from);
+        renderOrbitsAndReticles(s);
+        renderStarAndProminences(sky);
+        renderPlanetsAndMoons(sky);
+        s.asteroidField.draw(asteroidShader, s);
+        renderStations(s);
+        renderShip(s);
+        renderDrones(s);
+        renderCorona(sky);
+
+        return jumpGates.apply(s, bloom.sceneColor(), bloom.sceneDepth());
+    }
+
+    /** Draws the display of stars and planets behind the main menu. */
+    private int renderTitleScene(GameState s) {
+        Viewpoint from = titleScene.viewpoint((float) s.fbWidth / s.fbHeight, s.currentElapsed);
+        Sky sky = new Sky(from, titleScene.system(), titleScene.stars(), s.currentElapsed);
+
+        renderSkybox(from);
+        renderStarAndProminences(sky);
+        renderPlanetsAndMoons(sky);
+        renderCorona(sky);
+
+        return bloom.sceneColor();
+    }
+
+    private void renderSkybox(Viewpoint from) {
+        Matrix4f invVP = new Matrix4f(from.projection()).mul(from.view()).invert();
         glDepthFunc(GL_LEQUAL);
         glDepthMask(false);
         skyboxShader.use();
         skyboxShader.setMat4("uInvVP", invVP);
-        skyboxShader.setVec3("uCameraPos", s.camera.getEyePos());
+        skyboxShader.setVec3("uCameraPos", from.eye());
         quadMesh.draw();
         glDepthMask(true);
         glDepthFunc(GL_LESS);
@@ -125,21 +155,22 @@ public class SceneRenderer {
         waypointRing.draw();
     }
 
-    private void renderStarAndProminences(GameState s) {
-        for (StarSystem.StarBody sb : s.starSystem.stars) {
-            renderSingleStar(s, sb);
+    private void renderStarAndProminences(Sky sky) {
+        for (StarSystem.StarBody sb : sky.stars()) {
+            renderSingleStar(sky, sb);
         }
     }
 
-    private void renderSingleStar(GameState s, StarSystem.StarBody sb) {
+    private void renderSingleStar(Sky sky, StarSystem.StarBody sb) {
+        Viewpoint from = sky.from();
         StarSystem.StarType st = sb.starType;
-        Matrix4f starModel = new Matrix4f().translate(sb.position).rotateY(s.currentElapsed * 0.03f).scale(st.radius);
+        Matrix4f starModel = new Matrix4f().translate(sb.position).rotateY(sky.time() * 0.03f).scale(st.radius);
         starShader.use();
         starShader.setMat4("uModel", starModel);
-        starShader.setMat4("uView", s.camera.getView());
-        starShader.setMat4("uProjection", s.camera.getProjection());
-        starShader.setFloat("uTime", s.currentElapsed);
-        starShader.setVec3("uCameraPos", s.camera.getEyePos());
+        starShader.setMat4("uView", from.view());
+        starShader.setMat4("uProjection", from.projection());
+        starShader.setFloat("uTime", sky.time());
+        starShader.setVec3("uCameraPos", from.eye());
         starShader.setVec3("uHotColor", st.hotColor);
         starShader.setVec3("uMidColor", st.midColor);
         starShader.setVec3("uCoolColor", st.coolColor);
@@ -153,9 +184,9 @@ public class SceneRenderer {
         glBlendFunc(GL_SRC_ALPHA, GL_ONE);
         prominenceShader.use();
         prominenceShader.setMat4("uModel", starModel);
-        prominenceShader.setMat4("uView", s.camera.getView());
-        prominenceShader.setMat4("uProjection", s.camera.getProjection());
-        prominenceShader.setFloat("uTime", s.currentElapsed);
+        prominenceShader.setMat4("uView", from.view());
+        prominenceShader.setMat4("uProjection", from.projection());
+        prominenceShader.setFloat("uTime", sky.time());
         prominenceShader.setVec3("uHotColor", st.hotColor);
         prominenceShader.setVec3("uMidColor", st.midColor);
         prominenceShader.setFloat("uHdrIntensity", st.hdrIntensity);
@@ -176,25 +207,26 @@ public class SceneRenderer {
         }
     }
 
-    private void renderPlanetsAndMoons(GameState s) {
-        StarSystem.StarType st = s.starSystem.starType;
+    private void renderPlanetsAndMoons(Sky sky) {
+        StarSystem system = sky.system();
+        StarSystem.StarType st = system.starType;
         planetShader.use();
-        planetShader.setMat4("uView", s.camera.getView());
-        planetShader.setMat4("uProjection", s.camera.getProjection());
-        planetShader.setFloat("uTime", s.currentElapsed);
-        planetShader.setVec3("uStarPos", s.starSystem.starPos);
+        planetShader.setMat4("uView", sky.from().view());
+        planetShader.setMat4("uProjection", sky.from().projection());
+        planetShader.setFloat("uTime", sky.time());
+        planetShader.setVec3("uStarPos", system.starPos);
         planetShader.setVec3("uStarLightColor", st.lightColor);
-        applyMultiStarUniforms(planetShader, s.starSystem);
-        planetShader.setVec3("uCameraPos", s.camera.getEyePos());
+        applyMultiStarUniforms(planetShader, system);
+        planetShader.setVec3("uCameraPos", sky.from().eye());
 
-        for (StarSystem.Planet p : s.starSystem.planets) {
+        for (StarSystem.Planet p : system.planets) {
             planetShader.use();
             planetShader.setInt("uPlanetType", p.planetType);
             planetShader.setVec3("uColorA", p.colorA);
             planetShader.setVec3("uColorB", p.colorB);
             planetShader.setVec3("uColorC", p.colorC);
             planetShader.setMat4("uModel", new Matrix4f().translate(p.position)
-                .rotateZ(p.axialTilt).rotateY(s.currentElapsed * p.spinSpeed).scale(p.radius));
+                .rotateZ(p.axialTilt).rotateY(sky.time() * p.spinSpeed).scale(p.radius));
             sphereMesh.draw();
 
             for (StarSystem.Moon m : p.moons) {
@@ -203,22 +235,22 @@ public class SceneRenderer {
                 planetShader.setVec3("uColorB", m.colorB);
                 planetShader.setVec3("uColorC", m.colorC);
                 planetShader.setMat4("uModel", new Matrix4f().translate(m.position)
-                    .rotateY(s.currentElapsed * 0.05f).scale(m.radius));
+                    .rotateY(sky.time() * 0.05f).scale(m.radius));
                 sphereMesh.draw();
             }
-            if (p.hasRings && p.ringMesh != null) renderPlanetaryRings(s, p, st.lightColor);
+            if (p.hasRings && p.ringMesh != null) renderPlanetaryRings(sky, p, st.lightColor);
         }
     }
 
-    private void renderPlanetaryRings(GameState s, StarSystem.Planet p, Vector3f lightColor) {
+    private void renderPlanetaryRings(Sky sky, StarSystem.Planet p, Vector3f lightColor) {
         glDisable(GL_CULL_FACE);
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         ringShader.use();
         ringShader.setMat4("uModel", new Matrix4f().translate(p.position).rotateZ(p.axialTilt).scale(p.radius));
-        ringShader.setMat4("uView", s.camera.getView());
-        ringShader.setMat4("uProjection", s.camera.getProjection());
-        ringShader.setVec3("uStarPos", s.starSystem.starPos);
+        ringShader.setMat4("uView", sky.from().view());
+        ringShader.setMat4("uProjection", sky.from().projection());
+        ringShader.setVec3("uStarPos", sky.system().starPos);
         ringShader.setVec3("uStarLightColor", lightColor);
         ringShader.setVec3("uPlanetPos", p.position);
         ringShader.setFloat("uPlanetRadius", p.radius);
@@ -335,10 +367,11 @@ public class SceneRenderer {
         }
     }
 
-    private void renderCorona(GameState s) {
-        for (StarSystem.StarBody sb : s.starSystem.stars) {
-            drawCoronaBillboard(sb.starType, sb.position, s.camera.getEyePos(), sb.starType.radius,
-                sb.starType.radius * 3.4f, s.camera.getView(), s.camera.getProjection(), s.currentElapsed);
+    private void renderCorona(Sky sky) {
+        Viewpoint from = sky.from();
+        for (StarSystem.StarBody sb : sky.stars()) {
+            drawCoronaBillboard(sb.starType, sb.position, from.eye(), sb.starType.radius,
+                sb.starType.radius * 3.4f, from.view(), from.projection(), sky.time());
         }
     }
 
@@ -431,6 +464,7 @@ public class SceneRenderer {
         protoShader.dispose();
         lineShader.dispose();
         jumpGates.dispose();
+        titleScene.dispose();
         bloom.dispose();
     }
 }

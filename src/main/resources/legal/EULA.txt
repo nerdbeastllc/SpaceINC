@@ -1,0 +1,70 @@
+SPACEINC END USER LICENSE AGREEMENT
+Version 1 - Effective December 1, 2026
+
+This agreement is between you and NERDBEAST LLC ("NERDBEAST", "we", "us"). It governs your use of the game SpaceINC, including its software, music, graphics, text, data, documentation and updates (the "Game").
+
+By selecting "I ACCEPT", or by installing or playing the Game, you agree to this agreement. If you do not agree, do not install or play the Game. If you are under the age of majority where you live, a parent or guardian must agree to it for you.
+
+THE GAME IS LICENSED, NOT SOLD.
+
+1. LICENSE
+Subject to this agreement, NERDBEAST grants you a limited, personal, non-exclusive, non-transferable, revocable license to install and play the Game on devices you own or control, for your own non-commercial entertainment. All rights not expressly granted are reserved.
+
+2. RESTRICTIONS
+Except as this agreement or applicable law expressly allows, you may not, and may not help anyone else to:
+(a) copy the Game, other than as needed to install and play it and to keep one backup;
+(b) distribute, publish, share, upload, sell, rent, lease, lend or sublicense the Game or any part of it;
+(c) decompile, disassemble, reverse engineer or otherwise attempt to obtain the source code of the Game;
+(d) modify, adapt, translate or create derivative works of the Game;
+(e) extract music, graphics, data or other content from the Game, or use it outside the Game;
+(f) use any content of the Game to train, develop or evaluate an artificial intelligence or machine learning system;
+(g) remove, hide or change any copyright, trademark, license or AI-content notice;
+(h) get around any technical protection or access control; or
+(i) use the Game in any unlawful way.
+Nothing in this section stops you from sharing screenshots, videos or streams of your own play, unless we ask you to remove them.
+
+3. OWNERSHIP
+The Game is owned by NERDBEAST and its licensors and is protected by copyright and other laws and by international treaties. The restrictions in this agreement apply to all content of the Game as terms of this agreement, including content made with artificial intelligence tools, whether or not copyright protects that content.
+
+4. AI-GENERATED CONTENT
+The music and much of the visual content in the Game were created with generative artificial intelligence tools. See the AI Content notice supplied with the Game.
+
+5. THIRD-PARTY SOFTWARE
+The Game includes third-party software that is licensed under its own terms, listed in the Third-Party Notices supplied with the Game. Those terms apply to that software, and nothing in this agreement limits any right they give you. If they conflict with this agreement, they control for that software only.
+In particular, the MP3 decoding library JLayer is licensed under the GNU Lesser General Public License. You may modify or replace that library, and you may reverse engineer the Game only as far as needed to debug such modifications for your own use.
+
+6. PRIVACY AND SAVED DATA
+The Game does not collect or send personal information. It stores saved games and settings on your device. You are responsible for backing up anything you want to keep.
+
+7. STORES AND PLATFORMS
+If you obtained the Game through a store or platform such as Steam, that platform's terms also apply to your account, purchase, download and any refund. Nothing in this agreement limits your rights under those terms.
+
+8. UPDATES
+We may provide updates, which are part of the Game and covered by this agreement. We are not obliged to provide updates or support, or to keep any feature available.
+
+9. TERMINATION
+This license lasts until terminated. It ends automatically if you break this agreement. When it ends, you must stop playing the Game and delete all copies. Sections that by their nature should survive termination do survive it.
+
+10. DISCLAIMER OF WARRANTIES
+TO THE FULLEST EXTENT PERMITTED BY LAW, THE GAME IS PROVIDED "AS IS" AND "AS AVAILABLE", WITH ALL FAULTS AND WITHOUT WARRANTY OF ANY KIND. NERDBEAST DISCLAIMS ALL WARRANTIES, EXPRESS, IMPLIED AND STATUTORY, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. WE DO NOT PROMISE THAT THE GAME WILL BE UNINTERRUPTED OR FREE OF ERRORS, OR THAT SAVED DATA WILL NOT BE LOST.
+
+11. LIMITATION OF LIABILITY
+TO THE FULLEST EXTENT PERMITTED BY LAW, NERDBEAST WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, OR FOR LOST PROFITS, LOST DATA OR DEVICE FAILURE, ARISING FROM THE GAME OR THIS AGREEMENT. OUR TOTAL LIABILITY WILL NOT EXCEED THE AMOUNT YOU PAID FOR THE GAME, OR TEN US DOLLARS IF YOU PAID NOTHING.
+
+12. YOUR STATUTORY RIGHTS
+Some places do not allow certain exclusions or limits, so parts of sections 2, 10 and 11 may not apply to you. Nothing in this agreement takes away rights that the law gives you as a consumer and that cannot be waived by contract, including any rights to a conforming product, to a remedy, or to decompile software for interoperability.
+
+13. EXPORT
+You must follow the export control and sanctions laws that apply to the Game.
+
+14. GOVERNING LAW AND COURTS
+The laws of the State of Colorado, USA, govern this agreement, without regard to its conflict of law rules. The United Nations Convention on Contracts for the International Sale of Goods does not apply. Disputes will be brought in the state or federal courts located in Colorado, and you and NERDBEAST accept their jurisdiction. If you are a consumer, this does not remove any protection of the mandatory law of the country where you live, or any right to bring proceedings there.
+
+15. GENERAL
+This agreement, with the notices it refers to, is the entire agreement between you and NERDBEAST about the Game. If part of it cannot be enforced, the rest remains in effect. A failure to enforce a term does not waive it. You may not transfer this agreement. We may transfer it to a successor to the Game.
+
+16. CONTACT
+NERDBEAST LLC
+nerdbeastllc@gmail.com
+
+Copyright (C) 2026 NERDBEAST LLC. All rights reserved.

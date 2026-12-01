@@ -57,7 +57,7 @@ record SaveList(int rows, IntFunction<WindowRect> rowArea) {
 
     private static Optional<SaveList> onScreen(GameState s) {
         if (s.peril == Peril.DEAD) return Optional.of(SurvivalLayout.saveList(s));
-        if (!s.pauseMenuOpen) return Optional.empty();
+        if (!s.pauseMenuOpen && !s.atTitle) return Optional.empty();
         if (SaveMenu.MODE.equals(s.menuSubMode)) return Optional.of(SaveMenu.list(s));
         if (LoadMenu.MODE.equals(s.menuSubMode)) return Optional.of(LoadMenu.list(s));
         return Optional.empty();

@@ -33,7 +33,8 @@ public class UiController {
     }
 
     public void handleScroll(double yoff, float curX, float curY) {
-        if (SaveList.scrollShown(s, yoff)) return;
+        if (s.legal.isOpen()) { LegalController.scroll(s, yoff); return; }
+        if (SaveList.scrollShown(s, yoff) || s.atTitle) return;
         if (tryMarketScroll(curX, curY, yoff)) return;
         if (tryWindowScroll(curX, curY, yoff)) return;
         if (s.galaxyMapOpen) {
@@ -117,11 +118,18 @@ public class UiController {
             return;
         }
         if (action != GLFW_PRESS) return;
+        if (s.legal.isOpen()) { quitUnless(LegalController.click(s, clickX, clickY)); return; }
+        if (s.atTitle) { quitUnless(TitleMenu.click(s, clickX, clickY)); return; }
         if (s.peril != Peril.NONE) { SurvivalUiController.click(s, clickX, clickY); return; }
         windowLayouts.mousePressed(s);
         if (tryModalClicks(clickX, clickY, mods)) return;
         if (s.galaxyMapOpen) { GalaxyMapController.click(s, clickX, clickY); return; }
         pickWorldTarget(clickX, clickY);
+    }
+
+    /** Closes the game if a menu says the player chose to leave it. */
+    private void quitUnless(boolean staying) {
+        if (!staying) glfwSetWindowShouldClose(window, true);
     }
 
     private boolean tryModalClicks(float cx, float cy, int mods) {
@@ -272,24 +280,8 @@ public class UiController {
     }
 
     private void handlePauseMenuClick(float clickX, float clickY) {
-        if (SaveMenu.MODE.equals(s.menuSubMode)) { SaveMenu.click(s, clickX, clickY); return; }
-        if (LoadMenu.MODE.equals(s.menuSubMode)) { LoadMenu.click(s, clickX, clickY); return; }
-        if (SettingsMenu.MODE.equals(s.menuSubMode)) { SettingsMenu.click(s, clickX, clickY); return; }
-
-        float px = (s.winWidth - 320f) * 0.5f, py = (s.winHeight - 340f) * 0.5f;
-        float btnX = px + 40f, startY = py + 58f;
-        if (!InventoryUiController.hitRect(clickX, clickY, btnX, startY, 240f, 260f)) return;
-
-        int idx = (int) ((clickY - startY) / 44f);
-        if ((clickY - startY) - idx * 44f <= 36f) applyPauseMenuAction(idx);
-    }
-
-    private void applyPauseMenuAction(int idx) {
-        if (idx == 0) s.pauseMenuOpen = false;
-        else if (idx == 1) SaveMenu.open(s);
-        else if (idx == 2) LoadMenu.open(s);
-        else if (idx == 3) s.menuSubMode = SettingsMenu.MODE;
-        else if (idx == 5) glfwSetWindowShouldClose(window, true);
+        if (MenuScreens.click(s, clickX, clickY)) return;
+        quitUnless(PauseMenu.click(s, clickX, clickY));
     }
 
     private boolean handleMarketClick(float clickX, float clickY) {
@@ -514,6 +506,8 @@ public class UiController {
     }
 
     public void handleKeyPress(int key, int mods) {
+        if (s.legal.isOpen()) { LegalController.key(s, key); return; }
+        if (s.atTitle) { handleTitleKey(key); return; }
         if (s.peril != Peril.NONE) return;
         if (key == GLFW_KEY_ESCAPE) { handleEscape(); return; }
         if (s.pauseMenuOpen) { SaveMenu.key(s, key); return; }
@@ -521,8 +515,17 @@ public class UiController {
         handleFocusKey(key, mods);
     }
 
+    /** On the main menu the only key goes back from a screen to the menu. */
+    private void handleTitleKey(int key) {
+        if (key == GLFW_KEY_ESCAPE) s.menuSubMode = null;
+    }
+
     private boolean handleGlobalShortcutKey(int key) {
         if (togglePanelKey(key)) return true;
+        if (key == GLFW_KEY_J && canJumpSelectedGate()) {
+            JumpController.useSelectedGate(s);
+            return true;
+        }
         return GalaxyMapController.pressNumberKey(s, key);
     }
 
@@ -559,6 +562,10 @@ public class UiController {
             return true;
         }
         return false;
+    }
+
+    private boolean canJumpSelectedGate() {
+        return s.selectedTarget != null && s.selectedTarget.jumpTargetSystemId != null;
     }
 
     private void handleEscape() {

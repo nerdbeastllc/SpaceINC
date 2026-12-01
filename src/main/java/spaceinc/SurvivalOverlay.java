@@ -98,6 +98,7 @@ final class SurvivalOverlay {
         }
         drawCentred(hud, s, panel.y() + 350, new Line(1.2f, list.moreText(s)));
         drawButton(hud, SurvivalLayout.newGameButton(s), "NEW GAME");
+        drawButton(hud, SurvivalLayout.mainMenuButton(s), "MAIN MENU");
         // A failed load leaves this screen up, so say why here.
         if (s.statusMsg.startsWith("LOAD FAILED")) {
             drawCentred(hud, s, panel.y() + panel.height() + 12, new Line(1.4f, s.statusMsg));

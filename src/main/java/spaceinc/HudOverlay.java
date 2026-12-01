@@ -79,6 +79,20 @@ public class HudOverlay {
         FONT.put('@', new int[]{0x0E,0x11,0x17,0x15,0x17,0x10,0x0E});
         FONT.put('_', new int[]{0x00,0x00,0x00,0x00,0x00,0x00,0x1F});
         FONT.put(' ', new int[]{0x00,0x00,0x00,0x00,0x00,0x00,0x00});
+        FONT.put('\'', new int[]{0x04,0x04,0x08,0x00,0x00,0x00,0x00});
+        FONT.put('"', new int[]{0x0A,0x0A,0x0A,0x00,0x00,0x00,0x00});
+        FONT.put(';', new int[]{0x00,0x04,0x04,0x00,0x04,0x04,0x08});
+        FONT.put('!', new int[]{0x04,0x04,0x04,0x04,0x04,0x00,0x04});
+        FONT.put('*', new int[]{0x00,0x0A,0x04,0x1F,0x04,0x0A,0x00});
+        FONT.put('=', new int[]{0x00,0x00,0x1F,0x00,0x1F,0x00,0x00});
+        FONT.put('<', new int[]{0x01,0x02,0x04,0x08,0x04,0x02,0x01});
+        FONT.put('$', new int[]{0x04,0x0F,0x14,0x0E,0x05,0x1E,0x04});
+        FONT.put('Ö', new int[]{0x0A,0x00,0x0E,0x11,0x11,0x11,0x0E});
+    }
+
+    /** True if the font can draw this character, in either case. */
+    static boolean canDraw(char c) {
+        return FONT.containsKey(Character.toUpperCase(c));
     }
 
     static class Rgba {
@@ -128,6 +142,15 @@ public class HudOverlay {
         vertCount = 0;
         buffer.clear();
 
+        // The license screen covers the game, and its text needs the whole vertex budget.
+        if (s.legal.isOpen()) LegalOverlay.draw(this, s);
+        else if (s.atTitle) TitleOverlay.draw(this, s);
+        else drawGame(s, fps);
+
+        flushToScreen(s.winWidth, s.winHeight);
+    }
+
+    private void drawGame(GameState s, int fps) {
         drawTopLeftPanel(s);
         TankGauges.draw(this, s);
         drawTargetCard(s);
@@ -145,8 +168,6 @@ public class HudOverlay {
         drawPauseMenu(s);
         drawBottomHud(s, fps);
         SurvivalOverlay.draw(this, s);
-
-        flushToScreen(s.winWidth, s.winHeight);
     }
 
     private void flushToScreen(int width, int height) {
@@ -578,42 +599,7 @@ public class HudOverlay {
     private void drawPauseMenu(GameState s) {
         if (!s.pauseMenuOpen) return;
         drawRect(0, 0, s.winWidth, s.winHeight, new Rgba(0.0f, 0.01f, 0.02f, 0.55f));
-        if (SaveMenu.MODE.equals(s.menuSubMode)) {
-            SaveMenuOverlay.draw(this, s);
-        } else if (LoadMenu.MODE.equals(s.menuSubMode)) {
-            LoadMenu.draw(this, s);
-        } else if (SettingsMenu.MODE.equals(s.menuSubMode)) {
-            SettingsMenu.draw(this, s);
-        } else {
-            drawMainMenuButtons(s);
-        }
-    }
-
-    private void drawMainMenuButtons(GameState s) {
-        float pw = 320, ph = 340;
-        float px = (s.winWidth - pw) * 0.5f, py = (s.winHeight - ph) * 0.5f;
-        drawRect(px, py, pw, ph, new Rgba(0.03f, 0.05f, 0.09f, 0.95f));
-        drawRect(px, py, pw, 2, CYAN);
-        drawText(px + 92, py + 18, 2.0f, "SPACEINC MENU", CYAN);
-
-        String[] labels = { "CONTINUE", "SAVE", "LOAD", "SETTINGS", "ABOUT", "QUIT" };
-        boolean[] enabled = { true, true, true, true, false, true };
-        float btnW = 240, btnH = 36, btnX = px + (pw - btnW) * 0.5f, startY = py + 58;
-
-        for (int i = 0; i < labels.length; i++) {
-            float by = startY + i * 44;
-            if (!enabled[i]) {
-                drawRect(btnX, by, btnW, btnH, new Rgba(0.05f, 0.07f, 0.11f, 0.80f));
-                drawText(btnX + 20, by + 11, 1.7f, labels[i], new Rgba(0.42f, 0.48f, 0.56f, 0.8f));
-                continue;
-            }
-            boolean isQuit = "QUIT".equals(labels[i]);
-            Rgba bg = isQuit ? new Rgba(0.24f, 0.07f, 0.08f, 0.95f) : new Rgba(0.09f, 0.16f, 0.24f, 0.95f);
-            Rgba border = isQuit ? new Rgba(0.95f, 0.32f, 0.32f, 0.9f) : CYAN;
-            drawRect(btnX, by, btnW, btnH, bg);
-            drawRect(btnX, by, btnW, 1.5f, border);
-            drawText(btnX + 20, by + 11, 1.7f, labels[i], WHITE);
-        }
+        if (!MenuScreens.draw(this, s)) PauseMenu.draw(this, s);
     }
 
     private void drawBottomHud(GameState s, int fps) {

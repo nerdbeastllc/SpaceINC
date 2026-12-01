@@ -6,6 +6,7 @@ import org.yaml.snakeyaml.Yaml;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -108,6 +109,30 @@ public final class StarSystemConfig {
             result.add(buildPlanet(list.get(i), distances[i] * DISTANCE_SCALE));
         }
         return result;
+    }
+
+    /**
+     * One planet of a system built at another size, with its moons to match, for showing
+     * outside the game's own world. It has no place in an orbit.
+     */
+    @SuppressWarnings("unchecked")
+    static StarSystem.Planet loadPlanetSized(String systemId, String name, float radius) {
+        Map<String, Object> systems = (Map<String, Object>) ROOT.get("systems");
+        List<Map<String, Object>> planets = (List<Map<String, Object>>) systems.getOrDefault(systemId, List.of());
+        Map<String, Object> listed = planets.stream().filter(pm -> name.equals(pm.get("name"))).findFirst()
+            .orElseThrow(() -> new IllegalStateException("star_system.yaml has no planet " + name + " in " + systemId));
+        float factor = radius / (toFloat(listed.get("radius")) * BODY_SCALE);
+        Map<String, Object> sized = resized(listed, factor);
+        List<Map<String, Object>> moons = (List<Map<String, Object>>) listed.getOrDefault("moons", List.of());
+        sized.put("moons", moons.stream().map(moon -> resized(moon, factor)).toList());
+        return buildPlanet(sized, 0f);
+    }
+
+    /** Copies a planet or moon listing with its radius multiplied. */
+    private static Map<String, Object> resized(Map<String, Object> body, float factor) {
+        Map<String, Object> copy = new LinkedHashMap<>(body);
+        copy.put("radius", toFloat(body.get("radius")) * factor);
+        return copy;
     }
 
     @SuppressWarnings("unchecked")

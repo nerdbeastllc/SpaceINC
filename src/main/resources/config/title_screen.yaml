@@ -1,0 +1,49 @@
+# The picture behind the main menu. The stars and planets are the game's own, as defined
+# in star_system.yaml; this file only says which to show and where.
+#
+# "at" is where a body appears, across and up from the middle of the screen: -1 and 1 are
+# its edges. "size" is the body's radius as a share of half the screen's height. The
+# middle is left clear for the menu.
+
+camera:
+  fieldOfView: 40
+  distance: 1500
+  pitch: 20          # degrees the camera looks down, which opens up the rings
+  sway: 45           # how far the camera drifts from side to side
+  swaySeconds: 90    # time for one drift there and back
+
+# What lights the planets: stars that are not drawn, placed outside the picture. Put them
+# about as far away as the planets or farther, so that planets show a day and a night
+# side. At most three are used.
+lights:
+  - { type: G_SOL_YELLOW,      at: [-3.6, 1.5],  distance: 1900 }
+  - { type: B_BLUE_SUPERGIANT, at: [3.0, -0.2],  distance: 5200 }
+
+# The stars in the picture. A star's distance follows from its size.
+stars:
+  - { type: G_SOL_YELLOW,      at: [-0.93, 0.74],  size: 0.22 }
+  - { type: B_BLUE_SUPERGIANT, at: [0.90, 0.76],   size: 0.13 }
+  - { type: M_RED_GIANT,       at: [-1.04, -0.96], size: 0.34 }
+  - { type: WOLF_RAYET,        at: [0.97, 0.02],   size: 0.055 }
+  - { type: A_WHITE_BLUE,      at: [-0.38, 0.84],  size: 0.032 }
+  - { type: K_ORANGE_DWARF,    at: [-0.40, -0.78], size: 0.045 }
+  - { type: NEUTRON_MAGNETAR,  at: [0.38, -0.84],  size: 0.022 }
+  - { type: F_YELLOW_WHITE,    at: [0.44, 0.62],   size: 0.028 }
+  - { type: M_RED_DWARF,       at: [-0.62, 0.06],  size: 0.022 }
+  - { type: WHITE_DWARF,       at: [0.16, 0.90],   size: 0.014 }
+  - { type: L_BROWN_DWARF,     at: [0.94, -0.88],  size: 0.045 }
+  - { type: O_HYPERGIANT,      at: [-0.66, 0.90],  size: 0.026 }
+
+planets:
+  - { system: SOL, name: SATURN, at: [0.62, -0.42], distance: 1500, size: 0.23,
+      moons: [{ name: TITAN, offset: [2.05, 1.30, 0.6] }] }
+  - { system: SOL, name: EARTH, at: [-0.62, -0.34], distance: 1450, size: 0.21,
+      moons: [{ name: LUNA, offset: [1.55, 0.95, 0.6] }] }
+  - { system: SOL, name: JUPITER, at: [0.66, 0.28], distance: 1800, size: 0.17,
+      moons: [{ name: IO, offset: [-1.75, -0.25, 0.5] }, { name: EUROPA, offset: [1.6, 0.55, 0.4] }] }
+  - { system: SOL, name: NEPTUNE, at: [-0.80, 0.18], distance: 2000, size: 0.095 }
+  - { system: SOL, name: MARS, at: [-0.46, 0.40], distance: 1700, size: 0.07 }
+  - { system: SOL, name: VENUS, at: [0.38, 0.08], distance: 2100, size: 0.048 }
+  - { system: SOL, name: MERCURY, at: [0.31, 0.40], distance: 1900, size: 0.032 }
+  - { system: CRAB, name: "CRAB III", at: [-0.36, -0.46], distance: 2600, size: 0.05 }
+  - { system: WR104, name: "WR104 III", at: [-0.87, -0.30], distance: 2800, size: 0.042 }

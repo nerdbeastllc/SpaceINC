@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -19,12 +18,13 @@ import java.util.TreeMap;
  * Anything missing or unreadable falls back to its default.
  */
 public final class PlayerSettings {
-    static final Path FILE = Paths.get("settings.yaml");
+    static final Path FILE = DataFolder.resolve("settings.yaml");
     static final int DEFAULT_MUSIC_VOLUME = 50;
     private static final String MUSIC_VOLUME = "musicVolume";
     private static final String WINDOWS = "windows";
     private static final String GAME_WINDOW = "gameWindow";
     private static final String MAXIMIZED = "maximized";
+    private static final String ACCEPTED_AGREEMENT = "acceptedAgreement";
 
     private final Path file;
     /** Percent, 0 to 100. Volatile because the music thread reads it. */
@@ -33,6 +33,8 @@ public final class PlayerSettings {
     private final Map<String, WindowRect> windows = new TreeMap<>();
     /** Null until the game's own window has been moved or resized. */
     private GameWindowPlacement gameWindow;
+    /** The version of the license agreement the player accepted, 0 if none. */
+    private int acceptedAgreement;
 
     private PlayerSettings(Path file) {
         this.file = file;
@@ -52,6 +54,7 @@ public final class PlayerSettings {
 
     private void read(Map<?, ?> values) {
         if (values.get(MUSIC_VOLUME) instanceof Number volume) setMusicVolume(volume.intValue());
+        if (values.get(ACCEPTED_AGREEMENT) instanceof Number version) setAcceptedAgreement(version.intValue());
         readGameWindow(values.get(GAME_WINDOW));
         if (!(values.get(WINDOWS) instanceof Map<?, ?> layouts)) return;
         layouts.forEach((name, layout) ->
@@ -76,18 +79,31 @@ public final class PlayerSettings {
     void save() throws IOException {
         StringBuilder text = new StringBuilder("# SpaceINC player settings, written by the game.\n");
         text.append(MUSIC_VOLUME).append(": ").append(musicVolume).append('\n');
+        if (acceptedAgreement > 0) {
+            text.append(ACCEPTED_AGREEMENT).append(": ").append(acceptedAgreement).append('\n');
+        }
         if (gameWindow != null) {
             text.append(GAME_WINDOW).append(": {").append(describe(gameWindow.bounds()))
                 .append(", ").append(MAXIMIZED).append(": ").append(gameWindow.maximized()).append("}\n");
         }
         if (!windows.isEmpty()) text.append(WINDOWS).append(":\n");
         windows.forEach((name, r) -> text.append("  ").append(name).append(": {").append(describe(r)).append("}\n"));
+        // The player's data folder does not exist until something is first written there.
+        if (file.getParent() != null) Files.createDirectories(file.getParent());
         Files.writeString(file, text);
     }
 
     private static String describe(WindowRect r) {
         return String.format("x: %d, y: %d, width: %d, height: %d",
             Math.round(r.x()), Math.round(r.y()), Math.round(r.width()), Math.round(r.height()));
+    }
+
+    int acceptedAgreement() {
+        return acceptedAgreement;
+    }
+
+    void setAcceptedAgreement(int version) {
+        acceptedAgreement = version;
     }
 
     int getMusicVolume() {
