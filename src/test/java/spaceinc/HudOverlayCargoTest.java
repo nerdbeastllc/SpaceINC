@@ -3,7 +3,6 @@ package spaceinc;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -220,7 +219,6 @@ class HudOverlayCargoTest {
     }
 
     @Test
-    @Disabled("BUG: the left end of the hangar's TO SHIP button, label included, does not respond")
     void theWholeToShipButtonResponds() {
         ShipInventory hangar = openHangar();
         game.inventoryOpen = false;

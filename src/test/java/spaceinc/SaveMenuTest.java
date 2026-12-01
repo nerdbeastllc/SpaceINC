@@ -1,7 +1,6 @@
 package spaceinc;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -293,7 +292,6 @@ class SaveMenuTest {
         }
     }
 
-    @Disabled("BUG: the name box accepts accented and non-Latin letters that the file name silently drops")
     @ParameterizedTest
     @ValueSource(strings = {"café", "étoile", "мир"})
     void theNameShownIsTheNameTheSaveGets(String typed) {

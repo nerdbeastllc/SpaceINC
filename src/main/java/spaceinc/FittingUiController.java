@@ -81,11 +81,18 @@ final class FittingUiController {
             swapSlots(s.draggingFitCategory, s.draggingFitSlot, target.index());
         } else if (target != null) {
             s.setStatus("REQUIRES " + target.type().label + " SLOT");
-        } else if (s.inventoryOpen && InventoryUiController.hitRect(cx, cy, s.invX, s.invY, s.invW, s.invH)) {
+        } else if (isOverCargoOnly(cx, cy)) {
             unfitToCargo(s.draggingFitCategory, s.draggingFitSlot);
         }
         s.draggingFitCategory = null;
         s.draggingFitSlot = -1;
+    }
+
+    /** The cargo window shows where the mouse is, and the fitting window is not over it. */
+    private boolean isOverCargoOnly(float cx, float cy) {
+        boolean overFitting = InventoryUiController.hitRect(cx, cy, s.fittingX, s.fittingY, s.fittingW, s.fittingH);
+        return s.inventoryOpen && !overFitting
+            && InventoryUiController.hitRect(cx, cy, s.invX, s.invY, s.invW, s.invH);
     }
 
     boolean tryDropCargoItem(ShipInventory srcInv, ShipInventory.CargoItem item, float cx, float cy) {

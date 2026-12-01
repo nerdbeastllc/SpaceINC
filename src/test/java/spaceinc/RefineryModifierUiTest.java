@@ -101,14 +101,15 @@ class RefineryModifierUiTest {
     }
 
     @Test
-    void aRowBeyondTheModsTakesTheModBack() {
+    void aClickBelowTheListClosesItAndKeepsTheMod() {
         modifier.modItemId = "RMOD_COST";
         TestGames.give(hangar, "RMOD_SPEED", 1);
         openList();
 
         chooseRow(2);
 
-        assertNull(modifier.modItemId);
+        assertEquals("RMOD_COST", modifier.modItemId);
+        assertEquals(0, game.refineryDropdownNodeId);
     }
 
     @Test

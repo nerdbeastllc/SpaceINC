@@ -36,7 +36,7 @@ final class Simulation {
 
     private static void updateWorld(GameState s, IntPredicate isDown, float dt) {
         Vector3f moveInput = moveInput(s.camera, isDown);
-        boolean boost = isDown.test(GLFW_KEY_LEFT_SHIFT);
+        boolean boost = isDown.test(GLFW_KEY_LEFT_SHIFT) || isDown.test(GLFW_KEY_RIGHT_SHIFT);
 
         s.starSystem.update(dt);
         s.ship.update(dt, moveInput, boost);

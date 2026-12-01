@@ -1,7 +1,6 @@
 package spaceinc;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -156,7 +155,6 @@ class UiControllerCardTest {
     }
 
     @Test
-    @Disabled("BUG: the click on RECALL ALL goes on into space, losing the target and its message")
     void recallAllKeepsTheShipTargeted() {
         ScreenScenes.drone(game, "MINING");
         selectShip();
@@ -317,7 +315,6 @@ class UiControllerCardTest {
     }
 
     @Test
-    @Disabled("BUG: info panel buttons hidden under the galaxy map can still be clicked")
     void buttonsHiddenUnderTheMapCannotBePressed() {
         openMapOver(ScreenScenes.station(game));
 
@@ -327,7 +324,6 @@ class UiControllerCardTest {
     }
 
     @Test
-    @Disabled("BUG: a cargo hold hidden under the galaxy map still takes clicks")
     void aCargoHoldHiddenUnderTheMapCannotBeUsed() {
         game.inventoryOpen = true;
         game.invX = 200f;

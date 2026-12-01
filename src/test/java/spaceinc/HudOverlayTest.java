@@ -3,7 +3,6 @@ package spaceinc;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -208,7 +207,6 @@ class HudOverlayTest {
     }
 
     @Test
-    @Disabled("BUG: the help says SHIFT is the afterburner, but only the left shift key is")
     void eitherShiftKeyEngagesTheAfterburnerAsTheHelpSays() {
         assertTrue(hud.show(game).says("SHIFT         : AFTERBURNER"));
 
@@ -218,7 +216,6 @@ class HudOverlayTest {
     }
 
     @Test
-    @Disabled("BUG: the font has no dash for the placement message, so it is drawn as a gap")
     void everyCharacterOfThePlacementMessageCanBeDrawn() {
         game.ship.position.set(ScreenScenes.EMPTY_SPACE);
         ScreenScenes.aim(game, new org.joml.Vector3f(400f, 0f, 400f));

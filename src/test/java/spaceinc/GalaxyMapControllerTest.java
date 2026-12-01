@@ -1,7 +1,6 @@
 package spaceinc;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -65,7 +64,7 @@ class GalaxyMapControllerTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"150, -70, 1.0", "-200, 90, 2.5", "0, 0, 0.28"})
+    @CsvSource({"150, -70, 1.0", "-200, 90, 2.0", "0, 0, 0.28"})
     void starsAreWhereAPannedAndZoomedMapShowsThem(float panX, float panY, float zoom) {
         game.mapPanX = panX;
         game.mapPanY = panY;
@@ -163,7 +162,6 @@ class GalaxyMapControllerTest {
     }
 
     @Test
-    @Disabled("BUG: stars panned or zoomed off the map panel are not drawn but can still be clicked")
     void aStarOutsideTheMapPanelCannotBeClicked() {
         // Pan until the star lies left of the panel, where HudOverlay and SceneRenderer draw nothing.
         game.mapPanX = 20f - star("CENTAURI").x;

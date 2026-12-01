@@ -93,6 +93,17 @@ public final class SaveManager {
         return SAVE_DIR.resolve(sanitizeFileName(rawName) + SAVE_EXT);
     }
 
+    /**
+     * The file of a save in the list. A file put in the folder by hand may have a name
+     * that saving would change, such as one with a space in it, and it is still found.
+     */
+    private static Path existingPath(String saveName) {
+        boolean plain = !saveName.isEmpty() && saveName.indexOf('/') < 0 && saveName.indexOf('\\') < 0
+            && !saveName.contains("..");
+        Path asListed = SAVE_DIR.resolve(saveName + SAVE_EXT);
+        return plain && Files.isRegularFile(asListed) ? asListed : path(saveName);
+    }
+
     /** True if saving under this name would replace a saved game. */
     static boolean exists(String rawName) {
         return Files.exists(path(rawName));
@@ -253,7 +264,7 @@ public final class SaveManager {
 
     public static LoadedState loadGame(String saveName) throws IOException {
         SaveGame proto;
-        try (InputStream in = Files.newInputStream(path(saveName))) {
+        try (InputStream in = Files.newInputStream(existingPath(saveName))) {
             proto = SaveGame.parseFrom(in);
         }
         // A file with nothing in it would read as a game with no credits or cargo.

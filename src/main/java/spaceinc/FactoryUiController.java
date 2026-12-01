@@ -120,7 +120,7 @@ public class FactoryUiController {
         else if (idx == 2) graph.addNode(FactoryNodeKind.OUTPUT, 680f, 140f + (graph.nodes.size() % 4) * 110f);
         else if (idx == 3) graph.running = !graph.running;
         else if (idx == 4) { graph.wires.clear(); s.setStatus("CLEARED ALL FACTORY WIRES"); }
-        else { tidyNodes(graph); s.setStatus("TIDIED FACTORY NODES"); }
+        else { tidyNodes(graph, s.winHeight * 0.80f); s.setStatus("TIDIED FACTORY NODES"); }
     }
 
     private void addAssemblerIfAllowed(FactoryGraph graph) {
@@ -132,12 +132,26 @@ public class FactoryUiController {
         graph.addNode(FactoryNodeKind.ASSEMBLER, 360f, 110f + (graph.nodes.size() % 2) * 230f);
     }
 
-    private static void tidyNodes(FactoryGraph g) {
-        int inY = 100, asmY = 100, outY = 100;
-        for (FactoryNode n : g.nodes) {
-            if (n.kind == FactoryNodeKind.INPUT) { n.x = 70f; n.y = inY; inY += 115; }
-            else if (n.kind == FactoryNodeKind.ASSEMBLER) { n.x = 360f; n.y = asmY; asmY += 170; }
-            else { n.x = 680f; n.y = outY; outY += 115; }
+    private static final float TIDY_TOP = 100f;
+    /** Room kept below the lowest node, as when a node is dragged to the bottom. */
+    private static final float TIDY_BOTTOM_MARGIN = 36f;
+
+    private static void tidyNodes(FactoryGraph g, float windowH) {
+        tidyColumn(g, FactoryNodeKind.INPUT, 70f, 115f, windowH);
+        tidyColumn(g, FactoryNodeKind.ASSEMBLER, 360f, 170f, windowH);
+        tidyColumn(g, FactoryNodeKind.OUTPUT, 680f, 115f, windowH);
+    }
+
+    /** Stacks a kind of node down a column, packed closer if it would go past the window. */
+    private static void tidyColumn(FactoryGraph g, FactoryNodeKind kind, float x, float pitch, float windowH) {
+        List<FactoryNode> column = g.nodes.stream().filter(n -> n.kind == kind).toList();
+        float lowest = windowH - TIDY_BOTTOM_MARGIN - FactoryOverlay.nodeHeight(kind);
+        float step = column.size() > 1 ? Math.min(pitch, (lowest - TIDY_TOP) / (column.size() - 1)) : pitch;
+        float y = TIDY_TOP;
+        for (FactoryNode n : column) {
+            n.x = x;
+            n.y = Math.max(TIDY_TOP, y);
+            y += step;
         }
     }
 

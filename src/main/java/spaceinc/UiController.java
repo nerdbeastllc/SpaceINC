@@ -180,6 +180,8 @@ public class UiController {
 
     /** Clicks go to whatever is drawn on top: windows, then the object list, then the info panel. */
     private boolean tryHudPanelClick(float cx, float cy, int mods) {
+        // The galaxy map is drawn over the windows and panels that were open before it.
+        if (s.galaxyMapOpen && GalaxyMap.panel(s.winWidth, s.winHeight).contains(cx, cy)) return false;
         if (tryCargoWindowClick(cx, cy, mods)) return true;
         if (ObjectListController.press(s, cx, cy)) return true;
         return tryInfoPanelClick(cx, cy);
@@ -249,7 +251,7 @@ public class UiController {
         }
         if (InventoryUiController.hitRect(cx, cy, cardX + 316f, 122f, 124f, 30f)) {
             FleetCommand.recallAll(s);
-            return DroneController.countDeployedInSystem(s) > 0;
+            return s.deployedDrones.stream().anyMatch(d -> d.systemId.equals(s.currentSystemId));
         }
         if (InventoryUiController.hitRect(cx, cy, cardX + 452f, 122f, 114f, 30f)) {
             s.fittingOpen = true;
@@ -595,6 +597,7 @@ public class UiController {
     private void handleEscape() {
         if (s.menuSubMode != null) SaveMenu.leave(s);
         else if (!s.pauseMenuOpen && FleetController.cancelChoice(s)) return;
+        else if (s.placingStructureType != null) s.placingStructureType = null;
         else if (s.refineryOpen) { s.refineryOpen = false; s.wiringFromNodeId = 0; }
         else if (s.galaxyMapOpen) s.galaxyMapOpen = false;
         else s.pauseMenuOpen = !s.pauseMenuOpen;

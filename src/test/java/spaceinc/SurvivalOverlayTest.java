@@ -3,7 +3,6 @@ package spaceinc;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -120,7 +119,6 @@ class SurvivalOverlayTest {
     }
 
     @Test
-    @Disabled("BUG: the countdown ignores the atmospheric recycler, which doubles how long the air lasts")
     void theAirLastsAsLongAsTheWarningSaysWithARecyclerFitted() {
         carryOxygen(2);
         game.ship.fitting.fit(ModSlotType.UTILITY, 0, ItemCatalog.get().mods.get("MOD_ATMOSPHERIC_RECYCLER"));

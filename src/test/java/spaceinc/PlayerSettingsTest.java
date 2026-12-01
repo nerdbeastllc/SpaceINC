@@ -1,7 +1,6 @@
 package spaceinc;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -185,7 +184,6 @@ class PlayerSettingsTest {
         assertEquals(8, PlayerSettings.load(nested).getMusicVolume());
     }
 
-    @Disabled("BUG: in locales with their own digits (ar-EG, fa-IR, bn-BD) window layouts are written unreadably")
     @ParameterizedTest
     @ValueSource(strings = {"ar-EG", "fa-IR", "bn-BD"})
     void settingsAreReadBackWhateverThePlayersLanguage(String language) throws IOException {

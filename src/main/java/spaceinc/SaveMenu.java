@@ -88,7 +88,8 @@ final class SaveMenu {
     }
 
     private static boolean isNameCharacter(char c) {
-        return Character.isLetterOrDigit(c) || c == '_' || c == '-' || c == ' ';
+        // Only what a file name can keep, so the name shown is the name the save gets.
+        return (c < 128 && Character.isLetterOrDigit(c)) || c == '_' || c == '-' || c == ' ';
     }
 
     private static void requestSave(GameState s) {

@@ -1,7 +1,6 @@
 package spaceinc;
 
 import org.joml.Vector3f;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -194,7 +193,6 @@ class InventoryUiControllerTest {
         }
 
         @Test
-        @Disabled("BUG: where the windows overlap the wheel scrolls the hidden ship window, not the hangar on top")
         void whereWindowsOverlapTheWheelScrollsTheOneOnTop() {
             HANGAR.apply(scene.game, new WindowRect(200f, 180f, 456f, 356f));
 
@@ -287,7 +285,6 @@ class InventoryUiControllerTest {
         }
 
         @Test
-        @Disabled("BUG: the left 10px of the drawn <- TO SHIP button do not respond")
         void theWholeDrawnTakeToShipButtonWorks() {
             scene.hangar.selectedItem = scene.inHangar("EL_AU", 9, 0, 0);
             WindowRect drawn = scene.takeToShipButton();

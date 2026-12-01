@@ -74,6 +74,12 @@ public class RefineryUiController {
         RefineryNode n = graph.findNode(s.refineryDropdownNodeId);
         s.refineryDropdownNodeId = 0;
         if (n == null || !n.kind.hasDropdown) return false;
+        // Clicking the slot that opened the list closes it.
+        HudOverlay.Pos at = RefineryScroll.origin(s);
+        if (InventoryUiController.hitRect(click.x, click.y, at.x + n.x + 10f, at.y + n.y + 52f,
+                RefineryOverlay.NODE_W - 20f, 28f)) {
+            return true;
+        }
 
         int choices = RefineryOverlay.dropdownChoices(s, n);
         HudOverlay.Pos origin = RefineryScroll.origin(s);
@@ -159,8 +165,9 @@ public class RefineryUiController {
     /** Adds a node in the part of the layout that is on screen. */
     private void spawnNode(RefineryGraph graph, RefineryNodeKind kind, float baseX) {
         float offsetY = 120f + (graph.nodes.size() % 4) * 32f;
-        graph.addNode(kind, s.refineryView.scrollX + baseX + (graph.nodes.size() % 3) * 20f,
-            s.refineryView.scrollY + offsetY);
+        float x = s.refineryView.scrollX + baseX + (graph.nodes.size() % 3) * 20f;
+        graph.addNode(kind, Math.min(x, RefineryScroll.LAYOUT_WIDTH - RefineryOverlay.NODE_W),
+            Math.min(s.refineryView.scrollY + offsetY, RefineryScroll.LAYOUT_HEIGHT - RefineryOverlay.NODE_H));
         s.setStatus("ADDED " + kind.label + " NODE");
     }
 

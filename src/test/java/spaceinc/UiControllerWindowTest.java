@@ -1,7 +1,6 @@
 package spaceinc;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -265,7 +264,6 @@ class UiControllerWindowTest {
     }
 
     @Test
-    @Disabled("BUG: the placement message offers 'ESC CANCEL' but escape opens the pause menu instead")
     void escapeCancelsAStructureBeingPlacedAsTheMessageSays() {
         openBuildMenuAndChoose(StructureType.STORAGE_DEPOT);
         assertTrue(game.statusMsg.contains("ESC CANCEL"), game.statusMsg);

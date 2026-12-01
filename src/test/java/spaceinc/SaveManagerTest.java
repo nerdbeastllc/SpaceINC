@@ -1,7 +1,6 @@
 package spaceinc;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -201,7 +200,6 @@ class SaveManagerTest {
         assertRefused("EMPTY");
     }
 
-    @Disabled("BUG: a save file whose name has a space or other unsafe character is listed but cannot be loaded")
     @Test
     void everyListedSaveCanBeLoaded() throws IOException {
         SaveManager.saveGame("ALPHA", game);

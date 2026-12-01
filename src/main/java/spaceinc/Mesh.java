@@ -282,15 +282,15 @@ public class Mesh {
         float[] aftRight = { 0.45f, 0.02f, -1.25f };
 
         // Main hull (armor = 0.1)
-        addTri(v, idx, new float[][]{nose, midTop, midRight}, 0.1f);
-        addTri(v, idx, new float[][]{nose, midLeft, midTop}, 0.1f);
-        addTri(v, idx, new float[][]{nose, midRight, midBot}, 0.1f);
-        addTri(v, idx, new float[][]{nose, midBot, midLeft}, 0.1f);
+        addTri(v, idx, new float[][]{nose, midRight, midTop}, 0.1f);
+        addTri(v, idx, new float[][]{nose, midTop, midLeft}, 0.1f);
+        addTri(v, idx, new float[][]{nose, midBot, midRight}, 0.1f);
+        addTri(v, idx, new float[][]{nose, midLeft, midBot}, 0.1f);
 
-        addQuad(v, idx, new float[][]{midTop, aftTop, aftRight, midRight}, 0.1f);
-        addQuad(v, idx, new float[][]{midLeft, aftLeft, aftTop, midTop}, 0.1f);
-        addQuad(v, idx, new float[][]{midRight, aftRight, aftBot, midBot}, 0.1f);
-        addQuad(v, idx, new float[][]{midBot, aftBot, aftLeft, midLeft}, 0.1f);
+        addQuad(v, idx, new float[][]{midTop, midRight, aftRight, aftTop}, 0.1f);
+        addQuad(v, idx, new float[][]{midLeft, midTop, aftTop, aftLeft}, 0.1f);
+        addQuad(v, idx, new float[][]{midRight, midBot, aftBot, aftRight}, 0.1f);
+        addQuad(v, idx, new float[][]{midBot, midLeft, aftLeft, aftBot}, 0.1f);
 
         // Aft cap (dark trim = 0.5)
         addTri(v, idx, new float[][]{aftTop, aftLeft, aftBot}, 0.5f);
@@ -340,7 +340,7 @@ public class Mesh {
             float[] n1 = { nx + r, ny + r, nz };
             float[] n2 = { nx + r, ny - r, nz };
             float[] n3 = { nx - r, ny - r, nz };
-            addQuad(v, idx, new float[][]{n0, n3, n2, n1}, 0.9f);
+            addQuad(v, idx, new float[][]{n0, n1, n2, n3}, 0.9f);
         }
 
         return buildIndexed(toFloatArray(v), toIntArray(idx), GL_TRIANGLES);
@@ -386,17 +386,17 @@ public class Mesh {
             float[] ob0 = { c0 * rOut, -h, s0 * rOut };
             float[] ob1 = { c1 * rOut, -h, s1 * rOut };
 
-            addQuad(v, idx, new float[][]{it0, ot0, ot1, it1}, 0.1f);
-            addQuad(v, idx, new float[][]{ib1, ob1, ob0, ib0}, 0.1f);
-            addQuad(v, idx, new float[][]{ot0, ob0, ob1, ot1}, 0.1f);
-            addQuad(v, idx, new float[][]{it1, ib1, ib0, it0}, 0.5f);
+            addQuad(v, idx, new float[][]{it0, it1, ot1, ot0}, 0.1f);
+            addQuad(v, idx, new float[][]{ib1, ib0, ob0, ob1}, 0.1f);
+            addQuad(v, idx, new float[][]{ot0, ot1, ob1, ob0}, 0.1f);
+            addQuad(v, idx, new float[][]{it1, it0, ib0, ib1}, 0.5f);
 
             if (i % 2 == 0) {
                 float[] bt0 = { c0 * (rOut + 0.04f), h * 0.45f, s0 * (rOut + 0.04f) };
                 float[] bt1 = { c1 * (rOut + 0.04f), h * 0.45f, s1 * (rOut + 0.04f) };
                 float[] bb0 = { c0 * (rOut + 0.04f), -h * 0.45f, s0 * (rOut + 0.04f) };
                 float[] bb1 = { c1 * (rOut + 0.04f), -h * 0.45f, s1 * (rOut + 0.04f) };
-                addQuad(v, idx, new float[][]{bt0, bb0, bb1, bt1}, 0.9f);
+                addQuad(v, idx, new float[][]{bt0, bt1, bb1, bb0}, 0.9f);
             }
         }
 

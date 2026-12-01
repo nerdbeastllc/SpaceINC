@@ -2,7 +2,6 @@ package spaceinc;
 
 import org.joml.Vector3f;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -379,7 +378,6 @@ class RefineryControllerTest {
     }
 
     @Test
-    @Disabled("BUG: economy.refinery.maxRefineries is read from config but no longer limits anything")
     void theConfiguredRefineryLimitIsObeyed() {
         RefineryNode extra = graph.addNode(RefineryNodeKind.REFINERY, 0f, 0f);
         graph.addWire(input.id, extra.id);

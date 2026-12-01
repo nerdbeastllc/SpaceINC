@@ -62,7 +62,7 @@ final class BuildUiController {
         s.playerStructures.add(ps);
         s.placingStructureType = null;
         s.selectedTarget = TargetInfo.forStructure(ps);
-        s.setStatus("PLACED PROTO " + type.displayName + " — ASSIGN BUILDER DRONES");
+        s.setStatus("PLACED PROTO " + type.displayName + " - ASSIGN BUILDER DRONES");
     }
 
     private boolean hasClearance(Vector3f pos, float radius) {

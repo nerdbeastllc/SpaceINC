@@ -1,6 +1,5 @@
 package spaceinc;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -208,7 +207,6 @@ class FittingUiControllerTest {
         }
 
         @Test
-        @Disabled("BUG: releasing a mod on the fitting window where it covers the cargo window unfits it")
         void droppingOnTheFittingWindowOverTheCargoHoldKeepsTheModFitted() {
             fit(scene, 0, "RAILGUN");
             UiWindow.SHIP_INVENTORY.apply(scene.game, new WindowRect(FITTING_AT.x(), FITTING_AT.y(), 456f, 356f));

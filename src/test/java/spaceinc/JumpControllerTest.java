@@ -2,7 +2,6 @@ package spaceinc;
 
 import org.joml.Vector3f;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -89,7 +88,6 @@ class JumpControllerTest {
     }
 
     @Test
-    @Disabled("BUG: the refusal for the home system reads ALREADY IN THE SOL SYSTEM SYSTEM")
     void theRefusalNamesTheHomeSystemOnce() {
         assertEquals("ALREADY IN THE SOL SYSTEM", JumpController.driveRefusal(game, system("SOL")));
     }

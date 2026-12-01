@@ -27,7 +27,7 @@ final class JumpController {
 
     /** Why the drive cannot jump to a system now, or null when it can. */
     static String driveRefusal(GameState s, GalaxyMap.SystemNode destination) {
-        if (destination.id.equals(s.currentSystemId)) return "ALREADY IN THE " + destination.name + " SYSTEM";
+        if (destination.id.equals(s.currentSystemId)) return "ALREADY IN THE " + destination.name.replaceFirst(" SYSTEM$", "") + " SYSTEM";
         if (!s.ship.tanks.isFull(ShipTanks.Tank.XENON)) return "THE JUMP DRIVE NEEDS A FULL XENON TANK";
         return null;
     }

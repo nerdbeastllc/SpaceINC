@@ -1,7 +1,6 @@
 package spaceinc;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -177,7 +176,6 @@ class FactoryUiControllerTest {
     }
 
     @Test
-    @Disabled("BUG: TIDY UP stacks an orbital factory's assemblers past the window, out of the mouse's reach")
     void tidyUpKeepsEveryNodeInsideTheWindow() {
         openOrbitalFactory();
         for (int i = 0; i < 5; i++) tool(130f);

@@ -94,7 +94,7 @@ public final class PlayerSettings {
     }
 
     private static String describe(WindowRect r) {
-        return String.format("x: %d, y: %d, width: %d, height: %d",
+        return String.format(java.util.Locale.ROOT, "x: %d, y: %d, width: %d, height: %d",
             Math.round(r.x()), Math.round(r.y()), Math.round(r.width()), Math.round(r.height()));
     }
 

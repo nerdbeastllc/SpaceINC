@@ -36,11 +36,9 @@ public class InventoryUiController {
 
     public boolean tryScroll(float cx, float cy, double yoff) {
         Pt p = new Pt(cx, cy);
-        if (s.inventoryOpen && scrollIfInside(shipWin(), p, yoff)) return true;
-        if (StorageWindow.isOpen(s)) {
-            return scrollIfInside(stationWin(), p, yoff);
-        }
-        return false;
+        // The hangar window is drawn over the ship's, so it takes the wheel first.
+        if (StorageWindow.isOpen(s) && scrollIfInside(stationWin(), p, yoff)) return true;
+        return s.inventoryOpen && scrollIfInside(shipWin(), p, yoff);
     }
 
     private InvWin shipWin() {
@@ -85,7 +83,7 @@ public class InventoryUiController {
     private boolean tryStationButtons(Pt p, InvWin win) {
         if (trySortClick(InventorySortButton.onHangarWindow(s), win.inv, p)) return true;
         if (win.inv.selectedItem == null
-            || !hitRect(p.x, p.y, win.x + win.w - 136f, win.y + win.h - 48f, 116f, 30f)) {
+            || !hitRect(p.x, p.y, win.x + win.w - 146f, win.y + win.h - 48f, 126f, 30f)) {
             return false;
         }
         transferWholeStack(win.inv.selectedItem, win.inv, s.ship.inventory);
@@ -349,18 +347,20 @@ public class InventoryUiController {
     }
 
     private InvWin findDropWindow(Pt p) {
-        if (s.inventoryOpen && hitRect(p.x, p.y, s.invX, s.invY, s.invW, s.invH)) {
-            return shipWin();
-        }
+        // The hangar window is drawn over the ship's, so it gets a drop on both.
         if (StorageWindow.isOpen(s) && hitRect(p.x, p.y, s.stationInvX, s.stationInvY, s.stationInvW, s.stationInvH)) {
             return stationWin();
+        }
+        if (s.inventoryOpen && hitRect(p.x, p.y, s.invX, s.invY, s.invW, s.invH)) {
+            return shipWin();
         }
         return null;
     }
 
     private void dropInSameInventory(InvWin win, Pt p) {
         int col = (int) Math.floor((p.x - (win.x + 16f)) / 72f);
-        int row = (int) Math.floor((p.y - (win.y + 72f)) / 72f) + win.inv.scrollRow;
+        int lastShown = win.inv.scrollRow + visibleRows(win.h) - 1;
+        int row = Math.min(lastShown, (int) Math.floor((p.y - (win.y + 72f)) / 72f) + win.inv.scrollRow);
         if (s.splitSourceItem != null) win.inv.dropSplitItem(s.draggingItem, s.splitSourceItem, col, row);
         else win.inv.moveItemTo(s.draggingItem, col, row);
     }

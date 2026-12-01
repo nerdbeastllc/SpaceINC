@@ -60,10 +60,7 @@ public class SceneRenderer {
         bloom.beginScene();
         int picture = s.atTitle ? renderTitleScene(s) : renderGame(s);
         bloom.endSceneAndComposite(picture, 1.15f);
-        hud.render(s, fps);
-        if (s.galaxyMapOpen && !s.pauseMenuOpen) {
-            renderGalaxyMapStars(s);
-        }
+        hud.render(s, fps, () -> renderGalaxyMapStars(s));
     }
 
     /** Draws the world being played and returns the texture holding the finished picture. */

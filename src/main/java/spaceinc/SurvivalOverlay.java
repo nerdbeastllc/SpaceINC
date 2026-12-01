@@ -45,7 +45,7 @@ final class SurvivalOverlay {
     private static String oxygenDetail(GameState s, int spare) {
         double level = s.ship.tanks.level(ShipTanks.Tank.OXYGEN);
         double tankSeconds = ItemCatalog.get().survival.burn().oxygenSeconds();
-        int left = (int) Math.ceil((level + spare) * tankSeconds);
+        int left = (int) Math.ceil((level + spare) * tankSeconds / SurvivalController.oxygenUse(s));
         String units = (spare == 0) ? "NO SPARE UNITS" : spare + " SPARE UNIT" + (spare == 1 ? "" : "S");
         return String.format("%s IN CARGO - AIR RUNS OUT IN %d:%02d", units, left / 60, left % 60);
     }

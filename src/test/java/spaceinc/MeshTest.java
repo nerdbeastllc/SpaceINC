@@ -3,7 +3,6 @@ package spaceinc;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -189,7 +188,6 @@ class MeshTest {
     }
 
     @Test
-    @Disabled("BUG: the ship's hull triangles are wound inside out, so culling hides the near side")
     void theShipsHullFacesOutward() {
         // The main hull is the first twelve triangles, around this point.
         List<ScreenMeshData.Triangle> hull = ScreenMeshData.read(keep(Mesh.createSpaceship()))
@@ -200,7 +198,6 @@ class MeshTest {
     }
 
     @Test
-    @Disabled("BUG: the station's trade ring is wound inside out, so culling hides the near side")
     void theStationsRingFacesOutward() {
         List<ScreenMeshData.Triangle> ring = ScreenMeshData.read(keep(Mesh.createStation())).triangles()
             .stream().filter(t -> t.isEveryCorner(v -> radial(v.position()) > 1.44f)).toList();
@@ -229,7 +226,6 @@ class MeshTest {
     }
 
     @Test
-    @Disabled("BUG: the engine nozzles face forward, so the thrusters do not show from behind")
     void theThrustersGlowWhenSeenFromBehind() {
         BufferedImage picture = shipFromBehind(keep(Mesh.createSpaceship()));
 

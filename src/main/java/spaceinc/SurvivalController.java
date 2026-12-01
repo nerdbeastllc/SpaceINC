@@ -16,11 +16,15 @@ final class SurvivalController {
 
     private SurvivalController() {}
 
+    /** How much of the normal oxygen the ship uses, less with a recycler fitted. */
+    static double oxygenUse(GameState s) {
+        return Math.max(0.25, 1.0 - s.ship.fitting.sumStat("oxygenReduction"));
+    }
+
     static void update(GameState s, float dt) {
         SurvivalRules.Burn burn = ItemCatalog.get().survival.burn();
         ShipTanks tanks = s.ship.tanks;
-        double o2Factor = Math.max(0.25, 1.0 - s.ship.fitting.sumStat("oxygenReduction"));
-        tanks.drain(ShipTanks.Tank.OXYGEN, o2Factor * dt / burn.oxygenSeconds());
+        tanks.drain(ShipTanks.Tank.OXYGEN, oxygenUse(s) * dt / burn.oxygenSeconds());
         if (s.ship.isMoving()) {
             double rate = s.ship.isAfterburning() ? burn.afterburnerRate() : 1.0;
             tanks.drain(ShipTanks.Tank.HYDROGEN, rate * dt / burn.hydrogenSeconds());

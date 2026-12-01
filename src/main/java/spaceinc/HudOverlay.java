@@ -27,6 +27,7 @@ public class HudOverlay {
     private WindowRect clip = null;
     /** The window's size during the frame being drawn. */
     private WindowRect screen = new WindowRect(0f, 0f, 1f, 1f);
+    private Runnable drawMapStars = () -> { };
 
     private static final Map<Character, int[]> FONT = new HashMap<>();
     static {
@@ -144,6 +145,15 @@ public class HudOverlay {
     }
 
     public void render(GameState s, int fps) {
+        render(s, fps, () -> { });
+    }
+
+    /**
+     * Draws the screen. The galaxy map's stars are drawn by the renderer, so they are
+     * drawn between the map panel and the windows that go over it.
+     */
+    public void render(GameState s, int fps, Runnable drawMapStars) {
+        this.drawMapStars = drawMapStars;
         vertCount = 0;
         buffer.clear();
         screen = new WindowRect(0f, 0f, s.winWidth, s.winHeight);
@@ -175,6 +185,10 @@ public class HudOverlay {
         drawMarketModal(s);
         drawSplitDialog(s);
         drawGalaxyMap(s);
+        if (s.galaxyMapOpen && !s.pauseMenuOpen) {
+            flush();
+            drawMapStars.run();
+        }
         RefineryOverlay.draw(this, s);
         FactoryOverlay.draw(this, s);
         BuildOverlay.draw(this, s);
@@ -586,17 +600,20 @@ public class HudOverlay {
         float scaleX = mw * 0.36f * s.mapZoom, scaleY = mh * 0.30f * s.mapZoom;
         float boxHalf = 22f * Math.max(0.75f, Math.min(1.6f, s.mapZoom));
 
+        WindowRect panel = GalaxyMap.panel(s.winWidth, s.winHeight);
         for (int i = 0; i < s.galaxyMap.systems.size(); i++) {
             GalaxyMap.SystemNode node = s.galaxyMap.systems.get(i);
             float nx = mapCx + node.mapX * scaleX;
             float ny = mapCy + node.mapY * scaleY;
-            if (!isInsideMap(nx, ny, mx, my, mw, mh)) continue;
+            if (!isInsideMap(nx, ny, panel)) continue;
             drawMapSystemLabel(node, i, nx, ny, boxHalf, s.currentSystemId);
         }
     }
 
-    private static boolean isInsideMap(float nx, float ny, float mx, float my, float mw, float mh) {
-        return nx >= mx + 12 && nx <= mx + mw - 12 && ny >= my + 62 && ny <= my + mh - 18;
+    /** True if a star at this position is within the part of the map panel that shows stars. */
+    static boolean isInsideMap(float nx, float ny, WindowRect panel) {
+        return nx >= panel.x() + 12 && nx <= panel.x() + panel.width() - 12
+            && ny >= panel.y() + 62 && ny <= panel.y() + panel.height() - 18;
     }
 
     private void drawMapSystemLabel(GalaxyMap.SystemNode node, int idx, float nx, float ny, float boxHalf, String currentId) {

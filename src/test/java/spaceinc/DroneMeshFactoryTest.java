@@ -1,7 +1,6 @@
 package spaceinc;
 
 import org.joml.Vector3f;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -91,7 +90,6 @@ class DroneMeshFactoryTest {
     }
 
     @Test
-    @Disabled("BUG: the left and right faces of every drone box are wound inside out and get culled")
     void theSidesOfEveryBoxFaceOutward() {
         assertEquals(0, inward(DroneType.Model.MINING, f -> f.x));
         assertEquals(0, inward(DroneType.Model.BUILDER, f -> f.x));

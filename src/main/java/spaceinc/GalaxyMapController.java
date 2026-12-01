@@ -12,6 +12,7 @@ final class GalaxyMapController {
 
     static void click(GameState s, float x, float y) {
         float mw = GalaxyMap.panelWidth(s.winWidth), mh = GalaxyMap.panelHeight(s.winHeight);
+        WindowRect panel = GalaxyMap.panel(s.winWidth, s.winHeight);
         float mapCx = (s.winWidth - mw) * 0.5f + mw * 0.5f + s.mapPanX;
         float mapCy = (s.winHeight - mh) * 0.5f + mh * 0.54f + s.mapPanY;
         float scaleX = mw * 0.36f * s.mapZoom, scaleY = mh * 0.30f * s.mapZoom;
@@ -19,6 +20,8 @@ final class GalaxyMapController {
 
         for (GalaxyMap.SystemNode node : s.galaxyMap.systems) {
             float nx = mapCx + node.mapX * scaleX, ny = mapCy + node.mapY * scaleY;
+            // A star panned off the panel is not drawn, so it cannot be clicked either.
+            if (!HudOverlay.isInsideMap(nx, ny, panel)) continue;
             if (Math.abs(x - nx) < hitR && Math.abs(y - ny) < hitR) {
                 jump(s, node);
                 return;

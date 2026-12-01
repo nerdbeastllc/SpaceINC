@@ -15,6 +15,12 @@ public class GalaxyMap {
     public static float panelWidth(float winWidth)   { return winWidth * PANEL_SCREEN_FRACTION; }
     public static float panelHeight(float winHeight) { return winHeight * PANEL_SCREEN_FRACTION; }
 
+    /** The map panel, centered in a window of this size. */
+    static WindowRect panel(float winWidth, float winHeight) {
+        float w = panelWidth(winWidth), h = panelHeight(winHeight);
+        return new WindowRect((winWidth - w) * 0.5f, (winHeight - h) * 0.5f, w, h);
+    }
+
     public static class SystemNode {
         public final String id;
         public final String name;

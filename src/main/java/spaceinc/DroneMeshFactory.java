@@ -71,7 +71,7 @@ public final class DroneMeshFactory {
         Mesh.addQuad(v, idx, new float[][]{p100, p000, p010, p110}, matUv);
         Mesh.addQuad(v, idx, new float[][]{p010, p011, p111, p110}, matUv);
         Mesh.addQuad(v, idx, new float[][]{p000, p100, p101, p001}, matUv);
-        Mesh.addQuad(v, idx, new float[][]{p100, p101, p111, p110}, matUv);
-        Mesh.addQuad(v, idx, new float[][]{p001, p000, p010, p011}, matUv);
+        Mesh.addQuad(v, idx, new float[][]{p100, p110, p111, p101}, matUv);
+        Mesh.addQuad(v, idx, new float[][]{p000, p001, p011, p010}, matUv);
     }
 }

@@ -66,7 +66,7 @@ public final class RefineryController {
 
     private static void stepGraph(Station station) {
         for (RefineryNode node : station.graph().nodes) {
-            if (node.kind == RefineryNodeKind.REFINERY) {
+            if (node.kind == RefineryNodeKind.REFINERY && station.graph().isWithinLimit(node)) {
                 stepRefineryNode(station, node);
             }
         }

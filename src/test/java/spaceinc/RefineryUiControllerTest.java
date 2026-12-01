@@ -1,7 +1,6 @@
 package spaceinc;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -139,7 +138,6 @@ class RefineryUiControllerTest {
     }
 
     @Test
-    @Disabled("BUG: a node added at the far end of the layout lies beyond its largest allowed size")
     void aNewNodeStaysWithinTheLargestLayout() {
         game.refineryView.scrollX = RefineryScroll.LAYOUT_WIDTH - RefineryOverlay.NODE_W - RefineryLayout.MIN_X;
 
@@ -419,7 +417,6 @@ class RefineryUiControllerTest {
     }
 
     @Test
-    @Disabled("BUG: clicking an input's material box again reopens its ore list instead of closing it")
     void aSecondClickOnTheMaterialBoxClosesTheList() {
         openOreList();
 

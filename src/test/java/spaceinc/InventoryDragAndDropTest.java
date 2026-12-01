@@ -1,6 +1,5 @@
 package spaceinc;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -168,7 +167,6 @@ class InventoryDragAndDropTest {
         }
 
         @Test
-        @Disabled("BUG: dropping an item below the visible grid moves it into a row that is not shown")
         void belowTheVisibleGridKeepsTheItemInView() {
             scene.drag(scene.shipCell(0, 0), scene.footerButton(UiWindow.SHIP_INVENTORY, 300f, 40f));
 
@@ -309,7 +307,6 @@ class InventoryDragAndDropTest {
         }
 
         @Test
-        @Disabled("BUG: where the windows overlap a drop goes to the hidden ship window, not the hangar on top")
         void whereWindowsOverlapADropGoesToTheOneOnTop() {
             UiWindow.STATION_HANGAR.apply(scene.game, new WindowRect(200f, 180f, 456f, 356f));
             scene.inHangar("EL_AU", 4, 5, 2);
