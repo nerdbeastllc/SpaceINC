@@ -110,7 +110,7 @@ public class GameState {
     public boolean factoryOpen = false;
     public String activeFactoryId = null;
     public String activeFactoryTitle = null;
-    public int activeFactoryMaxAssemblers = 3;
+    public int activeFactoryMaxAssemblers = 2;
     public ShipInventory activeFactoryHangar = null;
     public boolean buildMenuOpen = false;
     public StructureType placingStructureType = null;
@@ -200,10 +200,10 @@ public class GameState {
         activeStation = st;
         activeFactoryId = st.id;
         activeFactoryTitle = st.name;
-        activeFactoryMaxAssemblers = 3;
+        activeFactoryMaxAssemblers = 2;
         activeFactoryHangar = getHangarFor(st);
         factoryOpen = true;
-        setStatus("OPENED " + st.name + " FACTORY (MAX 3 ASSEMBLERS)");
+        setStatus("OPENED " + st.name + " FACTORY (MAX 2 ASSEMBLERS)");
     }
 
     public void openFactoryForStructure(PlayerStructure ps) {

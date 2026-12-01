@@ -42,20 +42,29 @@ public final class RefineryController {
     }
 
     /** One station's refinery during one frame. */
-    private record Station(GameState game, RefineryGraph graph, ShipInventory hangar, float dt) {}
+    private record Station(GameState game, String ownerId, RefineryGraph graph, ShipInventory hangar, float dt) {}
 
     public static void updateRefineries(GameState s, float dt) {
         for (Map.Entry<String, RefineryGraph> entry : s.stationRefineries.entrySet()) {
             RefineryGraph graph = entry.getValue();
             if (!graph.running) continue;
-            ShipInventory hangar = s.stationHangars.get(entry.getKey());
-            if (hangar != null) stepGraph(new Station(s, graph, hangar, dt));
+            ShipInventory hangar = findHangar(s, entry.getKey());
+            if (hangar != null) stepGraph(new Station(s, entry.getKey(), graph, hangar, dt));
         }
+    }
+
+    private static ShipInventory findHangar(GameState s, String id) {
+        ShipInventory inv = s.stationHangars.get(id);
+        if (inv != null) return inv;
+        for (PlayerStructure ps : s.playerStructures) {
+            if (ps.id.equals(id) && !ps.proto) return ps.inventory;
+        }
+        return null;
     }
 
     private static void stepGraph(Station station) {
         for (RefineryNode node : station.graph().nodes) {
-            if (station.graph().isWithinLimit(node)) {
+            if (node.kind == RefineryNodeKind.REFINERY) {
                 stepRefineryNode(station, node);
             }
         }
@@ -74,16 +83,23 @@ public final class RefineryController {
         }
     }
 
-    /** Takes the next ore and charges the refining fee; false when there is no ore or no money. */
+    /** Takes the next ore and charges the refining fee (free at player structures); false when no ore or credits. */
     private static boolean startOre(Station station, RefineryNode refinery, MineralRegistry.OreType filter) {
         GameState game = station.game();
-        int fee = ItemCatalog.get().economy.refining().feePerOre();
+        int fee = isPlayerStructure(game, station.ownerId()) ? 0 : ItemCatalog.get().economy.refining().feePerOre();
         if (game.credits < fee) return false;
         refinery.processingOre = pullOreFromHangar(station.hangar(), filter);
         refinery.progress = 0f;
         if (refinery.processingOre == null) return false;
         game.credits -= fee;
         return true;
+    }
+
+    private static boolean isPlayerStructure(GameState s, String id) {
+        for (PlayerStructure ps : s.playerStructures) {
+            if (ps.id.equals(id)) return true;
+        }
+        return false;
     }
 
     private static RefineryNode findConnectedUpstream(RefineryGraph graph, int toId, RefineryNodeKind kind) {

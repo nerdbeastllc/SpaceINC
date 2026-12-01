@@ -30,7 +30,7 @@ final class EconomyConfigLoader {
             yieldShare.put(rarity, share(yields, rarity.name()));
         }
         return new EconomyRules.Refining(
-            def.wholeNumber("maxRefineries", 1), def.wholeNumber("feePerOre", 0), yieldShare);
+            def.wholeNumber("maxRefineries", 0), def.wholeNumber("feePerOre", 0), yieldShare);
     }
 
     /** A part of a whole: above 0 and at most 1. */

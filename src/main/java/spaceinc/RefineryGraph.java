@@ -92,11 +92,13 @@ public class RefineryGraph {
         return (int) nodes.stream().filter(n -> n.kind == RefineryNodeKind.REFINERY).count();
     }
 
-    /** A station runs only so many refinery nodes at once: the ones added first. */
+    /** A station runs only so many refinery nodes at once (0 = unlimited). */
     boolean isWithinLimit(RefineryNode node) {
+        int max = ItemCatalog.get().economy.refining().maxRefineries();
+        if (max <= 0) return true;
         return nodes.stream()
             .filter(n -> n.kind == RefineryNodeKind.REFINERY)
-            .limit(ItemCatalog.get().economy.refining().maxRefineries())
+            .limit(max)
             .anyMatch(n -> n == node);
     }
 }

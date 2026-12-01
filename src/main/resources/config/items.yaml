@@ -15,8 +15,8 @@ economy:
     depthCredits: 20000   # listed value of one item a station takes before it pays only the floor
     recoveryMinutes: 15   # time to climb from the floor back to the full price
   refinery:
-    maxRefineries: 2      # refinery nodes one station runs at once
-    feePerOre: 10         # credits charged for each ore refined
+    maxRefineries: 0      # 0 = unlimited refinery nodes per station
+    feePerOre: 1          # credits charged per refining cycle at NPC stations
     # Share of a full yield recovered for each element rarity.
     rarityYield: { COMMON: 1.0, UNCOMMON: 0.4, RARE: 0.2 }
 
@@ -270,6 +270,12 @@ mods:
     slotType: UTILITY
     summary: "+25% MINING YIELD"
     miningYield: 0.25
+  ATMOSPHERIC_RECYCLER:
+    name: "ATMOSPHERIC RECYCLER"
+    code: "O2-REC"
+    slotType: UTILITY
+    summary: "-50% OXYGEN USAGE"
+    oxygenReduction: 0.50
 
 # Manufactured sub-components. Key <KEY> -> item id SUB_<KEY>.
 subcomponents:
@@ -508,7 +514,8 @@ market:
   - { item: MOD_RCS_GYROS,      buy: 1700,  sell: 1150 }
   - { item: MOD_CARGO_EXPANDER, buy: 1900,  sell: 1300 }
   - { item: MOD_DRONE_LINK,     buy: 3200,  sell: 2200 }
-  - { item: MOD_ORE_SCANNER,    buy: 2800,  sell: 1900 }
+  - { item: MOD_ORE_SCANNER,          buy: 2800,  sell: 1900 }
+  - { item: MOD_ATMOSPHERIC_RECYCLER, buy: 50000, sell: 35000 }
   # Refined elements, in the same order as under "elements".
   - { item: EL_H,  buy: 18,   sell: 13 }
   - { item: EL_HE, buy: 520,  sell: 405 }

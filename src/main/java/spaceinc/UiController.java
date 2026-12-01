@@ -2,9 +2,7 @@ package spaceinc;
 
 import org.joml.Vector3f;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static org.lwjgl.glfw.GLFW.*;
 
@@ -12,7 +10,6 @@ import static org.lwjgl.glfw.GLFW.*;
  * Handles keyboard, mouse, pause/save/load/settings, market, galaxy map, and 3D world picking.
  */
 public class UiController {
-    private static final Map<Integer, Integer> STAR_KEY_MAP = createStarKeyMap();
     private static final float[] STATION_BTN_X = { 14f, 100f, 186f, 308f };
     private static final float[] STATION_BTN_W = { 78f, 78f, 114f, 108f };
 
@@ -33,15 +30,6 @@ public class UiController {
         this.factoryUi = new FactoryUiController(state);
         this.fittingUi = new FittingUiController(state);
         this.buildUi = new BuildUiController(state);
-    }
-
-    private static Map<Integer, Integer> createStarKeyMap() {
-        Map<Integer, Integer> m = new HashMap<>();
-        for (int i = 0; i < 9; i++) m.put(GLFW_KEY_1 + i, i);
-        m.put(GLFW_KEY_0, 9);
-        m.put(GLFW_KEY_MINUS, 10);
-        m.put(GLFW_KEY_EQUAL, 11);
-        return m;
     }
 
     public void handleScroll(double yoff, float curX, float curY) {
@@ -530,15 +518,11 @@ public class UiController {
         if (key == GLFW_KEY_ESCAPE) { handleEscape(); return; }
         if (s.pauseMenuOpen) { SaveMenu.key(s, key); return; }
         if (handleGlobalShortcutKey(key)) return;
-        handleStarAndFocusKeys(key, mods);
+        handleFocusKey(key, mods);
     }
 
     private boolean handleGlobalShortcutKey(int key) {
         if (togglePanelKey(key)) return true;
-        if (key == GLFW_KEY_J && canJumpSelectedGate()) {
-            JumpController.useSelectedGate(s);
-            return true;
-        }
         return GalaxyMapController.pressNumberKey(s, key);
     }
 
@@ -577,10 +561,6 @@ public class UiController {
         return false;
     }
 
-    private boolean canJumpSelectedGate() {
-        return s.selectedTarget != null && s.selectedTarget.jumpTargetSystemId != null;
-    }
-
     private void handleEscape() {
         if (s.menuSubMode != null) SaveMenu.leave(s);
         else if (!s.pauseMenuOpen && FleetController.cancelChoice(s)) return;
@@ -589,26 +569,12 @@ public class UiController {
         else s.pauseMenuOpen = !s.pauseMenuOpen;
     }
 
-    private void handleStarAndFocusKeys(int key, int mods) {
-        StarSystem.StarType[] types = StarSystem.StarType.values();
-        Integer starIdx = STAR_KEY_MAP.get(key);
-        if (starIdx != null && starIdx < types.length) {
-            s.starSystem.starType = types[starIdx];
-            s.setStatus("STAR CLASS: " + s.starSystem.starType.displayName);
-            return;
-        }
-        if (key == GLFW_KEY_LEFT_BRACKET) { cycleStar(types, -1); return; }
-        if (key == GLFW_KEY_RIGHT_BRACKET) { cycleStar(types, 1); return; }
+    private void handleFocusKey(int key, int mods) {
         if (key == GLFW_KEY_TAB) {
             int dir = ((mods & GLFW_MOD_SHIFT) != 0) ? -1 : 1;
             s.cameraFocus.cycle(s.starSystem, dir);
             s.setStatus("CAMERA FOCUS: " + s.cameraFocus.name());
         }
-    }
-
-    private void cycleStar(StarSystem.StarType[] types, int delta) {
-        s.starSystem.starType = types[(s.starSystem.starType.ordinal() + delta + types.length) % types.length];
-        s.setStatus("STAR CLASS: " + s.starSystem.starType.displayName);
     }
 
     private void performSave() {
