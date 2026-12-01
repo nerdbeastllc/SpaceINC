@@ -16,7 +16,7 @@ economy:
     recoveryMinutes: 15   # time to climb from the floor back to the full price
   refinery:
     maxRefineries: 0      # 0 = unlimited refinery nodes per station
-    feePerOre: 1          # credits charged per refining cycle at NPC stations
+    feePerOre: 2          # credits charged per refining cycle at NPC stations
     # Share of a full yield recovered for each element rarity.
     rarityYield: { COMMON: 1.0, UNCOMMON: 0.4, RARE: 0.2 }
 
@@ -47,6 +47,7 @@ categories:
   MOD_SHIELD:     { massKg: 22.0, volumeM3: 4.00, color: [0.28, 0.78, 1.00] }
   MOD_PROPULSION: { massKg: 16.0, volumeM3: 3.20, color: [1.00, 0.76, 0.24] }
   MOD_UTILITY:    { massKg: 12.0, volumeM3: 2.50, color: [0.36, 0.88, 0.58] }
+  REFINERY_MOD:   { massKg: 6.0,  volumeM3: 1.50, color: [0.80, 0.50, 0.98] }
   SUBCOMPONENT:   { massKg: 14.0, volumeM3: 2.50, color: [0.68, 0.56, 0.24] }
   BLUEPRINT:      { massKg: 0.50, volumeM3: 0.10, color: [0.18, 0.52, 0.88] }
 
@@ -276,6 +277,30 @@ mods:
     slotType: UTILITY
     summary: "-50% OXYGEN USAGE"
     oxygenReduction: 0.50
+
+# Refinery modifications. Key <KEY> -> item id RMOD_<KEY>. One goes in the slot of a
+# Modifier node in the refinery window, and that node is wired to a refinery.
+# effect:     SPEED (cycles run faster), YIELD (more of each element) or COST (cheaper cycles)
+# multiplier: what the effect multiplies; a cost is rounded up to whole credits
+refineryMods:
+  SPEED:
+    name: "REFINERY OVERCLOCK"
+    code: "RF-SPD"
+    summary: "REFINES TWICE AS FAST"
+    effect: SPEED
+    multiplier: 2
+  YIELD:
+    name: "YIELD BOOSTER"
+    code: "RF-YLD"
+    summary: "TWICE THE ELEMENTS PER CYCLE"
+    effect: YIELD
+    multiplier: 2
+  COST:
+    name: "COST REDUCER"
+    code: "RF-CST"
+    summary: "HALVES THE CREDITS PER CYCLE"
+    effect: COST
+    multiplier: 0.5
 
 # Manufactured sub-components. Key <KEY> -> item id SUB_<KEY>.
 subcomponents:
@@ -516,6 +541,9 @@ market:
   - { item: MOD_DRONE_LINK,     buy: 3200,  sell: 2200 }
   - { item: MOD_ORE_SCANNER,          buy: 2800,  sell: 1900 }
   - { item: MOD_ATMOSPHERIC_RECYCLER, buy: 50000, sell: 35000 }
+  - { item: RMOD_SPEED, buy: 4800, sell: 3300 }
+  - { item: RMOD_YIELD, buy: 7500, sell: 5200 }
+  - { item: RMOD_COST,  buy: 2500, sell: 1700 }
   # Refined elements, in the same order as under "elements".
   - { item: EL_H,  buy: 18,   sell: 13 }
   - { item: EL_HE, buy: 520,  sell: 405 }

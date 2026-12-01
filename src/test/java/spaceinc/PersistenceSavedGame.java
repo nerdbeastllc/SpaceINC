@@ -86,6 +86,8 @@ final class PersistenceSavedGame {
         g.nodes.get(1).progress = 0.375f;
         g.addWire(1, 2);
         g.addWire(2, 3);
+        g.addNode(RefineryNodeKind.MODIFIER, 360f, 20f).modItemId = "RMOD_YIELD";
+        g.addWire(4, 2);
         s.stationRefineries.put("STATION_A", g);
         RefineryGraph stopped = RefineryGraph.createDefault();
         stopped.running = false;

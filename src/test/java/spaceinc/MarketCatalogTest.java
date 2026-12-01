@@ -24,7 +24,8 @@ class MarketCatalogTest {
     void anOrdinaryStationSellsDronesModsAndElements() {
         List<MarketCatalog.MarketListing> listings = MarketCatalog.listingsFor(station(false));
 
-        assertEquals(List.of("DRONE", "ELEMENT", "MOD_PROPULSION", "MOD_SHIELD", "MOD_UTILITY", "MOD_WEAPON"),
+        assertEquals(List.of("DRONE", "ELEMENT", "MOD_PROPULSION", "MOD_SHIELD", "MOD_UTILITY", "MOD_WEAPON",
+            "REFINERY_MOD"),
             kinds(listings));
         assertEquals(45, listings.stream().filter(m -> m.item.kind.equals("ELEMENT")).count());
         assertTrue(listings.stream().allMatch(m -> m.buyPrice > 0));

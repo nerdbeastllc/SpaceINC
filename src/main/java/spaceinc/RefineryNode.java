@@ -11,6 +11,8 @@ public class RefineryNode {
     public MineralRegistry.OreType filterOre = null; // null = any ore (INPUT only)
     public MineralRegistry.OreType processingOre = null;
     public float progress = 0f;
+    /** The refinery modification in a MODIFIER node's one slot, as an item id, or null if empty. */
+    public String modItemId = null;
 
     public RefineryNode(int id, RefineryNodeKind kind, float x, float y) {
         this.id = id;

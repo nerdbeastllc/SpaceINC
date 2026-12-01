@@ -31,7 +31,7 @@ final class RefineryLayout {
     /** Column reordering passes: the outer columns, the middle, then the outer columns again. */
     private static final RefineryNodeKind[] SWEEP = {
         RefineryNodeKind.INPUT, RefineryNodeKind.OUTPUT, RefineryNodeKind.REFINERY,
-        RefineryNodeKind.INPUT, RefineryNodeKind.OUTPUT
+        RefineryNodeKind.MODIFIER, RefineryNodeKind.INPUT, RefineryNodeKind.OUTPUT
     };
     private static final Comparator<RefineryNode> TOP_DOWN =
         Comparator.<RefineryNode>comparingDouble(n -> n.y).thenComparingInt(n -> n.id);
@@ -69,13 +69,25 @@ final class RefineryLayout {
         int gaps = Math.max(1, totalRows - 1);
         float rowPitch = Math.max(MIN_ROW_PITCH, Math.min(ROW_PITCH, (max[1] - MIN_Y) / gaps));
         float top = MIN_Y + Math.max(0f, max[1] - MIN_Y - rowPitch * (totalRows - 1)) * 0.5f;
-        int columnGaps = RefineryNodeKind.values().length - 1;
+        boolean modifiers = rows.keySet().stream().anyMatch(n -> n.kind == RefineryNodeKind.MODIFIER);
+        int columnGaps = modifiers ? 3 : 2;
         float columnPitch = Math.max(MIN_COLUMN_PITCH, Math.min(COLUMN_PITCH, (max[0] - MIN_X) / columnGaps));
         float left = MIN_X + Math.max(0f, max[0] - MIN_X - columnPitch * columnGaps) * 0.5f;
         rows.forEach((node, row) -> {
-            node.x = left + node.kind.ordinal() * columnPitch;
+            node.x = left + columnOf(node.kind, modifiers) * columnPitch;
             node.y = top + row * rowPitch;
         });
+    }
+
+    /** Left to right: inputs, modifiers (only if there are any), refineries, outputs. */
+    private static int columnOf(RefineryNodeKind kind, boolean modifiers) {
+        int shift = modifiers ? 1 : 0;
+        return switch (kind) {
+            case INPUT -> 0;
+            case MODIFIER -> 1;
+            case REFINERY -> 1 + shift;
+            case OUTPUT -> 2 + shift;
+        };
     }
 
     /** Sets of wired-together nodes from the top down, then all unwired nodes as one set. */

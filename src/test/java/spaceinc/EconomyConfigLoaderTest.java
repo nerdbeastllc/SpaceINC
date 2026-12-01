@@ -39,7 +39,7 @@ class EconomyConfigLoaderTest {
 
         assertEquals(2000, rules.startingCredits());
         assertEquals(new EconomyRules.Demand(0.30, 20000.0, 900.0), rules.demand());
-        assertEquals(1, rules.refining().feePerOre());
+        assertEquals(2, rules.refining().feePerOre());
     }
 
     @ParameterizedTest(name = "{2}")

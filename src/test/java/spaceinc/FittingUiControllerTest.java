@@ -161,7 +161,6 @@ class FittingUiControllerTest {
         }
 
         @Test
-        @Disabled("BUG: dragging a mod to an empty slot leaves a copy behind, so mods can be multiplied")
         void draggingToAnEmptySlotMovesTheMod() {
             fit(scene, 0, "RAILGUN");
 
@@ -278,7 +277,6 @@ class FittingUiControllerTest {
         }
 
         @Test
-        @Disabled("BUG: unfitting a cargo pod leaves the hold carrying far more than its capacity")
         void removingACargoPodNeverOverfillsTheHold() {
             fit(scene, 0, "CARGO_EXPANDER");
             TestGames.give(scene.ship, "ORE_HEMATITE", 1000);
@@ -411,7 +409,6 @@ class FittingUiControllerTest {
         }
 
         @Test
-        @Disabled("BUG: a mod can be fitted from a hangar that is far out of transfer range")
         void aModCannotBeFittedFromADistantHangar() {
             StorageWindow.showStation(scene.game, scene.station);
             scene.moveShipFromStation(500f);

@@ -321,7 +321,6 @@ class InventoryDragAndDropTest {
         }
 
         @Test
-        @Disabled("BUG: a split held from a hangar is destroyed if a jump closes the hangar before it is dropped")
         void aSplitHeldWhileTheHangarClosesIsNotLost() {
             scene.inHangar("EL_AU", 8, 0, 0);
             scene.pressWith(scene.hangarCell(0, 0), GLFW_MOD_SHIFT);
@@ -335,7 +334,6 @@ class InventoryDragAndDropTest {
         }
 
         @Test
-        @Disabled("BUG: a split held while the tanks use up the rest of its stack is destroyed when put back")
         void aSplitHeldWhileItsStackIsUsedUpIsNotLost() {
             scene.ship.items.clear();
             scene.inShip("EL_O", 2, 0, 0);

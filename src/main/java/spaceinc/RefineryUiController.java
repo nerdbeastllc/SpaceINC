@@ -4,8 +4,8 @@ package spaceinc;
  * Handles mouse interactions inside the 80% Refinery Automation window.
  */
 public class RefineryUiController {
-    private static final float[] TOOL_X = { 14f, 130f, 264f, 386f, 490f, 632f };
-    private static final float[] TOOL_W = { 108f, 126f, 114f, 96f, 134f, 104f };
+    private static final float[] TOOL_X = { 14f, 130f, 264f, 386f, 490f, 632f, 744f };
+    private static final float[] TOOL_W = { 108f, 126f, 114f, 96f, 134f, 104f, 138f };
 
     private static final class Pt {
         final float x, y;
@@ -73,18 +73,31 @@ public class RefineryUiController {
         if (s.refineryDropdownNodeId <= 0) return false;
         RefineryNode n = graph.findNode(s.refineryDropdownNodeId);
         s.refineryDropdownNodeId = 0;
-        if (n == null || n.kind != RefineryNodeKind.INPUT) return false;
+        if (n == null || !n.kind.hasDropdown) return false;
 
-        java.util.List<MineralRegistry.OreType> ores = RefineryController.getAvailableOres(s.getHangarFor(s.activeStation));
+        int choices = RefineryOverlay.dropdownChoices(s, n);
         HudOverlay.Pos origin = RefineryScroll.origin(s);
         float dx = origin.x + n.x + 10f, dy = origin.y + n.y + 80f, dw = RefineryOverlay.NODE_W - 20f;
-        float totalH = (ores.size() + 1) * 24f;
+        float totalH = (choices + 1) * 24f;
         if (!InventoryUiController.hitRect(click.x, click.y, dx, dy, dw, totalH)) return false;
 
         int row = (int) ((click.y - dy) / 24f);
+        if (n.kind == RefineryNodeKind.MODIFIER) chooseMod(n, row);
+        else chooseOre(n, row);
+        return true;
+    }
+
+    private void chooseOre(RefineryNode n, int row) {
+        java.util.List<MineralRegistry.OreType> ores = RefineryController.getAvailableOres(s.getHangarFor(s.activeStation));
         n.filterOre = (row <= 0 || row > ores.size()) ? null : ores.get(row - 1);
         s.setStatus("INPUT #" + n.id + " MATERIAL: " + n.getFilterLabel());
-        return true;
+    }
+
+    /** The first row empties the slot; the others fit one of the modifications on hand. */
+    private void chooseMod(RefineryNode n, int row) {
+        java.util.List<RefineryModSpec> mods = RefineryModSlot.available(s);
+        if (row <= 0 || row > mods.size()) RefineryModSlot.empty(s, n);
+        else RefineryModSlot.fit(s, n, mods.get(row - 1));
     }
 
     public void handleMouseMove(float xpos, float ypos) {
@@ -133,7 +146,8 @@ public class RefineryUiController {
         else if (idx == 2) spawnNode(graph, RefineryNodeKind.OUTPUT, 620f);
         else if (idx == 3) toggleRun(graph);
         else if (idx == 4) { graph.wires.clear(); s.setStatus("CLEARED REFINERY WIRES"); }
-        else tidyUp(graph);
+        else if (idx == 5) tidyUp(graph);
+        else spawnNode(graph, RefineryNodeKind.MODIFIER, 200f);
     }
 
     private void tidyUp(RefineryGraph graph) {
@@ -171,6 +185,8 @@ public class RefineryUiController {
         if (!InventoryUiController.hitRect(click.x, click.y, nodePos.x + RefineryOverlay.NODE_W - 20f, nodePos.y + 4f, 16f, 16f)) {
             return false;
         }
+        // A modification in the slot goes back to the hangar first, or the node stays.
+        if (n.kind == RefineryNodeKind.MODIFIER && n.modItemId != null && !RefineryModSlot.empty(s, n)) return true;
         graph.removeNode(n.id);
         s.setStatus("REMOVED " + n.kind.label + " NODE #" + n.id);
         return true;
@@ -187,7 +203,7 @@ public class RefineryUiController {
     }
 
     private boolean tryInputFilterClick(RefineryNode n, Pt nodePos, Pt click) {
-        if (n.kind != RefineryNodeKind.INPUT) return false;
+        if (!n.kind.hasDropdown) return false;
         if (!InventoryUiController.hitRect(click.x, click.y, nodePos.x + 10f, nodePos.y + 52f, RefineryOverlay.NODE_W - 20f, 28f)) {
             return false;
         }
@@ -202,14 +218,35 @@ public class RefineryUiController {
             s.setStatus("SELECT TARGET INPUT PORT TO WIRE");
             return true;
         }
-        if (n.kind.hasInputPort && s.wiringFromNodeId > 0 && hitInputPort(nodePos, py, click)) {
+        if (s.wiringFromNodeId > 0 && hitTargetPort(graph, n, nodePos, click)) {
             if (graph.addWire(s.wiringFromNodeId, n.id)) {
                 s.setStatus("WIRED NODE #" + s.wiringFromNodeId + " -> #" + n.id);
+            } else if (isModifier(graph, s.wiringFromNodeId)) {
+                s.setStatus("A MODIFIER WIRES TO ONE REFINERY, AND A REFINERY TAKES ONE MODIFIER");
             }
             s.wiringFromNodeId = 0;
             return true;
         }
         return false;
+    }
+
+    private static boolean isModifier(RefineryGraph graph, int nodeId) {
+        RefineryNode node = graph.findNode(nodeId);
+        return node != null && node.kind == RefineryNodeKind.MODIFIER;
+    }
+
+    /** A modifier's wire ends at a refinery's modifier port; any other at its input port. */
+    private boolean hitTargetPort(RefineryGraph graph, RefineryNode n, Pt nodePos, Pt click) {
+        if (isModifier(graph, s.wiringFromNodeId)) {
+            return n.kind == RefineryNodeKind.REFINERY && hitModPort(nodePos, click);
+        }
+        float py = nodePos.y + RefineryOverlay.NODE_H * 0.5f - 10f;
+        return n.kind.hasInputPort && hitInputPort(nodePos, py, click);
+    }
+
+    private static boolean hitModPort(Pt nodePos, Pt click) {
+        return InventoryUiController.hitRect(click.x, click.y, nodePos.x - 10f,
+            RefineryOverlay.modPortY(nodePos.y) - 10f, 20f, 20f);
     }
 
     private static boolean hitOutputPort(Pt nodePos, float py, Pt click) {

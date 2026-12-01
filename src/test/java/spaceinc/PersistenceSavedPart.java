@@ -76,7 +76,8 @@ enum PersistenceSavedPart {
 
     private static Object refinery(RefineryGraph g) {
         List<Object> nodes = g.nodes.stream().<Object>map(n -> Stream.of(n.id, n.kind, n.x, n.y, n.progress,
-            n.getFilterLabel(), n.processingOre == null ? "-" : n.processingOre.key).toList()).toList();
+            n.getFilterLabel(), n.processingOre == null ? "-" : n.processingOre.key,
+            String.valueOf(n.modItemId)).toList()).toList();
         List<Object> wires = g.wires.stream().<Object>map(w -> List.of(w.fromNodeId, w.toNodeId)).toList();
         return List.of(g.baseEfficiency, g.running, g.nextNodeId, nodes, wires);
     }

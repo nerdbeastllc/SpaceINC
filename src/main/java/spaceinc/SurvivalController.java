@@ -69,6 +69,10 @@ final class SurvivalController {
     static void rescue(GameState s) {
         int fee = rescueFee(s);
         s.credits -= fee;
+        // Nothing may stay in hand, or in the split dialog, once the cargo is taken.
+        s.putDownDraggedCargo();
+        s.splitDialogTarget = null;
+        s.splitDialogInventory = null;
         s.ship.inventory.items.removeIf(SurvivalController::isForfeit);
         s.ship.inventory.selectedItem = null;
         towToStation(s);

@@ -1,7 +1,6 @@
 package spaceinc;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -292,7 +291,6 @@ class BuilderDroneControllerTest {
     }
 
     @Test
-    @Disabled("BUG: parts a structure does not need are destroyed when a builder installs its load")
     void partsTheStructureDoesNotNeedAreNotUsedUp() {
         Drone d = builder();
         d.buildCargo.put("SUB_SHIELD_COIL", 3);
@@ -304,7 +302,6 @@ class BuilderDroneControllerTest {
     }
 
     @Test
-    @Disabled("BUG: two builders fetch the same missing parts and the surplus is destroyed")
     void surplusPartsFetchedByASecondBuilderAreNotLost() {
         depot.type.cost.forEach((id, n) -> depot.deliver(id, id.equals(BEAM) || id.equals(PLATE) ? n - 2 : n));
         TestGames.give(cargo, BEAM, 10);

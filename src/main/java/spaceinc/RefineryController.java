@@ -1,6 +1,7 @@
 package spaceinc;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -77,8 +78,9 @@ public final class RefineryController {
         if (input == null || output == null) return;
         if (refinery.processingOre == null && !startOre(station, refinery, input.filterOre)) return;
 
-        refinery.progress = Math.min(1.0f, refinery.progress + station.dt() / CYCLE_SECONDS);
-        if (refinery.progress >= 1.0f && depositRefinedElements(station, refinery.processingOre)) {
+        double speed = station.graph().multiplierFor(refinery, RefineryModSpec.Effect.SPEED);
+        refinery.progress = Math.min(1.0f, refinery.progress + (float) (station.dt() * speed / CYCLE_SECONDS));
+        if (refinery.progress >= 1.0f && depositRefinedElements(station, refinery)) {
             refinery.processingOre = null;
             refinery.progress = 0f;
         }
@@ -87,13 +89,20 @@ public final class RefineryController {
     /** Takes the next ore and charges the refining fee (free at player structures); false when no ore or credits. */
     private static boolean startOre(Station station, RefineryNode refinery, MineralRegistry.OreType filter) {
         GameState game = station.game();
-        int fee = isPlayerStructure(game, station.ownerId()) ? 0 : ItemCatalog.get().economy.refining().feePerOre();
+        int fee = cycleFee(game, station.graph(), refinery, station.ownerId());
         if (game.credits < fee) return false;
         refinery.processingOre = pullOreFromHangar(station.hangar(), filter);
         refinery.progress = 0f;
         if (refinery.processingOre == null) return false;
         game.credits -= fee;
         return true;
+    }
+
+    /** What one refining cycle costs at this refinery, with any modification. */
+    static int cycleFee(GameState game, RefineryGraph graph, RefineryNode refinery, String ownerId) {
+        if (isPlayerStructure(game, ownerId)) return 0;
+        int base = ItemCatalog.get().economy.refining().feePerOre();
+        return (int) Math.ceil(base * graph.multiplierFor(refinery, RefineryModSpec.Effect.COST) - 1e-9);
     }
 
     private static boolean isPlayerStructure(GameState s, String id) {
@@ -142,14 +151,14 @@ public final class RefineryController {
         return kinds.isEmpty() ? null : kinds.get(ThreadLocalRandom.current().nextInt(kinds.size()));
     }
 
-    private static boolean depositRefinedElements(Station station, MineralRegistry.OreType ore) {
-        ShipInventory hangar = station.hangar();
-        for (MineralRegistry.Element el : ore.elements) {
-            ShipInventory.ItemSpec spec = el.item;
-            int yield = station.graph().getYield(el.rarity);
-            if (!hangar.canFit(yield * spec.unitMassKg, yield * spec.unitVolumeM3)) return false;
-            if (!hangar.addOrStack(spec, yield)) return false;
+    private static boolean depositRefinedElements(Station station, RefineryNode refinery) {
+        double boost = station.graph().multiplierFor(refinery, RefineryModSpec.Effect.YIELD);
+        Map<ShipInventory.ItemSpec, Integer> elements = new LinkedHashMap<>();
+        for (MineralRegistry.Element el : refinery.processingOre.elements) {
+            int yield = (int) Math.round(station.graph().getYield(el.rarity) * boost);
+            elements.merge(el.item, yield, Integer::sum);
         }
-        return true;
+        // All or nothing: a cycle that must wait for room has deposited none of its yield.
+        return station.hangar().addOrStackAll(elements);
     }
 }

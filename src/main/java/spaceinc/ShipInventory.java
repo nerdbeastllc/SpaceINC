@@ -2,6 +2,7 @@ package spaceinc;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class ShipInventory {
     public static final int COLS = 6;
@@ -138,6 +139,55 @@ public class ShipInventory {
         return true;
     }
 
+    /** Adds every one of these items, or none of them if they do not all fit together. */
+    boolean addOrStackAll(Map<ItemSpec, Integer> additions) {
+        double mass = 0.0;
+        double volume = 0.0;
+        int newStacks = 0;
+        for (Map.Entry<ItemSpec, Integer> addition : additions.entrySet()) {
+            mass += addition.getValue() * addition.getKey().unitMassKg;
+            volume += addition.getValue() * addition.getKey().unitVolumeM3;
+            if (stackOf(addition.getKey()) == null) newStacks++;
+        }
+        if (!canFit(mass, volume) || newStacks > countEmptySlots()) return false;
+        additions.forEach(this::addOrStack);
+        return true;
+    }
+
+    private int countEmptySlots() {
+        int empty = 0;
+        for (int slot = 0; slot < COLS * ROWS; slot++) {
+            if (getItemAt(slot % COLS, slot / COLS) == null) empty++;
+        }
+        return empty;
+    }
+
+    /**
+     * Returns units taken from a stack, even if the stack has since been used up and left
+     * the inventory. Room is not checked, because the units were here already.
+     */
+    void putBack(CargoItem stack, int units) {
+        if (units <= 0) return;
+        CargoItem home = items.contains(stack) ? stack : null;
+        if (home == null && stack.stackable) home = stackOf(stack.spec);
+        if (home != null) {
+            home.count += units;
+            return;
+        }
+        restore(stack, units);
+    }
+
+    /** Puts a used-up stack back, in its old slot if that is still free. */
+    private void restore(CargoItem stack, int units) {
+        stack.count = Math.max(0, stack.count) + units;
+        int[] empty = findFirstEmptySlot();
+        if (getItemAt(stack.gridCol, stack.gridRow) != null && empty != null) {
+            stack.gridCol = empty[0];
+            stack.gridRow = empty[1];
+        }
+        items.add(stack);
+    }
+
     /** The stack more of this item would join, or null if it needs a slot of its own. */
     private CargoItem stackOf(ItemSpec spec) {
         for (CargoItem item : items) {
@@ -184,7 +234,7 @@ public class ShipInventory {
 
     public void dropSplitItem(CargoItem split, CargoItem source, int targetCol, int targetRow) {
         if (!isInsideGrid(targetCol, targetRow)) {
-            source.count += split.count;
+            putBack(source, split.count);
             return;
         }
         CargoItem occupant = getItemAt(targetCol, targetRow);
@@ -200,7 +250,7 @@ public class ShipInventory {
             selectedItem = occupant;
             return;
         }
-        source.count += split.count;
+        putBack(source, split.count);
     }
 
     public void moveItemTo(CargoItem item, int targetCol, int targetRow) {

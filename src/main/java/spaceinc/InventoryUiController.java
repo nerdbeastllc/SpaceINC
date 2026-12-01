@@ -330,9 +330,10 @@ public class InventoryUiController {
         Pt p = new Pt(clickX, clickY);
         InvWin dest = findDropWindow(p);
 
-        if (dest == null) restoreSplitIfNeeded();
-        else if (dest.inv == srcInv) dropInSameInventory(dest, p);
-        else if (StorageWindow.isOpen(s)) dropAcrossInventories(srcInv, dest, p);
+        if (dest != null && dest.inv == srcInv) dropInSameInventory(dest, p);
+        else if (dest != null && StorageWindow.isOpen(s)) dropAcrossInventories(srcInv, dest, p);
+        // Anywhere else, such as a window whose partner has closed, the drag is undone.
+        else restoreSplitIfNeeded();
 
         clearDragState();
     }
@@ -400,7 +401,9 @@ public class InventoryUiController {
     }
 
     private void restoreSplitIfNeeded() {
-        if (s.splitSourceItem != null) s.splitSourceItem.count += s.draggingItem.count;
+        if (s.splitSourceItem == null) return;
+        ShipInventory from = (s.draggingFromInventory != null) ? s.draggingFromInventory : s.ship.inventory;
+        from.putBack(s.splitSourceItem, s.draggingItem.count);
     }
 
     private void transferWholeStack(ShipInventory.CargoItem item, ShipInventory from, ShipInventory to) {

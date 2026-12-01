@@ -195,7 +195,6 @@ class SaveManagerTest {
         return Arrays.stream(PersistenceSavedPart.values()).map(part -> part.of(s)).toList();
     }
 
-    @Disabled("BUG: an empty save file loads as a game with no credits or cargo instead of failing")
     @Test
     void anEmptySaveFileIsNotAGame() {
         PersistenceFiles.writeBytes("EMPTY", new byte[0]);

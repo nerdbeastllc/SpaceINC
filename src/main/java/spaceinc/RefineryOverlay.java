@@ -23,6 +23,18 @@ public final class RefineryOverlay {
 
     private RefineryOverlay() {}
 
+    /** Height of a refinery's modifier port: below its input port, on the same edge. */
+    static float modPortY(float nodeY) {
+        return nodeY + NODE_H * 0.82f;
+    }
+
+    /** How many choices a node's list holds after its first row (any ore, or an empty slot). */
+    static int dropdownChoices(GameState s, RefineryNode n) {
+        return n.kind == RefineryNodeKind.MODIFIER
+            ? RefineryModSlot.available(s).size()
+            : RefineryController.getAvailableOres(s.getHangarFor(s.activeStation)).size();
+    }
+
     public static void draw(HudOverlay hud, GameState s) {
         if (!s.refineryOpen || s.activeStation == null) return;
         WindowRect window = RefineryScroll.window(s);
@@ -81,6 +93,7 @@ public final class RefineryOverlay {
         drawToolBtn(c.hud, new Pt(c.mx + 386f, by), 96f, graph.running ? "PAUSE" : "START");
         drawToolBtn(c.hud, new Pt(c.mx + 490f, by), 134f, "CLEAR WIRES");
         drawToolBtn(c.hud, new Pt(c.mx + 632f, by), 104f, "TIDY UP");
+        drawToolBtn(c.hud, new Pt(c.mx + 744f, by), 138f, "+ MODIFIER");
     }
 
     private static void drawToolBtn(HudOverlay hud, Pt pos, float bw, String label) {
@@ -95,9 +108,11 @@ public final class RefineryOverlay {
             RefineryNode from = graph.findNode(w.fromNodeId);
             RefineryNode to = graph.findNode(w.toNodeId);
             if (from != null && to != null) {
+                // A modifier ends at the refinery's modifier port, below its input port.
+                float toY = (from.kind == RefineryNodeKind.MODIFIER) ? modPortY(to.y) : to.y + NODE_H * 0.5f;
                 drawSteppedWire(c.hud,
                     new Pt(c.mx + from.x + NODE_W, c.my + from.y + NODE_H * 0.5f),
-                    new Pt(c.mx + to.x, c.my + to.y + NODE_H * 0.5f), wireCol);
+                    new Pt(c.mx + to.x, c.my + toY), wireCol);
             }
         }
         if (s.wiringFromNodeId > 0) {
@@ -142,7 +157,9 @@ public final class RefineryOverlay {
     private static void drawNodeBody(HudOverlay hud, GameState s, RefineryGraph graph,
                                      RefineryNode n, Pt pos) {
         float nx = pos.x, ny = pos.y;
-        if (n.kind == RefineryNodeKind.INPUT) {
+        if (n.kind == RefineryNodeKind.MODIFIER) {
+            drawModifierBody(hud, n, pos);
+        } else if (n.kind == RefineryNodeKind.INPUT) {
             int qty = RefineryController.countAvailableOre(s.getHangarFor(s.activeStation), n.filterOre);
             hud.drawText(nx + 10, ny + 32, 1.15f, "STATION QTY: " + qty, HudOverlay.GOLD);
             hud.drawRect(nx + 10, ny + 52, NODE_W - 20, 28, new HudOverlay.Rgba(0.09f, 0.20f, 0.28f, 0.95f));
@@ -151,7 +168,7 @@ public final class RefineryOverlay {
         } else if (n.kind == RefineryNodeKind.REFINERY) {
             hud.drawText(nx + 10, ny + 30, 1.15f, refineryStatus(s, n), HudOverlay.WHITE);
             hud.drawText(nx + 10, ny + 47, 1.0f, "OUTPUT PER ORE:", HudOverlay.MUTED);
-            hud.drawText(nx + 10, ny + 61, 1.05f, yieldText(graph), HudOverlay.GOLD);
+            hud.drawText(nx + 10, ny + 61, 1.05f, yieldText(graph, n), HudOverlay.GOLD);
             hud.drawRect(nx + 10, ny + 80, NODE_W - 20, 12, new HudOverlay.Rgba(0.09f, 0.12f, 0.18f, 0.95f));
             hud.drawRect(nx + 10, ny + 80, (NODE_W - 20) * n.progress, 12, HudOverlay.GOLD);
         } else {
@@ -160,42 +177,75 @@ public final class RefineryOverlay {
         }
     }
 
+    private static void drawModifierBody(HudOverlay hud, RefineryNode n, Pt pos) {
+        hud.drawText(pos.x + 10, pos.y + 32, 1.15f, "REFINERY MOD", HudOverlay.GOLD);
+        hud.drawRect(pos.x + 10, pos.y + 52, NODE_W - 20, 28, new HudOverlay.Rgba(0.16f, 0.10f, 0.26f, 0.95f));
+        hud.drawText(pos.x + 16, pos.y + 60, 1.10f, RefineryModSlot.label(n),
+            n.modItemId == null ? HudOverlay.MUTED : HudOverlay.WHITE);
+        hud.drawText(pos.x + NODE_W - 24, pos.y + 60, 1.10f, "V", HudOverlay.CYAN);
+        hud.drawText(pos.x + 10, pos.y + 88, 1.0f, RefineryModSlot.summary(n), HudOverlay.MUTED);
+    }
+
     /** The ore a refinery is working on, or why it cannot take one. */
     private static String refineryStatus(GameState s, RefineryNode n) {
         if (n.processingOre != null) return "ORE: " + n.processingOre.displayName;
-        boolean canPay = s.credits >= ItemCatalog.get().economy.refining().feePerOre();
-        return canPay ? "ORE: IDLE" : "CANNOT PAY FEE";
+        RefineryGraph graph = s.getRefineryFor(s.activeStation);
+        int fee = RefineryController.cycleFee(s, graph, n, s.activeStation.id);
+        return s.credits >= fee ? "ORE: IDLE" : "CANNOT PAY FEE";
     }
 
-    private static String yieldText(RefineryGraph graph) {
-        return "COM:" + graph.getYield(ElementRarity.COMMON)
-            + "  UNC:" + graph.getYield(ElementRarity.UNCOMMON)
-            + "  RAR:" + graph.getYield(ElementRarity.RARE);
+    private static String yieldText(RefineryGraph graph, RefineryNode refinery) {
+        double boost = graph.multiplierFor(refinery, RefineryModSpec.Effect.YIELD);
+        return "COM:" + Math.round(graph.getYield(ElementRarity.COMMON) * boost)
+            + "  UNC:" + Math.round(graph.getYield(ElementRarity.UNCOMMON) * boost)
+            + "  RAR:" + Math.round(graph.getYield(ElementRarity.RARE) * boost);
     }
 
     private static void drawNodePorts(HudOverlay hud, RefineryNode n, Pt pos, HudOverlay.Rgba accent) {
         float py = pos.y + NODE_H * 0.5f - PORT_R;
         if (n.kind.hasInputPort) hud.drawRect(pos.x - PORT_R, py, PORT_R * 2f, PORT_R * 2f, accent);
+        if (n.kind == RefineryNodeKind.REFINERY) {
+            HudOverlay.Rgba modAccent = new HudOverlay.Rgba(
+                RefineryNodeKind.MODIFIER.accentR, RefineryNodeKind.MODIFIER.accentG, RefineryNodeKind.MODIFIER.accentB, 1f);
+            hud.drawRect(pos.x - PORT_R, modPortY(pos.y) - PORT_R, PORT_R * 2f, PORT_R * 2f, modAccent);
+        }
         if (n.kind.hasOutputPort) hud.drawRect(pos.x + NODE_W - PORT_R, py, PORT_R * 2f, PORT_R * 2f, accent);
     }
 
     private static void drawInputDropdown(Canvas c, GameState s, RefineryGraph graph) {
         if (s.refineryDropdownNodeId <= 0) return;
         RefineryNode n = graph.findNode(s.refineryDropdownNodeId);
-        if (n == null || n.kind != RefineryNodeKind.INPUT) return;
+        if (n == null || !n.kind.hasDropdown) return;
 
-        java.util.List<MineralRegistry.OreType> ores = RefineryController.getAvailableOres(s.getHangarFor(s.activeStation));
         float dx = c.mx + n.x + 10f;
         float dy = c.my + n.y + 80f;
         float dw = NODE_W - 20f;
-        float dh = (ores.size() + 1) * 24f;
+        float dh = (dropdownChoices(s, n) + 1) * 24f;
 
         c.hud.drawRect(dx, dy, dw, dh, new HudOverlay.Rgba(0.04f, 0.08f, 0.14f, 0.98f));
         c.hud.drawRect(dx, dy, dw, 1.5f, HudOverlay.CYAN);
-        drawDropdownRow(c.hud, new Pt(dx, dy), dw, "ANY ORE", n.filterOre == null);
+        if (n.kind == RefineryNodeKind.MODIFIER) drawModChoices(c, s, n, new Pt(dx, dy));
+        else drawOreChoices(c, s, n, new Pt(dx, dy));
+    }
+
+    private static void drawOreChoices(Canvas c, GameState s, RefineryNode n, Pt top) {
+        java.util.List<MineralRegistry.OreType> ores = RefineryController.getAvailableOres(s.getHangarFor(s.activeStation));
+        float dw = NODE_W - 20f;
+        drawDropdownRow(c.hud, top, dw, "ANY ORE", n.filterOre == null);
         for (int i = 0; i < ores.size(); i++) {
             MineralRegistry.OreType ore = ores.get(i);
-            drawDropdownRow(c.hud, new Pt(dx, dy + (i + 1) * 24f), dw, ore.displayName, ore == n.filterOre);
+            drawDropdownRow(c.hud, new Pt(top.x, top.y + (i + 1) * 24f), dw, ore.displayName, ore == n.filterOre);
+        }
+    }
+
+    private static void drawModChoices(Canvas c, GameState s, RefineryNode n, Pt top) {
+        float dw = NODE_W - 20f;
+        drawDropdownRow(c.hud, top, dw, "EMPTY SLOT", n.modItemId == null);
+        java.util.List<RefineryModSpec> mods = RefineryModSlot.available(s);
+        for (int i = 0; i < mods.size(); i++) {
+            RefineryModSpec mod = mods.get(i);
+            drawDropdownRow(c.hud, new Pt(top.x, top.y + (i + 1) * 24f), dw, mod.item().name,
+                mod.item().id.equals(n.modItemId));
         }
     }
 

@@ -163,6 +163,8 @@ public class UiController {
     private boolean tryMenuOrMarketClick(float cx, float cy) {
         if (s.pauseMenuOpen) { handlePauseMenuClick(cx, cy); return true; }
         if (tryAutomationClick(cx, cy)) return true;
+        // The split dialog is drawn over the market and the cargo windows.
+        if (s.splitDialogTarget != null) { invUi.handleSplitDialogClick(cx, cy); return true; }
         if (invUi.handleDroneMenuClick(cx, cy)) return true;
         if (handleShipContextMenuClick(cx, cy)) return true;
         if (s.marketMode == null || s.activeStation == null) return false;
@@ -184,7 +186,6 @@ public class UiController {
     }
 
     private boolean tryCargoWindowClick(float cx, float cy, int mods) {
-        if (s.splitDialogTarget != null) { invUi.handleSplitDialogClick(cx, cy); return true; }
         if (FleetController.press(s, cx, cy)) return true;
         if (fittingUi.handleMouseClick(cx, cy)) return true;
         if (tryStationHangarClick(cx, cy, mods)) return true;

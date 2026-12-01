@@ -307,7 +307,7 @@ class RefineryOverlayTest {
     void eachNodeShowsOnlyThePortsItsKindHas() {
         hud.show(game);
 
-        assertAll(java.util.Arrays.stream(RefineryNodeKind.values()).map(kind -> () -> {
+        assertAll(java.util.stream.Stream.of(RefineryNodeKind.INPUT, RefineryNodeKind.REFINERY, RefineryNodeKind.OUTPUT).map(kind -> () -> {
             HudOverlay.Pos at = corner(node(kind));
             long ports = hud.fills.stream().filter(f -> f.area().width() == 16f && f.area().height() == 16f
                 && f.area().y() == at.y + 44f

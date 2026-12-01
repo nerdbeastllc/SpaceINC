@@ -6,3 +6,9 @@ settings.yaml
 .DS_Store
 *.class
 *.log
+
+# IDE settings
+.idea/
+
+# Test results exported from the IDE (build/ already covers Gradle's own)
+Test Results*.xml

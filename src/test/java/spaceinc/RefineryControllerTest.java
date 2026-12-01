@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RefineryControllerTest {
     private static final float CYCLE = 20f;
+    private static final int FEE = ItemCatalog.get().economy.refining().feePerOre();
     /** Longer than a cycle, so one step finishes it. */
     private static final float LONG = 30f;
     private static final MineralRegistry.OreType HEMATITE = MineralRegistry.requireOre("HEMATITE");
@@ -72,7 +73,7 @@ class RefineryControllerTest {
         assertAll(
             () -> assertEquals(HEMATITE, refinery.processingOre),
             () -> assertEquals(2, stocked(HEMATITE)),
-            () -> assertEquals(credits - 1, game.credits));
+            () -> assertEquals(credits - FEE, game.credits));
     }
 
     @Test
@@ -131,7 +132,7 @@ class RefineryControllerTest {
 
         assertEquals(3, taken.size());
         assertTrue(taken.values().stream().allMatch(n -> n > 50 && n < 150), taken.toString());
-        assertEquals(credits - 300, game.credits);
+        assertEquals(credits - 300 * FEE, game.credits);
     }
 
     @Test
@@ -142,7 +143,7 @@ class RefineryControllerTest {
         Map<MineralRegistry.OreType, Integer> taken = refine(10);
 
         assertEquals(Map.of(HEMATITE, 3, QUARTZ, 2), taken);
-        assertEquals(credits - 5, game.credits);
+        assertEquals(credits - 5 * FEE, game.credits);
     }
 
     @Test
@@ -192,7 +193,7 @@ class RefineryControllerTest {
     @Test
     void aStartedCycleFinishesEvenWithoutCredits() {
         stock(HEMATITE, 1);
-        game.credits = 1;
+        game.credits = FEE;
         step(0.001f);
 
         step(LONG);
@@ -266,7 +267,7 @@ class RefineryControllerTest {
         step(0.001f);
 
         assertEquals(5, stocked(HEMATITE));
-        assertEquals(credits - 5, game.credits);
+        assertEquals(credits - 5 * FEE, game.credits);
     }
 
     @Test
@@ -276,7 +277,7 @@ class RefineryControllerTest {
 
         step(0.001f);
 
-        assertEquals(credits - 1, game.credits);
+        assertEquals(credits - FEE, game.credits);
     }
 
     private PlayerStructure structureRefinery(boolean proto) {
@@ -366,7 +367,6 @@ class RefineryControllerTest {
     }
 
     @Test
-    @Disabled("BUG: a cycle that only partly fits deposits the first elements again on every retry")
     void aPartlyFittingCycleNeverCreatesExtraMaterial() {
         stock(BERYL, 1);
         step(0.001f);

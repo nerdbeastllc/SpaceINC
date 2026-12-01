@@ -30,18 +30,10 @@ final class Autosave {
      */
     boolean leave(GameState s) {
         if (s.atTitle || s.peril != Peril.NONE) return true;
-        returnDraggedSplit(s);
+        // Part of a stack still being dragged goes back, so that it is saved.
+        if (s.splitSourceItem != null) s.putDownDraggedCargo();
         restart();
         return write(s);
-    }
-
-    /** Puts back part of a stack the player was still dragging as they left. */
-    private static void returnDraggedSplit(GameState s) {
-        if (s.splitSourceItem == null) return;
-        s.splitSourceItem.count += s.draggingItem.count;
-        s.splitSourceItem = null;
-        s.draggingItem = null;
-        s.draggingFromInventory = null;
     }
 
     /**

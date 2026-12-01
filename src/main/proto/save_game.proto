@@ -93,6 +93,7 @@ message RefineryNodeState {
   string filter_ore = 5;
   string processing_ore = 6;
   float progress = 7;
+  string mod_item = 8;
 }
 
 message RefineryWireState {

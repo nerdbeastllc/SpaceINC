@@ -178,6 +178,7 @@ public final class SaveManager {
             .setId(n.id).setKind(n.kind.name()).setX(n.x).setY(n.y).setProgress(n.progress);
         if (n.filterOre != null) b.setFilterOre(n.filterOre.key);
         if (n.processingOre != null) b.setProcessingOre(n.processingOre.key);
+        if (n.modItemId != null) b.setModItem(n.modItemId);
         return b.build();
     }
 
@@ -255,6 +256,8 @@ public final class SaveManager {
         try (InputStream in = Files.newInputStream(path(saveName))) {
             proto = SaveGame.parseFrom(in);
         }
+        // A file with nothing in it would read as a game with no credits or cargo.
+        if (proto.equals(SaveGame.getDefaultInstance())) throw new IOException("The save file is empty");
 
         LoadedState state = new LoadedState();
         state.schemaVersion = (proto.getSchemaVersion() > 0) ? proto.getSchemaVersion() : 1;
@@ -305,6 +308,7 @@ public final class SaveManager {
         n.progress = ns.getProgress();
         n.filterOre = MineralRegistry.findOre(ns.getFilterOre());
         n.processingOre = MineralRegistry.findOre(ns.getProcessingOre());
+        if (!ns.getModItem().isEmpty()) n.modItemId = ns.getModItem();
         return n;
     }
 

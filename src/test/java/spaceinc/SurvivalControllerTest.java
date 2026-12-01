@@ -1,7 +1,6 @@
 package spaceinc;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -202,7 +201,6 @@ class SurvivalControllerTest {
     }
 
     @Test
-    @Disabled("BUG: units split off a stack the tank then uses up vanish when dropped outside a window")
     void oxygenSplitOffTheLastStackSurvivesBeingDroppedNowhere() {
         lastOxygenUnits(2);
         game.inventoryOpen = true;
@@ -289,7 +287,6 @@ class SurvivalControllerTest {
     }
 
     @Test
-    @Disabled("BUG: a split dialog open on cargo a rescue forfeits stays open and brings the cargo back")
     void confirmingAnOldSplitDialogCannotBringBackForfeitedCargo() {
         TestGames.give(cargo, "EL_FE", 30);
         game.splitDialogTarget = WorldTestSupport.stack(cargo, "EL_FE");

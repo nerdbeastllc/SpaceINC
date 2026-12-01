@@ -41,6 +41,7 @@ final class ItemConfigLoader {
         root.namedBlocks("ores").forEach(this::readOre);
         root.namedBlocks("drones").forEach(this::readDrone);
         if (root.has("mods")) root.namedBlocks("mods").forEach(this::readMod);
+        if (root.has("refineryMods")) root.namedBlocks("refineryMods").forEach(this::readRefineryMod);
         if (root.has("subcomponents")) root.namedBlocks("subcomponents").forEach(this::readSubcomponent);
         if (root.has("blueprints")) root.namedBlocks("blueprints").forEach(this::readBlueprint);
         root.namedBlocks("goods").forEach(this::readGood);
@@ -100,6 +101,14 @@ final class ItemConfigLoader {
             if (def.has(statKey)) stats.put(statKey, def.optionalNumber(statKey, 0.0));
         }
         catalog.mods.put(item.id, new ModSpec(item, slotType, def.text("summary"), Map.copyOf(stats)));
+    }
+
+    private void readRefineryMod(String key, YamlSection def) {
+        Label label = new Label("RMOD_" + key, def.text("name"), def.text("code"), "REFINERY_MOD");
+        ShipInventory.ItemSpec item = register(label, def);
+        RefineryModSpec.Effect effect = option(RefineryModSpec.Effect.values(), "effect", def.text("effect"), def);
+        catalog.refineryMods.put(item.id,
+            new RefineryModSpec(item, effect, def.positiveNumber("multiplier"), def.text("summary")));
     }
 
     private void readSubcomponent(String key, YamlSection def) {

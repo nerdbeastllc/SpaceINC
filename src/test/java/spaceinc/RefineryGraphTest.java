@@ -29,7 +29,7 @@ class RefineryGraphTest {
 
     @Test
     void aNewRefineryHasOneUnwiredNodeOfEachKind() {
-        assertEquals(List.of(RefineryNodeKind.values()), graph.nodes.stream().map(n -> n.kind).toList());
+        assertEquals(List.of(RefineryNodeKind.INPUT, RefineryNodeKind.REFINERY, RefineryNodeKind.OUTPUT), graph.nodes.stream().map(n -> n.kind).toList());
         assertTrue(graph.wires.isEmpty());
         assertTrue(graph.running);
     }
@@ -145,7 +145,7 @@ class RefineryGraphTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"INPUT, false, true", "REFINERY, true, true", "OUTPUT, true, false"})
+    @CsvSource({"INPUT, false, true", "REFINERY, true, true", "OUTPUT, true, false", "MODIFIER, false, true"})
     void eachKindHasItsPorts(RefineryNodeKind kind, boolean in, boolean out) {
         assertEquals(List.of(in, out), List.of(kind.hasInputPort, kind.hasOutputPort));
     }

@@ -2,9 +2,9 @@ package spaceinc;
 
 import org.joml.Vector3f;
 
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Handles builder drone assignment, supply collection (ship or stations), and proto structure assembly.
@@ -13,6 +13,9 @@ final class BuilderDroneController {
     private static final float DRONE_SPEED = 16.0f;
     private static final float DOCK_DIST = 2.8f;
     private static final float INSTALL_SEC_PER_PART = 0.85f;
+
+    /** Somewhere to fetch parts from, and the structure they are for. */
+    private record Source(ShipInventory inventory, Vector3f position, PlayerStructure structure) {}
 
     private BuilderDroneController() {}
 
@@ -25,7 +28,7 @@ final class BuilderDroneController {
             d.targetName = ps.type.displayName;
             d.targetRadius = ps.type.radius;
             d.lastTargetPos.set(ps.position);
-            d.state = (d.getBuildCargoCount() > 0) ? Drone.State.TRANSIT_TO_TARGET : Drone.State.TRANSIT_TO_SUPPLY;
+            d.state = carriesNeeded(d, ps) ? Drone.State.TRANSIT_TO_TARGET : Drone.State.TRANSIT_TO_SUPPLY;
         }
         if (!builders.isEmpty()) {
             s.setStatus("ASSIGNED " + builders.size() + " BUILDER DRONE(S) TO " + ps.type.displayName);
@@ -59,28 +62,44 @@ final class BuilderDroneController {
 
     private static void stepTransitToSupply(GameState s, Drone d, PlayerStructure ps, float dt) {
         if (d.getBuildCargoCount() >= d.buildCapacity) {
-            d.state = Drone.State.TRANSIT_TO_TARGET;
+            if (carriesNeeded(d, ps)) d.state = Drone.State.TRANSIT_TO_TARGET;
+            else returnSurplus(s, d, ps, dt);
             return;
         }
-        if (hasAnyNeeded(s.ship.inventory, ps)) {
+        if (hasPartsToFetch(s, s.ship.inventory, ps)) {
             d.supplyStationId = null;
-            collectFromInventory(d, s.ship.inventory, s.ship.position, ps, dt);
+            collectFromInventory(s, d, new Source(s.ship.inventory, s.ship.position, ps), dt);
             return;
         }
         StarSystem.MarketStation st = findSupplyStation(s, ps);
         if (st != null) {
             d.supplyStationId = st.id;
-            collectFromInventory(d, s.getHangarFor(st), st.position, ps, dt);
+            collectFromInventory(s, d, new Source(s.getHangarFor(st), st.position, ps), dt);
             return;
         }
-        if (d.getBuildCargoCount() > 0) d.state = Drone.State.TRANSIT_TO_TARGET;
+        if (carriesNeeded(d, ps)) d.state = Drone.State.TRANSIT_TO_TARGET;
         else moveToward(d, new Vector3f(ps.position).add(ps.type.radius + 2.0f, 0f, 0f), dt);
     }
 
-    private static void collectFromInventory(Drone d, ShipInventory inv, Vector3f pos, PlayerStructure ps, float dt) {
-        if (moveToward(d, pos, dt) > DOCK_DIST) return;
-        loadFromInventory(d, inv, ps);
-        if (d.getBuildCargoCount() > 0) d.state = Drone.State.TRANSIT_TO_TARGET;
+    private static void collectFromInventory(GameState s, Drone d, Source source, float dt) {
+        if (moveToward(d, source.position(), dt) > DOCK_DIST) return;
+        unloadSurplus(d, source.inventory(), source.structure());
+        loadFromInventory(s, d, source);
+        if (carriesNeeded(d, source.structure())) d.state = Drone.State.TRANSIT_TO_TARGET;
+    }
+
+    /** A drone full of parts its structure has no use for takes them back to the ship. */
+    private static void returnSurplus(GameState s, Drone d, PlayerStructure ps, float dt) {
+        if (moveToward(d, s.ship.position, dt) <= DOCK_DIST) unloadSurplus(d, s.ship.inventory, ps);
+    }
+
+    /** Parts the inventory has no room for stay aboard; ones config no longer defines are dropped. */
+    private static void unloadSurplus(Drone d, ShipInventory inv, PlayerStructure ps) {
+        d.buildCargo.entrySet().removeIf(load -> {
+            if (ps.remainingFor(load.getKey()) > 0) return false;
+            ShipInventory.ItemSpec spec = ItemCatalog.get().items.get(load.getKey());
+            return spec == null || inv.addOrStack(spec, load.getValue());
+        });
     }
 
     private static void stepTransitToBuild(Drone d, PlayerStructure ps, float dt) {
@@ -108,43 +127,60 @@ final class BuilderDroneController {
         if (!ps.proto) {
             s.setStatus(ps.type.displayName + " CONSTRUCTION COMPLETE!");
             endJob(d);
-        } else if (d.getBuildCargoCount() <= 0) {
+        } else if (!carriesNeeded(d, ps)) {
             d.state = Drone.State.TRANSIT_TO_SUPPLY;
         }
     }
 
     private static boolean canInstallMore(Drone d, PlayerStructure ps) {
-        return d.buildProgress >= 1.0f && d.getBuildCargoCount() > 0 && ps.proto;
+        return d.buildProgress >= 1.0f && ps.proto && carriesNeeded(d, ps);
     }
 
+    /** Installs one of the parts aboard that the structure needs; any others are kept. */
     private static void deliverOnePart(Drone d, PlayerStructure ps) {
-        Iterator<Map.Entry<String, Integer>> it = d.buildCargo.entrySet().iterator();
-        if (!it.hasNext()) return;
-        Map.Entry<String, Integer> e = it.next();
-        ps.deliver(e.getKey(), 1);
-        if (e.getValue() <= 1) it.remove();
-        else e.setValue(e.getValue() - 1);
+        String part = neededPartAboard(d, ps).orElseThrow();
+        ps.deliver(part, 1);
+        d.buildCargo.computeIfPresent(part, (id, count) -> count > 1 ? count - 1 : null);
     }
 
-    private static boolean hasAnyNeeded(ShipInventory inv, PlayerStructure ps) {
-        for (ShipInventory.CargoItem item : inv.items) {
-            if (item.count > 0 && ps.remainingFor(item.id) > 0) return true;
-        }
-        return false;
+    private static boolean carriesNeeded(Drone d, PlayerStructure ps) {
+        return neededPartAboard(d, ps).isPresent();
+    }
+
+    private static Optional<String> neededPartAboard(Drone d, PlayerStructure ps) {
+        return d.buildCargo.entrySet().stream()
+            .filter(load -> load.getValue() > 0 && ps.remainingFor(load.getKey()) > 0)
+            .map(Map.Entry::getKey)
+            .findFirst();
+    }
+
+    /** Units of a part the structure needs that no builder working on it is carrying yet. */
+    private static int stillToFetch(GameState s, PlayerStructure ps, String itemId) {
+        int aboard = s.deployedDrones.stream()
+            .filter(d -> ps.id.equals(d.buildStructureId) && d.state != Drone.State.RECALLING)
+            .mapToInt(d -> d.buildCargo.getOrDefault(itemId, 0))
+            .sum();
+        return Math.max(0, ps.remainingFor(itemId) - aboard);
+    }
+
+    private static boolean hasPartsToFetch(GameState s, ShipInventory inv, PlayerStructure ps) {
+        return inv.items.stream().anyMatch(item -> item.count > 0 && stillToFetch(s, ps, item.id) > 0);
     }
 
     private static StarSystem.MarketStation findSupplyStation(GameState s, PlayerStructure ps) {
         for (StarSystem.MarketStation st : s.starSystem.marketStations) {
-            if (hasAnyNeeded(s.getHangarFor(st), ps)) return st;
+            if (hasPartsToFetch(s, s.getHangarFor(st), ps)) return st;
         }
         return null;
     }
 
-    private static void loadFromInventory(Drone d, ShipInventory inv, PlayerStructure ps) {
+    private static void loadFromInventory(GameState s, Drone d, Source source) {
+        ShipInventory inv = source.inventory();
+        PlayerStructure ps = source.structure();
         int space = d.buildCapacity - d.getBuildCargoCount();
         for (String itemId : ps.type.cost.keySet()) {
             if (space <= 0) break;
-            int need = ps.remainingFor(itemId) - d.buildCargo.getOrDefault(itemId, 0);
+            int need = stillToFetch(s, ps, itemId);
             if (need <= 0) continue;
             int avail = countItem(inv, itemId);
             int take = Math.min(space, Math.min(need, avail));

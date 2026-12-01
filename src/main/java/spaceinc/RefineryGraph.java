@@ -57,9 +57,37 @@ public class RefineryGraph {
         return true;
     }
 
-    private static boolean isValidWire(RefineryNode from, RefineryNode to) {
+    private boolean isValidWire(RefineryNode from, RefineryNode to) {
         if (from == null || to == null || from.id == to.id) return false;
+        if (from.kind == RefineryNodeKind.MODIFIER) return isFreeModifierWire(from, to);
         return from.kind.hasOutputPort && to.kind.hasInputPort;
+    }
+
+    /** A modifier serves one refinery, and a refinery takes one modifier. */
+    private boolean isFreeModifierWire(RefineryNode modifier, RefineryNode refinery) {
+        return refinery.kind == RefineryNodeKind.REFINERY && modifierOf(refinery) == null
+            && wires.stream().noneMatch(w -> w.fromNodeId == modifier.id);
+    }
+
+    private RefineryNode modifierOf(RefineryNode refinery) {
+        for (Wire w : wires) {
+            RefineryNode from = findNode(w.fromNodeId);
+            if (w.toNodeId == refinery.id && from != null && from.kind == RefineryNodeKind.MODIFIER) return from;
+        }
+        return null;
+    }
+
+    /** The modification fitted to a refinery through its modifier port, or null if it has none. */
+    RefineryModSpec modFor(RefineryNode refinery) {
+        RefineryNode modifier = modifierOf(refinery);
+        return (modifier == null || modifier.modItemId == null)
+            ? null : ItemCatalog.get().refineryMods.get(modifier.modItemId);
+    }
+
+    /** What a refinery's modification multiplies one thing by: 1 with no modification. */
+    double multiplierFor(RefineryNode refinery, RefineryModSpec.Effect effect) {
+        RefineryModSpec mod = modFor(refinery);
+        return mod == null ? 1.0 : mod.multiplierFor(effect);
     }
 
     public RefineryNode findNode(int id) {

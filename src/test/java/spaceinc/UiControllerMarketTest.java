@@ -1,7 +1,6 @@
 package spaceinc;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -291,7 +290,6 @@ class UiControllerMarketTest {
     }
 
     @Test
-    @Disabled("BUG: the market takes clicks meant for the split dialog drawn over it; CANCEL buys goods")
     void cancellingASplitOverTheMarketBuysNothing() {
         splitHydrogenWithTheMarketOpen();
 
@@ -303,7 +301,6 @@ class UiControllerMarketTest {
     }
 
     @Test
-    @Disabled("BUG: with the market open the split dialog's SPLIT button cannot be pressed")
     void splittingAStackWorksWithTheMarketOpen() {
         splitHydrogenWithTheMarketOpen();
 

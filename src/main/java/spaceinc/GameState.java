@@ -173,6 +173,17 @@ public class GameState {
         return atTitle || pauseMenuOpen || peril != Peril.NONE || legal.isOpen();
     }
 
+    /** Ends any drag of cargo, returning part of a split stack to where it came from. */
+    void putDownDraggedCargo() {
+        if (splitSourceItem != null) {
+            ShipInventory from = (draggingFromInventory != null) ? draggingFromInventory : ship.inventory;
+            from.putBack(splitSourceItem, draggingItem.count);
+        }
+        draggingItem = null;
+        splitSourceItem = null;
+        draggingFromInventory = null;
+    }
+
     /** Takes on a new window size and puts the player's windows where they belong in it. */
     public void resizeWindow(int width, int height) {
         winWidth = Math.max(1, width);
