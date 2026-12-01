@@ -53,7 +53,6 @@ final class TitleScene {
         config.blocks("planets").forEach(this::addWorld);
         if (system.stars.isEmpty()) throw config.error("lights", "must list at least one light for the planets");
         system.starType = system.stars.get(0).starType;
-        system.initMeshes();
     }
 
     private static Lens readLens(YamlSection camera) {

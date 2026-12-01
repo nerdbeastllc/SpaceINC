@@ -1,6 +1,5 @@
 package spaceinc;
 
-import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFWErrorCallback;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.system.MemoryStack;
@@ -158,40 +157,7 @@ public class Main {
     }
 
     private void updateSimulation(float dt) {
-        if (state.statusTimer > 0f) {
-            state.statusTimer -= dt;
-            if (state.statusTimer <= 0f) state.statusMsg = "";
-        }
-        if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) state.camera.orbit(-1.5f * dt, 0f);
-        if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) state.camera.orbit(1.5f * dt, 0f);
-
-        if (!state.isPaused()) updateWorld(dt);
-        state.camera.update(dt, state.cameraFocus.position(state.ship),(float) state.fbWidth / state.fbHeight);
-    }
-
-    private void updateWorld(float dt) {
-        Vector3f moveInput = readShipMoveInput();
-        boolean boost = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS;
-
-        state.starSystem.update(dt);
-        state.ship.update(dt, moveInput, boost);
-        DroneController.updateDrones(state, dt);
-        RefineryController.updateRefineries(state, dt);
-        FactoryController.updateFactories(state, dt);
-        state.marketDemand.recover(dt);
-        SurvivalController.update(state, dt);
-        state.autosave.update(state, dt);
-    }
-
-    private Vector3f readShipMoveInput() {
-        Vector3f moveInput = new Vector3f();
-        Vector3f camFwd = state.camera.getForwardXZ();
-        Vector3f camRight = state.camera.getRightXZ();
-        if (isKeyDown(GLFW_KEY_W) || isKeyDown(GLFW_KEY_UP)) moveInput.add(camFwd);
-        if (isKeyDown(GLFW_KEY_S) || isKeyDown(GLFW_KEY_DOWN)) moveInput.sub(camFwd);
-        if (isKeyDown(GLFW_KEY_D) || isKeyDown(GLFW_KEY_RIGHT)) moveInput.add(camRight);
-        if (isKeyDown(GLFW_KEY_A) || isKeyDown(GLFW_KEY_LEFT)) moveInput.sub(camRight);
-        return moveInput;
+        Simulation.frame(state, this::isKeyDown, dt);
     }
 
     private boolean isKeyDown(int key) {

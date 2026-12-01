@@ -1,0 +1,96 @@
+package spaceinc;
+
+import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.Function;
+import java.util.stream.Stream;
+
+/**
+ * Each part of a game that is saved, written out as plain values so that two games can
+ * be compared field by field.
+ */
+enum PersistenceSavedPart {
+    PLACE(s -> List.of(s.currentSystemId, s.starSystem.systemName, s.starSystem.orbitSeconds())),
+    MONEY(s -> s.credits),
+    SHIP(s -> List.of(vector(s.ship.position), s.ship.yaw)),
+    TANKS(s -> Arrays.stream(ShipTanks.Tank.values()).map(s.ship.tanks::level).toList()),
+    CARGO(s -> items(s.ship.inventory)),
+    FITTING(PersistenceSavedPart::fitting),
+    HANGARS(s -> sorted(s.stationHangars, PersistenceSavedPart::items)),
+    DRONES(s -> s.deployedDrones.stream().map(PersistenceSavedPart::drone).toList()),
+    REFINERIES(s -> sorted(s.stationRefineries, PersistenceSavedPart::refinery)),
+    FACTORIES(s -> sorted(s.stationFactories, PersistenceSavedPart::factory)),
+    STRUCTURES(s -> s.playerStructures.stream().map(PersistenceSavedPart::structure).toList()),
+    MARKET(s -> s.marketDemand.snapshot().stream()
+        .sorted(Comparator.comparing(MarketDemand.Glut::stationId)).toList()),
+    NEXT_IDS(s -> List.of(s.nextDroneId, s.nextStructureId));
+
+    private final Function<GameState, Object> values;
+
+    PersistenceSavedPart(Function<GameState, Object> values) {
+        this.values = values;
+    }
+
+    Object of(GameState s) {
+        return values.apply(s);
+    }
+
+    private static List<Float> vector(Vector3f v) {
+        return List.of(v.x, v.y, v.z);
+    }
+
+    private static <T> Map<String, Object> sorted(Map<String, T> byId, Function<T, Object> describe) {
+        Map<String, Object> result = new TreeMap<>();
+        byId.forEach((id, value) -> result.put(id, describe.apply(value)));
+        return result;
+    }
+
+    static List<Object> items(ShipInventory inventory) {
+        return inventory.items.stream().<Object>map(i -> List.of(i.id, i.name, i.shortCode, i.kind, i.count,
+            i.stackable, i.unitMassKg, i.unitVolumeM3, i.gridCol, i.gridRow)).toList();
+    }
+
+    private static Object fitting(GameState s) {
+        List<String> fitted = new ArrayList<>();
+        for (ModSlotType type : ModSlotType.values()) {
+            for (int i = 0; i < s.ship.fitting.slotCount(type); i++) {
+                ModSpec mod = s.ship.fitting.get(type, i);
+                fitted.add(type + " " + i + " " + (mod == null ? "-" : mod.item().id));
+            }
+        }
+        return List.of(fitted, s.ship.inventory.maxMassKg, s.ship.inventory.maxVolumeM3);
+    }
+
+    private static Object drone(Drone d) {
+        return Stream.of(d.id, d.type.key, d.systemId, vector(d.position), d.yaw, d.state, d.targetName,
+            vector(d.lastTargetPos), d.targetRadius, d.depositMode, d.depositStationId, d.depositStationName,
+            vector(d.depositStationPos), d.cargoHold, d.buildStructureId, d.supplyStationId, d.buildCargo)
+            .map(String::valueOf).toList();
+    }
+
+    private static Object refinery(RefineryGraph g) {
+        List<Object> nodes = g.nodes.stream().<Object>map(n -> Stream.of(n.id, n.kind, n.x, n.y, n.progress,
+            n.getFilterLabel(), n.processingOre == null ? "-" : n.processingOre.key).toList()).toList();
+        List<Object> wires = g.wires.stream().<Object>map(w -> List.of(w.fromNodeId, w.toNodeId)).toList();
+        return List.of(g.baseEfficiency, g.running, g.nextNodeId, nodes, wires);
+    }
+
+    static Object factory(FactoryGraph g) {
+        List<Object> nodes = g.nodes.stream().<Object>map(n -> Stream.of(n.id, n.kind, n.x, n.y, n.progress,
+            n.activeJob, n.filterItemId, n.blueprintId).map(String::valueOf).toList()).toList();
+        List<Object> wires = g.wires.stream()
+            .<Object>map(w -> List.of(w.fromNodeId, w.toNodeId, w.toPort)).toList();
+        return List.of(g.running, g.nextNodeId, nodes, wires);
+    }
+
+    static Object structure(PlayerStructure ps) {
+        return List.of(ps.id, ps.systemId, ps.type, vector(ps.position), ps.proto,
+            new TreeMap<>(ps.delivered), items(ps.inventory));
+    }
+}

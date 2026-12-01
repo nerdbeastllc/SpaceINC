@@ -319,7 +319,6 @@ public class StarSystem {
         if (node.isCoreFederation) {
             spawnCoreInfrastructure(node, map);
         }
-        initMeshes();
         // The bodies are built at their start angles, so bring them up to the present.
         moveBodies((float) orbitSeconds);
     }
@@ -366,17 +365,25 @@ public class StarSystem {
         return (baseRadius * 3.8f + 3.5f) * StarSystemConfig.distanceScale();
     }
 
-    public void initMeshes() {
+    /**
+     * Builds the meshes any planet still lacks. The renderer calls this before drawing,
+     * so that a system can be loaded and moved without a graphics card.
+     */
+    void ensureMeshes() {
         for (Planet p : planets) {
-            p.orbitMesh = Mesh.createOrbitCircle(720, p.orbitRadius);
-            if (p.hasRings) {
-                p.ringMesh = "URANUS".equals(p.name)
-                    ? Mesh.createRing(128, 1.45f, 1.95f)
-                    : Mesh.createRing(140, 1.32f, 2.38f);
-            }
-            for (Moon m : p.moons) {
-                m.orbitMesh = Mesh.createOrbitCircle(96, m.orbitRadius);
-            }
+            if (p.orbitMesh == null) buildMeshes(p);
+        }
+    }
+
+    private static void buildMeshes(Planet p) {
+        p.orbitMesh = Mesh.createOrbitCircle(720, p.orbitRadius);
+        if (p.hasRings) {
+            p.ringMesh = "URANUS".equals(p.name)
+                ? Mesh.createRing(128, 1.45f, 1.95f)
+                : Mesh.createRing(140, 1.32f, 2.38f);
+        }
+        for (Moon m : p.moons) {
+            m.orbitMesh = Mesh.createOrbitCircle(96, m.orbitRadius);
         }
     }
 

@@ -1,0 +1,129 @@
+package spaceinc;
+
+import org.joml.Vector3f;
+
+import java.util.List;
+
+/**
+ * A game with something in every part that is saved, none of it left at its default.
+ */
+final class PersistenceSavedGame {
+    static final String SYSTEM = "CENTAURI";
+
+    private PersistenceSavedGame() {}
+
+    static GameState create() {
+        GameState s = TestGames.sol();
+        s.starSystem.setOrbitSeconds(4321.5);
+        s.jumpToSystem(s.galaxyMap.findById(SYSTEM));
+        s.credits = 98765;
+        addShip(s);
+        addHangar(s);
+        addMiner(s);
+        addBuilder(s);
+        addRefinery(s);
+        addFactory(s);
+        addStructures(s);
+        s.marketDemand.sell("STATION_A", "ORE_HEMATITE", 40);
+        s.marketDemand.sell("STATION_B", "EL_FE", 25);
+        return s;
+    }
+
+    private static void addShip(GameState s) {
+        s.ship.position.set(12.5f, -3.25f, 80.75f);
+        s.ship.yaw = 0.625f;
+        s.ship.tanks.setLevel(ShipTanks.Tank.OXYGEN, 0.25);
+        s.ship.tanks.setLevel(ShipTanks.Tank.HYDROGEN, 0.5);
+        s.ship.tanks.setLevel(ShipTanks.Tank.XENON, 0.75);
+        for (ModSlotType type : ModSlotType.values()) {
+            s.ship.fitting.fit(type, 1, modFor(type));
+        }
+        s.ship.syncFittingStats();
+        s.ship.inventory.items.clear();
+        s.ship.inventory.items.add(stack("EL_O", 17, 2, 1));
+        s.ship.inventory.items.add(stack("ORE_HEMATITE", 4, 5, 3));
+        s.ship.inventory.items.add(stack("DRONE_MINING", 1, 0, 0));
+    }
+
+    private static void addHangar(GameState s) {
+        ShipInventory hangar = new ShipInventory(500_000.0, 250_000.0, false);
+        hangar.items.add(stack("EL_H", 300, 3, 2));
+        s.stationHangars.put("STATION_A", hangar);
+    }
+
+    private static void addMiner(GameState s) {
+        Drone d = new Drone(4, DroneType.find("MINING"), SYSTEM, new Vector3f(1f, 2f, 3f));
+        d.yaw = 1.5f;
+        d.state = Drone.State.ORBIT_MINING;
+        d.targetName = "ROCK 7";
+        d.lastTargetPos.set(4f, 5f, 6f);
+        d.targetRadius = 2.5f;
+        d.depositMode = Drone.DepositMode.STATION;
+        d.depositStationId = "STATION_A";
+        d.depositStationName = "FIRST STATION";
+        d.depositStationPos.set(7f, 8f, 9f);
+        d.cargoHold.put(MineralRegistry.requireOre("HEMATITE"), 3);
+        d.cargoHold.put(MineralRegistry.requireOre("QUARTZ"), 2);
+        s.deployedDrones.add(d);
+    }
+
+    private static void addBuilder(GameState s) {
+        Drone d = new Drone(9, DroneType.find("BUILDER"), "SOL", new Vector3f(-1f, -2f, -3f));
+        d.state = Drone.State.TRANSIT_TO_SUPPLY;
+        d.buildStructureId = "PSTRUCT_1";
+        d.supplyStationId = "STATION_B";
+        d.buildCargo.put("SUB_HULL_PLATE", 5);
+        s.deployedDrones.add(d);
+        s.nextDroneId = 10;
+    }
+
+    private static void addRefinery(GameState s) {
+        RefineryGraph g = RefineryGraph.createDefault();
+        g.baseEfficiency = 0.75f;
+        g.running = true;
+        g.nodes.get(0).filterOre = MineralRegistry.requireOre("QUARTZ");
+        g.nodes.get(1).processingOre = MineralRegistry.requireOre("HEMATITE");
+        g.nodes.get(1).progress = 0.375f;
+        g.addWire(1, 2);
+        g.addWire(2, 3);
+        s.stationRefineries.put("STATION_A", g);
+        RefineryGraph stopped = RefineryGraph.createDefault();
+        stopped.running = false;
+        s.stationRefineries.put("STATION_B", stopped);
+    }
+
+    private static void addFactory(GameState s) {
+        FactoryGraph g = FactoryGraph.createDefault();
+        g.nodes.get(0).filterItemId = "EL_CU";
+        FactoryNode assembler = g.nodes.get(2);
+        assembler.blueprintId = ItemCatalog.get().blueprints.keySet().iterator().next();
+        assembler.progress = 0.5f;
+        assembler.activeJob = true;
+        s.stationFactories.put("STATION_B", g);
+        FactoryGraph stopped = FactoryGraph.createDefault();
+        stopped.running = false;
+        s.stationFactories.put("PSTRUCT_2", stopped);
+    }
+
+    private static void addStructures(GameState s) {
+        PlayerStructure unfinished = new PlayerStructure("PSTRUCT_1", SYSTEM,
+            StructureType.STORAGE_DEPOT, new Vector3f(10f, 0f, 20f));
+        unfinished.delivered.put("SUB_HULL_PLATE", 12);
+        PlayerStructure finished = new PlayerStructure("PSTRUCT_2", "SOL",
+            StructureType.ORBITAL_FACTORY, new Vector3f(-30f, 1f, 40f));
+        finished.proto = false;
+        finished.inventory.items.add(stack("SUB_COMPUTER_CORE", 6, 1, 4));
+        s.playerStructures.addAll(List.of(unfinished, finished));
+        s.nextStructureId = 3;
+    }
+
+    static ShipInventory.CargoItem stack(String itemId, int count, int col, int row) {
+        return new ShipInventory.CargoItem(ItemCatalog.get().items.get(itemId), count, col, row);
+    }
+
+    /** The first modification in config that goes in this kind of slot. */
+    static ModSpec modFor(ModSlotType type) {
+        return ItemCatalog.get().mods.values().stream()
+            .filter(mod -> mod.slotType() == type).findFirst().orElseThrow();
+    }
+}

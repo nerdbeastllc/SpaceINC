@@ -27,6 +27,8 @@ public class AsteroidField {
     private int instanceVbo;
     private int indexCount;
     private final int instanceCount;
+    /** Orbit, shape and colour of every asteroid, as the shader takes them. */
+    private final float[] instanceData;
 
     private final float[] orbitR;
     private final float[] startAngle;
@@ -78,12 +80,18 @@ public class AsteroidField {
         this.pickRadius = new float[instanceCount];
         this.types = new AsteroidType[instanceCount];
 
-        buildAsteroidMesh();
-        FloatBuffer instBuf = MemoryUtil.memAllocFloat(instanceCount * 12);
+        this.instanceData = new float[instanceCount * 12];
+        FloatBuffer instances = FloatBuffer.wrap(instanceData);
         Random rng = new Random(2026L);
-        populateRing(instBuf, rng, RingSpec.belt(beltCount));
-        populateRing(instBuf, rng, RingSpec.oort(oortCount, beltCount));
-        instBuf.flip();
+        populateRing(instances, rng, RingSpec.belt(beltCount));
+        populateRing(instances, rng, RingSpec.oort(oortCount, beltCount));
+    }
+
+    /** Sends the rock's shape and every instance to the graphics card, ready to draw. */
+    private void upload() {
+        buildAsteroidMesh();
+        FloatBuffer instBuf = MemoryUtil.memAllocFloat(instanceData.length);
+        instBuf.put(instanceData).flip();
         uploadInstanceBuffer(instBuf);
         MemoryUtil.memFree(instBuf);
     }
@@ -232,6 +240,7 @@ public class AsteroidField {
     }
 
     public void draw(Shader shader, GameState state) {
+        if (vao == 0) upload();
         shader.use();
         shader.setMat4("uView", state.camera.getView());
         shader.setMat4("uProjection", state.camera.getProjection());
@@ -296,6 +305,7 @@ public class AsteroidField {
     }
 
     public void dispose() {
+        if (vao == 0) return;
         glDeleteVertexArrays(vao);
         glDeleteBuffers(vbo);
         glDeleteBuffers(ebo);

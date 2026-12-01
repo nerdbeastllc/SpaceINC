@@ -3,6 +3,7 @@ package spaceinc;
 import org.joml.Vector3f;
 
 import java.util.List;
+import java.util.function.IntPredicate;
 
 import static org.lwjgl.glfw.GLFW.*;
 
@@ -14,7 +15,9 @@ public class UiController {
     private static final float[] STATION_BTN_W = { 78f, 78f, 114f, 108f };
 
     private final GameState s;
-    private final long window;
+    /** Says whether the key with a GLFW code is being held. */
+    private final IntPredicate isKeyDown;
+    private final Runnable quit;
     private final InventoryUiController invUi;
     private final RefineryUiController refineryUi;
     private final FactoryUiController factoryUi;
@@ -23,8 +26,14 @@ public class UiController {
     private final WindowLayouts windowLayouts = new WindowLayouts();
 
     public UiController(GameState state, long window) {
+        this(state, key -> glfwGetKey(window, key) == GLFW_PRESS, () -> glfwSetWindowShouldClose(window, true));
+    }
+
+    /** Takes the keyboard and the way out directly, so that no window is needed. */
+    UiController(GameState state, IntPredicate isKeyDown, Runnable quit) {
         this.s = state;
-        this.window = window;
+        this.isKeyDown = isKeyDown;
+        this.quit = quit;
         this.invUi = new InventoryUiController(state);
         this.refineryUi = new RefineryUiController(state);
         this.factoryUi = new FactoryUiController(state);
@@ -53,8 +62,7 @@ public class UiController {
     /** The wheel moves the refinery layout up and down, or sideways while Shift is held. */
     private boolean tryRefineryScroll(float curX, float curY, double yoff) {
         if (s.isPaused()) return false;
-        boolean sideways = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS
-            || glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS;
+        boolean sideways = isKeyDown.test(GLFW_KEY_LEFT_SHIFT) || isKeyDown.test(GLFW_KEY_RIGHT_SHIFT);
         RefineryScroll.Wheel wheel = sideways ? new RefineryScroll.Wheel(yoff, 0) : new RefineryScroll.Wheel(0, yoff);
         return refineryUi.scroll(new HudOverlay.Pos(curX, curY), wheel);
     }
@@ -144,7 +152,7 @@ public class UiController {
 
     /** Closes the game if a menu says the player chose to leave it. */
     private void quitUnless(boolean staying) {
-        if (!staying) glfwSetWindowShouldClose(window, true);
+        if (!staying) quit.run();
     }
 
     private boolean tryModalClicks(float cx, float cy, int mods) {

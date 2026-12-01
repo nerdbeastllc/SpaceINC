@@ -70,6 +70,7 @@ public class SceneRenderer {
     private int renderGame(GameState s) {
         Viewpoint from = new Viewpoint(s.camera.getView(), s.camera.getProjection(), s.camera.getEyePos());
         Sky sky = new Sky(from, s.starSystem, s.starSystem.stars, s.currentElapsed);
+        s.starSystem.ensureMeshes();
 
         renderSkybox(from);
         renderOrbitsAndReticles(s);
@@ -88,6 +89,7 @@ public class SceneRenderer {
     private int renderTitleScene(GameState s) {
         Viewpoint from = titleScene.viewpoint((float) s.fbWidth / s.fbHeight, s.currentElapsed);
         Sky sky = new Sky(from, titleScene.system(), titleScene.stars(), s.currentElapsed);
+        titleScene.system().ensureMeshes();
 
         renderSkybox(from);
         renderStarAndProminences(sky);

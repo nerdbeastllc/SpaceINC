@@ -1,0 +1,69 @@
+package spaceinc;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class MarketCatalogTest {
+    private static StarSystem.MarketStation station(boolean factory) {
+        return TestGames.sol().starSystem.marketStations.stream().filter(st -> st.isFactory == factory)
+            .findFirst().orElseThrow(() -> new AssertionError("No station, factory " + factory));
+    }
+
+    private static List<String> kinds(List<MarketCatalog.MarketListing> listings) {
+        return listings.stream().map(m -> m.item.kind).distinct().sorted().toList();
+    }
+
+    @Test
+    void anOrdinaryStationSellsDronesModsAndElements() {
+        List<MarketCatalog.MarketListing> listings = MarketCatalog.listingsFor(station(false));
+
+        assertEquals(List.of("DRONE", "ELEMENT", "MOD_PROPULSION", "MOD_SHIELD", "MOD_UTILITY", "MOD_WEAPON"),
+            kinds(listings));
+        assertEquals(45, listings.stream().filter(m -> m.item.kind.equals("ELEMENT")).count());
+        assertTrue(listings.stream().allMatch(m -> m.buyPrice > 0));
+    }
+
+    @Test
+    void aFactoryStationSellsOnlyBlueprints() {
+        assertEquals(List.of("BLUEPRINT"), kinds(MarketCatalog.listingsFor(station(true))));
+    }
+
+    @Test
+    void withNoStationTheOrdinaryMarketIsListed() {
+        assertEquals(MarketCatalog.listingsFor(station(false)), MarketCatalog.listingsFor(null));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"ORE_HEMATITE", "ORE_SPODUMENE", "EL_FE", "BP_HULL_PLATE"})
+    void listingsAreFoundInEitherMarket(String id) {
+        assertEquals(id, MarketCatalog.findById(id).item.id);
+    }
+
+    @Test
+    void anUnlistedItemHasNoListing() {
+        assertNull(MarketCatalog.findById("ORE_BAUXITE"));
+        assertNull(MarketCatalog.findById("NOTHING"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"ORE_HEMATITE, 28", "DRONE_MINING, 12000", "BP_HULL_PLATE, 180000", "ORE_BAUXITE, 20",
+        "SUB_HULL_PLATE, 20"})
+    void stationsPayTheListedPriceOrTheDefault(String id, int price) {
+        assertEquals(price, MarketCatalog.sellPriceFor(id));
+    }
+
+    @Test
+    void oreIsBoughtByStationsButNotSold() {
+        MarketCatalog.MarketListing ore = MarketCatalog.findById("ORE_HEMATITE");
+
+        assertEquals(0, ore.buyPrice);
+        assertTrue(!ore.isForSale() && !MarketCatalog.listingsFor(null).contains(ore));
+    }
+}
