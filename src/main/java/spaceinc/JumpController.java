@@ -28,7 +28,8 @@ final class JumpController {
     /** Why the drive cannot jump to a system now, or null when it can. */
     static String driveRefusal(GameState s, GalaxyMap.SystemNode destination) {
         if (destination.id.equals(s.currentSystemId)) return "ALREADY IN THE " + destination.name.replaceFirst(" SYSTEM$", "") + " SYSTEM";
-        if (!s.ship.tanks.isFull(ShipTanks.Tank.XENON)) return "THE JUMP DRIVE NEEDS A FULL XENON TANK";
+        boolean spareUnit = ShipTanks.spareUnits(ShipTanks.Tank.XENON, s.ship.inventory) > 0;
+        if (!s.ship.tanks.isFull(ShipTanks.Tank.XENON) && !spareUnit) return "THE JUMP DRIVE NEEDS A FULL XENON TANK";
         return null;
     }
 
@@ -49,13 +50,30 @@ final class JumpController {
             s.setStatus("NO SPARE XENON TO LEAVE " + destination.name + ". CLICK AGAIN TO JUMP");
             return false;
         }
+        topUpTank(s);
         s.ship.tanks.setLevel(ShipTanks.Tank.XENON, 0.0);
         s.jumpToSystem(destination);
         return true;
     }
 
     private static boolean isOneWay(GameState s, GalaxyMap.SystemNode destination) {
-        return !destination.isCoreFederation
-            && ShipTanks.spareUnits(ShipTanks.Tank.XENON, s.ship.inventory) == 0;
+        return !destination.isCoreFederation && spareAfterTopUp(s) == 0;
+    }
+
+    /** Spare xenon left once the jump has filled a part-empty tank, losing what was in it. */
+    private static int spareAfterTopUp(GameState s) {
+        int spare = ShipTanks.spareUnits(ShipTanks.Tank.XENON, s.ship.inventory);
+        return s.ship.tanks.isFull(ShipTanks.Tank.XENON) ? spare : spare - 1;
+    }
+
+    /** A tank that is not full is filled from one spare unit before the jump; the rest is lost. */
+    private static void topUpTank(GameState s) {
+        if (s.ship.tanks.isFull(ShipTanks.Tank.XENON)) return;
+        for (ShipInventory.CargoItem item : s.ship.inventory.items) {
+            if (item.id.equals(ItemCatalog.get().survival.fuelItem(ShipTanks.Tank.XENON)) && item.count > 0) {
+                s.ship.inventory.removeUnits(item, 1);
+                return;
+            }
+        }
     }
 }

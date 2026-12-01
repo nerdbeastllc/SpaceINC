@@ -10,9 +10,10 @@ import java.util.Set;
  * @param burn            how fast the tanks drain
  * @param lowOxygenUnits  the player is warned when the cargo holds fewer units than this
  * @param gateRange       km from a jump gate's surface within which it can be used
+ * @param warp            the warp drive
  */
 record SurvivalRules(Map<ShipTanks.Tank, String> fuelItems, Burn burn, int lowOxygenUnits, float gateRange,
-                     Rescue rescue) {
+                     Rescue rescue, Warp warp) {
 
     /**
      * @param oxygenSeconds   playing time one tank of oxygen lasts
@@ -20,6 +21,13 @@ record SurvivalRules(Map<ShipTanks.Tank, String> fuelItems, Burn burn, int lowOx
      * @param afterburnerRate hydrogen used with the afterburner, as a multiple of the normal use
      */
     record Burn(double oxygenSeconds, double hydrogenSeconds, double afterburnerRate) {}
+
+    /**
+     * @param speed             the ship's top speed under warp
+     * @param acceleration      how fast the ship speeds up and slows down under warp
+     * @param xenonTankSeconds  time in motion one tank of xenon lasts under warp
+     */
+    record Warp(float speed, float acceleration, double xenonTankSeconds) {}
 
     /**
      * The price of being towed to a station with no hydrogen left.

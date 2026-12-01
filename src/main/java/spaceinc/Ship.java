@@ -25,6 +25,7 @@ public class Ship {
     public final ShipFitting fitting = new ShipFitting(3, 2, 2, 2);
     final ShipTanks tanks = new ShipTanks();
     private boolean afterburning;
+    private boolean warping;
     /** Below this speed, in km per second, the ship counts as at rest and burns no fuel. */
     private static final float AT_REST_SPEED = 0.5f;
 
@@ -101,12 +102,23 @@ public class Ship {
         inventory.setCapacityBonus(fitting.sumStat("cargoMass"), fitting.sumStat("cargoVolume"));
     }
 
+    /** True while the warp drive is engaged. */
+    boolean isWarping() {
+        return warping;
+    }
+
+    void setWarping(boolean warping) {
+        this.warping = warping;
+    }
+
     public float maxSpeed(boolean boost) {
+        if (warping) return ItemCatalog.get().survival.warp().speed();
         float bonus = (float) fitting.sumStat(boost ? "boostSpeed" : "cruiseSpeed");
         return (boost ? BASE_BOOST_SPEED : BASE_CRUISE_SPEED) + bonus;
     }
 
     public float acceleration(boolean boost) {
+        if (warping) return ItemCatalog.get().survival.warp().acceleration();
         float bonus = (float) fitting.sumStat("accel");
         return (boost ? BOOST_ACCEL : CRUISE_ACCEL) + bonus;
     }
@@ -132,17 +144,23 @@ public class Ship {
         Vector3f forward = new Vector3f((float) Math.sin(yaw), 0f, (float) Math.cos(yaw));
         velocity.y = 0f;
         velocity.add(forward.mul(acceleration(boost) * dt));
-        float limit = maxSpeed(boost);
-        if (velocity.length() > limit) {
-            velocity.normalize().mul(limit);
-        }
+        slowToLimit(dt, maxSpeed(boost));
         position.y -= Math.signum(position.y) * Math.min(Math.abs(position.y), LEVEL_OUT_SPEED * dt);
-        easeThrust(dt, boost ? 1.5f : 1.0f);
+        easeThrust(dt, warping ? 2.5f : boost ? 1.5f : 1.0f);
+    }
+
+    /** Holds the speed to a limit, bringing it down fast, not at once, after warp ends. */
+    private void slowToLimit(float dt, float limit) {
+        float speed = velocity.length();
+        if (speed <= limit) return;
+        float slowed = Math.max(limit, speed - ItemCatalog.get().survival.warp().acceleration() * dt);
+        velocity.normalize().mul(slowed);
     }
 
     private void followAutopilot(float dt, boolean boost) {
         Vector3f change = autopilot.desiredVelocity(position, dt, maxSpeed(boost), acceleration(false)).sub(velocity);
-        float limit = acceleration(boost) * dt;
+        boolean tooFast = velocity.length() > maxSpeed(boost);
+        float limit = (tooFast ? ItemCatalog.get().survival.warp().acceleration() : acceleration(boost)) * dt;
         if (change.length() > limit) change.normalize(limit);
         velocity.add(change);
 

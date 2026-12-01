@@ -83,6 +83,7 @@ final class GameLoader {
     /** Closes whatever was open on the replaced game, the main menu included. */
     static void closeWindows(GameState s) {
         s.atTitle = false;
+        s.ship.setWarping(false);
         s.peril = Peril.NONE;
         s.menuSubMode = null;
         s.pauseMenuOpen = false;

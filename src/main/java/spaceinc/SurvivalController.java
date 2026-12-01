@@ -29,7 +29,9 @@ final class SurvivalController {
             double rate = s.ship.isAfterburning() ? burn.afterburnerRate() : 1.0;
             tanks.drain(ShipTanks.Tank.HYDROGEN, rate * dt / burn.hydrogenSeconds());
         }
+        WarpDrive.burn(s, dt);
         for (ShipTanks.Tank tank : ShipTanks.Tank.values()) tanks.refillIfEmpty(tank, s.ship.inventory);
+        WarpDrive.checkFuel(s);
         forgetUsedUpCargo(s);
 
         if (tanks.isEmpty(ShipTanks.Tank.OXYGEN)) {
@@ -41,6 +43,7 @@ final class SurvivalController {
 
     private static void enter(GameState s, Peril peril) {
         s.peril = peril;
+        s.ship.setWarping(false);
         s.availableSaves = SaveManager.listSaveNames();
         s.saveScroll = 0;
         s.menuSubMode = null;

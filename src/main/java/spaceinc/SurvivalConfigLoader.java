@@ -20,7 +20,12 @@ final class SurvivalConfigLoader {
             fuelItems.put(tank, item);
         }
         return new SurvivalRules(fuelItems, readBurn(def), def.wholeNumber("lowOxygenUnits", 0),
-            (float) def.positiveNumber("gateRange"), readRescue(def.block("rescue")));
+            (float) def.positiveNumber("gateRange"), readRescue(def.block("rescue")), readWarp(def.block("warp")));
+    }
+
+    private static SurvivalRules.Warp readWarp(YamlSection def) {
+        return new SurvivalRules.Warp((float) def.positiveNumber("speed"),
+            (float) def.positiveNumber("acceleration"), def.positiveNumber("xenonTankSeconds"));
     }
 
     private static SurvivalRules.Burn readBurn(YamlSection def) {

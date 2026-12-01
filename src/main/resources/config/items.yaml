@@ -30,6 +30,11 @@ survival:
   afterburnerRate: 3.0        # hydrogen used with the afterburner, times the normal use
   lowOxygenUnits: 7          # warn when the cargo holds fewer oxygen units than this
   gateRange: 30               # km from a jump gate's surface within which it can be used
+  # The warp drive burns xenon from the xenon tank while the ship moves under it.
+  warp:
+    speed: 500                # top speed under warp; cruise is 20 and the afterburner 44
+    acceleration: 400         # how fast the ship speeds up and slows down under warp
+    xenonTankSeconds: 3       # time in motion one tank lasts, so about 6 units cross Sol
   rescue:
     creditsShare: 0.5         # share of credits a rescue costs
     forfeits: [ORE, ELEMENT, SUBCOMPONENT]   # cargo taken too; oxygen and hydrogen are kept

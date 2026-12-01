@@ -641,9 +641,10 @@ public class HudOverlay {
         drawText(30, h - 58, 1.6f, "CAM FOCUS [TAB]: " + s.cameraFocus.name(), GREEN);
         drawText(30, h - 38, 1.4f, "FPS: " + fps, MUTED);
 
-        drawRect(w - 378, h - 112, 360, 94, new Rgba(0.03f, 0.05f, 0.09f, 0.72f));
-        drawText(w - 364, h - 100, 1.4f, "WASD / ARROWS : THRUST", MUTED);
-        drawText(w - 364, h - 82, 1.4f, "SHIFT         : AFTERBURNER", MUTED);
+        drawRect(w - 378, h - 130, 360, 112, new Rgba(0.03f, 0.05f, 0.09f, 0.72f));
+        drawText(w - 364, h - 118, 1.4f, "WASD / ARROWS : THRUST", MUTED);
+        drawText(w - 364, h - 100, 1.4f, "SHIFT         : AFTERBURNER", MUTED);
+        drawText(w - 364, h - 82, 1.4f, "X             : WARP DRIVE", MUTED);
         drawText(w - 364, h - 64, 1.4f, "LEFT CLICK    : TARGET OBJECT", MUTED);
         drawText(w - 364, h - 46, 1.4f, "R-DRAG / Q-E  : ORBIT CAMERA", MUTED);
         drawText(w - 364, h - 28, 1.4f, "SCROLL        : ZOOM", MUTED);

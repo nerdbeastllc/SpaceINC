@@ -24,8 +24,29 @@ final class SurvivalOverlay {
             drawStranded(hud, s);
         } else if (!s.pauseMenuOpen) {
             if (s.galaxyMapOpen) drawDriveState(hud, s);
+            boolean oxygenLow = isOxygenLow(s);
+            if (s.ship.isWarping()) drawWarpWarning(hud, s, oxygenLow);
             drawOxygenWarning(hud, s);
         }
+    }
+
+    private static boolean isOxygenLow(GameState s) {
+        return ShipTanks.spareUnits(ShipTanks.Tank.OXYGEN, s.ship.inventory)
+            < ItemCatalog.get().survival.lowOxygenUnits();
+    }
+
+    /** A purple border and banner while the warp drive is on; below the oxygen banner if both show. */
+    private static void drawWarpWarning(HudOverlay hud, GameState s, boolean oxygenBannerShown) {
+        float pulse = 0.75f + 0.25f * (float) Math.sin(s.currentElapsed * 4.0);
+        drawScreenBorder(hud, s, new HudOverlay.Rgba(0.62f, 0.22f, 1.0f, pulse));
+        float top = oxygenBannerShown ? BANNER_TOP + 88f : BANNER_TOP;
+        float x = (s.winWidth - BANNER_WIDTH) * 0.5f;
+        hud.drawRect(x, top, BANNER_WIDTH, 76, new HudOverlay.Rgba(0.40f * pulse, 0.10f * pulse, 0.70f * pulse, 0.94f));
+        drawCentred(hud, s, top + 10, new Line(4.0f, "WARP DRIVE ENABLED"));
+        double level = s.ship.tanks.level(ShipTanks.Tank.XENON);
+        int spare = ShipTanks.spareUnits(ShipTanks.Tank.XENON, s.ship.inventory);
+        drawCentred(hud, s, top + 50, new Line(1.8f,
+            String.format("XENON %d%% IN TANK + %d SPARE UNITS   [X] DISABLE", Math.round(level * 100.0), spare)));
     }
 
     private static void drawOxygenWarning(HudOverlay hud, GameState s) {
@@ -63,7 +84,8 @@ final class SurvivalOverlay {
         float mw = GalaxyMap.panelWidth(s.winWidth), mh = GalaxyMap.panelHeight(s.winHeight);
         float x = (s.winWidth - mw) * 0.5f, y = (s.winHeight + mh) * 0.5f - 40;
         hud.drawRect(x, y, mw, 40, PANEL);
-        boolean ready = s.ship.tanks.isFull(ShipTanks.Tank.XENON);
+        boolean ready = s.ship.tanks.isFull(ShipTanks.Tank.XENON)
+            || ShipTanks.spareUnits(ShipTanks.Tank.XENON, s.ship.inventory) > 0;
         String text = ready ? "XENON DRIVE READY - SPARE UNITS: "
             + ShipTanks.spareUnits(ShipTanks.Tank.XENON, s.ship.inventory)
             : "XENON DRIVE EMPTY - LOAD XENON INTO CARGO, OR FLY TO A JUMP GATE";

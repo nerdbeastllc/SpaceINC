@@ -235,6 +235,7 @@ public class GameState {
     public void jumpToSystem(GalaxyMap.SystemNode node) {
         currentSystemId = node.id;
         unconfirmedJumpId = null;
+        ship.setWarping(false);
         starSystem.loadSystem(node, galaxyMap);
         if (asteroidField != null) {
             asteroidField.setCoreFederation(node.isCoreFederation);

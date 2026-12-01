@@ -183,6 +183,7 @@ public class UiController {
     private boolean tryHudPanelClick(float cx, float cy) {
         // The galaxy map is drawn over the panels, and under every window.
         if (s.galaxyMapOpen && GalaxyMap.panel(s.winWidth, s.winHeight).contains(cx, cy)) return false;
+        if (WarpDrive.click(s, cx, cy)) return true;
         if (ObjectListController.press(s, cx, cy)) return true;
         return tryInfoPanelClick(cx, cy);
     }
@@ -548,6 +549,10 @@ public class UiController {
 
     private boolean handleGlobalShortcutKey(int key) {
         if (togglePanelKey(key)) return true;
+        if (key == GLFW_KEY_X) {
+            WarpDrive.toggle(s);
+            return true;
+        }
         if (key == GLFW_KEY_J && canJumpSelectedGate()) {
             JumpController.useSelectedGate(s);
             return true;

@@ -28,6 +28,7 @@ final class EconomyYaml {
           afterburnerRate: 2.5
           lowOxygenUnits: 4
           gateRange: 12
+          warp: { speed: 300, acceleration: 200, xenonTankSeconds: 4 }
           rescue: { creditsShare: 0.25, forfeits: [ORE, ELEMENT] }
         defaultSellPrice: 7
         defaultTileColor: [0.1, 0.2, 0.3]
