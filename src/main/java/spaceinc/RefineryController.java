@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Simulates active station refinery pipelines (INPUT -> REFINERY -> OUTPUT).
@@ -120,16 +121,25 @@ public final class RefineryController {
         return null;
     }
 
+    /**
+     * Takes one unit of the filtered ore from the hangar or, with no filter, of an ore
+     * picked at random from the kinds there. Returns null if there is none to take.
+     */
     private static MineralRegistry.OreType pullOreFromHangar(ShipInventory hangar, MineralRegistry.OreType filter) {
+        MineralRegistry.OreType wanted = (filter != null) ? filter : randomOre(hangar);
+        if (wanted == null) return null;
         for (ShipInventory.CargoItem item : hangar.items) {
-            if (!"ORE".equals(item.kind)) continue;
-            MineralRegistry.OreType ore = MineralRegistry.oreForItem(item.id);
-            if (ore == null) continue;
-            if (filter != null && ore != filter) continue;
+            if (!"ORE".equals(item.kind) || MineralRegistry.oreForItem(item.id) != wanted) continue;
             hangar.removeUnits(item, 1);
-            return ore;
+            return wanted;
         }
         return null;
+    }
+
+    /** Every kind is as likely as any other, however much of it there is. */
+    private static MineralRegistry.OreType randomOre(ShipInventory hangar) {
+        List<MineralRegistry.OreType> kinds = getAvailableOres(hangar);
+        return kinds.isEmpty() ? null : kinds.get(ThreadLocalRandom.current().nextInt(kinds.size()));
     }
 
     private static boolean depositRefinedElements(Station station, MineralRegistry.OreType ore) {

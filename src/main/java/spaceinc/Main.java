@@ -85,7 +85,8 @@ public class Main {
         glfwSetScrollCallback(window, (w, xoff, yoff) -> {
             double[] mx = new double[1], my = new double[1];
             glfwGetCursorPos(window, mx, my);
-            ui.handleScroll(yoff, (float) mx[0], (float) my[0]);
+            if (xoff != 0) ui.handleSidewaysScroll(xoff, (float) mx[0], (float) my[0]);
+            if (yoff != 0) ui.handleScroll(yoff, (float) mx[0], (float) my[0]);
         });
         glfwSetMouseButtonCallback(window, (w, button, action, mods) -> {
             double[] mx = new double[1], my = new double[1];

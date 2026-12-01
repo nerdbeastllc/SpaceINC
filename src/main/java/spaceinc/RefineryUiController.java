@@ -19,22 +19,46 @@ public class RefineryUiController {
     }
 
     public boolean handleMouseClick(float cx, float cy) {
-        if (!s.refineryOpen || s.activeStation == null) return false;
-        float mw = s.winWidth * 0.80f, mh = s.winHeight * 0.80f;
-        Pt origin = new Pt((s.winWidth - mw) * 0.5f, (s.winHeight - mh) * 0.5f);
+        if (!isOpen()) return false;
+        WindowRect window = RefineryScroll.window(s);
         Pt click = new Pt(cx, cy);
         RefineryGraph graph = s.getRefineryFor(s.activeStation);
 
-        if (InventoryUiController.hitRect(click.x, click.y, origin.x + mw - 28f, origin.y + 7f, 20f, 20f)) {
+        if (InventoryUiController.hitRect(click.x, click.y, window.x() + window.width() - 28f, window.y() + 7f, 20f, 20f)) {
             closeRefinery();
             return true;
         }
-        if (tryDropdownClick(graph, origin, click)) return true;
-        if (tryToolbarClick(graph, origin, click)) return true;
-        if (tryNodeClick(graph, origin, click)) return true;
+        if (tryDropdownClick(graph, click)) return true;
+        if (tryToolbarClick(graph, new Pt(window.x(), window.y()), click)) return true;
+        if (RefineryScroll.pressBar(s, graph, new HudOverlay.Pos(cx, cy))) return true;
+        if (tryLayoutClick(graph, click)) return true;
 
         s.wiringFromNodeId = 0;
-        return InventoryUiController.hitRect(click.x, click.y, origin.x, origin.y, mw, mh);
+        return window.contains(cx, cy);
+    }
+
+    private boolean isOpen() {
+        return s.refineryOpen && s.activeStation != null;
+    }
+
+    /** Clicks a node in view, or takes hold of the empty background to drag the layout. */
+    private boolean tryLayoutClick(RefineryGraph graph, Pt click) {
+        if (!RefineryScroll.area(s).contains(click.x, click.y)) return false;
+        HudOverlay.Pos origin = RefineryScroll.origin(s);
+        if (tryNodeClick(graph, new Pt(origin.x, origin.y), click)) return true;
+        s.wiringFromNodeId = 0;
+        RefineryScroll.beginPan(s, graph, new HudOverlay.Pos(click.x, click.y));
+        return true;
+    }
+
+    /** Scrolls the layout if the mouse is over the window; returns true if it took the wheel. */
+    boolean scroll(HudOverlay.Pos mouse, RefineryScroll.Wheel wheel) {
+        if (!isOpen() || !RefineryScroll.window(s).contains(mouse.x, mouse.y)) return false;
+        s.refineryDropdownNodeId = 0;
+        RefineryScroll.wheel(s, s.getRefineryFor(s.activeStation), wheel);
+        // A node being dragged stays under the mouse as the layout moves.
+        if (isDraggingNode()) dragNode(s.dragMouseX, s.dragMouseY);
+        return true;
     }
 
     private void closeRefinery() {
@@ -45,13 +69,14 @@ public class RefineryUiController {
         s.setStatus("CLOSED REFINERY AUTOMATION");
     }
 
-    private boolean tryDropdownClick(RefineryGraph graph, Pt origin, Pt click) {
+    private boolean tryDropdownClick(RefineryGraph graph, Pt click) {
         if (s.refineryDropdownNodeId <= 0) return false;
         RefineryNode n = graph.findNode(s.refineryDropdownNodeId);
         s.refineryDropdownNodeId = 0;
         if (n == null || n.kind != RefineryNodeKind.INPUT) return false;
 
         java.util.List<MineralRegistry.OreType> ores = RefineryController.getAvailableOres(s.getHangarFor(s.activeStation));
+        HudOverlay.Pos origin = RefineryScroll.origin(s);
         float dx = origin.x + n.x + 10f, dy = origin.y + n.y + 80f, dw = RefineryOverlay.NODE_W - 20f;
         float totalH = (ores.size() + 1) * 24f;
         if (!InventoryUiController.hitRect(click.x, click.y, dx, dy, dw, totalH)) return false;
@@ -63,21 +88,30 @@ public class RefineryUiController {
     }
 
     public void handleMouseMove(float xpos, float ypos) {
-        if (!isDraggingNode()) return;
-        float mw = s.winWidth * 0.80f, mh = s.winHeight * 0.80f;
-        float mx = (s.winWidth - mw) * 0.5f, my = (s.winHeight - mh) * 0.5f;
+        if (isDraggingNode()) {
+            dragNode(xpos, ypos);
+        } else if (isOpen()) {
+            RefineryScroll.drag(s, s.getRefineryFor(s.activeStation), new HudOverlay.Pos(xpos, ypos));
+        }
+    }
+
+    private void dragNode(float xpos, float ypos) {
         RefineryNode node = s.getRefineryFor(s.activeStation).findNode(s.draggingRefineryNodeId);
         if (node == null) return;
-        node.x = clamp(xpos - mx - s.refineryDragOffX, RefineryLayout.MIN_X, RefineryLayout.maxX(mw));
-        node.y = clamp(ypos - my - s.refineryDragOffY, RefineryLayout.MIN_Y, RefineryLayout.maxY(mh));
+        HudOverlay.Pos origin = RefineryScroll.origin(s);
+        node.x = clamp(xpos - origin.x - s.refineryDragOffX, RefineryLayout.MIN_X,
+            RefineryScroll.LAYOUT_WIDTH - RefineryOverlay.NODE_W);
+        node.y = clamp(ypos - origin.y - s.refineryDragOffY, RefineryLayout.MIN_Y,
+            RefineryScroll.LAYOUT_HEIGHT - RefineryOverlay.NODE_H);
     }
 
     private boolean isDraggingNode() {
-        return s.refineryOpen && s.activeStation != null && s.draggingRefineryNodeId > 0;
+        return isOpen() && s.draggingRefineryNodeId > 0;
     }
 
     public void handleMouseRelease() {
         s.draggingRefineryNodeId = 0;
+        s.refineryView.drag = RefineryView.Drag.NONE;
     }
 
     private boolean tryToolbarClick(RefineryGraph graph, Pt origin, Pt click) {
@@ -104,12 +138,15 @@ public class RefineryUiController {
 
     private void tidyUp(RefineryGraph graph) {
         RefineryLayout.arrange(graph, s.winWidth * 0.80f, s.winHeight * 0.80f);
+        s.refineryView.reset();
         s.setStatus("TIDIED REFINERY LAYOUT");
     }
 
+    /** Adds a node in the part of the layout that is on screen. */
     private void spawnNode(RefineryGraph graph, RefineryNodeKind kind, float baseX) {
         float offsetY = 120f + (graph.nodes.size() % 4) * 32f;
-        graph.addNode(kind, baseX + (graph.nodes.size() % 3) * 20f, offsetY);
+        graph.addNode(kind, s.refineryView.scrollX + baseX + (graph.nodes.size() % 3) * 20f,
+            s.refineryView.scrollY + offsetY);
         s.setStatus("ADDED " + kind.label + " NODE");
     }
 

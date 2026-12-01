@@ -35,6 +35,7 @@ public class UiController {
     public void handleScroll(double yoff, float curX, float curY) {
         if (s.legal.isOpen()) { LegalController.scroll(s, yoff); return; }
         if (SaveList.scrollShown(s, yoff) || s.atTitle) return;
+        if (tryRefineryScroll(curX, curY, yoff)) return;
         if (tryMarketScroll(curX, curY, yoff)) return;
         if (tryWindowScroll(curX, curY, yoff)) return;
         if (s.galaxyMapOpen) {
@@ -42,6 +43,20 @@ public class UiController {
         } else {
             s.camera.zoom((float) yoff);
         }
+    }
+
+    /** A sideways swipe or tilt of the wheel, which only the refinery layout uses. */
+    public void handleSidewaysScroll(double xoff, float curX, float curY) {
+        if (!s.isPaused()) refineryUi.scroll(new HudOverlay.Pos(curX, curY), new RefineryScroll.Wheel(xoff, 0));
+    }
+
+    /** The wheel moves the refinery layout up and down, or sideways while Shift is held. */
+    private boolean tryRefineryScroll(float curX, float curY, double yoff) {
+        if (s.isPaused()) return false;
+        boolean sideways = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS
+            || glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS;
+        RefineryScroll.Wheel wheel = sideways ? new RefineryScroll.Wheel(yoff, 0) : new RefineryScroll.Wheel(0, yoff);
+        return refineryUi.scroll(new HudOverlay.Pos(curX, curY), wheel);
     }
 
     /** The wheel goes to whatever is drawn on top. */
@@ -387,7 +402,7 @@ public class UiController {
         else if (tab == 1) { openMarketTerminal(st, "SELL"); }
         else if (tab == 2) { StorageWindow.showStation(s, st); }
         else if (st.isFactory) { s.openFactoryForStation(st); }
-        else { s.refineryOpen = true; s.setStatus("OPENED " + st.name + " REFINERY"); }
+        else { s.refineryOpen = true; s.refineryView.reset(); s.setStatus("OPENED " + st.name + " REFINERY"); }
     }
 
     private void openMarketTerminal(StarSystem.MarketStation st, String mode) {
@@ -402,8 +417,8 @@ public class UiController {
         s.camera.screenToRay(clickX, clickY, s.winWidth, s.winHeight, rayOrigin, rayDir);
 
         TargetInfo celHit = s.starSystem.pickCelestial(rayOrigin, rayDir);
-        int astIdx = (s.asteroidField != null) ? s.asteroidField.pick(rayOrigin, rayDir, s.currentElapsed) : -1;
-        TargetInfo astHit = (astIdx >= 0) ? s.asteroidField.getTargetInfo(astIdx, () -> s.currentElapsed) : null;
+        int astIdx = (s.asteroidField != null) ? s.asteroidField.pick(rayOrigin, rayDir, s.starSystem.orbitTime()) : -1;
+        TargetInfo astHit = (astIdx >= 0) ? s.asteroidField.getTargetInfo(astIdx, s.starSystem::orbitTime) : null;
         TargetInfo droneHit = DroneController.pickDrone(s, rayOrigin, rayDir);
         TargetInfo structHit = pickStructure(rayOrigin, rayDir);
         TargetInfo shipHit = s.ship.hitTest(rayOrigin, rayDir) ? TargetInfo.forPlayerShip(s.ship) : null;

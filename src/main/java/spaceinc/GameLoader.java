@@ -31,6 +31,8 @@ final class GameLoader {
     }
 
     private static void apply(GameState s, SaveManager.LoadedState st) {
+        // Set before the system is loaded, so that its bodies are built where they were.
+        s.starSystem.setOrbitSeconds(st.orbitSeconds);
         s.jumpToSystem(s.galaxyMap.findById(st.currentSystemId));
         s.credits = st.credits;
         s.marketDemand.restore(st.marketGluts);

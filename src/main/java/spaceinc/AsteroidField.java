@@ -235,7 +235,7 @@ public class AsteroidField {
         shader.use();
         shader.setMat4("uView", state.camera.getView());
         shader.setMat4("uProjection", state.camera.getProjection());
-        shader.setFloat("uTime", state.currentElapsed);
+        shader.setFloat("uTime", state.starSystem.orbitTime());
         shader.setVec3("uStarPos", state.starSystem.starPos);
         shader.setVec3("uStarLightColor", state.starSystem.starType.lightColor);
         int count = Math.min(3, state.starSystem.stars.size());

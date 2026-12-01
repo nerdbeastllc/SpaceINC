@@ -25,6 +25,9 @@ final class RefineryLayout {
 
     private static final float ROW_PITCH = RefineryOverlay.NODE_H + 22f;
     private static final float COLUMN_PITCH = RefineryOverlay.NODE_W + 140f;
+    /** The closest tidying packs nodes; a layout that needs more room is scrolled. */
+    private static final float MIN_ROW_PITCH = RefineryOverlay.NODE_H + 8f;
+    private static final float MIN_COLUMN_PITCH = RefineryOverlay.NODE_W + 40f;
     /** Column reordering passes: the outer columns, the middle, then the outer columns again. */
     private static final RefineryNodeKind[] SWEEP = {
         RefineryNodeKind.INPUT, RefineryNodeKind.OUTPUT, RefineryNodeKind.REFINERY,
@@ -35,14 +38,14 @@ final class RefineryLayout {
 
     private RefineryLayout() {}
 
-    /** Largest x a node may take in a window of this width. */
+    /** Largest x at which a node is wholly in view in an unscrolled window of this width. */
     static float maxX(float windowW) {
         return windowW - RefineryOverlay.NODE_W - 16f;
     }
 
-    /** Largest y a node may take in a window of this height. */
+    /** Largest y at which a node is wholly in view in an unscrolled window of this height. */
     static float maxY(float windowH) {
-        return windowH - RefineryOverlay.NODE_H - 32f;
+        return windowH - RefineryOverlay.NODE_H - 62f;
     }
 
     static void arrange(RefineryGraph graph, float windowW, float windowH) {
@@ -58,14 +61,17 @@ final class RefineryLayout {
         place(rows, totalRows, new float[]{ maxX(windowW), maxY(windowH) });
     }
 
-    /** Centers the grid in the window, closing up the spacing when it would not fit. */
+    /**
+     * Centers the grid in the window, closing up the spacing when it would not fit. Nodes
+     * never overlap: a grid still too large starts at the top left and runs past the edge.
+     */
     private static void place(Map<RefineryNode, Float> rows, int totalRows, float[] max) {
         int gaps = Math.max(1, totalRows - 1);
-        float rowPitch = Math.min(ROW_PITCH, (max[1] - MIN_Y) / gaps);
-        float top = MIN_Y + (max[1] - MIN_Y - rowPitch * (totalRows - 1)) * 0.5f;
+        float rowPitch = Math.max(MIN_ROW_PITCH, Math.min(ROW_PITCH, (max[1] - MIN_Y) / gaps));
+        float top = MIN_Y + Math.max(0f, max[1] - MIN_Y - rowPitch * (totalRows - 1)) * 0.5f;
         int columnGaps = RefineryNodeKind.values().length - 1;
-        float columnPitch = Math.min(COLUMN_PITCH, (max[0] - MIN_X) / columnGaps);
-        float left = MIN_X + (max[0] - MIN_X - columnPitch * columnGaps) * 0.5f;
+        float columnPitch = Math.max(MIN_COLUMN_PITCH, Math.min(COLUMN_PITCH, (max[0] - MIN_X) / columnGaps));
+        float left = MIN_X + Math.max(0f, max[0] - MIN_X - columnPitch * columnGaps) * 0.5f;
         rows.forEach((node, row) -> {
             node.x = left + node.kind.ordinal() * columnPitch;
             node.y = top + row * rowPitch;

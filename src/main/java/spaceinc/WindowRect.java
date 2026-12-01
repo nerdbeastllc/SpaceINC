@@ -8,6 +8,13 @@ record WindowRect(float x, float y, float width, float height) {
         return InventoryUiController.hitRect(px, py, x, y, width, height);
     }
 
+    /** The part this shares with another; its width or height is 0 or less if none. */
+    WindowRect overlap(WindowRect other) {
+        float left = Math.max(x, other.x), top = Math.max(y, other.y);
+        return new WindowRect(left, top, Math.min(x + width, other.x + other.width) - left,
+            Math.min(y + height, other.y + other.height) - top);
+    }
+
     /** The same window, at least its minimum size and kept inside a screen of the given size. */
     WindowRect fittedInto(UiWindow window, float screenWidth, float screenHeight) {
         float w = within(width, window.minWidth, screenWidth);

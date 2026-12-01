@@ -141,7 +141,7 @@ public final class DroneController {
         try {
             int idx = Integer.parseInt(d.targetName.substring(hash + 1).trim()) - 1;
             if (idx >= 0 && idx < s.asteroidField.getInstanceCount()) {
-                TargetInfo ast = s.asteroidField.getTargetInfo(idx, () -> s.currentElapsed);
+                TargetInfo ast = s.asteroidField.getTargetInfo(idx, s.starSystem::orbitTime);
                 linkTarget(d, ast.radius, ast.deposits, ast::getPosition);
             }
         } catch (NumberFormatException ignored) {}

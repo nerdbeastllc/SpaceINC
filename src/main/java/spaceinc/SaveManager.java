@@ -116,7 +116,8 @@ public final class SaveManager {
             .setCurrentSystemId(state.currentSystemId)
             .setCredits(state.credits)
             .setShip(buildShipProto(state.ship))
-            .setTanks(toTankProto(state.ship.tanks));
+            .setTanks(toTankProto(state.ship.tanks))
+            .setOrbitSeconds(state.starSystem.orbitSeconds());
         for (Map.Entry<String, ShipInventory> entry : state.stationHangars.entrySet()) {
             builder.putStationHangars(entry.getKey(), buildInventoryProto(entry.getValue().items));
         }
@@ -259,6 +260,7 @@ public final class SaveManager {
         state.schemaVersion = (proto.getSchemaVersion() > 0) ? proto.getSchemaVersion() : 1;
         if (!proto.getCurrentSystemId().isEmpty()) state.currentSystemId = proto.getCurrentSystemId();
         state.credits = proto.getCredits();
+        state.orbitSeconds = proto.getOrbitSeconds();
         if (proto.hasShip()) applyShipProto(proto.getShip(), state);
         if (proto.hasTanks()) applyTankProto(proto.getTanks(), state.tanks);
         loadStationAndStructureData(proto, state);
@@ -400,6 +402,7 @@ public final class SaveManager {
         public int schemaVersion = 1;
         public String currentSystemId = "SOL";
         public int credits;
+        double orbitSeconds;
         final List<MarketDemand.Glut> marketGluts = new ArrayList<>();
         public final Vector3f shipPos = Ship.arrivalPoint();
         final ShipTanks tanks = new ShipTanks();

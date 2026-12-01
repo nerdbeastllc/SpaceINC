@@ -133,6 +133,7 @@ public class GameState {
     public float refineryDragOffY = 0f;
     public int wiringFromNodeId = 0;
     public int refineryDropdownNodeId = 0;
+    final RefineryView refineryView = new RefineryView();
     public float stationInvX = 520f;
     public float stationInvY = 180f;
     public float stationInvW = 456f;

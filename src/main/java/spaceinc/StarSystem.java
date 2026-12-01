@@ -268,6 +268,26 @@ public class StarSystem {
     public final List<JumpGate> jumpGates = new ArrayList<>();
     public final List<MarketStation> marketStations = new ArrayList<>();
 
+    /**
+     * Seconds the heavens have been moving. With each body's start angle and speed it
+     * says where everything is, in whichever system is loaded.
+     */
+    private double orbitSeconds = 0.0;
+
+    double orbitSeconds() {
+        return orbitSeconds;
+    }
+
+    /** The same time as asteroids and their shader take it. */
+    float orbitTime() {
+        return (float) orbitSeconds;
+    }
+
+    /** Sets the time for the next system loaded, as when a saved game is restored. */
+    void setOrbitSeconds(double seconds) {
+        orbitSeconds = seconds;
+    }
+
     public StarSystem() {
         stars.addAll(StarSystemConfig.loadSystemStars("SOL", "SOL", StarType.G_SOL_YELLOW));
         planets.addAll(StarSystemConfig.loadSystemPlanets("SOL"));
@@ -300,6 +320,8 @@ public class StarSystem {
             spawnCoreInfrastructure(node, map);
         }
         initMeshes();
+        // The bodies are built at their start angles, so bring them up to the present.
+        moveBodies((float) orbitSeconds);
     }
 
     private void refreshMoonDeposits() {
@@ -359,6 +381,11 @@ public class StarSystem {
     }
 
     public void update(float dt) {
+        orbitSeconds += dt;
+        moveBodies(dt);
+    }
+
+    private void moveBodies(float dt) {
         float stationDt = dt / 3.0f;
         float orbitDt = stationDt * ORBIT_TIME_SCALE;
         for (StarBody sb : stars) sb.updatePosition(orbitDt);

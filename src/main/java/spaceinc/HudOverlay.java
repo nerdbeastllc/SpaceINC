@@ -16,12 +16,17 @@ import static org.lwjgl.opengl.GL30.*;
  * Modular 2D tactical HUD with built-in 5x7 bitmap font.
  */
 public class HudOverlay {
+    /** Vertices sent to the graphics card at once. */
     private static final int MAX_VERTS = 262144;
     private final Shader shader;
     private final int vao;
     private final int vbo;
     private final FloatBuffer buffer;
     private int vertCount = 0;
+    /** The only part of the screen being drawn to, or null for all of it. */
+    private WindowRect clip = null;
+    /** The window's size during the frame being drawn. */
+    private WindowRect screen = new WindowRect(0f, 0f, 1f, 1f);
 
     private static final Map<Character, int[]> FONT = new HashMap<>();
     static {
@@ -141,13 +146,21 @@ public class HudOverlay {
     public void render(GameState s, int fps) {
         vertCount = 0;
         buffer.clear();
+        screen = new WindowRect(0f, 0f, s.winWidth, s.winHeight);
 
-        // The license screen covers the game, and its text needs the whole vertex budget.
+        // The license screen covers the whole game, so nothing else needs drawing under it.
         if (s.legal.isOpen()) LegalOverlay.draw(this, s);
         else if (s.atTitle) TitleOverlay.draw(this, s);
         else drawGame(s, fps);
 
-        flushToScreen(s.winWidth, s.winHeight);
+        flush();
+    }
+
+    /** Draws what has been collected so far and empties the buffer for more. */
+    private void flush() {
+        flushToScreen((int) screen.width(), (int) screen.height());
+        vertCount = 0;
+        buffer.clear();
     }
 
     private void drawGame(GameState s, int fps) {
@@ -709,14 +722,34 @@ public class HudOverlay {
         }
     }
 
+    /** Until {@link #clearClip}, only what falls inside this area is drawn. */
+    void clipTo(WindowRect area) {
+        clip = area;
+    }
+
+    void clearClip() {
+        clip = null;
+    }
+
     void drawRect(float x, float y, float w, float h, Rgba c) {
-        if (vertCount + 6 > MAX_VERTS) return;
-        putVert(x, y, c);
-        putVert(x, y + h, c);
-        putVert(x + w, y + h, c);
-        putVert(x, y, c);
-        putVert(x + w, y + h, c);
-        putVert(x + w, y, c);
+        if (clip == null) {
+            putRect(new WindowRect(x, y, w, h), c);
+            return;
+        }
+        WindowRect inside = new WindowRect(x, y, w, h).overlap(clip);
+        if (inside.width() > 0f && inside.height() > 0f) putRect(inside, c);
+    }
+
+    private void putRect(WindowRect r, Rgba c) {
+        // A busy screen is drawn in several batches, so nothing is ever left out.
+        if (vertCount + 6 > MAX_VERTS) flush();
+        float right = r.x() + r.width(), bottom = r.y() + r.height();
+        putVert(r.x(), r.y(), c);
+        putVert(r.x(), bottom, c);
+        putVert(right, bottom, c);
+        putVert(r.x(), r.y(), c);
+        putVert(right, bottom, c);
+        putVert(right, r.y(), c);
     }
 
     private void putVert(float x, float y, Rgba c) {

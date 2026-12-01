@@ -25,15 +25,30 @@ public final class RefineryOverlay {
 
     public static void draw(HudOverlay hud, GameState s) {
         if (!s.refineryOpen || s.activeStation == null) return;
-        float mw = s.winWidth * 0.80f, mh = s.winHeight * 0.80f;
-        Canvas c = new Canvas(hud, (s.winWidth - mw) * 0.5f, (s.winHeight - mh) * 0.5f, mw, mh);
+        WindowRect window = RefineryScroll.window(s);
+        Canvas c = new Canvas(hud, window.x(), window.y(), window.width(), window.height());
         RefineryGraph graph = s.getRefineryFor(s.activeStation);
 
         drawFrame(c, s, graph);
         drawToolbar(c, graph);
-        drawWires(c, s, graph);
-        drawNodes(c, s, graph);
-        drawInputDropdown(c, s, graph);
+        // The layout is scrolled under the window's frame, so it is cut off at its edges.
+        HudOverlay.Pos origin = RefineryScroll.origin(s);
+        Canvas layout = new Canvas(hud, origin.x, origin.y, window.width(), window.height());
+        hud.clipTo(RefineryScroll.area(s));
+        drawWires(layout, s, graph);
+        drawNodes(layout, s, graph);
+        hud.clearClip();
+        drawScrollBar(hud, RefineryScroll.acrossBar(s, graph));
+        drawScrollBar(hud, RefineryScroll.downBar(s, graph));
+        drawInputDropdown(layout, s, graph);
+    }
+
+    private static void drawScrollBar(HudOverlay hud, RefineryScroll.Bar bar) {
+        if (bar.limit() <= 0f) return;
+        WindowRect track = bar.track(), thumb = bar.thumb();
+        hud.drawRect(track.x(), track.y(), track.width(), track.height(),
+            new HudOverlay.Rgba(0.07f, 0.10f, 0.15f, 0.95f));
+        hud.drawRect(thumb.x(), thumb.y(), thumb.width(), thumb.height(), HudOverlay.CYAN);
     }
 
     private static void drawFrame(Canvas c, GameState s, RefineryGraph graph) {
@@ -53,7 +68,8 @@ public final class RefineryOverlay {
             "UNLIMITED REFINERIES   COST: " + rules.feePerOre()
                 + " CR / CYCLE (FREE AT PLAYER STRUCTURES)   OUTPUT PER ORE BY ELEMENT RARITY", HudOverlay.GOLD);
         c.hud.drawText(c.mx + 14, c.my + c.mh - 24, 1.2f,
-            "DRAG NODES TO MOVE   CLICK OUTPUT PORT -> INPUT PORT TO WIRE   CLICK INPUT MATERIAL TO CYCLE",
+            "DRAG NODES TO MOVE   DRAG SPACE OR WHEEL: SCROLL (SHIFT: SIDEWAYS)   "
+                + "CLICK PORT -> PORT TO WIRE   CLICK ORE TO CHOOSE",
             HudOverlay.MUTED);
     }
 
