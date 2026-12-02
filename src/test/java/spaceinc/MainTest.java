@@ -1,5 +1,19 @@
 package spaceinc;
 
+import spaceinc.game.GameState;
+import spaceinc.game.PlayerSettings;
+import spaceinc.save.SaveManager;
+import spaceinc.structures.RefineryNodeKind;
+import spaceinc.testsupport.Graphics;
+import spaceinc.testsupport.ScreenScenes;
+import spaceinc.testsupport.TestSandbox;
+import spaceinc.ui.GameWindowMemory;
+import spaceinc.ui.UiController;
+import spaceinc.ui.WindowRect;
+import spaceinc.ui.menu.LegalState;
+import spaceinc.ui.menu.SaveMenu;
+import spaceinc.ui.menu.TitleMenu;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;

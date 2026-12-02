@@ -1,0 +1,75 @@
+package spaceinc.ui.menu;
+
+import spaceinc.game.GameState;
+import spaceinc.ui.WindowRect;
+import spaceinc.ui.hud.HudOverlay;
+
+/**
+ * The menu over a paused game: draws its buttons and carries out what they say.
+ */
+public final class PauseMenu {
+    public enum Item {
+        CONTINUE("CONTINUE"),
+        SAVE("SAVE"),
+        LOAD("LOAD"),
+        SETTINGS("SETTINGS"),
+        ABOUT("ABOUT"),
+        MAIN_MENU("MAIN MENU"),
+        QUIT("QUIT");
+
+        public final String label;
+
+        Item(String label) {
+            this.label = label;
+        }
+    }
+
+    private static final float WIDTH = 320f;
+    private static final float HEIGHT = 384f;
+    private static final float BUTTON_WIDTH = 240f;
+
+    private PauseMenu() {}
+
+    private static WindowRect panel(GameState s) {
+        return new WindowRect((s.winWidth - WIDTH) * 0.5f, (s.winHeight - HEIGHT) * 0.5f, WIDTH, HEIGHT);
+    }
+
+    public static WindowRect button(GameState s, Item item) {
+        WindowRect panel = panel(s);
+        return new WindowRect(panel.x() + (WIDTH - BUTTON_WIDTH) * 0.5f, panel.y() + 58f + item.ordinal() * 44f,
+            BUTTON_WIDTH, 36f);
+    }
+
+    public static void draw(HudOverlay hud, GameState s) {
+        WindowRect panel = panel(s);
+        hud.drawRect(panel.x(), panel.y(), panel.width(), panel.height(),
+            new HudOverlay.Rgba(0.03f, 0.05f, 0.09f, 0.95f));
+        hud.drawRect(panel.x(), panel.y(), panel.width(), 2, HudOverlay.CYAN);
+        hud.drawText(panel.x() + 92, panel.y() + 18, 2.0f, "SPACEINC MENU", HudOverlay.CYAN);
+        for (Item item : Item.values()) {
+            MenuButton.Style style = item == Item.QUIT ? MenuButton.Style.QUIT : MenuButton.Style.NORMAL;
+            MenuButton.draw(hud, button(s, item), item.label, style);
+        }
+    }
+
+    /** Returns false if the player chose to quit the game. */
+    public static boolean click(GameState s, float x, float y) {
+        for (Item item : Item.values()) {
+            if (button(s, item).contains(x, y)) return choose(s, item);
+        }
+        return true;
+    }
+
+    private static boolean choose(GameState s, Item item) {
+        switch (item) {
+            case CONTINUE -> s.pauseMenuOpen = false;
+            case SAVE -> SaveMenu.open(s);
+            case LOAD -> LoadMenu.open(s);
+            case SETTINGS -> SettingsMenu.open(s);
+            case ABOUT -> s.legal.open(LegalState.Mode.ABOUT);
+            case MAIN_MENU -> TitleMenu.leaveGame(s);
+            case QUIT -> { }
+        }
+        return item != Item.QUIT;
+    }
+}

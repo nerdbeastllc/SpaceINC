@@ -8,6 +8,8 @@ out vec4 FragColor;
 uniform vec3 uCameraPos;
 uniform float uTime;
 uniform vec3 uShieldColor;
+// How strongly the bubble shows: 1 for a shield array, a faint wisp for the ship.
+uniform float uStrength;
 
 void main() {
     vec3 N = normalize(vWorldNormal);
@@ -19,5 +21,5 @@ void main() {
 
     float alpha = clamp(0.05 + fresnel * 0.58 + grid * 0.18 * fresnel + wave * 0.06 * fresnel, 0.04, 0.78);
     vec3 col = uShieldColor * (0.70 + 1.30 * fresnel + 0.50 * grid);
-    FragColor = vec4(col, alpha);
+    FragColor = vec4(col, alpha * uStrength);
 }
