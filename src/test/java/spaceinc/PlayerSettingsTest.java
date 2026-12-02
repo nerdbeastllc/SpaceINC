@@ -38,7 +38,7 @@ class PlayerSettingsTest {
 
     /** Everything a settings file holds. */
     private static List<Object> everything(PlayerSettings s) {
-        return Arrays.asList(s.getMusicVolume(), s.getSystemScale(), s.acceptedAgreement(), s.gameWindow(),
+        return Arrays.asList(s.getMusicVolume(), s.getSystemScale(), s.acceptedAgreement(), s.difficulty(), s.gameWindow(),
             Arrays.stream(UiWindow.values()).map(w -> s.windowLayout(w.key)).toList());
     }
 
@@ -47,6 +47,7 @@ class PlayerSettingsTest {
         s.setMusicVolume(35);
         s.setSystemScale(150);
         s.setAcceptedAgreement(3);
+        s.setDifficulty(Difficulty.BRUTAL);
         s.setGameWindow(new GameWindowPlacement(new WindowRect(-1200f, 40f, 1024f, 700f), true));
         for (UiWindow window : UiWindow.values()) {
             float n = window.ordinal();
@@ -219,5 +220,12 @@ class PlayerSettingsTest {
     @Test
     void aSystemScaleThatIsNotANumberFallsBackToTheDefault() throws IOException {
         assertEquals(100, loadText("systemScale: big\n").getSystemScale());
+    }
+
+    @Test
+    void theDifficultyIsStandardUnlessChosen() throws IOException {
+        assertEquals(Difficulty.STANDARD, load().difficulty());
+        assertEquals(Difficulty.RELAXED, loadText("difficulty: relaxed\n").difficulty());
+        assertEquals(Difficulty.STANDARD, loadText("difficulty: NIGHTMARE\n").difficulty());
     }
 }

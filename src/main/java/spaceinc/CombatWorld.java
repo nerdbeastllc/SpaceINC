@@ -18,6 +18,10 @@ final class CombatWorld {
     final TrainingHulk hulk = new TrainingHulk();
     final HostileFleet hostiles = new HostileFleet();
     final ThreatDirector threat = new ThreatDirector();
+    /** How busy the player has been in each system. */
+    final SystemHeat heat = new SystemHeat();
+    /** Federation ships answering raiders in the core. */
+    final FederationPatrol patrol = new FederationPatrol();
     final PlayerWrecks playerWrecks = new PlayerWrecks();
     /** The warning that the ship or a drone is being shot at. */
     final AttackAlert alert = new AttackAlert();
@@ -55,5 +59,6 @@ final class CombatWorld {
         fx.clear();
         alert.clear();
         hostiles.clear();
+        patrol.clear();
     }
 }

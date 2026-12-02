@@ -63,6 +63,9 @@ final class PersistenceSavedGame {
         threat.nextSightingAt = 2500.0;
         threat.nextEncounterAt = 5000.0;
         threat.graceUntil.put("SOL", 4800.0);
+        threat.pending.put("VEGA", new PendingRaid(42.5, 63.0, 1.25));
+        s.combat.heat.add("SOL", 27.5);
+        s.combat.patrol.contractUntil.put("SOL", 9000.0);
         s.combat.playerWrecks.add(new PlayerWreck("SOL", new Vector3f(4f, 0f, 9f),
             List.of(stack("ORE_HEMATITE", 6, 1, 1)), 7000.0));
     }

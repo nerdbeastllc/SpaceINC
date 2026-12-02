@@ -14,6 +14,7 @@ final class HostileLoot {
         Wreck.Site site = new Wreck.Site(s.currentSystemId, h.position, h.hull.key());
         Wreck wreck = s.combat.wrecks.leave(site, h.hull.loot().salvage(), s.playClock.seconds());
         forget(s, h, wreck.toTarget());
+        s.combat.heat.cool(s, s.currentSystemId, ThreatRules.get().hull(h.hull.key()).heatDrop());
         int bounty = bounty(s, h);
         s.credits += bounty;
         int returned = returnLoot(s, h);

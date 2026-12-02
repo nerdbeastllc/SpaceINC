@@ -2,7 +2,8 @@ package spaceinc;
 
 /**
  * One line in the top-left panel saying how dangerous the current system is and what
- * the threat is doing: "TIER 1 SECURE // SECTOR CALM (12 MIN)".
+ * the threat is doing: "TIER 1 SECURE // SECTOR CALM (12 MIN)", or "TIER 2 LOW RISK // HEAT 34 //
+ * SCAVENGERS ACTIVE" once the player's activity has warmed the system.
  */
 final class ThreatLine {
     static final float X = 30f;
@@ -13,7 +14,9 @@ final class ThreatLine {
 
     static String text(GameState s) {
         GalaxyMap.SystemNode node = s.galaxyMap.findById(s.currentSystemId);
-        return ThreatTierLabel.text(node) + " // " + s.combat.threat.outlook(s);
+        double heat = s.combat.heat.of(s.currentSystemId);
+        String warmth = heat >= 1.0 ? " // HEAT " + Math.round(heat) : "";
+        return ThreatTierLabel.text(node) + warmth + " // " + s.combat.threat.outlook(s);
     }
 
     static void draw(HudOverlay hud, GameState s) {

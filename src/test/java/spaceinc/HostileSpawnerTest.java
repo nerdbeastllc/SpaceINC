@@ -1,38 +1,14 @@
 package spaceinc;
 
 import org.joml.Vector3f;
-import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HostileSpawnerTest {
-    private final Random random = new Random(5);
-
-    @RepeatedTest(20)
-    void aSquadIsTheTiersSizeWithNoMoreRaidersThanAllowed() {
-        HostileRules rules = HostileRules.get();
-        HostileRules.AiProfile profile = rules.profile(3);
-
-        List<String> hulls = HostileSpawner.squad(rules, profile, random);
-
-        assertTrue(hulls.size() >= profile.squad().min() && hulls.size() <= profile.squad().max(), hulls.toString());
-        long raiders = hulls.stream().filter(HostileSpawner.RAIDER::equals).count();
-        assertTrue(raiders <= profile.squad().raiders());
-    }
-
-    @Test
-    void tierOneSendsOnlySkiffs() {
-        HostileRules rules = HostileRules.get();
-        for (int i = 0; i < 20; i++) {
-            assertTrue(HostileSpawner.squad(rules, rules.profile(1), random).stream().allMatch(HostileSpawner.SKIFF::equals));
-        }
-    }
-
     @Test
     void theyArriveOutOfReachOfWhatTheyComeFor() {
         GameState s = TestGames.sol();

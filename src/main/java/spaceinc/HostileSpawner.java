@@ -4,7 +4,6 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 /**
  * Brings hostiles into the current system, out of sight of what they are coming for, and
@@ -25,22 +24,15 @@ final class HostileSpawner {
         return CombatRules.get().tierOf(s.galaxyMap.findById(s.currentSystemId));
     }
 
-    /** The hulls of a squad for a tier: skiffs, some of them swapped for raiders. */
-    static List<String> squad(HostileRules rules, HostileRules.AiProfile profile, Random random) {
-        HostileRules.Squad size = profile.squad();
-        int count = size.min() + random.nextInt(size.max() - size.min() + 1);
-        boolean raidersFlown = rules.hulls().containsKey(RAIDER);
-        int raiders = raidersFlown ? Math.min(size.raiders(), random.nextInt(count + 1)) : 0;
-        List<String> hulls = new ArrayList<>();
-        for (int i = 0; i < count; i++) hulls.add(i < raiders ? RAIDER : SKIFF);
-        return hulls;
-    }
-
     /** Brings in ships of these hulls near a point. @return those that came */
     static List<Hostile> arrive(GameState s, List<String> hulls, Hostile.Mode mode, Vector3f near) {
+        return arriveAt(s, hulls, mode, arrivalPoint(s, near));
+    }
+
+    /** Brings in ships of these hulls in a group around a point. @return those that came */
+    static List<Hostile> arriveAt(GameState s, List<String> hulls, Hostile.Mode mode, Vector3f centre) {
         HostileRules rules = HostileRules.get();
         HostileRules.AiProfile profile = rules.profile(tier(s));
-        Vector3f centre = arrivalPoint(s, near);
         List<Hostile> came = new ArrayList<>();
         for (int i = 0; i < hulls.size(); i++) {
             Vector3f at = new Vector3f(centre).add((i % 3 - 1) * SPREAD, 0f, (i / 3) * SPREAD);

@@ -9,7 +9,8 @@ final class SettingsMenu {
     static final String MODE = "SETTINGS";
 
     private static final float PANEL_W = 400f;
-    private static final float PANEL_H = 300f;
+    private static final float PANEL_H = 350f;
+    private static final float DIFFICULTY_Y = 254f;
     private static final float MARGIN = 24f;
     static final float SLIDER_W = PANEL_W - MARGIN * 2f;
 
@@ -50,10 +51,17 @@ final class SettingsMenu {
         drawSlider(hud, x + MARGIN, y + 90, volume / 100f);
 
         SystemScaleMenu.draw(hud, s, x, y);
+        hud.drawText(x + MARGIN, y + DIFFICULTY_Y + 9, 1.4f, "DIFFICULTY", HudOverlay.MUTED);
+        MenuButton.draw(hud, difficultyButton(s), s.settings.difficulty().name(), MenuButton.Style.NORMAL);
 
         float backY = y + PANEL_H - 48;
         hud.drawRect(x + 18, backY, PANEL_W - 36, 34, new HudOverlay.Rgba(0.16f, 0.10f, 0.12f, 0.95f));
         hud.drawText(x + 162, backY + 10, 1.5f, "BACK", HudOverlay.MUTED);
+    }
+
+    /** Steps through the difficulty settings; a change takes effect at once. */
+    static WindowRect difficultyButton(GameState s) {
+        return new WindowRect(left(s) + PANEL_W - MARGIN - 160f, top(s) + DIFFICULTY_Y, 160f, 30f);
     }
 
     static void drawSlider(HudOverlay hud, float x, float y, float level) {
@@ -69,6 +77,9 @@ final class SettingsMenu {
             drag(s, mouseX);
         } else if (SystemScaleMenu.click(s, mouseX, mouseY, x, y)) {
             return;
+        } else if (difficultyButton(s).contains(mouseX, mouseY)) {
+            s.settings.setDifficulty(s.settings.difficulty().next());
+            saveSettings(s);
         } else if (InventoryUiController.hitRect(mouseX, mouseY, x + 18, y + PANEL_H - 48, PANEL_W - 36, 34)) {
             s.menuSubMode = null;
         }
@@ -87,6 +98,10 @@ final class SettingsMenu {
         s.draggingScale = false;
         if (!s.draggingVolume) return;
         s.draggingVolume = false;
+        saveSettings(s);
+    }
+
+    private static void saveSettings(GameState s) {
         try {
             s.settings.save();
         } catch (IOException e) {

@@ -1,7 +1,8 @@
 # Plan: Combat
 
 Status: **approved 2026-12-02. Phases 1 and 2 are committed (9e2cf63), phase 3 (first enemy: Belt Scavengers)
-is committed (c31e088). Phase 4 (drones in combat) is implemented but not committed.** The open questions in
+is committed (c31e088), phase 4 (drones in combat) is committed (02a47a5). Phase 5 (the threat director) is
+implemented but not committed.** The open questions in
 section 13 are still unanswered. Phase 3 uses the recommended answers to Q2 (40 minutes of calm, first contact
 by 90) and Q4 (25% of credits, cargo left in a recoverable wreck; no mod loss yet, since scavengers are tiers 1
 to 3), all of them set in the `hostiles:` block of `items.yaml`. Phase 4 uses the recommended answer to Q3
@@ -28,6 +29,24 @@ hunting within the circle plus gun range, with an internal autocannon at 45% dam
 (about 30 DPS). Hits from drones do not count as the ship provoking a hostile. "DEFEND STRUCTURE or MINING
 SITE" became DEFEND MINERS, which guards the middle of the working mining drones, so no target chooser is
 needed. Drone damage and orders are saved (an attack order loads as guarding).
+
+Phase 5 as built: a `threat:` block in `items.yaml` holds the pacing. Each system has **heat** (0 to 100):
++0.02 per unit of ore mined, +0.5 a minute per working factory, +0.1 per logistics delivery, a floor from
+finished structures (station 10, factory 8, depot 5, capped at 40), -3 per skiff and -6 per raider killed,
+and -10 an hour toward the floor. **Net worth** is credits plus half the sale value of cargo, hangars,
+drones, fitted mods and finished structures, turned into a wealth factor of at most 1.5. An encounter's
+**budget** is the section 5.4 formula with a 6-hour ramp after the calm, capped per tier, and buys the squad
+(skiff 10, raider 30) within the tier's squad size, which `hostiles.profiles` now sets wider ([1, 4] in tier
+1 up to [4, 12] in tier 5). Events come every `encounterMinutes` divided by (1 + heat/100), with 30% jitter,
+and at least the tier's gap after a fight ends. The tier's weights pick a SIGHTING, a HARASSMENT (half the
+budget, no warning) or a RAID (announced 90 s ahead with a bearing, counted down on a banner under the attack
+warning, paused while the player is away, called off by a tow). One event at a time per system. The threat
+line shows heat; the galaxy map draws a heat bar under each system's tier. **Difficulty** (PEACEFUL, RELAXED,
+STANDARD, BRUTAL) is in the settings screen and `settings.yaml`: it scales the budget, stretches or shortens
+the calm, PEACEFUL stops all events, and BRUTAL lets every hostile attack the ship. In the core, raiders call
+a **Federation patrol**: after 90 s, two cutters arrive and hunt them (hostiles ignore them), then leave. A
+patrol contract on a core station's card (20,000 CR) halves the wait for 2 hours. Heat, raids on their way
+and contracts are saved; patrol ships are not. Ambush, tribute and patrol events are left for phase 7.
 
 Phase 2 as built: T locks the nearest target (or click it), G holds or frees the weapons, O orbits at 0.9 of the
 shortest weapon's range and K keeps still at 0.9 of the longest's. Hit chance (tracking against angular speed,

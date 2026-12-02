@@ -91,14 +91,15 @@ hostiles:
     SKIFF:  { name: "SCAVENGER SKIFF",  signature: 2.0, shield: 0,   hull: 300, speed: 26, weapons: [MOD_AUTOCANNON], salvage: 15, bounty: 400 }
     RAIDER: { name: "SCAVENGER RAIDER", signature: 3.0, shield: 200, hull: 600, speed: 22, weapons: [MOD_AUTOCANNON, MOD_PULSE_LASER], salvage: 35, bounty: 1200 }
   # How hostiles fight, by system tier from 1 to 5. damageShare scales their weapons' damage;
+  # squad is the fewest and most ships an encounter brings (its budget decides between them);
   # they flee below fleeAt of their hull; holdRange is the share of weapon range they circle at
   # (0 flies straight in). attacksShip is WHEN_SHOT, WHEN_CARRYING (cargo in the hold) or ALWAYS.
   profiles:
-    - { reaction: 1.5, accuracy: 0.55, damageShare: 0.5,  fleeAt: 0.5,  holdRange: 0.0, attacksShip: WHEN_SHOT,     squad: [1, 2], raiders: 0 }
-    - { reaction: 1.1, accuracy: 0.65, damageShare: 0.7,  fleeAt: 0.35, holdRange: 0.7, attacksShip: WHEN_CARRYING, squad: [2, 3], raiders: 1 }
-    - { reaction: 0.8, accuracy: 0.75, damageShare: 0.85, fleeAt: 0.25, holdRange: 0.9, attacksShip: ALWAYS,        squad: [3, 4], raiders: 2 }
-    - { reaction: 0.5, accuracy: 0.85, damageShare: 1.0,  fleeAt: 0.2,  holdRange: 0.9, attacksShip: ALWAYS,        squad: [4, 6], raiders: 3 }
-    - { reaction: 0.3, accuracy: 0.92, damageShare: 1.0,  fleeAt: 0.15, holdRange: 0.9, attacksShip: ALWAYS,        squad: [5, 8], raiders: 5 }
+    - { reaction: 1.5, accuracy: 0.55, damageShare: 0.5,  fleeAt: 0.5,  holdRange: 0.0, attacksShip: WHEN_SHOT,     squad: [1, 4], raiders: 0 }
+    - { reaction: 1.1, accuracy: 0.65, damageShare: 0.7,  fleeAt: 0.35, holdRange: 0.7, attacksShip: WHEN_CARRYING, squad: [1, 6], raiders: 1 }
+    - { reaction: 0.8, accuracy: 0.75, damageShare: 0.85, fleeAt: 0.25, holdRange: 0.9, attacksShip: ALWAYS,        squad: [2, 8], raiders: 2 }
+    - { reaction: 0.5, accuracy: 0.85, damageShare: 1.0,  fleeAt: 0.2,  holdRange: 0.9, attacksShip: ALWAYS,        squad: [3, 10], raiders: 3 }
+    - { reaction: 0.3, accuracy: 0.92, damageShare: 1.0,  fleeAt: 0.15, holdRange: 0.9, attacksShip: ALWAYS,        squad: [4, 12], raiders: 5 }
 
 defaultSellPrice: 20
 
@@ -203,6 +204,47 @@ logistics:
 # model:         built-in 3D mesh and cargo icon, one of mining, combat, builder, logistics
 # cargoMassKg,
 # cargoVolumeM3: what a haul drone's hold carries; required for haul drones
+# How hostile pressure builds. An encounter's budget is
+#   base x (0.6 + 0.4 x ramp) x (1 + heat/100) x wealth x difficulty, at most cap,
+# where ramp grows from 0 to 1 over rampHours of play after the calm, heat (0 to 100) is how busy the
+# player has been in the system, and wealth = 1 + weight x log10(1 + net worth / per), at most max.
+# The budget buys the squad at each hull's cost. Events come every encounterMinutes (hostiles block)
+# divided by (1 + heat/100), varied by jitter, and never sooner than gapMinutes after a fight.
+threat:
+  rampHours: 6
+  raidWarningSeconds: 90      # a raid is announced, with its bearing, this long before it comes
+  jitter: 0.3
+  wealth: { weight: 0.25, per: 1000000, max: 1.5 }
+  heat:
+    perOreUnit: 0.02          # each unit of ore drones mine in the system
+    factoryPerMinute: 0.5     # each factory with a job running
+    perDelivery: 0.1          # each logistics delivery
+    decayPerHour: 10          # down toward the floor
+    floor: { PLAYER_STATION: 10, ORBITAL_FACTORY: 8, STORAGE_DEPOT: 5 }   # weapons and shields add none
+    floorCap: 40
+  hulls:                      # cost out of the budget, and heat a kill takes off
+    SKIFF:  { cost: 10, heat: 3 }
+    RAIDER: { cost: 30, heat: 6 }
+  # By tier from 1 to 5: budget base and cap, the least minutes after a fight before the next
+  # event, and how likely each event is.
+  tiers:
+    - { base: 20,  cap: 40,  gapMinutes: 6,   events: { SIGHTING: 30, HARASSMENT: 70 } }
+    - { base: 45,  cap: 90,  gapMinutes: 4,   events: { SIGHTING: 15, HARASSMENT: 45, RAID: 40 } }
+    - { base: 90,  cap: 180, gapMinutes: 3,   events: { HARASSMENT: 30, RAID: 70 } }
+    - { base: 160, cap: 320, gapMinutes: 2.5, events: { RAID: 100 } }
+    - { base: 260, cap: 520, gapMinutes: 2,   events: { RAID: 100 } }
+  # Federation patrols answer raiders in the core. A contract bought at a core station halves
+  # the wait in that system.
+  patrol:
+    responseSeconds: 90
+    ships: 2
+    speed: 34
+    weapon: MOD_AUTOCANNON
+    accuracy: 0.8
+    damageShare: 0.6
+    contractCredits: 20000
+    contractHours: 2
+
 # How the player's drones fare in a fight. Distances are in km.
 droneCombat:
   # [shield, hull] of each kind of drone

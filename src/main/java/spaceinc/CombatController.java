@@ -21,7 +21,9 @@ final class CombatController {
         }
         w.projectiles.update(dt, w.fx);
         w.hostiles.update(s, dt);
-        w.threat.update(s);
+        w.heat.update(s, dt);
+        w.threat.update(s, dt);
+        w.patrol.update(s, dt);
         leaveWrecks(s);
         w.playerWrecks.update(s);
         w.wrecks.update(s.playClock.seconds());

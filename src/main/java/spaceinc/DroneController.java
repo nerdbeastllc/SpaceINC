@@ -86,7 +86,7 @@ public final class DroneController {
         if (d.state == Drone.State.WAITING_FOR_PLAYER) d.state = Drone.State.RETURN_TO_SHIP;
         if (d.state == Drone.State.FOLLOW_SHIP) { follow(s, d, dt); resumeWhenRoom(s, d); return false; }
         if (d.state == Drone.State.TRANSIT_TO_TARGET) { updateTransitToTarget(d, dt); return false; }
-        if (d.state == Drone.State.ORBIT_MINING) { updateOrbitMining(d, dt); return false; }
+        if (d.state == Drone.State.ORBIT_MINING) { updateOrbitMining(s, d, dt); return false; }
         if (d.state == Drone.State.RETURN_TO_SHIP) { updateReturnToShip(s, d, dt); return false; }
         return updateRecalling(s, d, dt);
     }
@@ -194,7 +194,7 @@ public final class DroneController {
         moveToward(d, targetPos, dt, DRONE_SPEED);
     }
 
-    private static void updateOrbitMining(Drone d, float dt) {
+    private static void updateOrbitMining(GameState s, Drone d, float dt) {
         Vector3f targetPos = d.resolveTargetPosition();
         float orbitR = Math.max(2.2f, d.targetRadius + 2.4f);
         if (d.position.distance(targetPos) > orbitR + 2.5f) {
@@ -212,18 +212,20 @@ public final class DroneController {
         d.miningProgress += dt;
         if (d.miningProgress >= MINE_SECONDS_PER_UNIT) {
             d.miningProgress -= MINE_SECONDS_PER_UNIT;
-            extractOreUnit(d);
+            extractOreUnit(s, d);
             if (d.getTotalCargoCount() >= d.cargoCapacity) d.state = Drone.State.RETURN_TO_SHIP;
         }
     }
 
-    private static void extractOreUnit(Drone d) {
+    /** Mines a unit; the work warms the system, drawing hostiles. */
+    private static void extractOreUnit(GameState s, Drone d) {
         if (d.takeTargetUnit != null && !d.takeTargetUnit.getAsBoolean()) {
             stopMining(d);
             return;
         }
         MineralRegistry.OreType picked = pickProportionalOre(d);
         d.addOre(picked);
+        s.combat.heat.add(d.systemId, ThreatRules.get().heat().gains().perOreUnit());
     }
 
     /** Ends a drone's mining job, as when its wreck is stripped bare: it delivers what it holds. */

@@ -4,8 +4,8 @@ import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
 /**
- * Draws the hulls in a fight: the training hulk turning slowly as it drifts, and the
- * wrecks tumbling where things were destroyed.
+ * Draws the hulls in a fight: the training hulk turning slowly as it drifts, hostiles,
+ * Federation patrol cutters, and the wrecks tumbling where things were destroyed.
  */
 final class CombatScene {
     static final float HULK_SCALE = 1.6f;
@@ -15,6 +15,9 @@ final class CombatScene {
     static final float HOSTILE_SCALE = 1.4f;
     /** Scavenger rust, laid over the hull and engines. */
     static final Vector4f SCAVENGER_TINT = new Vector4f(1.0f, 0.42f, 0.16f, 0.75f);
+    /** Federation blue and white, for the patrol cutters. */
+    static final Vector4f FEDERATION_TINT = new Vector4f(0.55f, 0.78f, 1.0f, 0.7f);
+    static final float PATROL_SCALE = 1.6f;
     static final Vector4f PLAYER_WRECK_TINT = new Vector4f(0.3f, 0.8f, 1.0f, 0.5f);
     static final Vector4f NO_TINT = new Vector4f();
 
@@ -40,6 +43,7 @@ final class CombatScene {
             meshes.derelict().draw();
         }
         drawHostiles(s, shader, meshes);
+        drawPatrols(s, shader, meshes);
         shader.setFloat("uThrust", 0f);
         for (Wreck w : s.combat.wrecks.inSystem(s.currentSystemId)) {
             shader.setMat4("uModel", wreckModel(w, time));
@@ -59,6 +63,16 @@ final class CombatScene {
         for (Hostile h : s.combat.hostiles.all()) {
             shader.setMat4("uModel", hostileModel(h));
             meshes.forHull(h.hull.key()).draw();
+        }
+        shader.setVec4("uTint", NO_TINT);
+    }
+
+    private static void drawPatrols(GameState s, Shader shader, Meshes meshes) {
+        shader.setFloat("uThrust", 0.9f);
+        shader.setVec4("uTint", FEDERATION_TINT);
+        for (PatrolShip ship : s.combat.patrol.ships()) {
+            shader.setMat4("uModel", new Matrix4f().translate(ship.position).rotateY(ship.yaw).scale(PATROL_SCALE));
+            meshes.raider().draw();
         }
         shader.setVec4("uTint", NO_TINT);
     }

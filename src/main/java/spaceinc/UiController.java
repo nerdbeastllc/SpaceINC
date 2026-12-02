@@ -199,7 +199,7 @@ public class UiController {
     private boolean tryInfoPanelClick(float cx, float cy) {
         if (InfoPanelButtons.click(s, cx, cy)) return true;
         if (handleTargetActionClick(cx, cy)) return true;
-        if (StationRepair.click(s, cx, cy)) return true;
+        if (StationRepair.click(s, cx, cy) || PatrolContractButton.click(s, cx, cy)) return true;
         return handleStationCardClick(cx, cy);
     }
 

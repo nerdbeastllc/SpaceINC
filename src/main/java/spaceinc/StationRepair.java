@@ -12,12 +12,12 @@ final class StationRepair {
     static final float CARD_HEIGHT = 184f;
     /** km from the ship a drone may be and still be mended with it. */
     static final float DRONE_REACH = 20f;
-    private static final float CARD_WIDTH = 590f;
-    private static final float CARD_TOP = 18f;
-    private static final float BUTTON_LEFT = 14f;
-    private static final float BUTTON_TOP = 140f;
-    private static final float BUTTON_WIDTH = 400f;
-    private static final float BUTTON_HEIGHT = 30f;
+    static final float CARD_WIDTH = 590f;
+    static final float CARD_TOP = 18f;
+    static final float BUTTON_LEFT = 14f;
+    static final float BUTTON_TOP = 140f;
+    static final float BUTTON_WIDTH = 380f;
+    static final float BUTTON_HEIGHT = 30f;
     private static final String INTACT = "HULL INTACT: NO REPAIR NEEDED";
 
     private StationRepair() {}
@@ -61,11 +61,11 @@ final class StationRepair {
         return mended;
     }
 
-    private static boolean isOffered(GameState s) {
+    static boolean isOffered(GameState s) {
         return s.selectedTarget != null && s.selectedTarget.marketStation != null;
     }
 
-    private static boolean inRange(GameState s) {
+    static boolean inRange(GameState s) {
         return s.selectedTarget.getPosition().distance(s.ship.position) <= StorageWindow.TRANSFER_RANGE;
     }
 

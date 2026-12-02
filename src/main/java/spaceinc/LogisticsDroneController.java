@@ -141,6 +141,7 @@ final class LogisticsDroneController {
         int delivered = unload(d, home.inventory());
         if (d.itemCargo.isEmpty()) {
             if (delivered > 0) {
+                s.combat.heat.add(d.systemId, ThreatRules.get().heat().gains().perDelivery());
                 s.setStatus("LOGISTICS DRONE #" + d.id + " DELIVERED " + delivered + " UNITS TO " + home.name());
             }
             d.pickupSiteId = null;

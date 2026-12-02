@@ -1,19 +1,19 @@
 package spaceinc;
 
-import org.joml.Vector3f;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * Decides when hostiles come. The core is calm at first; then lone scavengers are sighted
- * near the drones; then, once the ship is armed or enough time has passed, first contact;
- * after that a raid every few minutes. Frontier systems skip the calm. Nothing comes while
- * hostiles are already here, while a station window is open, or just after a tow.
+ * near the drones; then, once the ship is armed or enough time has passed, first contact.
+ * After that, and from the start in frontier systems, an event every few minutes: sooner
+ * in a hotter system, never too soon after a fight, and picked by the tier's weights. Only
+ * one event runs in a system at a time. Nothing comes while a station window is open, just
+ * after a tow, or ever on the peaceful setting.
  */
 final class ThreatDirector {
-    /** In a core system, the first raid after arriving waits at least this long. */
+    /** In a core system, the first event after arriving waits at least this long. */
     static final double ARRIVAL_SECONDS = 120.0;
 
     /** What the director has done so far; saved with the game. */
@@ -22,13 +22,49 @@ final class ThreatDirector {
     double nextEncounterAt;
     /** Play time until which each system is left alone, after a tow out of it. */
     final Map<String, Double> graceUntil = new HashMap<>();
+    /** Raids announced and on their way, by system id. */
+    final Map<String, PendingRaid> pending = new HashMap<>();
+    /** True while hostiles were here last frame, so that the end of a fight is noticed; not saved. */
+    private boolean fighting;
 
-    void update(GameState s) {
-        if (!s.combat.hostiles.isEmpty() || isBusy(s)) return;
+    void update(GameState s, double dt) {
+        if (watchFight(s)) return;
+        if (s.settings.difficulty() == Difficulty.PEACEFUL) {
+            pending.clear();
+            return;
+        }
+        if (countDownRaid(s, dt) || isBusy(s)) return;
         double now = s.playClock.seconds();
         if (graceUntil.getOrDefault(s.currentSystemId, 0.0) > now) return;
-        if (isCore(s)) updateCore(s, now);
-        else if (now >= nextEncounterAt) raid(s);
+        if (isCore(s) && !firstContactDone) updateCalm(s, now);
+        else if (now >= nextEncounterAt) startEvent(s);
+    }
+
+    /**
+     * Notes whether a fight is on. When one ends, the next event waits at least the tier's gap.
+     *
+     * @return true while hostiles are here, when nothing new may start
+     */
+    private boolean watchFight(GameState s) {
+        boolean here = !s.combat.hostiles.isEmpty();
+        if (fighting && !here) {
+            double gap = ThreatRules.get().tier(HostileSpawner.tier(s)).gapMinutes() * 60.0;
+            nextEncounterAt = Math.max(nextEncounterAt, s.playClock.seconds() + gap);
+        }
+        fighting = here;
+        return here;
+    }
+
+    /** Runs the countdown of a raid on this system. @return true while one is coming */
+    private boolean countDownRaid(GameState s, double dt) {
+        PendingRaid raid = pending.get(s.currentSystemId);
+        if (raid == null) return false;
+        raid.secondsLeft -= dt;
+        if (raid.secondsLeft <= 0.0) {
+            pending.remove(s.currentSystemId);
+            ThreatEvents.launch(s, raid);
+        }
+        return true;
     }
 
     /** Sets the clock for a newly entered system: frontier systems come at the player quickly. */
@@ -39,72 +75,68 @@ final class ThreatDirector {
         else nextEncounterAt = now + timing.frontierFirstMinutes() * 60.0;
     }
 
-    /** Leaves a system alone for a while after the player is towed out of it. */
+    /** Leaves a system alone for a while after the player is towed out of it, calling off any raid on it. */
     void grantGrace(String systemId, double now) {
         graceUntil.put(systemId, now + HostileRules.get().timing().graceMinutes() * 60.0);
+        pending.remove(systemId);
     }
 
-    private void updateCore(GameState s, double now) {
+    /** The core before first contact: calm, then sightings, then first contact. */
+    private void updateCalm(GameState s, double now) {
         HostileRules.Calm calm = HostileRules.get().timing().calm();
-        double minutes = now / 60.0;
+        double minutes = now / 60.0 / s.settings.difficulty().calm;
         if (minutes < calm.calmMinutes()) return;
-        if (firstContactDone) {
-            if (now >= nextEncounterAt) raid(s);
-            return;
-        }
         boolean armedAndWarned = isArmed(s) && minutes >= calm.sightingsEnd();
         if (armedAndWarned || minutes >= calm.firstContactMinutes()) {
             firstContact(s);
         } else if (now >= nextSightingAt) {
-            sighting(s);
-            nextSightingAt = now + calm.sightingEvery() * 60.0;
+            ThreatEvents.sighting(s);
+            nextSightingAt = now + calm.sightingEvery() * 60.0 * s.settings.difficulty().calm;
         }
+    }
+
+    /** Picks and starts the tier's next event, and sets when the one after may come. */
+    private void startEvent(GameState s) {
+        ThreatRules.TierThreat tier = ThreatRules.get().tier(HostileSpawner.tier(s));
+        ThreatEvents.start(s, ThreatEvents.pick(tier.events(), s.combat.random));
+        nextEncounterAt = s.playClock.seconds() + interval(s);
+    }
+
+    /** Seconds until the next event: the tier's time, shortened by heat, varied at random. */
+    static double interval(GameState s) {
+        double minutes = HostileRules.get().timing().encounterMinutes(HostileSpawner.tier(s));
+        double heat = s.combat.heat.of(s.currentSystemId);
+        double jitter = ThreatRules.get().pacing().jitter() * (s.combat.random.nextDouble() * 2.0 - 1.0);
+        return minutes * 60.0 / (1.0 + heat / SystemHeat.MAX) * (1.0 + jitter);
     }
 
     /** What the HUD says about the danger here. */
     String outlook(GameState s) {
         int count = s.combat.hostiles.all().size();
         if (count > 0) return count + (count == 1 ? " HOSTILE" : " HOSTILES") + " IN SYSTEM";
-        if (!isCore(s)) return "SCAVENGERS ACTIVE";
-        double left = HostileRules.get().timing().calm().calmMinutes() - s.playClock.minutes();
+        PendingRaid raid = pending.get(s.currentSystemId);
+        if (raid != null) return raid.countdown();
+        if (s.settings.difficulty() == Difficulty.PEACEFUL) return "PEACEFUL";
+        if (!isCore(s) || firstContactDone) return "SCAVENGERS ACTIVE";
+        double calmMinutes = HostileRules.get().timing().calm().calmMinutes() * s.settings.difficulty().calm;
+        double left = calmMinutes - s.playClock.minutes();
         if (left > 0.0) return String.format("SECTOR CALM (%d MIN)", (long) Math.ceil(left));
-        return firstContactDone ? "SCAVENGERS ACTIVE" : "SCAVENGERS SIGHTED";
-    }
-
-    /** A lone skiff looks the drones over and leaves. */
-    void sighting(GameState s) {
-        Drone drone = HostileBrain.nearestDrone(s, s.ship.position);
-        if (drone == null) return;
-        HostileSpawner.arrive(s, List.of(HostileSpawner.SKIFF), Hostile.Mode.SIGHTING, drone.position);
-        String near = drone.targetName != null ? drone.targetName : TargetInfo.droneName(drone);
-        s.setStatus("SCAVENGER SIGHTED NEAR " + near + ". THEY PREY ON UNGUARDED DRONES");
+        return "SCAVENGERS SIGHTED";
     }
 
     /** Two skiffs come for the drones, with a reminder of how to fight. */
     void firstContact(GameState s) {
         firstContactDone = true;
-        nextEncounterAt = s.playClock.seconds() + encounterSeconds(s);
-        HostileSpawner.arrive(s, List.of(HostileSpawner.SKIFF, HostileSpawner.SKIFF), Hostile.Mode.RAID, target(s));
+        nextEncounterAt = s.playClock.seconds() + interval(s);
+        HostileSpawner.arrive(s, List.of(HostileSpawner.SKIFF, HostileSpawner.SKIFF), Hostile.Mode.RAID,
+            ThreatEvents.target(s));
         s.setStatus("FIRST CONTACT: 2 SCAVENGER SKIFFS INBOUND. [T] LOCK  [O] ORBIT  [G] WEAPONS");
     }
 
-    /** A squad of the tier's size comes for the drones or the ship. */
+    /** For testing: a raid of the full budget arrives at once. */
     void raid(GameState s) {
-        nextEncounterAt = s.playClock.seconds() + encounterSeconds(s);
-        HostileRules rules = HostileRules.get();
-        List<String> hulls = HostileSpawner.squad(rules, rules.profile(HostileSpawner.tier(s)), s.combat.random);
-        int came = HostileSpawner.arrive(s, hulls, Hostile.Mode.RAID, target(s)).size();
-        s.setStatus(rules.faction() + " INBOUND: " + came + (came == 1 ? " SHIP" : " SHIPS"));
-    }
-
-    private static double encounterSeconds(GameState s) {
-        return HostileRules.get().timing().encounterMinutes(HostileSpawner.tier(s)) * 60.0;
-    }
-
-    /** Where a raid heads: the nearest drone to the ship, or the ship. */
-    private static Vector3f target(GameState s) {
-        Drone drone = HostileBrain.nearestDrone(s, s.ship.position);
-        return drone != null ? drone.position : s.ship.position;
+        double angle = s.combat.random.nextDouble() * Math.PI * 2.0;
+        ThreatEvents.launch(s, new PendingRaid(0.0, EncounterBudget.budget(s), angle));
     }
 
     static boolean isCore(GameState s) {

@@ -67,6 +67,7 @@ final class HostileBrain {
     /** Whether this hostile's temper lets it turn on the player's ship. */
     static boolean mayAttackShip(GameState s, Hostile h) {
         if (h.mode == Hostile.Mode.SIGHTING || s.peril != Peril.NONE) return false;
+        if (s.settings.difficulty() == Difficulty.BRUTAL) return true;
         return switch (h.profile.temper().shipRule()) {
             case ALWAYS -> true;
             case WHEN_CARRYING -> h.isProvoked() || s.ship.inventory.items.stream().anyMatch(SurvivalController::isForfeit);

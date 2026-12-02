@@ -137,10 +137,11 @@ class TitleMenuTest {
         TitleMenu.open(game);
         choose(TitleMenu.Item.SETTINGS);
 
-        // Where QUIT is on the menu underneath, which the settings screen does not use.
+        // Where QUIT is on the menu underneath is the settings screen's BACK button: it closes
+        // the settings screen and leaves the game running.
         choose(TitleMenu.Item.QUIT);
 
-        assertEquals(shows(true, SettingsMenu.MODE, LegalState.Mode.CLOSED, false), screen());
+        assertEquals(shows(true, null, LegalState.Mode.CLOSED, false), screen());
     }
 
     @Test

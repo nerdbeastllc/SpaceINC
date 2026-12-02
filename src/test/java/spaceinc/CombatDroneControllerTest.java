@@ -53,7 +53,7 @@ class CombatDroneControllerTest {
 
         runFor(5f);
 
-        assertTrue(raider.droneHits > 0);
+        assertTrue(raider.alliedHits > 0);
         assertFalse(raider.isProvoked());
     }
 

@@ -28,7 +28,7 @@ class ScaleSettingUiTest {
         player.key(GLFW_KEY_ESCAPE);
         player.click(PauseMenu.button(game, PauseMenu.Item.SETTINGS));
         sliderLeft = (TestGames.WIDTH - 400f) * 0.5f + 24f;
-        sliderY = (TestGames.HEIGHT - 300f) * 0.5f + 167f;
+        sliderY = (TestGames.HEIGHT - 350f) * 0.5f + 167f;
     }
 
     private void moveSliderTo(int percent) {

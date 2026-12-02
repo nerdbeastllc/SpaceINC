@@ -180,6 +180,7 @@ public class HudOverlay {
         TankGauges.draw(this, s);
         drawTargetCard(s);
         AttackAlertBanner.draw(this, s);
+        ThreatBanner.draw(this, s);
         InfoPanelButtons.draw(this, s);
         ObjectListOverlay.draw(this, s);
         MaterialsPanel.draw(this, s);
@@ -280,6 +281,7 @@ public class HudOverlay {
         } else if (sel.marketStation != null) {
             drawStationTargetActions(origin.x, origin.y, dist, miningDrones, sel.marketStation.isFactory);
             StationRepair.draw(this, s);
+            PatrolContractButton.draw(this, s);
         } else if (sel.drone != null) {
             DroneCard.draw(this, s, origin);
         } else if (sel.playerStructure != null) {
@@ -602,6 +604,7 @@ public class HudOverlay {
             float ny = mapCy + node.mapY * scaleY;
             if (!isInsideMap(nx, ny, panel)) continue;
             drawMapSystemLabel(node, i, nx, ny, boxHalf, s.currentSystemId);
+            ThreatTierLabel.drawHeat(this, s.combat.heat.of(node.id), nx - 58, ny + boxHalf + 50);
         }
     }
 

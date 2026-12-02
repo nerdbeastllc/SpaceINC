@@ -24,7 +24,8 @@ enum PersistenceSavedPart {
     HOSTILES(s -> List.of(s.combat.hostiles.nextId(),
         s.combat.hostiles.all().stream().map(PersistenceSavedPart::hostile).toList())),
     THREAT(s -> List.of(s.combat.threat.firstContactDone, s.combat.threat.nextSightingAt,
-        s.combat.threat.nextEncounterAt, new TreeMap<>(s.combat.threat.graceUntil))),
+        s.combat.threat.nextEncounterAt, new TreeMap<>(s.combat.threat.graceUntil), pendingRaids(s),
+        new TreeMap<>(s.combat.heat.all()), new TreeMap<>(s.combat.patrol.contractUntil))),
     PLAYER_WRECKS(s -> s.combat.playerWrecks.all().stream()
         .map(w -> List.of(w.systemId, vector(w.position), items(w.cargo), w.expiresAt)).toList()),
     WRECKS(s -> List.of(s.combat.wrecks.nextId(), s.combat.wrecks.all().stream().map(PersistenceSavedPart::wreck).toList())),
@@ -90,6 +91,12 @@ enum PersistenceSavedPart {
 
     private static Object wreck(Wreck w) {
         return List.of(w.id, w.systemId, w.name, vector(w.position), w.salvage(), w.expiresAt);
+    }
+
+    private static Object pendingRaids(GameState s) {
+        Map<String, Object> raids = new TreeMap<>();
+        s.combat.threat.pending.forEach((id, raid) -> raids.put(id, List.of(raid.secondsLeft, raid.budget, raid.angle)));
+        return raids;
     }
 
     private static Object drone(Drone d) {

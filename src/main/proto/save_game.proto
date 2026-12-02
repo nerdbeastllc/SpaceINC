@@ -77,6 +77,19 @@ message ThreatState {
   double next_encounter_at = 3;
   // Play time until which each system is left alone after a tow out of it.
   map<string, double> grace_until = 4;
+  // Raids announced and on their way, by system id.
+  map<string, PendingRaidState> pending_raids = 5;
+  // How busy the player has been in each system, 0 to 100.
+  map<string, double> system_heat = 6;
+  // Play time until which each system's Federation patrol contract runs.
+  map<string, double> patrol_contract_until = 7;
+}
+
+// A raid that has been announced; its countdown only runs while the player is in its system.
+message PendingRaidState {
+  double seconds_left = 1;
+  double budget = 2;
+  double angle = 3;
 }
 
 // The player's own wreck, holding the cargo a tow crew left behind.

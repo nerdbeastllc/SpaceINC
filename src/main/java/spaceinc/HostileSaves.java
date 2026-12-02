@@ -4,6 +4,7 @@ import org.joml.Vector3f;
 import spaceinc.proto.CombatState;
 import spaceinc.proto.HostileState;
 import spaceinc.proto.PlayerWreckState;
+import spaceinc.proto.PendingRaidState;
 import spaceinc.proto.ThreatState;
 
 import java.util.ArrayList;
@@ -17,7 +18,7 @@ final class HostileSaves {
     private HostileSaves() {}
 
     static CombatState.Builder addTo(CombatState.Builder combat, CombatWorld world) {
-        combat.setNextHostileId(world.hostiles.nextId()).setThreat(toProto(world.threat));
+        combat.setNextHostileId(world.hostiles.nextId()).setThreat(toProto(world));
         for (Hostile h : world.hostiles.all()) combat.addHostiles(toProto(h));
         for (PlayerWreck w : world.playerWrecks.all()) combat.addPlayerWrecks(toProto(w));
         return combat;
@@ -25,7 +26,7 @@ final class HostileSaves {
 
     /** Puts back what was saved. The system must already be loaded, since hostiles fight by its tier. */
     static void restore(GameState s, CombatState saved) {
-        fromProto(saved.getThreat(), s.combat.threat);
+        fromProto(saved.getThreat(), s.combat);
         // A game saved before there were hostiles starts the clock as though just arrived.
         if (!saved.hasThreat()) s.combat.threat.arrive(s);
         List<PlayerWreck> wrecks = new ArrayList<>();
@@ -40,21 +41,33 @@ final class HostileSaves {
         s.combat.hostiles.restore(hostiles, saved.getNextHostileId());
     }
 
-    static ThreatState toProto(ThreatDirector threat) {
-        return ThreatState.newBuilder()
+    static ThreatState toProto(CombatWorld world) {
+        ThreatDirector threat = world.threat;
+        ThreatState.Builder b = ThreatState.newBuilder()
             .setFirstContactDone(threat.firstContactDone)
             .setNextSightingAt(threat.nextSightingAt)
             .setNextEncounterAt(threat.nextEncounterAt)
             .putAllGraceUntil(threat.graceUntil)
-            .build();
+            .putAllSystemHeat(world.heat.all())
+            .putAllPatrolContractUntil(world.patrol.contractUntil);
+        threat.pending.forEach((id, raid) -> b.putPendingRaids(id, PendingRaidState.newBuilder()
+            .setSecondsLeft(raid.secondsLeft).setBudget(raid.budget).setAngle(raid.angle).build()));
+        return b.build();
     }
 
-    static void fromProto(ThreatState saved, ThreatDirector into) {
-        into.firstContactDone = saved.getFirstContactDone();
-        into.nextSightingAt = saved.getNextSightingAt();
-        into.nextEncounterAt = saved.getNextEncounterAt();
-        into.graceUntil.clear();
-        into.graceUntil.putAll(saved.getGraceUntilMap());
+    static void fromProto(ThreatState saved, CombatWorld into) {
+        ThreatDirector threat = into.threat;
+        threat.firstContactDone = saved.getFirstContactDone();
+        threat.nextSightingAt = saved.getNextSightingAt();
+        threat.nextEncounterAt = saved.getNextEncounterAt();
+        threat.graceUntil.clear();
+        threat.graceUntil.putAll(saved.getGraceUntilMap());
+        threat.pending.clear();
+        saved.getPendingRaidsMap().forEach((id, raid) ->
+            threat.pending.put(id, new PendingRaid(raid.getSecondsLeft(), raid.getBudget(), raid.getAngle())));
+        into.heat.restore(saved.getSystemHeatMap());
+        into.patrol.contractUntil.clear();
+        into.patrol.contractUntil.putAll(saved.getPatrolContractUntilMap());
     }
 
     static HostileState toProto(Hostile h) {

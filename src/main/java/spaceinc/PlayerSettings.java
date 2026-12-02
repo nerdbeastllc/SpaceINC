@@ -26,6 +26,7 @@ public final class PlayerSettings {
     private static final String GAME_WINDOW = "gameWindow";
     private static final String MAXIMIZED = "maximized";
     private static final String ACCEPTED_AGREEMENT = "acceptedAgreement";
+    private static final String DIFFICULTY = "difficulty";
 
     private final Path file;
     /** Percent, 0 to 100. Volatile because the music thread reads it. */
@@ -38,6 +39,8 @@ public final class PlayerSettings {
     private GameWindowPlacement gameWindow;
     /** The version of the license agreement the player accepted, 0 if none. */
     private int acceptedAgreement;
+    /** How hard the hostiles push. */
+    private Difficulty difficulty = Difficulty.STANDARD;
 
     private PlayerSettings(Path file) {
         this.file = file;
@@ -59,10 +62,18 @@ public final class PlayerSettings {
         if (values.get(MUSIC_VOLUME) instanceof Number volume) setMusicVolume(volume.intValue());
         if (values.get(SYSTEM_SCALE) instanceof Number scale) setSystemScale(scale.intValue());
         if (values.get(ACCEPTED_AGREEMENT) instanceof Number version) setAcceptedAgreement(version.intValue());
+        if (values.get(DIFFICULTY) instanceof String name) readDifficulty(name);
         readGameWindow(values.get(GAME_WINDOW));
         if (!(values.get(WINDOWS) instanceof Map<?, ?> layouts)) return;
         layouts.forEach((name, layout) ->
             readRect(layout).ifPresent(rect -> windows.put(String.valueOf(name), rect)));
+    }
+
+    /** An unknown difficulty, as from a newer or hand-edited file, is left at the default. */
+    private void readDifficulty(String name) {
+        for (Difficulty d : Difficulty.values()) {
+            if (d.name().equalsIgnoreCase(name.trim())) difficulty = d;
+        }
     }
 
     private void readGameWindow(Object entry) {
@@ -86,6 +97,7 @@ public final class PlayerSettings {
         if (systemScale != SystemScale.DEFAULT_PERCENT) {
             text.append(SYSTEM_SCALE).append(": ").append(systemScale).append('\n');
         }
+        if (difficulty != Difficulty.STANDARD) text.append(DIFFICULTY).append(": ").append(difficulty).append('\n');
         if (acceptedAgreement > 0) {
             text.append(ACCEPTED_AGREEMENT).append(": ").append(acceptedAgreement).append('\n');
         }
@@ -111,6 +123,14 @@ public final class PlayerSettings {
 
     void setAcceptedAgreement(int version) {
         acceptedAgreement = version;
+    }
+
+    Difficulty difficulty() {
+        return difficulty;
+    }
+
+    void setDifficulty(Difficulty difficulty) {
+        this.difficulty = difficulty;
     }
 
     int getMusicVolume() {
