@@ -32,10 +32,17 @@ public enum ObjectListTab {
         }
     },
     SHIPS("SHIPS", "NO SHIPS IN THIS SYSTEM") {
+        /** The player's ship, then what there is to shoot at, then the wrecks to salvage. */
         @Override
         List<Row> rows(GameState s) {
             TargetInfo player = TargetInfo.forPlayerShip(s.ship);
-            return List.of(Row.plain(player.name, () -> player));
+            List<Row> rows = new ArrayList<>();
+            rows.add(Row.plain(player.name, () -> player));
+            for (CombatTarget t : s.combat.targets(s)) rows.add(targetRow(s, t));
+            for (Wreck w : s.combat.wrecks.inSystem(s.currentSystemId)) {
+                rows.add(new Row(w.name, Style.PLAIN, null, w::toTarget, WRECK));
+            }
+            return rows;
         }
     },
     DRONES("DRONES", "NO DRONES DEPLOYED IN THIS SYSTEM") {
@@ -86,6 +93,17 @@ public enum ObjectListTab {
 
     /** Shown after the name of a structure that is still being built. */
     static final String UNFINISHED = "(UNFINISHED)";
+
+    /** Shown after a target the weapons are locked onto, or after one that is not. */
+    static final String LOCKED = "(LOCKED)";
+    static final String TARGET = "(TARGET)";
+    /** Shown after a wreck that can be salvaged. */
+    static final String WRECK = "(WRECK)";
+
+    private static Row targetRow(GameState s, CombatTarget t) {
+        String note = s.combat.lock.isOn(t) ? LOCKED : TARGET;
+        return new Row(t.name(), Style.PLAIN, null, () -> TargetInfo.forCombatTarget(t), note);
+    }
 
     /** A player's structure, named as its info panel names it, with a note while it is unfinished. */
     private static Row structureRow(PlayerStructure ps) {

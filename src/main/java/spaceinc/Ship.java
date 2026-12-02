@@ -24,6 +24,8 @@ public class Ship {
     public final ShipInventory inventory = new ShipInventory();
     public final ShipFitting fitting = new ShipFitting(3, 2, 2, 2);
     final ShipTanks tanks = new ShipTanks();
+    /** Damage to the shield and hull. */
+    final Hitpoints hitpoints = new Hitpoints();
     private boolean afterburning;
     private boolean warping;
     /** Below this speed, in km per second, the ship counts as at rest and burns no fuel. */
@@ -137,6 +139,17 @@ public class Ship {
 
     public float maxHullHp() {
         return BASE_HULL_HP + (float) fitting.sumStat("hullHp");
+    }
+
+    /** The shield and hull the fitted ship has when undamaged. */
+    Hitpoints.Capacity capacity() {
+        return new Hitpoints.Capacity(maxShieldHp(), maxHullHp());
+    }
+
+    /** Recharges the shield, once it has gone long enough without being hit. */
+    void regenerateShield(float dt) {
+        hitpoints.clampTo(capacity());
+        hitpoints.regenerate(dt, shieldRegen(), CombatRules.get().shieldRegenDelay());
     }
 
     private void steer(float dt, Vector3f direction, boolean boost) {

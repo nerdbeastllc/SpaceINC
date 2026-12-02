@@ -67,6 +67,17 @@ public class ShipFitting {
         return total;
     }
 
+    /** Damage per second of every fitted weapon, if every shot hits. */
+    public double weaponDps() {
+        double total = 0.0;
+        ModSpec[] arr = slots.get(ModSlotType.WEAPON);
+        if (arr == null) return total;
+        for (ModSpec mod : arr) {
+            if (mod != null) total += mod.stat("damage") * mod.stat("fireRate");
+        }
+        return total;
+    }
+
     public boolean hasShieldGenerator() {
         ModSpec[] arr = slots.get(ModSlotType.SHIELD);
         if (arr == null) return false;

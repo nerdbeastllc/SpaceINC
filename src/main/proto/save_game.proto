@@ -31,9 +31,34 @@ message SaveGame {
   // Stations and structures the player has turned ALLOW LOGISTICS PICKUP off for.
   // Absent in older saves, where every storage allows pickup.
   repeated string logistics_pickup_blocked = 14;
+  // Combat: time played and, later, threats. Missing in older saves.
+  CombatState combat = 15;
 }
 
 // How full the ship's tanks are, from 0 to 1.
+// Combat state that is not part of any one ship or structure.
+message CombatState {
+  // Seconds played with the world moving; threats are paced by it.
+  double play_seconds = 1;
+  // Wrecks left in every system, and the number the next one gets.
+  repeated WreckState wrecks = 2;
+  int32 next_wreck_id = 3;
+}
+
+// A wreck waiting to be salvaged.
+message WreckState {
+  int32 id = 1;
+  string system_id = 2;
+  // What it was, such as "DRONE HULK".
+  string what = 3;
+  float x = 4;
+  float y = 5;
+  float z = 6;
+  int32 salvage = 7;
+  // Play time, in seconds, at which it drifts away.
+  double expires_at = 8;
+}
+
 message TankState {
   double oxygen = 1;
   double hydrogen = 2;
@@ -149,6 +174,9 @@ message ShipState {
   float yaw = 4;
   InventoryState inventory = 5;
   repeated FittedModState fitted_mods = 6;
+  // Damage taken, so that 0 (and older saves) means undamaged.
+  float shield_damage = 7;
+  float hull_damage = 8;
 }
 
 message FittedModState {

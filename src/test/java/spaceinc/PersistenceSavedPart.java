@@ -19,6 +19,9 @@ enum PersistenceSavedPart {
     PLACE(s -> List.of(s.currentSystemId, s.starSystem.systemName, s.starSystem.orbitSeconds())),
     MONEY(s -> s.credits),
     SHIP(s -> List.of(vector(s.ship.position), s.ship.yaw)),
+    DAMAGE(s -> List.of(s.ship.hitpoints.shieldDamage(), s.ship.hitpoints.hullDamage())),
+    PLAY_TIME(s -> s.playClock.seconds()),
+    WRECKS(s -> List.of(s.combat.wrecks.nextId(), s.combat.wrecks.all().stream().map(PersistenceSavedPart::wreck).toList())),
     TANKS(s -> Arrays.stream(ShipTanks.Tank.values()).map(s.ship.tanks::level).toList()),
     CARGO(s -> items(s.ship.inventory)),
     FITTING(PersistenceSavedPart::fitting),
@@ -66,6 +69,10 @@ enum PersistenceSavedPart {
             }
         }
         return List.of(fitted, s.ship.inventory.maxMassKg, s.ship.inventory.maxVolumeM3);
+    }
+
+    private static Object wreck(Wreck w) {
+        return List.of(w.id, w.systemId, w.name, vector(w.position), w.salvage(), w.expiresAt);
     }
 
     private static Object drone(Drone d) {

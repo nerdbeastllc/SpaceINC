@@ -178,6 +178,10 @@ public class GameState {
     public float statusTimer = 0f;
     public int credits = ItemCatalog.get().economy.startingCredits();
     final MarketDemand marketDemand = new MarketDemand(ItemCatalog.get().economy.demand());
+    /** Time played with the world moving. */
+    final PlayClock playClock = new PlayClock();
+    /** Weapons, targets, missiles in flight and wrecks. */
+    final CombatWorld combat = new CombatWorld();
     public String currentSystemId = "SOL";
     Peril peril = Peril.NONE;
     /** A one-way jump the player has asked for once and must ask for again. */
@@ -259,6 +263,7 @@ public class GameState {
             d.targetPosSupplier = null;
         }
         fleet.reset();
+        combat.leaveSystem();
         selectedTarget = null;
         objectList.scroll = 0;
         activeStation = null;

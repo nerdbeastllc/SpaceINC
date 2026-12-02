@@ -175,8 +175,11 @@ public class HudOverlay {
 
     private void drawGame(GameState s, int fps) {
         drawTopLeftPanel(s);
+        HullGauges.draw(this, s);
+        CombatTargetPanel.draw(this, s);
         TankGauges.draw(this, s);
         drawTargetCard(s);
+        AttackAlertBanner.draw(this, s);
         InfoPanelButtons.draw(this, s);
         ObjectListOverlay.draw(this, s);
         MaterialsPanel.draw(this, s);
@@ -257,6 +260,7 @@ public class HudOverlay {
     private static float computeTargetCardHeight(TargetInfo sel, boolean hasMiners) {
         if (sel.isItem()) return ItemInfoCard.height(sel);
         if (sel.jumpTargetSystemId != null) return 116f;
+        if (sel.marketStation != null) return StationRepair.CARD_HEIGHT;
         if (hasOneButtonRow(sel)) return 148f;
         if (sel.playerStructure != null) return MaterialsPanel.CARD_HEIGHT;
         return 128f + sel.deposits.size() * 20f + (hasMiners ? 32f : 0f);
@@ -274,6 +278,7 @@ public class HudOverlay {
             drawGateTargetAction(origin, s);
         } else if (sel.marketStation != null) {
             drawStationTargetActions(origin.x, origin.y, dist, miningDrones, sel.marketStation.isFactory);
+            StationRepair.draw(this, s);
         } else if (sel.drone != null) {
             DroneCard.draw(this, s, origin);
         } else if (sel.playerStructure != null) {
@@ -613,6 +618,7 @@ public class HudOverlay {
         Rgba tierCol = node.isCoreFederation ? CYAN : new Rgba(1.00f, 0.52f, 0.22f, 0.9f);
         drawText(nx - 58, ny + boxHalf + 6, 1.35f, "[" + (idx + 1) + "] " + node.name, WHITE);
         drawText(nx - 58, ny + boxHalf + 22, 1.15f, node.isCoreFederation ? "CORE (LOW PURITY)" : "FRONTIER (HIGH PURITY)", tierCol);
+        ThreatTierLabel.draw(this, node, nx - 58, ny + boxHalf + 36);
     }
 
     private void drawPauseMenu(GameState s) {
@@ -629,7 +635,8 @@ public class HudOverlay {
         drawText(30, h - 58, 1.6f, "CAM FOCUS [TAB]: " + s.cameraFocus.name(), GREEN);
         drawText(30, h - 38, 1.4f, "FPS: " + fps, MUTED);
 
-        drawRect(w - 378, h - 130, 360, 112, new Rgba(0.03f, 0.05f, 0.09f, 0.72f));
+        drawRect(w - 378, h - 148, 360, 130, new Rgba(0.03f, 0.05f, 0.09f, 0.72f));
+        drawText(w - 364, h - 136, 1.4f, "T / G / O / K : LOCK FIRE ORBIT RANGE", MUTED);
         drawText(w - 364, h - 118, 1.4f, "WASD / ARROWS : THRUST", MUTED);
         drawText(w - 364, h - 100, 1.4f, "SHIFT         : AFTERBURNER", MUTED);
         drawText(w - 364, h - 82, 1.4f, "X             : WARP DRIVE", MUTED);

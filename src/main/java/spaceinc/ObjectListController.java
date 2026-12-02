@@ -88,8 +88,7 @@ final class ObjectListController {
             s.objectList.toggleCollapsed(row.foldKey());
             return;
         }
-        s.selectedTarget = row.target().get();
-        s.setStatus("TARGET LOCKED: " + s.selectedTarget.name);
+        CombatKeys.select(s, row.target().get());
     }
 
     static void drag(GameState s, float mouseX, float mouseY) {

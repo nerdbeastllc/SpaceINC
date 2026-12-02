@@ -20,6 +20,10 @@ public class TargetInfo {
     public ShipInventory.CargoItem cargoItem;
     /** An item a station sells, picked on its BUY terminal. */
     public MarketCatalog.MarketListing marketListing;
+    /** Something weapons can lock onto, such as the training hulk. */
+    CombatTarget combatTarget;
+    /** For a target that runs out, such as a wreck: takes one unit, or says there is none left. */
+    java.util.function.BooleanSupplier takeUnit;
     private final Supplier<Vector3f> positionSupplier;
 
     public TargetInfo(String name, String category, List<MineralRegistry.OreDeposit> deposits,
@@ -61,6 +65,13 @@ public class TargetInfo {
         TargetInfo info = new TargetInfo(ps.type.displayName, cat, Collections.emptyList(), "PLAYER EMPIRE",
             ps.type.radius, null, null, () -> ps.position);
         info.playerStructure = ps;
+        return info;
+    }
+
+    static TargetInfo forCombatTarget(CombatTarget target) {
+        TargetInfo info = new TargetInfo(target.name(), "TRAINING TARGET // NO WEAPONS", Collections.emptyList(),
+            "DERELICT", target.radius(), null, null, target::position);
+        info.combatTarget = target;
         return info;
     }
 

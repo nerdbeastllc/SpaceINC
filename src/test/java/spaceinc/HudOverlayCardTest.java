@@ -79,6 +79,22 @@ class HudOverlayCardTest {
     }
 
     @Test
+    void aStationOffersAHullRepairThatWorksWhereItIsDrawn() {
+        StarSystem.MarketStation station = ScreenScenes.station(game);
+        game.ship.position.set(station.position);
+        game.selectedTarget = game.starSystem.describe(station);
+        game.ship.hitpoints.restore(0.0, 40.0);
+        game.credits = 1_000;
+
+        hud.show(game);
+
+        assertEquals(StationRepair.CARD_HEIGHT, cardHeight());
+        hud.click(ui, "REPAIR HULL (40 HP): 200 CR");
+        assertEquals(0.0, game.ship.hitpoints.hullDamage());
+        assertEquals(800, game.credits);
+    }
+
+    @Test
     void aFactoryStationOffersItsFactoryAndCountsTheMiners() {
         ScreenScenes.drone(game, "MINING");
         ScreenScenes.drone(game, "MINING");

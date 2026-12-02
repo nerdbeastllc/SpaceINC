@@ -85,6 +85,34 @@ class AutopilotTest {
     }
 
     @Test
+    void orbitingAtWeaponRangeCirclesFaster() {
+        autopilot.engageAtRange(body(), 30f, Autopilot.RangeMode.ORBIT);
+
+        Vector3f velocity = velocityAt(30f, 0f, 0f);
+
+        WorldTestSupport.assertNear(new Vector3f(0f, 0f, Autopilot.COMBAT_ORBIT_SPEED), velocity, 0.001f);
+        assertEquals("ORBIT", autopilot.modeLabel());
+    }
+
+    @Test
+    void keepingAtRangeHoldsStill() {
+        autopilot.engageAtRange(body(), 30f, Autopilot.RangeMode.KEEP_AT_RANGE);
+
+        Vector3f velocity = velocityAt(30f, 0f, 0f);
+
+        assertEquals(0f, velocity.length(), 0.001f);
+        assertEquals("KEEP RANGE", autopilot.modeLabel());
+    }
+
+    @Test
+    void aPlainEngageForgetsTheRange() {
+        autopilot.engageAtRange(body(), 30f, Autopilot.RangeMode.KEEP_AT_RANGE);
+        autopilot.engage(body());
+
+        WorldTestSupport.assertNear(new Vector3f(0f, 0f, 6f), velocityAt(TRACK, 0f, 0f), 0.001f);
+    }
+
+    @Test
     void insideTheTrackTheShipBacksOut() {
         autopilot.engage(body());
 

@@ -40,6 +40,9 @@ final class PersistenceSavedGame {
             s.ship.fitting.fit(type, 1, modFor(type));
         }
         s.ship.syncFittingStats();
+        s.ship.hitpoints.restore(40.0, 125.0);
+        s.playClock.restore(4321.5);
+        s.combat.wrecks.leave(new Wreck.Site("SOL", new Vector3f(12f, 1.5f, -30f), "DRONE HULK"), 17, 4321.5);
         s.ship.inventory.items.clear();
         s.ship.inventory.items.add(stack("EL_O", 17, 2, 1));
         s.ship.inventory.items.add(stack("ORE_HEMATITE", 4, 5, 3));

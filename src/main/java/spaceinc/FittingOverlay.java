@@ -80,14 +80,20 @@ final class FittingOverlay {
         drawStatLine(hud, px + 12f, ty + 40f, "TURN RATE", String.format("%.1f RAD/S", s.ship.turnRate()));
         drawStatLine(hud, px + 12f, ty + 60f, "SHIELD",
             String.format("%.0f HP (+%.0f/S)", s.ship.maxShieldHp(), s.ship.shieldRegen()));
-        drawStatLine(hud, px + 12f, ty + 80f, "HULL ARMOR", String.format("%.0f HP", s.ship.maxHullHp()));
+        drawStatLine(hud, px + 12f, ty + 80f, "HULL ARMOR", String.format("%.0f HP  (EHP %.0f)",
+            s.ship.maxHullHp(), s.ship.maxShieldHp() + s.ship.maxHullHp()));
         drawStatLine(hud, px + 12f, ty + 100f, "CARGO CAP",
             String.format("%.0f KG / %.0f M3", s.ship.inventory.maxMassKg, s.ship.inventory.maxVolumeM3));
         drawStatLine(hud, px + 12f, ty + 120f, "WEAPONS",
-            s.ship.fitting.fittedCount(ModSlotType.WEAPON) + "/" + s.ship.fitting.slotCount(ModSlotType.WEAPON)
-                + " (COMBAT SOON)");
+            weaponsLine(s.ship.fitting));
 
         drawSelectedSlotInfo(hud, s, px, py + 180f, pw);
+    }
+
+    /** How many weapons are fitted, out of the slots, and their damage per second. */
+    static String weaponsLine(ShipFitting fitting) {
+        return String.format("%d/%d  (%.0f DPS)", fitting.fittedCount(ModSlotType.WEAPON),
+            fitting.slotCount(ModSlotType.WEAPON), fitting.weaponDps());
     }
 
     private static void drawStatLine(HudOverlay hud, float x, float y, String label, String value) {

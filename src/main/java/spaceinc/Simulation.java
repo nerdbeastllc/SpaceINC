@@ -38,9 +38,12 @@ final class Simulation {
         Vector3f moveInput = moveInput(s.camera, isDown);
         boolean boost = isDown.test(GLFW_KEY_LEFT_SHIFT) || isDown.test(GLFW_KEY_RIGHT_SHIFT);
 
+        s.playClock.advance(dt);
         s.starSystem.update(dt);
         s.ship.update(dt, moveInput, boost);
+        s.ship.regenerateShield(dt);
         DroneController.updateDrones(s, dt);
+        CombatController.update(s, dt);
         s.miningEffects.update(s, dt);
         RefineryController.updateRefineries(s, dt);
         FactoryController.updateFactories(s, dt);

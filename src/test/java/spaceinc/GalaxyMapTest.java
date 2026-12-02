@@ -59,6 +59,13 @@ class GalaxyMapTest {
     }
 
     @Test
+    void everySystemIsLabelledWithItsThreatTier() {
+        hud.show(game);
+        assertEquals(4, hud.texts().stream().filter(t -> t.equals("TIER 1 SECURE")).count());
+        assertEquals(3, hud.texts().stream().filter(t -> t.equals("TIER 5 LAWLESS")).count());
+    }
+
+    @Test
     void theHeadingCountsTheSystemsAndStarClasses() {
         Matcher heading = Pattern.compile("(\\d+) SYSTEMS \\((\\d+) STAR CLASSES\\)")
             .matcher(hud.show(game).label("MILKY WAY SECTOR MAP").text());

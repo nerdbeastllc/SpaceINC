@@ -51,7 +51,7 @@ class MineralRegistryTest {
 
             assertEquals(ores, sorted);
             assertEquals("SPODUMENE", ores.getFirst().key);
-            assertEquals("GAS_HARVEST", ores.getLast().key);
+            assertEquals("SALVAGE", ores.getLast().key);
         }
 
         @Test

@@ -79,6 +79,7 @@ public class SceneRenderer {
         renderShip(s);
         renderDrones(s);
         miningFx.render(s.miningEffects, from, s.currentElapsed);
+        miningFx.render(new CombatFxPainter(s.combat), from);
         renderCorona(sky);
 
         return jumpGates.apply(s, bloom.sceneColor(), bloom.sceneDepth());
@@ -352,7 +353,6 @@ public class SceneRenderer {
     }
 
     private void renderDrones(GameState s) {
-        if (s.deployedDrones.isEmpty()) return;
         shipShader.use();
         shipShader.setMat4("uView", s.camera.getView());
         shipShader.setMat4("uProjection", s.camera.getProjection());
@@ -366,6 +366,7 @@ public class SceneRenderer {
             shipShader.setMat4("uModel", new Matrix4f().translate(d.position).rotateY(d.yaw).scale(1.1f));
             droneMeshes.get(d.type.model).draw();
         }
+        CombatScene.drawHulls(s, shipShader, droneMeshes.get(DroneType.Model.COMBAT));
     }
 
     private void renderCorona(Sky sky) {

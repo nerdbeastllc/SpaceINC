@@ -89,8 +89,18 @@ class FittingOverlayTest {
         assertEquals(String.format("%.0f KM/S", game.ship.maxSpeed(false)), figure("CRUISE SPEED"));
         assertEquals(String.format("%.0f KM/S", game.ship.maxSpeed(true)), figure("BOOST SPEED"));
         assertEquals(String.format("%.1f RAD/S", game.ship.turnRate()), figure("TURN RATE"));
-        assertEquals(String.format("%.0f HP", game.ship.maxHullHp()), figure("HULL ARMOR"));
-        assertEquals("0/3 (COMBAT SOON)", figure("WEAPONS"));
+        assertEquals(String.format("%.0f HP  (EHP %.0f)", game.ship.maxHullHp(), game.ship.maxHullHp()),
+            figure("HULL ARMOR"));
+        assertEquals("0/3  (0 DPS)", figure("WEAPONS"));
+    }
+
+    @Test
+    void theWeaponsLineAddsUpTheFittedWeaponsDamage() {
+        game.ship.fitting.fit(ModSlotType.WEAPON, 0, mod("MOD_PULSE_LASER"));
+        game.ship.fitting.fit(ModSlotType.WEAPON, 1, mod("MOD_RAILGUN"));
+
+        // 24 x 2.2 + 110 x 0.45 = 52.8 + 49.5
+        assertEquals("2/3  (102 DPS)", figure("WEAPONS"));
     }
 
     @Test

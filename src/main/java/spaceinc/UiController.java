@@ -199,6 +199,7 @@ public class UiController {
     private boolean tryInfoPanelClick(float cx, float cy) {
         if (InfoPanelButtons.click(s, cx, cy)) return true;
         if (handleTargetActionClick(cx, cy)) return true;
+        if (StationRepair.click(s, cx, cy)) return true;
         return handleStationCardClick(cx, cy);
     }
 
@@ -446,10 +447,10 @@ public class UiController {
         TargetInfo best = closerHit(rayOrigin, celHit, astHit);
         best = closerHit(rayOrigin, best, droneHit);
         best = closerHit(rayOrigin, best, structHit);
-        s.selectedTarget = closerHit(rayOrigin, best, shipHit);
-        if (s.selectedTarget != null) {
-            s.setStatus("TARGET LOCKED: " + s.selectedTarget.name);
-        }
+        best = closerHit(rayOrigin, best, CombatPicking.pick(s, rayOrigin, rayDir));
+        TargetInfo picked = closerHit(rayOrigin, best, shipHit);
+        if (picked == null) s.selectedTarget = null;
+        else CombatKeys.select(s, picked);
     }
 
     private TargetInfo pickStructure(Vector3f rayOrigin, Vector3f rayDir) {
@@ -565,6 +566,7 @@ public class UiController {
             JumpController.useSelectedGate(s);
             return true;
         }
+        if (CombatKeys.press(s, key)) return true;
         return GalaxyMapController.pressNumberKey(s, key);
     }
 

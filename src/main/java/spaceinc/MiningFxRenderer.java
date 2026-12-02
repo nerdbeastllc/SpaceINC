@@ -44,7 +44,22 @@ final class MiningFxRenderer {
     }
 
     void render(MiningEffects effects, Viewpoint from, float time) {
-        if (effects.emitters().isEmpty()) return;
+        render(new FxPainter() {
+            @Override
+            public boolean isEmpty() {
+                return effects.emitters().isEmpty();
+            }
+
+            @Override
+            public void paint(FxBatch solid, FxBatch glow) {
+                MiningFxPainter.paint(effects, time, solid, glow);
+            }
+        }, from);
+    }
+
+    /** Draws whatever a painter lays out: solid effects blended over the scene, glowing ones added to it. */
+    void render(FxPainter painter, Viewpoint from) {
+        if (painter.isEmpty()) return;
         Matrix4f view = from.view();
         Vector3f right = new Vector3f(view.m00(), view.m10(), view.m20());
         Vector3f up = new Vector3f(view.m01(), view.m11(), view.m21());
@@ -52,7 +67,7 @@ final class MiningFxRenderer {
             batch.clear();
             batch.faceCamera(from.eye(), right, up);
         }
-        MiningFxPainter.paint(effects, time, solid, glow);
+        painter.paint(solid, glow);
 
         shader.use();
         shader.setMat4("uView", view);

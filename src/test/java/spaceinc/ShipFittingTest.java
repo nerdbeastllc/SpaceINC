@@ -36,6 +36,17 @@ class ShipFittingTest {
     }
 
     @Test
+    void weaponDpsAddsUpEveryFittedWeapon() {
+        assertEquals(0.0, fitting.weaponDps(), 1e-9);
+
+        fitting.fit(ModSlotType.WEAPON, 0, mod("PULSE_LASER"));
+        fitting.fit(ModSlotType.WEAPON, 2, mod("AUTOCANNON"));
+        fitting.fit(ModSlotType.SHIELD, 0, mod("SHIELD_GEN_1"));
+
+        assertEquals(24 * 2.2 + 18 * 3.8, fitting.weaponDps(), 1e-9);
+    }
+
+    @Test
     void fittingFillsTheSlotAndHandsBackWhatWasThere() {
         assertNull(fitting.fit(ModSlotType.WEAPON, 1, mod("PULSE_LASER")));
 

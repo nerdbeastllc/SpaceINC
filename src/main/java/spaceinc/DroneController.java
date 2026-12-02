@@ -95,6 +95,7 @@ public final class DroneController {
     }
 
     private static void ensureTargetLinked(GameState s, Drone d) {
+        if (WreckField.relink(s, d)) return;
         if (tryLinkStar(s, d)) return;
         for (StarSystem.Planet p : s.starSystem.planets) {
             if (p.name.equals(d.targetName)) {
@@ -210,8 +211,18 @@ public final class DroneController {
     }
 
     private static void extractOreUnit(Drone d) {
+        if (d.takeTargetUnit != null && !d.takeTargetUnit.getAsBoolean()) {
+            stopMining(d);
+            return;
+        }
         MineralRegistry.OreType picked = pickProportionalOre(d);
         d.addOre(picked);
+    }
+
+    /** Ends a drone's mining job, as when its wreck is stripped bare: it delivers what it holds. */
+    static void stopMining(Drone d) {
+        d.clearJob();
+        d.state = d.cargoHold.isEmpty() ? Drone.State.FOLLOW_SHIP : Drone.State.RETURN_TO_SHIP;
     }
 
     /** Smooth weighted round-robin so mined ores match the body's deposit percentages. */

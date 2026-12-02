@@ -19,6 +19,8 @@ final class ItemCatalog {
     final Map<String, MineralRegistry.OreType> ores = new LinkedHashMap<>();
     final Map<String, DroneType> drones = new LinkedHashMap<>();
     final Map<String, ModSpec> mods = new LinkedHashMap<>();
+    /** The weapon mods' combat figures, by item id. */
+    final Map<String, WeaponSpec> weapons = new LinkedHashMap<>();
     final Map<String, RefineryModSpec> refineryMods = new LinkedHashMap<>();
     final Map<String, ShipInventory.ItemSpec> subcomponents = new LinkedHashMap<>();
     final Map<String, BlueprintSpec> blueprints = new LinkedHashMap<>();
@@ -33,6 +35,7 @@ final class ItemCatalog {
     EconomyRules economy;
     LogisticsRules logistics;
     SurvivalRules survival;
+    CombatRules combat;
 
     static ItemCatalog get() {
         return INSTANCE;

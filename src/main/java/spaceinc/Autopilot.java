@@ -17,14 +17,40 @@ public final class Autopilot {
     private static final float BRAKE_SHARE = 0.6f;
     /** Within this distance of the orbit track the ship counts as in orbit. */
     private static final float IN_ORBIT_GAP = 1.0f;
+    /** How fast the ship circles a target it is fighting, to make it harder to hit. */
+    static final float COMBAT_ORBIT_SPEED = 12.0f;
+
+    /** How the ship holds its distance from a target it is fighting. */
+    enum RangeMode {
+        /** Circles the target at the range. */
+        ORBIT,
+        /** Holds still at the range, facing the target. */
+        KEEP_AT_RANGE
+    }
 
     private TargetInfo target;
     private final Vector3f lastTargetPos = new Vector3f();
     private boolean inOrbit;
+    /** Centre-to-centre distance to hold, or 0 to orbit just above the target's surface. */
+    private float holdDistance;
+    private RangeMode rangeMode = RangeMode.ORBIT;
     /** Set when the ship settles into orbit, until {@link #takeArrival()} reads it. */
     private boolean arrived;
 
     public void engage(TargetInfo newTarget) {
+        holdDistance = 0f;
+        rangeMode = RangeMode.ORBIT;
+        start(newTarget);
+    }
+
+    /** Flies to a target and holds this centre-to-centre distance from it, circling or still. */
+    void engageAtRange(TargetInfo newTarget, float distance, RangeMode mode) {
+        holdDistance = Math.max(newTarget.radius + 1f, distance);
+        rangeMode = mode;
+        start(newTarget);
+    }
+
+    private void start(TargetInfo newTarget) {
         target = newTarget;
         lastTargetPos.set(newTarget.getPosition());
         inOrbit = false;
@@ -60,7 +86,8 @@ public final class Autopilot {
 
     public String modeLabel() {
         if (target == null) return "MANUAL";
-        return inOrbit ? "ORBIT" : "AUTOPILOT";
+        if (!inOrbit) return "AUTOPILOT";
+        return rangeMode == RangeMode.KEEP_AT_RANGE ? "KEEP RANGE" : "ORBIT";
     }
 
     /**
@@ -81,7 +108,7 @@ public final class Autopilot {
         outward.normalize();
 
         // Head for the nearest point of the orbit track, which is level with the target.
-        Vector3f velocity = new Vector3f(outward).mul(target.radius + ORBIT_ALTITUDE).add(center).sub(shipPos);
+        Vector3f velocity = new Vector3f(outward).mul(trackRadius()).add(center).sub(shipPos);
         float gap = velocity.length();
         noteOrbit(gap);
         if (gap > 1e-4f) {
@@ -89,10 +116,20 @@ public final class Autopilot {
             velocity.mul(Math.min(APPROACH_GAIN * gap, braking) / gap);
         }
 
-        float circling = ORBIT_SPEED * Math.max(0f, 1f - gap / ORBIT_ALTITUDE);
+        float circling = circlingSpeed() * Math.max(0f, 1f - gap / ORBIT_ALTITUDE);
         velocity.add(-outward.z * circling, 0f, outward.x * circling).add(drift);
         if (velocity.length() > maxSpeed) velocity.normalize(maxSpeed);
         return velocity;
+    }
+
+    /** Distance from the target's centre to the track the ship flies. */
+    float trackRadius() {
+        return holdDistance > 0f ? holdDistance : target.radius + ORBIT_ALTITUDE;
+    }
+
+    private float circlingSpeed() {
+        if (holdDistance <= 0f) return ORBIT_SPEED;
+        return rangeMode == RangeMode.ORBIT ? COMBAT_ORBIT_SPEED : 0f;
     }
 
     /** Records whether the ship is on the orbit track, and whether it has just got there. */

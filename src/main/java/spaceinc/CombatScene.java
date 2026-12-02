@@ -1,0 +1,43 @@
+package spaceinc;
+
+import org.joml.Matrix4f;
+
+/**
+ * Draws the hulls in a fight: the training hulk turning slowly as it drifts, and the
+ * wrecks tumbling where things were destroyed.
+ */
+final class CombatScene {
+    static final float HULK_SCALE = 1.6f;
+    static final float WRECK_SCALE = 1.2f;
+    private static final float HULK_TURN = 0.3f;
+    private static final float WRECK_TUMBLE = 0.15f;
+
+    private CombatScene() {}
+
+    /** Draws with the lit shader, which must already be in use with the camera set. */
+    static void drawHulls(GameState s, Shader shader, Mesh hull) {
+        float time = s.currentElapsed;
+        if (s.combat.hulk.isPresent(s)) {
+            shader.setFloat("uThrust", 0.2f);
+            shader.setMat4("uModel", hulkModel(s.combat.hulk, time));
+            hull.draw();
+        }
+        shader.setFloat("uThrust", 0f);
+        for (Wreck w : s.combat.wrecks.inSystem(s.currentSystemId)) {
+            shader.setMat4("uModel", wreckModel(w, time));
+            hull.draw();
+        }
+    }
+
+    static Matrix4f hulkModel(TrainingHulk hulk, float time) {
+        return new Matrix4f().translate(hulk.position()).rotateY(time * HULK_TURN).scale(HULK_SCALE);
+    }
+
+    /** Each wreck tumbles about its own axis, set by its id, so no two turn alike. */
+    static Matrix4f wreckModel(Wreck w, float time) {
+        float spin = time * WRECK_TUMBLE * (1f + (w.id % 5) * 0.2f);
+        return new Matrix4f().translate(w.position)
+            .rotateXYZ(spin + w.id, spin * 0.6f + w.id * 1.7f, w.id * 0.9f)
+            .scale(WRECK_SCALE);
+    }
+}

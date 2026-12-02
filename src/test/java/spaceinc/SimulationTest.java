@@ -26,6 +26,27 @@ class SimulationTest {
     }
 
     @Test
+    void thePlayClockCountsOnlyTimeWithTheWorldMoving() {
+        run(Set.of(), 200);
+        game.pauseMenuOpen = true;
+        run(Set.of(), 100);
+
+        assertEquals(10.0, game.playClock.seconds(), 0.01);
+    }
+
+    @Test
+    void aHitShieldRechargesOnlyAfterTheDelay() {
+        game.ship.fitting.fit(ModSlotType.SHIELD, 0, ItemCatalog.get().mods.get("MOD_SHIELD_GEN_1"));
+        game.ship.hitpoints.takeHit(100.0, CombatRules.Multipliers.EVEN, game.ship.capacity());
+
+        run(Set.of(), 60); // 3 s, inside the 4 s delay
+        assertEquals(100.0, game.ship.hitpoints.shieldDamage(), 1e-6);
+
+        run(Set.of(), 40); // 2 s more: 1 s of recharge at 8 HP a second
+        assertEquals(92.0, game.ship.hitpoints.shieldDamage(), 0.5);
+    }
+
+    @Test
     void worldMovesWhileTheGameRuns() {
         Vector3f earth = new Vector3f(TestGames.planet(game, "EARTH").position);
         double oxygen = game.ship.tanks.level(ShipTanks.Tank.OXYGEN);

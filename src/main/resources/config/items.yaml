@@ -39,6 +39,40 @@ survival:
     creditsShare: 0.5         # share of credits a rescue costs
     forfeits: [ORE, ELEMENT, SUBCOMPONENT]   # cargo taken too; oxygen and hydrogen are kept
 
+# Fighting. A ship's shield takes damage before its hull; the shield recharges on its
+# own, the hull only when repaired at a station.
+combat:
+  shieldRegenDelay: 4.0       # seconds without damage before a shield starts to recharge
+  repairCreditsPerHp: 5       # credits a station charges to mend one point of hull
+  # How hard each damage type hits: [against shields, against hulls].
+  damage:
+    ENERGY:    [1.25, 0.80]   # lasers
+    KINETIC:   [0.80, 1.25]   # autocannons and railguns
+    EXPLOSIVE: [1.00, 1.00]   # missiles and torpedoes
+  lockSeconds: 1.0            # time to lock onto a target before weapons fire
+  accuracy: 0.9               # share of shots that hit a slow, ship-sized target
+  wreckMinutes: 30            # playing time a wreck stays before it drifts away
+  # How dangerous a system is, from tier 1 (safe) up. A system not listed is tier 1
+  # in the Federation core and tier 3 on the frontier.
+  tierLabels: [SECURE, LOW RISK, CONTESTED, DANGEROUS, LAWLESS]
+  systemTiers:
+    SOL: 1
+    CENTAURI: 1
+    SIRIUS: 1
+    PROCYON: 1
+    TEIDE: 2
+    TAU_CETI: 2
+    VEGA: 2
+    SIRIUS_B: 3
+    ALDEBARAN: 3
+    PROXIMA: 3
+    BETELGEUSE: 3
+    EPSILON: 4
+    RIGEL: 4
+    ZETA_PUPPIS: 5
+    CRAB: 5
+    WR104: 5
+
 # Credits paid for an item that is not listed under "market".
 defaultSellPrice: 20
 
@@ -132,6 +166,8 @@ ores:
   MONAZITE:     { name: "MONAZITE",        code: "MON", yields: [ND, CE, LA, Y] }
   URANINITE:    { name: "URANINITE",       code: "URA", yields: [U, TH] }
   GAS_HARVEST:  { name: "ATMOSPHERIC GAS", code: "GAS", yields: [H, HE, XE, NE, AR] }
+  # Mined from wrecks, not found on any body.
+  SALVAGE:      { name: "SALVAGE",         code: "SAL", yields: [FE, AL, TI, CU] }
 
 # Logistics drones and the supply requests of factories.
 logistics:
@@ -178,6 +214,14 @@ drones:
     cargoVolumeM3: 200.0
 
 # Ship modifications. Key <KEY> -> item id MOD_<KEY>.
+# A weapon (slotType WEAPON) also has:
+#   damage, fireRate, range: damage per shot, shots a second, reach in km
+#   damageType:      ENERGY, KINETIC or EXPLOSIVE (see combat.damage)
+#   tracking:        how fast a target may cross the sights, in radians a second,
+#                    before shots start to miss (instant-hit weapons)
+#   projectileSpeed: km a second of a guided projectile; a weapon with one fires
+#                    missiles that fly to the target instead of hitting at once
+#   blastRadius:     a projectile's blast; targets smaller than it take less damage
 # description: what the item does, shown in the info panel when it is clicked in a
 #              cargo hold or on a station's BUY terminal. Any item may have one.
 mods:
@@ -190,6 +234,8 @@ mods:
     damage: 24
     fireRate: 2.2
     range: 42
+    damageType: ENERGY
+    tracking: 0.9
   BEAM_LASER:
     name: "FOCUSING BEAM LASER"
     code: "BM-LSR"
@@ -199,6 +245,8 @@ mods:
     damage: 42
     fireRate: 1.1
     range: 68
+    damageType: ENERGY
+    tracking: 0.5
   AUTOCANNON:
     name: "40MM AUTOCANNON"
     code: "40MM-AC"
@@ -208,6 +256,8 @@ mods:
     damage: 18
     fireRate: 3.8
     range: 36
+    damageType: KINETIC
+    tracking: 1.2
   RAILGUN:
     name: "MAGNETIC RAILGUN"
     code: "RAIL-G"
@@ -217,6 +267,8 @@ mods:
     damage: 110
     fireRate: 0.45
     range: 85
+    damageType: KINETIC
+    tracking: 0.25
   MISSILE_POD:
     name: "MICRO-MISSILE POD"
     code: "MSL-PD"
@@ -226,6 +278,9 @@ mods:
     damage: 65
     fireRate: 0.85
     range: 64
+    damageType: EXPLOSIVE
+    projectileSpeed: 60
+    blastRadius: 4
   TORPEDO_BAY:
     name: "HEAVY TORPEDO BAY"
     code: "TORP-B"
@@ -235,6 +290,9 @@ mods:
     damage: 180
     fireRate: 0.28
     range: 75
+    damageType: EXPLOSIVE
+    projectileSpeed: 30
+    blastRadius: 12
   SHIELD_GEN_1:
     name: "DEFLECTOR SHIELD MK I"
     code: "SHD-1"
@@ -578,6 +636,7 @@ market:
   - { item: ORE_HEMATITE,     sell: 28 }
   - { item: ORE_CHALCOPYRITE, sell: 38 }
   - { item: ORE_SPODUMENE,    sell: 52 }
+  - { item: ORE_SALVAGE,      sell: 45 }
   - { item: DRONE_MINING,     buy: 128000, sell: 12000 }
   - { item: DRONE_COMBAT,     buy: 128000, sell: 12000 }
   - { item: DRONE_BUILDER,    buy: 128000, sell: 12000 }

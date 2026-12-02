@@ -64,6 +64,8 @@ public class Drone {
     public final Map<MineralRegistry.OreType, Integer> ratioCredits = new HashMap<>();
     public int cargoCapacity = 8;
     public float miningProgress = 0f;
+    /** For a target that runs out, such as a wreck: takes one unit, or says there is none left. */
+    java.util.function.BooleanSupplier takeTargetUnit = null;
 
     public String buildStructureId = null;
     public String supplyStationId = null;
@@ -112,6 +114,7 @@ public class Drone {
         this.targetRadius = target.radius;
         this.targetDeposits = (target.deposits != null) ? target.deposits : Collections.emptyList();
         this.targetPosSupplier = target::getPosition;
+        this.takeTargetUnit = target.takeUnit;
         this.lastTargetPos.set(target.getPosition());
         this.ratioCredits.clear();
         this.buildStructureId = null;
@@ -127,6 +130,7 @@ public class Drone {
     void clearJob() {
         targetName = null;
         targetPosSupplier = null;
+        takeTargetUnit = null;
         targetDeposits = Collections.emptyList();
         ratioCredits.clear();
         miningProgress = 0f;

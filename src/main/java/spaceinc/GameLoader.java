@@ -36,6 +36,8 @@ final class GameLoader {
         s.starSystem.setOrbitSeconds(st.orbitSeconds);
         s.jumpToSystem(s.galaxyMap.findById(st.currentSystemId));
         s.credits = st.credits;
+        s.playClock.restore(st.playSeconds);
+        s.combat.wrecks.restore(st.wrecks, st.nextWreckId);
         s.marketDemand.restore(st.marketGluts);
         restoreShip(s.ship, st);
         restoreStations(s, st);
@@ -61,6 +63,8 @@ final class GameLoader {
             if (mod != null) ship.fitting.fit(fit.slotType(), fit.slotIndex(), mod);
         }
         ship.syncFittingStats();
+        ship.hitpoints.restore(st.shipShieldDamage, st.shipHullDamage);
+        ship.hitpoints.clampTo(ship.capacity());
     }
 
     private static void restoreStations(GameState s, SaveManager.LoadedState st) {

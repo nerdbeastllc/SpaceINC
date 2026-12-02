@@ -50,6 +50,7 @@ final class ItemConfigLoader {
         if (root.has("factoryMarket")) root.blocks("factoryMarket").forEach(d -> readListing(d, catalog.factoryMarket));
         root.blocks("starterCargo").forEach(this::readStarterStack);
         catalog.survival = SurvivalConfigLoader.read(root.block("survival"), catalog.items.keySet());
+        catalog.combat = root.has("combat") ? CombatConfigLoader.read(root.block("combat")) : CombatRules.DEFAULT;
         return catalog;
     }
 
@@ -107,7 +108,13 @@ final class ItemConfigLoader {
         for (String statKey : MOD_STAT_KEYS) {
             if (def.has(statKey)) stats.put(statKey, def.optionalNumber(statKey, 0.0));
         }
-        catalog.mods.put(item.id, new ModSpec(item, slotType, def.text("summary"), Map.copyOf(stats)));
+        ModSpec mod = new ModSpec(item, slotType, def.text("summary"), Map.copyOf(stats));
+        catalog.mods.put(item.id, mod);
+        if (slotType == ModSlotType.WEAPON) {
+            DamageType type = def.has("damageType")
+                ? option(DamageType.values(), "damageType", def.text("damageType"), def) : DamageType.ENERGY;
+            catalog.weapons.put(item.id, WeaponSpec.read(mod, type, def));
+        }
     }
 
     private void readRefineryMod(String key, YamlSection def) {

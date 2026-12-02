@@ -129,6 +129,7 @@ public final class SaveManager {
             .setShip(buildShipProto(state.ship))
             .setTanks(toTankProto(state.ship.tanks))
             .setOrbitSeconds(state.starSystem.orbitSeconds())
+            .setCombat(WreckSaves.toProto(state.combat.wrecks, state.playClock))
             .setDistanceScale(StarSystemConfig.distanceScale());
         for (Map.Entry<String, ShipInventory> entry : state.stationHangars.entrySet()) {
             builder.putStationHangars(entry.getKey(), buildInventoryProto(entry.getValue().items));
@@ -228,6 +229,8 @@ public final class SaveManager {
             .setY(ship.position.y)
             .setZ(ship.position.z)
             .setYaw(ship.yaw)
+            .setShieldDamage((float) ship.hitpoints.shieldDamage())
+            .setHullDamage((float) ship.hitpoints.hullDamage())
             .setInventory(buildInventoryProto(ship.inventory.items));
         for (ModSlotType type : ModSlotType.values()) {
             for (int i = 0; i < ship.fitting.slotCount(type); i++) {
@@ -280,6 +283,8 @@ public final class SaveManager {
         if (!proto.getCurrentSystemId().isEmpty()) state.currentSystemId = proto.getCurrentSystemId();
         state.credits = proto.getCredits();
         state.orbitSeconds = proto.getOrbitSeconds();
+        state.playSeconds = proto.getCombat().getPlaySeconds();
+        WreckSaves.read(proto.getCombat(), state);
         state.distanceScale = (proto.getDistanceScale() > 0f)
             ? proto.getDistanceScale() : StarSystemConfig.baseDistanceScale();
         if (proto.hasShip()) applyShipProto(proto.getShip(), state);
@@ -384,6 +389,8 @@ public final class SaveManager {
     private static void applyShipProto(ShipState ship, LoadedState state) {
         state.shipPos.set(ship.getX(), ship.getY(), ship.getZ());
         state.shipYaw = ship.getYaw();
+        state.shipShieldDamage = ship.getShieldDamage();
+        state.shipHullDamage = ship.getHullDamage();
         if (ship.hasInventory()) {
             state.shipItems = parseItems(ship.getInventory());
         }
@@ -431,12 +438,20 @@ public final class SaveManager {
         public String currentSystemId = "SOL";
         public int credits;
         double orbitSeconds;
+        /** Seconds played with the world moving. */
+        double playSeconds;
+        /** The wrecks left lying about, and the number the next one gets. */
+        final List<Wreck> wrecks = new ArrayList<>();
+        int nextWreckId = 1;
         /** The distance scale the game was saved at; a new game is made at the current one. */
         float distanceScale = StarSystemConfig.distanceScale();
         final List<MarketDemand.Glut> marketGluts = new ArrayList<>();
         public final Vector3f shipPos = Ship.arrivalPoint();
         final ShipTanks tanks = new ShipTanks();
         public float shipYaw = (float) Math.PI;
+        /** Damage the ship had taken; 0 is undamaged. */
+        float shipShieldDamage;
+        float shipHullDamage;
         public List<ShipInventory.CargoItem> shipItems = new ArrayList<>();
         public final List<SavedFit> fittedMods = new ArrayList<>();
         public final Map<String, List<ShipInventory.CargoItem>> stationHangars = new HashMap<>();

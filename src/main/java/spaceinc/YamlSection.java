@@ -38,6 +38,16 @@ final class YamlSection {
         }
     }
 
+    /** The keys of this block, in file order. */
+    List<String> keys() {
+        List<String> result = new ArrayList<>();
+        for (Object key : values.keySet()) {
+            if (!(key instanceof String text)) throw error(String.valueOf(key), "is not read as text; put the key in quotes");
+            result.add(text);
+        }
+        return result;
+    }
+
     boolean has(String key) {
         return values.get(key) != null;
     }

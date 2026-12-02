@@ -133,12 +133,40 @@ class ObjectListTabTest {
     }
 
     @Test
-    void theShipsTabHoldsThePlayersShip() {
+    void theShipsTabHoldsThePlayersShipFirst() {
         List<ObjectListTab.Row> rows = rows(ObjectListTab.SHIPS);
 
-        assertEquals(1, rows.size());
         assertEquals("PLAYER CORVETTE", rows.get(0).name());
         assertTrue(rows.get(0).target().get().isPlayerShip);
+    }
+
+    @Test
+    void theShipsTabListsTheHulkAsATarget() {
+        ObjectListTab.Row hulk = row(ObjectListTab.SHIPS, TrainingHulk.NAME);
+
+        assertEquals(ObjectListTab.TARGET, hulk.note());
+        assertSame(game.combat.hulk, hulk.target().get().combatTarget);
+
+        game.combat.lock.lock(game.combat.hulk);
+        assertEquals(ObjectListTab.LOCKED, row(ObjectListTab.SHIPS, TrainingHulk.NAME).note());
+    }
+
+    @Test
+    void theShipsTabListsWrecksHere() {
+        Wreck wreck = game.combat.wrecks.leave(new Wreck.Site("SOL", new Vector3f(), "DRONE HULK"), 5, 0.0);
+        game.combat.wrecks.leave(new Wreck.Site("VEGA", new Vector3f(), "DRONE HULK"), 5, 0.0);
+
+        ObjectListTab.Row row = row(ObjectListTab.SHIPS, wreck.name);
+
+        assertEquals(ObjectListTab.WRECK, row.note());
+        assertEquals(3, rows(ObjectListTab.SHIPS).size());
+    }
+
+    @Test
+    void outsideSolOnlyThePlayersShipIsListed() {
+        game = TestGames.in("VEGA");
+
+        assertEquals(1, rows(ObjectListTab.SHIPS).size());
     }
 
     @Test
