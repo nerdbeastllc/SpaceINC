@@ -21,7 +21,13 @@ public class Drone {
         WAITING_FOR_PLAYER("WAITING"),
         RECALLING("RECALLING"),
         TRANSIT_TO_SUPPLY("GETTING PARTS"),
-        ORBIT_BUILDING("BUILDING");
+        ORBIT_BUILDING("BUILDING"),
+        LOGISTICS_STANDBY("STANDBY"),
+        NO_SOURCE("NO SOURCE"),
+        TRANSIT_TO_PICKUP("FETCHING"),
+        TRANSIT_TO_DROPOFF("DELIVERING"),
+        DROPOFF_BLOCKED("HANGAR FULL"),
+        RETURNING_CARGO("RETURNING");
 
         /** What the player is told the drone is doing. */
         final String label;
@@ -61,9 +67,19 @@ public class Drone {
 
     public String buildStructureId = null;
     public String supplyStationId = null;
-    public final Map<String, Integer> buildCargo = new java.util.LinkedHashMap<>();
+    /** Items aboard by item id: a builder's parts, or what a logistics drone hauls. */
+    public final Map<String, Integer> itemCargo = new java.util.LinkedHashMap<>();
     public int buildCapacity = 6;
     public float buildProgress = 0f;
+
+    /** The factory a logistics drone supplies (a station id or a structure id). */
+    public String logisticsSiteId = null;
+    /** Where a logistics drone is fetching from, or where the goods aboard came from. */
+    public String pickupSiteId = null;
+    /** Units a logistics drone means to load at its pickup site, by item id. */
+    public final Map<String, Integer> pickupPlan = new java.util.LinkedHashMap<>();
+    /** Seconds until a logistics drone looks for work, or tries its delivery, again. Never saved. */
+    public float replanTimer = 0f;
 
     public Drone(int id, DroneType type, String systemId, Vector3f spawnPos) {
         this.id = id;
@@ -79,7 +95,8 @@ public class Drone {
             case FOLLOW_SHIP, WAITING_FOR_PLAYER, RECALLING -> true;
             case RETURN_TO_SHIP -> depositMode == DepositMode.PLAYER_SHIP;
             case TRANSIT_TO_SUPPLY -> supplyStationId == null;
-            case TRANSIT_TO_TARGET, ORBIT_MINING, ORBIT_BUILDING -> false;
+            case TRANSIT_TO_TARGET, ORBIT_MINING, ORBIT_BUILDING, LOGISTICS_STANDBY, NO_SOURCE,
+                 TRANSIT_TO_PICKUP, TRANSIT_TO_DROPOFF, DROPOFF_BLOCKED, RETURNING_CARGO -> false;
         };
     }
 
@@ -103,7 +120,7 @@ public class Drone {
 
     /** True while the drone has something it was told to work on. */
     boolean hasJob() {
-        return targetName != null || buildStructureId != null;
+        return targetName != null || buildStructureId != null || logisticsSiteId != null;
     }
 
     /** Forgets what the drone was told to work on. What it carries stays aboard. */
@@ -116,6 +133,9 @@ public class Drone {
         buildStructureId = null;
         supplyStationId = null;
         buildProgress = 0f;
+        logisticsSiteId = null;
+        pickupSiteId = null;
+        pickupPlan.clear();
     }
 
     public void assignDepositStation(StarSystem.MarketStation station) {
@@ -133,7 +153,7 @@ public class Drone {
 
     public int getBuildCargoCount() {
         int total = 0;
-        for (int n : buildCargo.values()) total += n;
+        for (int n : itemCargo.values()) total += n;
         return total;
     }
 
@@ -148,7 +168,18 @@ public class Drone {
         cargoHold.merge(ore, 1, Integer::sum);
     }
 
+    /** Mass of the items aboard, in kg. */
+    public double itemCargoMassKg() {
+        return CargoLimits.massOf(itemCargo);
+    }
+
+    /** Volume of the items aboard, in m3. */
+    public double itemCargoVolumeM3() {
+        return CargoLimits.volumeOf(itemCargo);
+    }
+
     public String getCargoSummary() {
+        if (type.canHaul) return CargoLimits.describeHold(itemCargo, type.hold);
         if (type.canBuild) {
             int bTotal = getBuildCargoCount();
             return (bTotal <= 0) ? ("EMPTY (0/" + buildCapacity + ")") : (bTotal + "/" + buildCapacity + " SUB-COMPONENTS");

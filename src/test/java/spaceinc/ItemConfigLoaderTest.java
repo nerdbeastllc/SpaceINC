@@ -192,6 +192,39 @@ class ItemConfigLoaderTest {
     }
 
     @Test
+    void logisticsRulesAreReadOrDefaulted() {
+        assertEquals(3, load(FULL).logistics.bufferJobs());
+        assertEquals(LogisticsRules.DEFAULT, load(EconomyYaml.REQUIRED).logistics);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 11})
+    void aBufferOutsideOneToTenIsRefused(int jobs) {
+        assertRefused(EconomyYaml.change(FULL, "bufferJobs: 3", "bufferJobs: " + jobs), "bufferJobs must be");
+    }
+
+    private static final String HAULER = "drones:\n"
+        + "  HAULER: { name: \"HAULER\", code: \"HL\", massKg: 9.0, volumeM3: 4.0, abilities: [haul], model: logistics,"
+        + " color: [0.1, 0.2, 0.3], cargoMassKg: 120.0, cargoVolumeM3: 60.0 }\n";
+
+    @Test
+    void aHaulingDroneCarriesWhatItsHoldAllows() {
+        ItemCatalog catalog = load(FULL.replace("drones:\n", HAULER));
+        DroneType hauler = catalog.drones.get("HAULER");
+
+        assertTrue(hauler.canHaul && !hauler.canMine);
+        assertEquals(DroneType.Model.LOGISTICS, hauler.model);
+        assertEquals(new DroneType.Hold(120.0, 60.0), hauler.hold);
+        assertEquals(DroneType.Hold.NONE, catalog.drones.get("DIGGER").hold);
+    }
+
+    @Test
+    void aHaulingDroneMustSayWhatItsHoldCarries() {
+        assertRefused(FULL.replace("drones:\n", HAULER.replace(", cargoVolumeM3: 60.0", "")),
+            "HAULER.cargoVolumeM3");
+    }
+
+    @Test
     void twoStartingStacksCannotShareASlot() {
         String twice = FULL.replace("starterCargo:\n", "starterCargo:\n  - { item: EL_H, count: 1, slot: [1, 2] }\n");
 

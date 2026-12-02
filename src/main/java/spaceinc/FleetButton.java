@@ -13,6 +13,7 @@ final class FleetButton {
         ALL("ALL", d -> true),
         MINERS("MINERS", d -> d.type.canMine),
         BUILDERS("BUILDERS", d -> d.type.canBuild),
+        HAULERS("HAULERS", d -> d.type.canHaul),
         IDLE("IDLE", FleetRoster::isIdle),
         NONE("NONE", d -> false);
 
@@ -43,7 +44,7 @@ final class FleetButton {
     }
 
     enum Order {
-        SET_TARGET("SET TARGET", s -> !FleetCommand.miners(s).isEmpty() || !FleetCommand.builders(s).isEmpty()) {
+        SET_TARGET("SET TARGET", Order::anyCanTakeTarget) {
             @Override
             void give(GameState s) {
                 s.fleet.show(FleetState.Page.TARGETS);
@@ -74,6 +75,11 @@ final class FleetButton {
         Order(String label, Predicate<GameState> available) {
             this.label = label;
             this.available = available;
+        }
+
+        private static boolean anyCanTakeTarget(GameState s) {
+            return !FleetCommand.miners(s).isEmpty() || !FleetCommand.builders(s).isEmpty()
+                || !FleetCommand.haulers(s).isEmpty();
         }
 
         /** False when no drone the order would go to can carry it out. */

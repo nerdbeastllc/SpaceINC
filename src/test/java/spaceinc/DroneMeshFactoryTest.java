@@ -13,7 +13,7 @@ import java.util.function.ToDoubleFunction;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The shapes of the three kinds of drone. */
+/** The shapes of the four kinds of drone. */
 @GraphicsTest
 class DroneMeshFactoryTest {
     private static ScreenMeshData shape(DroneType.Model model) {
@@ -24,7 +24,7 @@ class DroneMeshFactoryTest {
     }
 
     @ParameterizedTest
-    @CsvSource({ "MINING, 60", "COMBAT, 28", "BUILDER, 60" })
+    @CsvSource({ "MINING, 60", "COMBAT, 28", "BUILDER, 60", "LOGISTICS, 204" })
     void eachModelHasItsOwnPartsWithTheShipsMaterials(DroneType.Model model, int triangles) {
         ScreenMeshData data = shape(model);
 
@@ -40,7 +40,7 @@ class DroneMeshFactoryTest {
     }
 
     @ParameterizedTest
-    @CsvSource({ "MINING, 0.34, 0.60", "COMBAT, 0.62, 0.56", "BUILDER, 0.43, 0.52" })
+    @CsvSource({ "MINING, 0.34, 0.60", "COMBAT, 0.62, 0.56", "BUILDER, 0.43, 0.52", "LOGISTICS, 0.56, 0.755" })
     void eachModelHasItsOwnOutline(DroneType.Model model, double halfWidth, double nose) {
         assertEquals(halfWidth, extent(model, p -> p.x), 1e-4);
         assertEquals(nose, extent(model, p -> p.z), 1e-4);
@@ -83,7 +83,7 @@ class DroneMeshFactoryTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = DroneType.Model.class, names = { "MINING", "BUILDER" })
+    @EnumSource(value = DroneType.Model.class, names = { "MINING", "BUILDER", "LOGISTICS" })
     void theTopBottomFrontAndBackOfEveryBoxFaceOutward(DroneType.Model model) {
         assertEquals(0, inward(model, f -> f.y));
         assertEquals(0, inward(model, f -> f.z));
@@ -93,6 +93,15 @@ class DroneMeshFactoryTest {
     void theSidesOfEveryBoxFaceOutward() {
         assertEquals(0, inward(DroneType.Model.MINING, f -> f.x));
         assertEquals(0, inward(DroneType.Model.BUILDER, f -> f.x));
+        assertEquals(0, inward(DroneType.Model.LOGISTICS, f -> f.x));
+    }
+
+    @Test
+    void theHaulerIsTheBulkiestDrone() {
+        for (DroneType.Model other : List.of(DroneType.Model.MINING, DroneType.Model.BUILDER)) {
+            assertTrue(extent(DroneType.Model.LOGISTICS, p -> p.x) > extent(other, p -> p.x), other.name());
+            assertTrue(extent(DroneType.Model.LOGISTICS, p -> -p.z) > extent(other, p -> -p.z), other.name());
+        }
     }
 
     @Test

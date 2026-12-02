@@ -28,6 +28,9 @@ message SaveGame {
   // The distance scale the game was running at, which says how far apart everything saved
   // here was. Absent in older saves, which were made at the usual system size.
   float distance_scale = 13;
+  // Stations and structures the player has turned ALLOW LOGISTICS PICKUP off for.
+  // Absent in older saves, where every storage allows pickup.
+  repeated string logistics_pickup_blocked = 14;
 }
 
 // How full the ship's tanks are, from 0 to 1.
@@ -49,6 +52,8 @@ message FactoryGraphState {
   int32 next_node_id = 2;
   repeated FactoryNodeState nodes = 3;
   repeated FactoryWireState wires = 4;
+  // Jobs' worth of each input logistics drones fill the factory to; 0 = the game-wide default.
+  int32 buffer_jobs = 5;
 }
 
 message FactoryNodeState {
@@ -129,7 +134,12 @@ message DeployedDroneState {
   float deposit_z = 22;
   string build_structure_id = 23;
   string supply_station_id = 24;
+  // Items aboard: a builder's parts or what a logistics drone hauls.
   map<string, int32> build_cargo = 25;
+  // Logistics drones: the factory supplied, where goods are fetched from, and what is planned there.
+  string logistics_site_id = 26;
+  string pickup_site_id = 27;
+  map<string, int32> pickup_plan = 28;
 }
 
 message ShipState {

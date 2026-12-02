@@ -37,6 +37,11 @@ final class StorageWindow {
         return (s.openStructure != null) ? s.openStructure.inventory : s.getHangarFor(s.activeStation);
     }
 
+    /** The id of the station or structure whose storage the window shows. */
+    static String siteId(GameState s) {
+        return (s.openStructure != null) ? s.openStructure.id : s.activeStation.id;
+    }
+
     static String title(GameState s) {
         return (s.openStructure != null) ? s.openStructure.type.displayName : s.activeStation.name + " HANGAR";
     }

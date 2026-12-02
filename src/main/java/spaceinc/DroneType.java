@@ -7,10 +7,10 @@ import java.util.Set;
  * A new drone needs only config: its abilities and one of the built-in models.
  */
 public final class DroneType {
-    public enum Ability { MINE, COMBAT, BUILD }
+    public enum Ability { MINE, COMBAT, BUILD, HAUL }
 
     /** Built-in 3D mesh and cargo tile icon. */
-    public enum Model { MINING, COMBAT, BUILDER }
+    public enum Model { MINING, COMBAT, BUILDER, LOGISTICS }
 
     static final class Look {
         final Model model;
@@ -22,6 +22,11 @@ public final class DroneType {
         }
     }
 
+    /** What a hauling drone's hold carries; zero for drones that haul nothing. */
+    record Hold(double massKg, double volumeM3) {
+        static final Hold NONE = new Hold(0.0, 0.0);
+    }
+
     private static final String ID_PREFIX = "DRONE_";
 
     /** Config key, also the type name stored in saved games. */
@@ -30,6 +35,8 @@ public final class DroneType {
     public final boolean canMine;
     public final boolean canCombat;
     public final boolean canBuild;
+    public final boolean canHaul;
+    public final Hold hold;
     public final float accentR;
     public final float accentG;
     public final float accentB;
@@ -37,12 +44,18 @@ public final class DroneType {
     private final ShipInventory.ItemSpec item;
 
     DroneType(ShipInventory.ItemSpec item, Set<Ability> abilities, Look look) {
+        this(item, abilities, look, Hold.NONE);
+    }
+
+    DroneType(ShipInventory.ItemSpec item, Set<Ability> abilities, Look look, Hold hold) {
         this.item = item;
         this.key = item.id.substring(ID_PREFIX.length());
         this.displayName = item.name;
         this.canMine = abilities.contains(Ability.MINE);
         this.canCombat = abilities.contains(Ability.COMBAT);
         this.canBuild = abilities.contains(Ability.BUILD);
+        this.canHaul = abilities.contains(Ability.HAUL);
+        this.hold = hold;
         this.accentR = look.color[0];
         this.accentG = look.color[1];
         this.accentB = look.color[2];

@@ -37,6 +37,10 @@ final class FleetCommand {
         return ordered(s).stream().filter(d -> d.type.canBuild).toList();
     }
 
+    static List<Drone> haulers(GameState s) {
+        return ordered(s).stream().filter(d -> d.type.canHaul).toList();
+    }
+
     /** True if any drone here could mine, whether or not it is selected. */
     static boolean hasMiners(GameState s) {
         return commandable(s).stream().anyMatch(d -> d.type.canMine);
@@ -45,6 +49,11 @@ final class FleetCommand {
     /** True if any drone here could build, whether or not it is selected. */
     static boolean hasBuilders(GameState s) {
         return commandable(s).stream().anyMatch(d -> d.type.canBuild);
+    }
+
+    /** True if any drone here could haul, whether or not it is selected. */
+    static boolean hasHaulers(GameState s) {
+        return commandable(s).stream().anyMatch(d -> d.type.canHaul);
     }
 
     static void assignMiningTarget(GameState s, TargetInfo target) {
@@ -68,13 +77,22 @@ final class FleetCommand {
         if (count > 0) s.setStatus("MINING DRONES (" + count + ") DROPOFF SET TO PLAYER CORVETTE");
     }
 
-    /** Ends the drones' jobs. A miner delivers the ore it holds, then follows the ship. */
+    /**
+     * Ends the drones' jobs. A miner delivers the ore it holds, then follows the ship; a
+     * logistics drone takes the goods it holds back where they came from.
+     */
     static void stop(GameState s) {
-        int count = giveEach(ordered(s), d -> {
-            d.clearJob();
-            d.state = d.cargoHold.isEmpty() ? Drone.State.FOLLOW_SHIP : Drone.State.RETURN_TO_SHIP;
-        });
+        int count = giveEach(ordered(s), FleetCommand::stop);
         if (count > 0) s.setStatus("STOPPED " + count + " DRONE(S)");
+    }
+
+    private static void stop(Drone d) {
+        if (d.type.canHaul) {
+            LogisticsDroneController.stop(d);
+            return;
+        }
+        d.clearJob();
+        d.state = d.cargoHold.isEmpty() ? Drone.State.FOLLOW_SHIP : Drone.State.RETURN_TO_SHIP;
     }
 
     /** Brings the ordered drones back into the cargo hold. */

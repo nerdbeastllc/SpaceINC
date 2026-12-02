@@ -406,6 +406,7 @@ public class HudOverlay {
                     StorageWindow.title(s), GOLD, "<- TO SHIP"),
                 s.draggingItem, false);
             InventorySortButton.draw(this, InventorySortButton.onHangarWindow(s));
+            LogisticsPickupButton.draw(this, s);
         }
         drawContextPopupsAndDraggedItem(s);
     }
@@ -697,12 +698,23 @@ public class HudOverlay {
             drawRect(cx - 4, cy - 12, 8, 20, accent);
             drawRect(cx - 16, cy - 2, 32, 6, WHITE);
             drawRect(cx - 3, cy + 6, 6, 4, GOLD);
+        } else if (type.model == DroneType.Model.LOGISTICS) {
+            drawCrateIcon(cx, cy, accent);
         } else {
             drawRect(cx - 12, cy - 6, 24, 12, accent);
             drawRect(cx - 16, cy - 11, 6, 10, WHITE);
             drawRect(cx + 10, cy - 11, 6, 10, WHITE);
             drawRect(cx - 2, cy - 12, 4, 6, GOLD);
         }
+    }
+
+    /** A hauler: a wide cargo crate with pods on its flanks and a cab light in front. */
+    private void drawCrateIcon(float cx, float cy, Rgba accent) {
+        drawRect(cx - 14, cy - 9, 28, 18, accent);
+        drawRect(cx - 14, cy - 1, 28, 2, WHITE);
+        drawRect(cx - 19, cy - 6, 5, 12, WHITE);
+        drawRect(cx + 14, cy - 6, 5, 12, WHITE);
+        drawRect(cx - 4, cy - 13, 8, 4, CYAN);
     }
 
     /** How wide a line of text is at a scale: six units a character, less the last one's spacing. */

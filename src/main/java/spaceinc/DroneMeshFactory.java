@@ -13,6 +13,7 @@ public final class DroneMeshFactory {
     public static Mesh createFor(DroneType.Model model) {
         if (model == DroneType.Model.COMBAT) return createCombatDrone();
         if (model == DroneType.Model.BUILDER) return createBuilderDrone();
+        if (model == DroneType.Model.LOGISTICS) return createLogisticsDrone();
         return createMiningDrone();
     }
 
@@ -57,6 +58,35 @@ public final class DroneMeshFactory {
         addBox(v, idx, new float[]{0f, 0.26f, -0.04f}, new float[]{0.10f, 0.14f, 0.10f}, 0.9f);
         addBox(v, idx, new float[]{0f, 0f, -0.32f}, new float[]{0.18f, 0.10f, 0.08f}, 0.9f);
         return Mesh.buildFromLists(v, idx);
+    }
+
+    /**
+     * Logistics drone: a bulky hauler. A long cargo container with frame rails, a small cab with a
+     * glowing window up front, cargo pods clamped to both flanks, four heavy thrusters at the back
+     * and docking clamps under the belly.
+     */
+    public static Mesh createLogisticsDrone() {
+        List<Float> v = new ArrayList<>();
+        List<Integer> idx = new ArrayList<>();
+
+        addBox(v, idx, new float[]{0f, 0f, -0.05f}, new float[]{0.30f, 0.26f, 0.52f}, 0.1f);
+        addBox(v, idx, new float[]{0f, 0.06f, 0.62f}, new float[]{0.20f, 0.16f, 0.12f}, 0.1f);
+        addBox(v, idx, new float[]{0f, 0.14f, 0.745f}, new float[]{0.15f, 0.04f, 0.01f}, 0.9f);
+        for (int side = -1; side <= 1; side += 2) {
+            addHaulerFlank(v, idx, side);
+        }
+        return Mesh.buildFromLists(v, idx);
+    }
+
+    /** One side of the hauler; the other side is its mirror image. */
+    private static void addHaulerFlank(List<Float> v, List<Integer> idx, float side) {
+        addBox(v, idx, new float[]{side * 0.24f, 0.28f, -0.05f}, new float[]{0.04f, 0.03f, 0.54f}, 0.5f);
+        addBox(v, idx, new float[]{side * 0.33f, 0.10f, -0.09f}, new float[]{0.03f, 0.05f, 0.44f}, 0.5f);
+        addBox(v, idx, new float[]{side * 0.44f, 0.10f, 0.12f}, new float[]{0.12f, 0.11f, 0.20f}, 0.1f);
+        addBox(v, idx, new float[]{side * 0.44f, 0.10f, -0.30f}, new float[]{0.12f, 0.11f, 0.20f}, 0.1f);
+        addBox(v, idx, new float[]{side * 0.24f, 0.15f, -0.62f}, new float[]{0.07f, 0.07f, 0.06f}, 0.9f);
+        addBox(v, idx, new float[]{side * 0.24f, -0.15f, -0.62f}, new float[]{0.07f, 0.07f, 0.06f}, 0.9f);
+        addBox(v, idx, new float[]{side * 0.18f, -0.30f, -0.05f}, new float[]{0.05f, 0.04f, 0.30f}, 0.5f);
     }
 
     private static void addBox(List<Float> v, List<Integer> idx, float[] c, float[] h, float matUv) {

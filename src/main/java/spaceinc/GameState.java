@@ -5,8 +5,10 @@ import org.joml.Vector3f;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Central mutable game and UI state shared across input, simulation, and rendering.
@@ -114,6 +116,10 @@ public class GameState {
     public final Map<String, ShipInventory> stationHangars = new HashMap<>();
     public final Map<String, RefineryGraph> stationRefineries = new HashMap<>();
     public final Map<String, FactoryGraph> stationFactories = new HashMap<>();
+    /** Stations and structures the player has turned ALLOW LOGISTICS PICKUP off for. */
+    public final Set<String> logisticsPickupBlocked = new HashSet<>();
+    /** How long factories have been waiting for each item; never saved. */
+    final LogisticsBoard logistics = new LogisticsBoard();
     public StarSystem.MarketStation activeStation = null;
     public boolean stationHangarOpen = false;
     /** The player's structure whose storage the hangar window shows, or null for the station's hangar. */

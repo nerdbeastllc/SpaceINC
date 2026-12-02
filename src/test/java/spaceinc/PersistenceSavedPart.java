@@ -29,7 +29,8 @@ enum PersistenceSavedPart {
     STRUCTURES(s -> s.playerStructures.stream().map(PersistenceSavedPart::structure).toList()),
     MARKET(s -> s.marketDemand.snapshot().stream()
         .sorted(Comparator.comparing(MarketDemand.Glut::stationId)).toList()),
-    NEXT_IDS(s -> List.of(s.nextDroneId, s.nextStructureId));
+    NEXT_IDS(s -> List.of(s.nextDroneId, s.nextStructureId)),
+    LOGISTICS_PICKUP_BLOCKED(s -> new java.util.TreeSet<>(s.logisticsPickupBlocked));
 
     private final Function<GameState, Object> values;
 
@@ -70,7 +71,8 @@ enum PersistenceSavedPart {
     private static Object drone(Drone d) {
         return Stream.of(d.id, d.type.key, d.systemId, vector(d.position), d.yaw, d.state, d.targetName,
             vector(d.lastTargetPos), d.targetRadius, d.depositMode, d.depositStationId, d.depositStationName,
-            vector(d.depositStationPos), d.cargoHold, d.buildStructureId, d.supplyStationId, d.buildCargo)
+            vector(d.depositStationPos), d.cargoHold, d.buildStructureId, d.supplyStationId, d.itemCargo,
+            d.logisticsSiteId, d.pickupSiteId, d.pickupPlan)
             .map(String::valueOf).toList();
     }
 
@@ -87,7 +89,7 @@ enum PersistenceSavedPart {
             n.activeJob, n.filterItemId, n.blueprintId).map(String::valueOf).toList()).toList();
         List<Object> wires = g.wires.stream()
             .<Object>map(w -> List.of(w.fromNodeId, w.toNodeId, w.toPort)).toList();
-        return List.of(g.running, g.nextNodeId, nodes, wires);
+        return List.of(g.running, g.nextNodeId, nodes, wires, g.bufferJobs);
     }
 
     static Object structure(PlayerStructure ps) {

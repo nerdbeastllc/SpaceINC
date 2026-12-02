@@ -80,6 +80,7 @@ public final class DroneController {
 
     private static boolean stepDroneInSystem(GameState s, Drone d, float dt) {
         if (d.type.canBuild && BuilderDroneController.step(s, d, dt)) return false;
+        if (d.type.canHaul && LogisticsDroneController.step(s, d, dt)) return false;
         if (needsTargetLink(d)) ensureTargetLinked(s, d);
         if (d.state == Drone.State.WAITING_FOR_PLAYER) d.state = Drone.State.RETURN_TO_SHIP;
         if (d.state == Drone.State.FOLLOW_SHIP) { updateFollow(s, d, dt); resumeWhenRoom(s, d); return false; }
@@ -300,13 +301,13 @@ public final class DroneController {
 
     /** Parts that config no longer defines are dropped. */
     private static boolean tryUnloadParts(ShipInventory dest, Drone d) {
-        Iterator<Map.Entry<String, Integer>> it = d.buildCargo.entrySet().iterator();
+        Iterator<Map.Entry<String, Integer>> it = d.itemCargo.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<String, Integer> entry = it.next();
             ShipInventory.ItemSpec spec = ItemCatalog.get().items.get(entry.getKey());
             if (spec == null || dest.addOrStack(spec, entry.getValue())) it.remove();
         }
-        return d.buildCargo.isEmpty();
+        return d.itemCargo.isEmpty();
     }
 
     /** Returns true if the drone's hold is empty afterwards. */

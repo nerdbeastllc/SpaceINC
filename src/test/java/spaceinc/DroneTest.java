@@ -113,7 +113,7 @@ class DroneTest {
     void clearingTheJobKeepsWhatTheDroneCarries() {
         mineAt(new Vector3f());
         miner.addOre(MineralRegistry.requireOre("HEMATITE"));
-        miner.buildCargo.put("SUB_HULL_PLATE", 2);
+        miner.itemCargo.put("SUB_HULL_PLATE", 2);
         miner.miningProgress = 1f;
 
         miner.clearJob();
@@ -178,8 +178,8 @@ class DroneTest {
     void aBuilderDescribesItsParts() {
         Drone builder = new Drone(2, DroneType.find("BUILDER"), "SOL", new Vector3f());
         assertEquals("EMPTY (0/6)", builder.getCargoSummary());
-        builder.buildCargo.put("SUB_HULL_PLATE", 2);
-        builder.buildCargo.put("SUB_DECK_PLATING", 3);
+        builder.itemCargo.put("SUB_HULL_PLATE", 2);
+        builder.itemCargo.put("SUB_DECK_PLATING", 3);
 
         assertEquals("5/6 SUB-COMPONENTS", builder.getCargoSummary());
     }

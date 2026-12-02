@@ -21,6 +21,7 @@ final class PersistenceSavedGame {
         addHangar(s);
         addMiner(s);
         addBuilder(s);
+        addHauler(s);
         addRefinery(s);
         addFactory(s);
         addStructures(s);
@@ -72,9 +73,21 @@ final class PersistenceSavedGame {
         d.state = Drone.State.TRANSIT_TO_SUPPLY;
         d.buildStructureId = "PSTRUCT_1";
         d.supplyStationId = "STATION_B";
-        d.buildCargo.put("SUB_HULL_PLATE", 5);
+        d.itemCargo.put("SUB_HULL_PLATE", 5);
         s.deployedDrones.add(d);
         s.nextDroneId = 10;
+    }
+
+    private static void addHauler(GameState s) {
+        Drone d = new Drone(5, DroneType.find("LOGISTICS"), "SOL", new Vector3f(-4f, 0.5f, 6f));
+        d.state = Drone.State.TRANSIT_TO_PICKUP;
+        d.targetName = "ORBITAL FACTORY";
+        d.logisticsSiteId = "PSTRUCT_2";
+        d.pickupSiteId = "STATION_A";
+        d.pickupPlan.put("EL_FE", 16);
+        d.itemCargo.put("EL_TI", 3);
+        s.deployedDrones.add(d);
+        s.logisticsPickupBlocked.add("STATION_B");
     }
 
     private static void addRefinery(GameState s) {
@@ -101,6 +114,7 @@ final class PersistenceSavedGame {
         assembler.blueprintId = ItemCatalog.get().blueprints.keySet().iterator().next();
         assembler.progress = 0.5f;
         assembler.activeJob = true;
+        g.bufferJobs = 4;
         s.stationFactories.put("STATION_B", g);
         FactoryGraph stopped = FactoryGraph.createDefault();
         stopped.running = false;

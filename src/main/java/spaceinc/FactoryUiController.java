@@ -29,6 +29,7 @@ public class FactoryUiController {
             return true;
         }
         if (tryDropdownClick(graph, origin, click)) return true;
+        if (FactorySupplyPanel.tryClick(s, graph, new FactorySupplyPanel.Frame(origin.x, origin.y, mw), cx, cy)) return true;
         if (tryToolbarClick(graph, origin, click)) return true;
         if (tryNodeClick(graph, origin, click)) return true;
 

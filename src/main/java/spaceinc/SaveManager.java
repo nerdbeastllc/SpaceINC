@@ -148,6 +148,7 @@ public final class SaveManager {
         for (MarketDemand.Glut glut : state.marketDemand.snapshot()) {
             builder.addMarketGluts(toGlutProto(glut));
         }
+        builder.addAllLogisticsPickupBlocked(new java.util.TreeSet<>(state.logisticsPickupBlocked));
         return builder.build();
     }
 
@@ -214,7 +215,10 @@ public final class SaveManager {
         }
         if (d.buildStructureId != null) b.setBuildStructureId(d.buildStructureId);
         if (d.supplyStationId != null) b.setSupplyStationId(d.supplyStationId);
-        b.putAllBuildCargo(d.buildCargo);
+        b.putAllBuildCargo(d.itemCargo);
+        if (d.logisticsSiteId != null) b.setLogisticsSiteId(d.logisticsSiteId);
+        if (d.pickupSiteId != null) b.setPickupSiteId(d.pickupSiteId);
+        b.putAllPickupPlan(d.pickupPlan);
         return b.build();
     }
 
@@ -306,6 +310,7 @@ public final class SaveManager {
         for (PlayerStructureState ss : proto.getPlayerStructuresList()) {
             state.playerStructures.add(SaveStructureHelper.fromStructureProto(ss));
         }
+        state.logisticsPickupBlocked.addAll(proto.getLogisticsPickupBlockedList());
     }
 
     private static RefineryGraph fromRefineryProto(RefineryGraphState gs) {
@@ -348,7 +353,10 @@ public final class SaveManager {
     private static void applyDroneBuildProto(DeployedDroneState ds, Drone d) {
         if (!ds.getBuildStructureId().isEmpty()) d.buildStructureId = ds.getBuildStructureId();
         if (!ds.getSupplyStationId().isEmpty()) d.supplyStationId = ds.getSupplyStationId();
-        d.buildCargo.putAll(ds.getBuildCargoMap());
+        d.itemCargo.putAll(ds.getBuildCargoMap());
+        if (!ds.getLogisticsSiteId().isEmpty()) d.logisticsSiteId = ds.getLogisticsSiteId();
+        if (!ds.getPickupSiteId().isEmpty()) d.pickupSiteId = ds.getPickupSiteId();
+        d.pickupPlan.putAll(ds.getPickupPlanMap());
     }
 
     private static void applyDroneDepositProto(DeployedDroneState ds, Drone d) {
@@ -436,5 +444,6 @@ public final class SaveManager {
         public final Map<String, RefineryGraph> stationRefineries = new HashMap<>();
         public final Map<String, FactoryGraph> stationFactories = new HashMap<>();
         public final List<PlayerStructure> playerStructures = new ArrayList<>();
+        public final java.util.Set<String> logisticsPickupBlocked = new java.util.HashSet<>();
     }
 }

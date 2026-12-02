@@ -39,6 +39,15 @@ class FleetButtonTest {
     }
 
     @Test
+    void haulersSelectsTheLogisticsDrones() {
+        Drone hauler = AutomationKit.drone(game, "LOGISTICS");
+
+        FleetButton.Select.HAULERS.press(game);
+
+        assertEquals(List.of(hauler.id), selectedIds());
+    }
+
+    @Test
     void noneClearsTheSelection() {
         FleetButton.Select.ALL.press(game);
 
@@ -63,9 +72,11 @@ class FleetButtonTest {
         "MINING,  true,  true,  true,  true",
         "BUILDER, true,  false, true,  true",
         "COMBAT,  false, false, true,  true",
+        "LOGISTICS, true, false, true, true",
     })
     void ordersAreOfferedOnlyToDronesThatCanCarryThemOut(String type, boolean target, boolean dropoff,
                                                          boolean stop, boolean recall) {
+        AutomationKit.drone(game, "LOGISTICS");
         game.deployedDrones.removeIf(d -> !d.type.key.equals(type));
 
         List<Boolean> offered = Arrays.stream(FleetButton.Order.values())

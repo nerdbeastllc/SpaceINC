@@ -74,6 +74,8 @@ final class GameLoader {
         s.stationRefineries.putAll(st.stationRefineries);
         s.stationFactories.clear();
         s.stationFactories.putAll(st.stationFactories);
+        s.logisticsPickupBlocked.clear();
+        s.logisticsPickupBlocked.addAll(st.logisticsPickupBlocked);
     }
 
     private static void restoreDrones(GameState s, List<Drone> drones) {

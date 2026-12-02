@@ -62,7 +62,7 @@ class BuilderDroneControllerTest {
     @Test
     void aBuilderAlreadyCarryingPartsGoesStraightToTheSite() {
         Drone d = builder();
-        d.buildCargo.put(BEAM, 2);
+        d.itemCargo.put(BEAM, 2);
 
         BuilderDroneController.assignBuildTarget(game, depot);
 
@@ -108,7 +108,7 @@ class BuilderDroneControllerTest {
 
         assertTrue(AutomationKit.flyUntil(game, 20, () -> d.state == Drone.State.TRANSIT_TO_TARGET));
 
-        assertEquals(Map.of(BEAM, 6), d.buildCargo);
+        assertEquals(Map.of(BEAM, 6), d.itemCargo);
         assertEquals(depot.type.cost.get(BEAM) - 6, TestGames.count(cargo, BEAM));
         assertNull(d.supplyStationId);
     }
@@ -121,13 +121,13 @@ class BuilderDroneControllerTest {
 
         AutomationKit.flyUntil(game, 20, () -> d.state == Drone.State.TRANSIT_TO_TARGET);
 
-        assertEquals(Map.of(BEAM, 2, PLATE, 4), d.buildCargo);
+        assertEquals(Map.of(BEAM, 2, PLATE, 4), d.itemCargo);
     }
 
     @Test
     void partsAreInstalledOneAtATime() {
         Drone d = builder();
-        d.buildCargo.put(BEAM, 6);
+        d.itemCargo.put(BEAM, 6);
         BuilderDroneController.assignBuildTarget(game, depot);
         assertTrue(AutomationKit.flyUntil(game, 20, () -> d.state == Drone.State.ORBIT_BUILDING));
 
@@ -140,13 +140,13 @@ class BuilderDroneControllerTest {
     @Test
     void anEmptiedBuilderGoesForMore() {
         Drone d = builder();
-        d.buildCargo.put(BEAM, 1);
+        d.itemCargo.put(BEAM, 1);
         BuilderDroneController.assignBuildTarget(game, depot);
 
         assertTrue(AutomationKit.flyUntil(game, 30, () -> d.state == Drone.State.TRANSIT_TO_SUPPLY));
 
         assertEquals(1, depot.totalDelivered());
-        assertTrue(d.buildCargo.isEmpty());
+        assertTrue(d.itemCargo.isEmpty());
     }
 
     @Test
@@ -162,7 +162,7 @@ class BuilderDroneControllerTest {
             () -> assertEquals(10, AutomationKit.unitsOfKind(cargo, "SUBCOMPONENT")),
             () -> assertEquals(Drone.State.FOLLOW_SHIP, d.state),
             () -> assertFalse(d.hasJob()),
-            () -> assertTrue(d.buildCargo.isEmpty()));
+            () -> assertTrue(d.itemCargo.isEmpty()));
     }
 
     @Test
@@ -188,7 +188,7 @@ class BuilderDroneControllerTest {
 
         assertEquals(station.id, d.supplyStationId);
         assertEquals(0, TestGames.count(hangar, BEAM));
-        assertEquals(Map.of(BEAM, 4), d.buildCargo);
+        assertEquals(Map.of(BEAM, 4), d.itemCargo);
     }
 
     @Test
@@ -216,7 +216,7 @@ class BuilderDroneControllerTest {
     @Test
     void aPartlyLoadedBuilderBuildsWhenThereIsNoMoreToFetch() {
         Drone d = assignedBuilder();
-        d.buildCargo.put(BEAM, 2);
+        d.itemCargo.put(BEAM, 2);
         d.state = Drone.State.TRANSIT_TO_SUPPLY;
 
         AutomationKit.fly(game, AutomationKit.STEP);
@@ -228,7 +228,7 @@ class BuilderDroneControllerTest {
     void aFullBuilderDoesNotStopForSupplies() {
         supply(cargo);
         Drone d = assignedBuilder();
-        d.buildCargo.put(BEAM, d.buildCapacity);
+        d.itemCargo.put(BEAM, d.buildCapacity);
 
         AutomationKit.fly(game, AutomationKit.STEP);
 
@@ -293,7 +293,7 @@ class BuilderDroneControllerTest {
     @Test
     void partsTheStructureDoesNotNeedAreNotUsedUp() {
         Drone d = builder();
-        d.buildCargo.put("SUB_SHIELD_COIL", 3);
+        d.itemCargo.put("SUB_SHIELD_COIL", 3);
         BuilderDroneController.assignBuildTarget(game, depot);
 
         AutomationKit.fly(game, 30);

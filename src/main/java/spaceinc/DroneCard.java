@@ -35,7 +35,7 @@ final class DroneCard {
 
     static void draw(HudOverlay hud, GameState s, HudOverlay.Pos panel) {
         Drone d = s.selectedTarget.drone;
-        String target = (d.targetName != null) ? " -> " + d.targetName : "";
+        String target = whereTo(s, d);
         hud.drawText(panel.x + 14, panel.y + 76, 1.35f, "STATE:  " + FleetRoster.status(d) + target, HudOverlay.GREEN);
         hud.drawText(panel.x + 14, panel.y + 94, 1.35f, "CARGO:  " + d.getCargoSummary(), HudOverlay.WHITE);
         for (Button b : buttons(s, d, panel)) {
@@ -45,6 +45,13 @@ final class DroneCard {
             hud.drawRect(at.x(), at.y(), at.width(), 1.5f, recall ? HudOverlay.GOLD : HudOverlay.CYAN);
             hud.drawText(at.x() + 14, at.y() + 7, 1.35f, b.label(), HudOverlay.WHITE);
         }
+    }
+
+    /** Where the drone is headed: a logistics drone out fetching names the storage it is fetching from. */
+    private static String whereTo(GameState s, Drone d) {
+        SupplySite source = (d.state == Drone.State.TRANSIT_TO_PICKUP) ? SupplySites.find(s, d.pickupSiteId) : null;
+        if (source != null) return " -> " + source.name();
+        return (d.targetName != null) ? " -> " + d.targetName : "";
     }
 
     /** Returns true if the click was on one of the buttons. */

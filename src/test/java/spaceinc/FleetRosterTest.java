@@ -75,9 +75,30 @@ class FleetRosterTest {
     @Test
     void aBuilderShowsItsPartsAndNoDropoff() {
         Drone builder = AutomationKit.drone(game, "BUILDER");
-        builder.buildCargo.put("SUB_HULL_PLATE", 4);
+        builder.itemCargo.put("SUB_HULL_PLATE", 4);
 
         assertEquals(List.of("#1 BUILDER", "IDLE", "-", "-", "4/6"), cellsOf(builder));
+    }
+
+    @Test
+    void aFetchingHaulerShowsWhereFromAndHowFullItIs() {
+        PlayerStructure factory = LogisticsKit.plateFactory(game, 20f);
+        PlayerStructure depot = LogisticsKit.depot(game, 40f, 0, 0);
+        Drone hauler = LogisticsKit.hauler(game, factory);
+        hauler.state = Drone.State.TRANSIT_TO_PICKUP;
+        hauler.pickupSiteId = depot.id;
+        hauler.itemCargo.put("SUB_HULL_PLATE", 10);
+
+        assertEquals(List.of("#1 LOGISTICS", "FETCHING", "ORBITAL FACTORY", "FROM ORBITAL STORAGE DEPOT", "35%"),
+            cellsOf(hauler));
+    }
+
+    @Test
+    void aHaulerHoldingGoodsBesideTheShipHasNoRoom() {
+        Drone hauler = AutomationKit.drone(game, "LOGISTICS");
+        hauler.itemCargo.put("EL_FE", 3);
+
+        assertEquals("NO ROOM", FleetRoster.status(hauler));
     }
 
     @Test

@@ -54,7 +54,7 @@ public final class FactoryController {
         }
     }
 
-    private static ShipInventory findFactoryHangar(GameState s, String id) {
+    static ShipInventory findFactoryHangar(GameState s, String id) {
         ShipInventory inv = s.stationHangars.get(id);
         if (inv != null) return inv;
         for (PlayerStructure ps : s.playerStructures) {
@@ -66,8 +66,8 @@ public final class FactoryController {
     private static void stepGraph(FactoryGraph g, ShipInventory hangar, float dt) {
         for (FactoryNode node : g.nodes) {
             if (node.kind != FactoryNodeKind.ASSEMBLER) continue;
-            BlueprintSpec bp = (node.blueprintId != null) ? ItemCatalog.get().blueprints.get(node.blueprintId) : null;
-            if (bp == null || !hasOutputConnection(g, node.id)) {
+            BlueprintSpec bp = liveBlueprint(g, node);
+            if (bp == null) {
                 node.activeJob = false;
                 node.progress = 0f;
                 continue;
@@ -75,6 +75,16 @@ public final class FactoryController {
             if (!node.activeJob) tryStartJob(g, node, bp, hangar);
             if (node.activeJob) advanceJob(node, bp, hangar, dt);
         }
+    }
+
+    /**
+     * The blueprint an assembler works from, or null if it can't make anything: not an
+     * assembler, no known blueprint, or nothing wired to take what it makes.
+     */
+    static BlueprintSpec liveBlueprint(FactoryGraph g, FactoryNode node) {
+        if (node.kind != FactoryNodeKind.ASSEMBLER || node.blueprintId == null) return null;
+        BlueprintSpec bp = ItemCatalog.get().blueprints.get(node.blueprintId);
+        return (bp != null && hasOutputConnection(g, node.id)) ? bp : null;
     }
 
     private static void tryStartJob(FactoryGraph g, FactoryNode asm, BlueprintSpec bp, ShipInventory hangar) {
@@ -107,7 +117,7 @@ public final class FactoryController {
         return false;
     }
 
-    private static List<FactoryNode> connectedInputs(FactoryGraph g, int asmId) {
+    static List<FactoryNode> connectedInputs(FactoryGraph g, int asmId) {
         List<FactoryNode> list = new ArrayList<>();
         for (FactoryGraph.Wire w : g.wires) {
             if (w.toNodeId != asmId) continue;
@@ -118,14 +128,17 @@ public final class FactoryController {
     }
 
     private static boolean canSupplyBlueprint(List<FactoryNode> inputs, BlueprintSpec bp, ShipInventory hangar) {
-        boolean hasAnyWildcard = inputs.stream().anyMatch(n -> n.filterItemId == null);
         Map<String, Integer> counts = itemCounts(hangar);
         for (BlueprintSpec.Ingredient ing : bp.inputs()) {
             String reqId = ing.item().id;
-            boolean wired = hasAnyWildcard || inputs.stream().anyMatch(n -> reqId.equals(n.filterItemId));
-            if (!wired || counts.getOrDefault(reqId, 0) < ing.count()) return false;
+            if (!isWired(inputs, reqId) || counts.getOrDefault(reqId, 0) < ing.count()) return false;
         }
         return true;
+    }
+
+    /** True if one of these input nodes lets the item through: its own filter, or "any material". */
+    static boolean isWired(List<FactoryNode> inputs, String itemId) {
+        return inputs.stream().anyMatch(n -> n.filterItemId == null || itemId.equals(n.filterItemId));
     }
 
     private static Map<String, Integer> itemCounts(ShipInventory inv) {

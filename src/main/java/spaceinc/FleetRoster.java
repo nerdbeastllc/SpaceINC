@@ -33,16 +33,16 @@ final class FleetRoster {
         boolean here = d.systemId.equals(s.currentSystemId);
         String status = here ? status(d) : "AWAY";
         String target = here ? orNone(d.targetName) : "IN " + s.galaxyMap.findById(d.systemId).name;
-        return new Row(d, here, List.of("#" + d.id + " " + d.type.key, status, target, dropoff(d), cargo(d)));
+        return new Row(d, here, List.of("#" + d.id + " " + d.type.key, status, target, dropoff(s, d), cargo(d)));
     }
 
     /**
-     * What the drone is doing, in the player's words. A drone beside the ship with ore
-     * aboard is waiting for room to put it.
+     * What the drone is doing, in the player's words. A drone beside the ship with ore, or
+     * hauled goods, aboard is waiting for room to put it.
      */
     static String status(Drone d) {
         if (d.state != Drone.State.FOLLOW_SHIP) return d.state.label;
-        if (!d.cargoHold.isEmpty()) return "NO ROOM";
+        if (!d.cargoHold.isEmpty() || (d.type.canHaul && !d.itemCargo.isEmpty())) return "NO ROOM";
         return d.hasJob() ? d.state.label : "IDLE";
     }
 
@@ -51,13 +51,22 @@ final class FleetRoster {
         return d.state == Drone.State.FOLLOW_SHIP && !d.hasJob() && d.cargoHold.isEmpty();
     }
 
-    private static String dropoff(Drone d) {
+    private static String dropoff(GameState s, Drone d) {
+        if (d.type.canHaul) return pickup(s, d);
         if (!d.type.canMine) return NONE;
         boolean station = d.depositMode == Drone.DepositMode.STATION;
         return station ? orNone(d.depositStationName) : "SHIP";
     }
 
+    /** Where a logistics drone is fetching from, while it is on its way there. */
+    private static String pickup(GameState s, Drone d) {
+        if (d.state != Drone.State.TRANSIT_TO_PICKUP || !d.systemId.equals(s.currentSystemId)) return NONE;
+        SupplySite source = SupplySites.find(s, d.pickupSiteId);
+        return source == null ? NONE : "FROM " + source.name();
+    }
+
     private static String cargo(Drone d) {
+        if (d.type.canHaul) return Math.round(100.0 * d.itemCargoMassKg() / d.type.hold.massKg()) + "%";
         if (d.type.canBuild) return d.getBuildCargoCount() + "/" + d.buildCapacity;
         return d.type.canMine ? d.getTotalCargoCount() + "/" + d.cargoCapacity : NONE;
     }

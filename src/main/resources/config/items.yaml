@@ -133,8 +133,14 @@ ores:
   URANINITE:    { name: "URANINITE",       code: "URA", yields: [U, TH] }
   GAS_HARVEST:  { name: "ATMOSPHERIC GAS", code: "GAS", yields: [H, HE, XE, NE, AR] }
 
-# abilities: any of mine, combat, build
-# model:     built-in 3D mesh and cargo icon, one of mining, combat, builder
+# Logistics drones and the supply requests of factories.
+logistics:
+  bufferJobs: 2             # jobs' worth of each input a factory is filled to (1..10); each factory can change its own
+
+# abilities:     any of mine, combat, build, haul
+# model:         built-in 3D mesh and cargo icon, one of mining, combat, builder, logistics
+# cargoMassKg,
+# cargoVolumeM3: what a haul drone's hold carries; required for haul drones
 drones:
   MINING:
     name: "MINING DRONE"
@@ -160,6 +166,16 @@ drones:
     abilities: [build]
     model: builder
     color: [0.28, 0.88, 0.56]
+  LOGISTICS:
+    name: "LOGISTICS DRONE"
+    code: "L-DRN"
+    massKg: 22.0
+    volumeM3: 8.0
+    abilities: [haul]
+    model: logistics
+    color: [0.36, 0.62, 1.00]
+    cargoMassKg: 400.0
+    cargoVolumeM3: 200.0
 
 # Ship modifications. Key <KEY> -> item id MOD_<KEY>.
 # description: what the item does, shown in the info panel when it is clicked in a
@@ -536,6 +552,19 @@ blueprints:
       - { item: SUB_ENGINE_COMP, count: 1 }
       - { item: SUB_COMPUTER_CORE, count: 1 }
       - { item: SUB_POWER_CONDUIT, count: 1 }
+  DRONE_LOGISTICS:
+    name: "BP: LOGISTICS DRONE"
+    code: "BP-LD"
+    output: DRONE_LOGISTICS
+    outputCount: 1
+    buildTimeSec: 30.0
+    inputs:
+      - { item: SUB_STRUCTURAL_BEAM, count: 4 }
+      - { item: SUB_HULL_PLATE, count: 4 }
+      - { item: SUB_DECK_PLATING, count: 2 }
+      - { item: SUB_ENGINE_COMP, count: 2 }
+      - { item: SUB_COMPUTER_CORE, count: 1 }
+      - { item: SUB_POWER_CONDUIT, count: 1 }
 
 # Any other item. Each needs name, code and category, plus massKg and volumeM3
 # unless its category above provides them. Example:
@@ -552,6 +581,7 @@ market:
   - { item: DRONE_MINING,     buy: 128000, sell: 12000 }
   - { item: DRONE_COMBAT,     buy: 128000, sell: 12000 }
   - { item: DRONE_BUILDER,    buy: 128000, sell: 12000 }
+  - { item: DRONE_LOGISTICS,  buy: 128000, sell: 12000 }
   - { item: MOD_PULSE_LASER,    buy: 1800,  sell: 1200 }
   - { item: MOD_BEAM_LASER,     buy: 3400,  sell: 2300 }
   - { item: MOD_AUTOCANNON,     buy: 1500,  sell: 1000 }
@@ -638,6 +668,7 @@ factoryMarket:
   - { item: BP_DRONE_MINING,     buy: 1500000, sell: 900000 }
   - { item: BP_DRONE_COMBAT,     buy: 1650000, sell: 990000 }
   - { item: BP_DRONE_BUILDER,    buy: 1800000, sell: 1080000 }
+  - { item: BP_DRONE_LOGISTICS,  buy: 1800000, sell: 1080000 }
 
 # Cargo aboard a new ship. slot is [column, row] in the 6 x 12 cargo grid.
 starterCargo:

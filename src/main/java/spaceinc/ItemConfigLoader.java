@@ -34,6 +34,7 @@ final class ItemConfigLoader {
 
     private ItemCatalog read() {
         catalog.economy = EconomyConfigLoader.read(root.block("economy"));
+        catalog.logistics = root.has("logistics") ? LogisticsRules.read(root.block("logistics")) : LogisticsRules.DEFAULT;
         catalog.defaultSellPrice = root.wholeNumber("defaultSellPrice", 0);
         catalog.defaultTileColor = root.numbers("defaultTileColor", 3);
         categories.forEach(this::readCategory);
@@ -88,7 +89,13 @@ final class ItemConfigLoader {
         }
         DroneType.Look look = new DroneType.Look(
             option(DroneType.Model.values(), "model", def.text("model"), def), def.numbers("color", 3));
-        catalog.drones.put(key, new DroneType(register(label, def), abilities, look));
+        catalog.drones.put(key, new DroneType(register(label, def), abilities, look, readHold(abilities, def)));
+    }
+
+    /** A hauling drone must say what its hold carries; other drones carry nothing this way. */
+    private static DroneType.Hold readHold(Set<DroneType.Ability> abilities, YamlSection def) {
+        if (!abilities.contains(DroneType.Ability.HAUL)) return DroneType.Hold.NONE;
+        return new DroneType.Hold(def.positiveNumber("cargoMassKg"), def.positiveNumber("cargoVolumeM3"));
     }
 
     private void readMod(String key, YamlSection def) {

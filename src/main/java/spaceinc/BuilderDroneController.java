@@ -95,7 +95,7 @@ final class BuilderDroneController {
 
     /** Parts the inventory has no room for stay aboard; ones config no longer defines are dropped. */
     private static void unloadSurplus(Drone d, ShipInventory inv, PlayerStructure ps) {
-        d.buildCargo.entrySet().removeIf(load -> {
+        d.itemCargo.entrySet().removeIf(load -> {
             if (ps.remainingFor(load.getKey()) > 0) return false;
             ShipInventory.ItemSpec spec = ItemCatalog.get().items.get(load.getKey());
             return spec == null || inv.addOrStack(spec, load.getValue());
@@ -140,7 +140,7 @@ final class BuilderDroneController {
     private static void deliverOnePart(Drone d, PlayerStructure ps) {
         String part = neededPartAboard(d, ps).orElseThrow();
         ps.deliver(part, 1);
-        d.buildCargo.computeIfPresent(part, (id, count) -> count > 1 ? count - 1 : null);
+        d.itemCargo.computeIfPresent(part, (id, count) -> count > 1 ? count - 1 : null);
     }
 
     private static boolean carriesNeeded(Drone d, PlayerStructure ps) {
@@ -148,7 +148,7 @@ final class BuilderDroneController {
     }
 
     private static Optional<String> neededPartAboard(Drone d, PlayerStructure ps) {
-        return d.buildCargo.entrySet().stream()
+        return d.itemCargo.entrySet().stream()
             .filter(load -> load.getValue() > 0 && ps.remainingFor(load.getKey()) > 0)
             .map(Map.Entry::getKey)
             .findFirst();
@@ -158,7 +158,7 @@ final class BuilderDroneController {
     private static int stillToFetch(GameState s, PlayerStructure ps, String itemId) {
         int aboard = s.deployedDrones.stream()
             .filter(d -> ps.id.equals(d.buildStructureId) && d.state != Drone.State.RECALLING)
-            .mapToInt(d -> d.buildCargo.getOrDefault(itemId, 0))
+            .mapToInt(d -> d.itemCargo.getOrDefault(itemId, 0))
             .sum();
         return Math.max(0, ps.remainingFor(itemId) - aboard);
     }
@@ -186,7 +186,7 @@ final class BuilderDroneController {
             int take = Math.min(space, Math.min(need, avail));
             if (take > 0) {
                 FactoryController.removeItemUnits(inv, itemId, take);
-                d.buildCargo.merge(itemId, take, Integer::sum);
+                d.itemCargo.merge(itemId, take, Integer::sum);
                 space -= take;
             }
         }

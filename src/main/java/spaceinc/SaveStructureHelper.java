@@ -17,7 +17,8 @@ final class SaveStructureHelper {
     static FactoryGraphState toFactoryProto(FactoryGraph g) {
         FactoryGraphState.Builder b = FactoryGraphState.newBuilder()
             .setRunning(g.running)
-            .setNextNodeId(g.nextNodeId);
+            .setNextNodeId(g.nextNodeId)
+            .setBufferJobs(g.bufferJobs);
         for (FactoryNode n : g.nodes) b.addNodes(toNodeProto(n));
         for (FactoryGraph.Wire w : g.wires) {
             b.addWires(FactoryWireState.newBuilder()
@@ -39,6 +40,7 @@ final class SaveStructureHelper {
         FactoryGraph g = new FactoryGraph();
         g.running = gs.getRunning();
         g.nextNodeId = Math.max(1, gs.getNextNodeId());
+        g.bufferJobs = Math.max(0, gs.getBufferJobs());
         for (FactoryNodeState ns : gs.getNodesList()) g.nodes.add(fromNodeProto(ns));
         for (FactoryWireState ws : gs.getWiresList()) {
             g.wires.add(new FactoryGraph.Wire(ws.getFromNodeId(), ws.getToNodeId(), ws.getToPort()));

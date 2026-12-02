@@ -36,6 +36,7 @@ public final class FactoryOverlay {
         drawToolbar(c, graph);
         drawWires(c, s, graph);
         drawNodes(c, s, graph);
+        FactorySupplyPanel.draw(hud, s, graph, new FactorySupplyPanel.Frame(c.mx, c.my, c.mw));
         drawDropdown(c, s, graph);
     }
 

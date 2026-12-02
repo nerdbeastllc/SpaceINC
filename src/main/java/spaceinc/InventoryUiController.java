@@ -79,9 +79,10 @@ public class InventoryUiController {
         return true;
     }
 
-    /** The hangar window's SORT button and its transfer to the ship. */
+    /** The hangar window's SORT and PICKUP buttons and its transfer to the ship. */
     private boolean tryStationButtons(Pt p, InvWin win) {
         if (trySortClick(InventorySortButton.onHangarWindow(s), win.inv, p)) return true;
+        if (LogisticsPickupButton.tryClick(s, p.x, p.y)) return true;
         if (win.inv.selectedItem == null
             || !hitRect(p.x, p.y, win.x + win.w - 146f, win.y + win.h - 48f, 126f, 30f)) {
             return false;

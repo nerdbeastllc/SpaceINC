@@ -28,6 +28,7 @@ final class FleetChoices {
         List<Choice> choices = new ArrayList<>();
         addLockedTarget(choices, s);
         if (!FleetCommand.builders(s).isEmpty()) addStructures(choices, s);
+        if (!FleetCommand.haulers(s).isEmpty()) addFactories(choices, s);
         if (!FleetCommand.miners(s).isEmpty()) addBodies(choices, s);
         return choices;
     }
@@ -45,6 +46,14 @@ final class FleetChoices {
             String detail = "BUILD - " + Math.round(ps.completionFraction() * 100f) + "% DONE";
             choices.add(new Choice(ps.type.displayName, detail,
                 () -> BuilderDroneController.assignBuildTarget(s, ps)));
+        }
+    }
+
+    private static void addFactories(List<Choice> choices, GameState s) {
+        for (SupplySite factory : SupplySites.factories(s)) {
+            long needs = s.logistics.requests(s, factory).size();
+            String detail = needs == 0 ? "SUPPLY - NOTHING NEEDED" : "SUPPLY - " + needs + " REQUEST(S)";
+            choices.add(new Choice(factory.name(), detail, () -> LogisticsDroneController.assign(s, factory)));
         }
     }
 

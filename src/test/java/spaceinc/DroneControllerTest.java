@@ -170,8 +170,8 @@ class DroneControllerTest {
     void aRecalledDroneBringsItsOreAndParts() {
         Drone d = AutomationKit.drone(game, "BUILDER");
         d.cargoHold.put(MineralRegistry.requireOre("HEMATITE"), 3);
-        d.buildCargo.put("SUB_HULL_PLATE", 2);
-        d.buildCargo.put("SUB_NO_LONGER_DEFINED", 5);
+        d.itemCargo.put("SUB_HULL_PLATE", 2);
+        d.itemCargo.put("SUB_NO_LONGER_DEFINED", 5);
 
         recall(d);
 
@@ -199,7 +199,7 @@ class DroneControllerTest {
     @Test
     void partsThatDoNotFitStayAboardTheDrone() {
         Drone d = AutomationKit.drone(game, "BUILDER");
-        d.buildCargo.put("SUB_HULL_PLATE", 4);
+        d.itemCargo.put("SUB_HULL_PLATE", 4);
         cargo.maxMassKg = d.type.toItemSpec().unitMassKg + 1.0;
 
         recall(d);

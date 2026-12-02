@@ -31,6 +31,7 @@ final class ItemCatalog {
     float[] defaultTileColor;
     int defaultSellPrice;
     EconomyRules economy;
+    LogisticsRules logistics;
     SurvivalRules survival;
 
     static ItemCatalog get() {

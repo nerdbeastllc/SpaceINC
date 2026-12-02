@@ -71,6 +71,8 @@ final class EconomyYaml {
               - { item: EL_H, count: 6 }
         factoryMarket:
           - { item: BP_PART, buy: 100, sell: 50 }
+        logistics:
+          bufferJobs: 3
         """;
 
     private EconomyYaml() {}
