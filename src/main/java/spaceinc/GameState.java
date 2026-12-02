@@ -107,6 +107,8 @@ public class GameState {
     public float droneMenuY = 0f;
 
     public final List<Drone> deployedDrones = new ArrayList<>();
+    /** The mining drones' beams and debris; only for show, never saved. */
+    final MiningEffects miningEffects = new MiningEffects();
     public int nextDroneId = 1;
 
     public final Map<String, ShipInventory> stationHangars = new HashMap<>();

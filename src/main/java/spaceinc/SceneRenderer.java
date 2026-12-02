@@ -36,6 +36,7 @@ public class SceneRenderer {
     private final BloomRenderer bloom;
     private final JumpGateRenderer jumpGates = new JumpGateRenderer(quadMesh, this::drawStarWithCorona);
     private final TitleScene titleScene = new TitleScene();
+    private final MiningFxRenderer miningFx = new MiningFxRenderer();
 
     /**
      * Stars and planets to draw, the camera they are seen from, and the time to show.
@@ -77,6 +78,7 @@ public class SceneRenderer {
         renderStations(s);
         renderShip(s);
         renderDrones(s);
+        miningFx.render(s.miningEffects, from, s.currentElapsed);
         renderCorona(sky);
 
         return jumpGates.apply(s, bloom.sceneColor(), bloom.sceneDepth());
@@ -464,6 +466,7 @@ public class SceneRenderer {
         lineShader.dispose();
         jumpGates.dispose();
         titleScene.dispose();
+        miningFx.dispose();
         bloom.dispose();
     }
 }

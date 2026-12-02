@@ -104,6 +104,24 @@ class SceneRendererTest {
     }
 
     @Test
+    void aMiningDroneDrawsItsBeamAndDebris() {
+        game.camera.zoom(20f);
+        ScreenScenes.aim(game, ScreenScenes.EMPTY_SPACE);
+        Drone miner = droneInTheMiddle("SOL");
+        Vector3f rockAt = new Vector3f(ScreenScenes.EMPTY_SPACE).add(-3f, 0f, 0f);
+        miner.assignMiningTarget(new TargetInfo("ROCK", "TEST ROCK", java.util.List.of(), "UNCLAIMED", 0.6f,
+            () -> rockAt));
+        miner.state = Drone.State.ORBIT_MINING;
+        game.currentElapsed = 2f;
+
+        int difference = changeMadeBy(() -> {
+            for (int i = 0; i < 30; i++) game.miningEffects.update(game, 1f / 60f);
+        });
+
+        assertTrue(difference > 300, "pixels " + difference);
+    }
+
+    @Test
     void dronesElsewhereAreNotDrawn() {
         assertEquals(0, changeMadeBy(() -> droneInTheMiddle("VEGA")));
     }

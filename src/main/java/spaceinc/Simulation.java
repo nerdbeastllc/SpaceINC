@@ -41,6 +41,7 @@ final class Simulation {
         s.starSystem.update(dt);
         s.ship.update(dt, moveInput, boost);
         DroneController.updateDrones(s, dt);
+        s.miningEffects.update(s, dt);
         RefineryController.updateRefineries(s, dt);
         FactoryController.updateFactories(s, dt);
         s.marketDemand.recover(dt);
