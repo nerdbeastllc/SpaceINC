@@ -42,6 +42,9 @@ public enum ObjectListTab {
             for (Wreck w : s.combat.wrecks.inSystem(s.currentSystemId)) {
                 rows.add(new Row(w.name, Style.PLAIN, null, w::toTarget, WRECK));
             }
+            for (PlayerWreck w : s.combat.playerWrecks.inSystem(s.currentSystemId)) {
+                rows.add(new Row(PlayerWreck.NAME, Style.PLAIN, null, w::toTarget, WRECK));
+            }
             return rows;
         }
     },
@@ -97,11 +100,13 @@ public enum ObjectListTab {
     /** Shown after a target the weapons are locked onto, or after one that is not. */
     static final String LOCKED = "(LOCKED)";
     static final String TARGET = "(TARGET)";
+    /** Shown after a hostile ship that is not locked onto. */
+    static final String HOSTILE = "(HOSTILE)";
     /** Shown after a wreck that can be salvaged. */
     static final String WRECK = "(WRECK)";
 
     private static Row targetRow(GameState s, CombatTarget t) {
-        String note = s.combat.lock.isOn(t) ? LOCKED : TARGET;
+        String note = s.combat.lock.isOn(t) ? LOCKED : t.isHostile() ? HOSTILE : TARGET;
         return new Row(t.name(), Style.PLAIN, null, () -> TargetInfo.forCombatTarget(t), note);
     }
 

@@ -52,8 +52,13 @@ public class TargetInfo {
         this.positionSupplier = positionSupplier;
     }
 
+    /** A drone's name as the player sees it, such as "MINING DRONE #2". */
+    static String droneName(Drone d) {
+        return d.type.displayName + " #" + d.id;
+    }
+
     public static TargetInfo forDrone(Drone d) {
-        String name = d.type.displayName + " #" + d.id;
+        String name = droneName(d);
         String cat = "AUTONOMOUS " + d.type.key + " DRONE";
         TargetInfo info = new TargetInfo(name, cat, Collections.emptyList(), "PLAYER FLEET", 0.7f, null, null, () -> d.position);
         info.drone = d;
@@ -69,8 +74,8 @@ public class TargetInfo {
     }
 
     static TargetInfo forCombatTarget(CombatTarget target) {
-        TargetInfo info = new TargetInfo(target.name(), "TRAINING TARGET // NO WEAPONS", Collections.emptyList(),
-            "DERELICT", target.radius(), null, null, target::position);
+        TargetInfo info = new TargetInfo(target.name(), target.category(), Collections.emptyList(),
+            target.faction(), target.radius(), null, null, target::position);
         info.combatTarget = target;
         return info;
     }

@@ -7,8 +7,11 @@ final class SurvivalUiController {
     private SurvivalUiController() {}
 
     static void click(GameState s, float x, float y) {
+        boolean onButton = SurvivalLayout.contains(SurvivalLayout.rescueButton(s), x, y);
         if (s.peril == Peril.STRANDED) {
-            if (SurvivalLayout.contains(SurvivalLayout.rescueButton(s), x, y)) SurvivalController.rescue(s);
+            if (onButton) SurvivalController.rescue(s);
+        } else if (s.peril == Peril.DISABLED) {
+            if (onButton) DisabledShip.tow(s);
         } else if (s.peril == Peril.DEAD) {
             clickGameOver(s, x, y);
         }

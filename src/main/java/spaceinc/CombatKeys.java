@@ -1,5 +1,6 @@
 package spaceinc;
 
+import static org.lwjgl.glfw.GLFW.GLFW_KEY_F9;
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_G;
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_K;
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_O;
@@ -8,6 +9,7 @@ import static org.lwjgl.glfw.GLFW.GLFW_KEY_T;
 /**
  * The fighting keys: T locks onto the nearest target, G holds or frees the weapons, O
  * orbits the target at the shortest weapon's range and K keeps still at the longest's.
+ * F9 is for testing: it brings a raid of the current system's tier at once.
  */
 final class CombatKeys {
     /** The ship holds a little inside a weapon's range, so that drift does not take it out. */
@@ -24,6 +26,7 @@ final class CombatKeys {
             case GLFW_KEY_G -> toggleWeapons(s);
             case GLFW_KEY_O -> holdRange(s, Autopilot.RangeMode.ORBIT);
             case GLFW_KEY_K -> holdRange(s, Autopilot.RangeMode.KEEP_AT_RANGE);
+            case GLFW_KEY_F9 -> s.combat.threat.raid(s);
             default -> {
                 return false;
             }

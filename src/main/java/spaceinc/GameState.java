@@ -264,6 +264,7 @@ public class GameState {
         }
         fleet.reset();
         combat.leaveSystem();
+        combat.threat.arrive(this);
         selectedTarget = null;
         objectList.scroll = 0;
         activeStation = null;

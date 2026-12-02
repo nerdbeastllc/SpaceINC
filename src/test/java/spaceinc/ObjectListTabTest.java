@@ -152,6 +152,18 @@ class ObjectListTabTest {
     }
 
     @Test
+    void theShipsTabListsHostilesAsHostile() {
+        Hostile h = HostileBrainTest.hostile(game, 1, Hostile.Mode.RAID, new Vector3f(50f, 0f, 0f));
+
+        ObjectListTab.Row row = row(ObjectListTab.SHIPS, h.name());
+
+        assertEquals(ObjectListTab.HOSTILE, row.note());
+        assertSame(h, row.target().get().combatTarget);
+        assertEquals("SKIFF // PATROLLING", row.target().get().category);
+        assertEquals("BELT SCAVENGERS", row.target().get().faction);
+    }
+
+    @Test
     void theShipsTabListsWrecksHere() {
         Wreck wreck = game.combat.wrecks.leave(new Wreck.Site("SOL", new Vector3f(), "DRONE HULK"), 5, 0.0);
         game.combat.wrecks.leave(new Wreck.Site("VEGA", new Vector3f(), "DRONE HULK"), 5, 0.0);

@@ -1,0 +1,91 @@
+package spaceinc;
+
+import org.joml.Vector3f;
+
+/**
+ * A hostile's decisions, made every reaction time of its tier: flee when hurt, otherwise
+ * pick something of the player's to hunt and close in on it. Scavengers in safe systems
+ * go after drones and leave the ship alone unless it shoots them.
+ */
+final class HostileBrain {
+    /** Seconds a sighting hangs around the drones before it leaves. */
+    static final double SIGHTING_SECONDS = 40.0;
+    /** Seconds a raider with nothing to hunt patrols before it gives up and leaves. */
+    static final double PATROL_SECONDS = 60.0;
+
+    private HostileBrain() {}
+
+    /** Thinks if it is time to, then counts down to the next time. */
+    static void update(GameState s, Hostile h, double dt) {
+        h.age += dt;
+        h.thinkIn -= dt;
+        if (h.thinkIn > 0.0) return;
+        h.thinkIn = h.profile.reactionSeconds();
+        think(s, h);
+    }
+
+    static void think(GameState s, Hostile h) {
+        if (h.doing == Hostile.Doing.FLEE || h.doing == Hostile.Doing.LEAVE) return;
+        if (h.mode == Hostile.Mode.RAID && h.hullFraction() < h.profile.temper().fleeAt()) {
+            run(h, Hostile.Doing.FLEE);
+            return;
+        }
+        if (isDoneHere(h)) {
+            run(h, Hostile.Doing.LEAVE);
+            return;
+        }
+        h.prey = choosePrey(s, h);
+        h.doing = nextDoing(h);
+    }
+
+    private static void run(Hostile h, Hostile.Doing doing) {
+        h.doing = doing;
+        h.prey = null;
+    }
+
+    /** A sighting leaves after a look; a raider leaves after patrolling with nothing to hunt. */
+    private static boolean isDoneHere(Hostile h) {
+        if (h.mode == Hostile.Mode.SIGHTING) return h.age >= SIGHTING_SECONDS;
+        return h.doing == Hostile.Doing.PATROL && h.age >= PATROL_SECONDS;
+    }
+
+    private static Hostile.Doing nextDoing(Hostile h) {
+        if (h.prey == null) return Hostile.Doing.PATROL;
+        boolean inReach = h.position.distance(h.prey.position()) <= h.reach();
+        return inReach && h.mode == Hostile.Mode.RAID ? Hostile.Doing.ATTACK : Hostile.Doing.CHASE;
+    }
+
+    /** The ship if it may be hunted and has provoked this hostile, else the nearest drone, else the ship if allowed. */
+    static Prey choosePrey(GameState s, Hostile h) {
+        boolean shipAllowed = mayAttackShip(s, h);
+        if (shipAllowed && h.isProvoked()) return new ShipPrey(s.ship);
+        Drone drone = nearestDrone(s, h.position);
+        if (drone != null) return new DronePrey(drone);
+        return shipAllowed ? new ShipPrey(s.ship) : null;
+    }
+
+    /** Whether this hostile's temper lets it turn on the player's ship. */
+    static boolean mayAttackShip(GameState s, Hostile h) {
+        if (h.mode == Hostile.Mode.SIGHTING || s.peril != Peril.NONE) return false;
+        return switch (h.profile.temper().shipRule()) {
+            case ALWAYS -> true;
+            case WHEN_CARRYING -> h.isProvoked() || s.ship.inventory.items.stream().anyMatch(SurvivalController::isForfeit);
+            case WHEN_SHOT -> h.isProvoked();
+        };
+    }
+
+    /** The nearest of the player's drones here that is out working, or null. */
+    static Drone nearestDrone(GameState s, Vector3f from) {
+        Drone best = null;
+        float bestDistance = Float.MAX_VALUE;
+        for (Drone d : s.deployedDrones) {
+            if (!d.systemId.equals(s.currentSystemId)) continue;
+            float distance = d.position.distance(from);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = d;
+            }
+        }
+        return best;
+    }
+}

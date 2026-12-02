@@ -74,6 +74,32 @@ combat:
     WR104: 5
 
 # Credits paid for an item that is not listed under "market".
+# Hostile ships. They fit the same weapon mods as the player. Every time is in minutes of
+# unpaused play.
+hostiles:
+  faction: "BELT SCAVENGERS"
+  calmMinutes: 40             # nothing hostile in the core until then
+  sightingMinutes: 20         # after the calm, lone skiffs pass by for this long without attacking
+  sightingEvery: 6            # minutes between sightings
+  firstContactMinutes: 90     # first contact comes by then, even to a ship with no weapon fitted
+  frontierFirstMinutes: 1.5   # a frontier system's first encounter comes this long after arrival
+  graceMinutes: 10            # no encounters in a system for this long after a tow out of it
+  encounterMinutes: [14, 11, 9, 7, 6]   # minutes between encounters, by tier
+  # When the ship's hull is gone it is towed to a station.
+  disabled: { creditsShare: 0.25, hullAfterTow: 0.25, wreckMinutes: 60 }
+  hulls:
+    SKIFF:  { name: "SCAVENGER SKIFF",  signature: 2.0, shield: 0,   hull: 300, speed: 26, weapons: [MOD_AUTOCANNON], salvage: 15, bounty: 400 }
+    RAIDER: { name: "SCAVENGER RAIDER", signature: 3.0, shield: 200, hull: 600, speed: 22, weapons: [MOD_AUTOCANNON, MOD_PULSE_LASER], salvage: 35, bounty: 1200 }
+  # How hostiles fight, by system tier from 1 to 5. damageShare scales their weapons' damage;
+  # they flee below fleeAt of their hull; holdRange is the share of weapon range they circle at
+  # (0 flies straight in). attacksShip is WHEN_SHOT, WHEN_CARRYING (cargo in the hold) or ALWAYS.
+  profiles:
+    - { reaction: 1.5, accuracy: 0.55, damageShare: 0.5,  fleeAt: 0.5,  holdRange: 0.0, attacksShip: WHEN_SHOT,     squad: [1, 2], raiders: 0 }
+    - { reaction: 1.1, accuracy: 0.65, damageShare: 0.7,  fleeAt: 0.35, holdRange: 0.7, attacksShip: WHEN_CARRYING, squad: [2, 3], raiders: 1 }
+    - { reaction: 0.8, accuracy: 0.75, damageShare: 0.85, fleeAt: 0.25, holdRange: 0.9, attacksShip: ALWAYS,        squad: [3, 4], raiders: 2 }
+    - { reaction: 0.5, accuracy: 0.85, damageShare: 1.0,  fleeAt: 0.2,  holdRange: 0.9, attacksShip: ALWAYS,        squad: [4, 6], raiders: 3 }
+    - { reaction: 0.3, accuracy: 0.92, damageShare: 1.0,  fleeAt: 0.15, holdRange: 0.9, attacksShip: ALWAYS,        squad: [5, 8], raiders: 5 }
+
 defaultSellPrice: 20
 
 # Cargo tile color for a category that sets none.

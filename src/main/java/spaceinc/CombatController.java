@@ -20,11 +20,15 @@ final class CombatController {
             Gunnery.fire(w.weapons.fitted(), battery(s), w.lock.target(), w.projectiles);
         }
         w.projectiles.update(dt, w.fx);
+        w.hostiles.update(s, dt);
+        w.threat.update(s);
         leaveWrecks(s);
+        w.playerWrecks.update(s);
         w.wrecks.update(s.playClock.seconds());
         w.fx.update(dt);
         if (w.alert.watchShip(s.ship)) s.setStatus(w.alert.message());
         w.alert.update(dt);
+        if (DisabledShip.isDisabled(s)) DisabledShip.disable(s);
     }
 
     /** Says the lock is made, and whether the ship's own guns will now open fire. */

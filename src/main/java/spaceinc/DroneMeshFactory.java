@@ -89,7 +89,7 @@ public final class DroneMeshFactory {
         addBox(v, idx, new float[]{side * 0.18f, -0.30f, -0.05f}, new float[]{0.05f, 0.04f, 0.30f}, 0.5f);
     }
 
-    private static void addBox(List<Float> v, List<Integer> idx, float[] c, float[] h, float matUv) {
+    static void addBox(List<Float> v, List<Integer> idx, float[] c, float[] h, float matUv) {
         float x0 = c[0] - h[0], x1 = c[0] + h[0];
         float y0 = c[1] - h[1], y1 = c[1] + h[1];
         float z0 = c[2] - h[2], z1 = c[2] + h[2];

@@ -21,7 +21,7 @@ final class DamageModel {
      * How fast the target crosses the shooter's sights, in radians a second: its speed
      * across the line between them, divided by the distance.
      */
-    static double angularSpeed(Shooter from, CombatTarget target) {
+    static double angularSpeed(Shooter from, Mover target) {
         Vector3f line = new Vector3f(target.position()).sub(from.position());
         float distance = line.length();
         if (distance < 1e-4f) return 0.0;
@@ -32,12 +32,12 @@ final class DamageModel {
     }
 
     /** How much smaller than the player's ship the target is; 1 for anything as large or larger. */
-    static double sizeFactor(CombatTarget target) {
-        return Math.min(1.0, target.signature() / CombatTarget.SHIP_SIGNATURE);
+    static double sizeFactor(Mover target) {
+        return Math.min(1.0, target.signature() / Mover.SHIP_SIGNATURE);
     }
 
     /** The chance an instant-hit weapon hits, from 0 to 1. Guided weapons always reach their target. */
-    static double hitChance(WeaponSpec weapon, Shooter from, CombatTarget target, double accuracy) {
+    static double hitChance(WeaponSpec weapon, Shooter from, Mover target, double accuracy) {
         if (weapon.isGuided()) return 1.0;
         double ratio = angularSpeed(from, target) / Math.max(1e-6, weapon.tracking());
         double tracked = 1.0 / (1.0 + ratio * ratio);
@@ -46,12 +46,12 @@ final class DamageModel {
     }
 
     /** The share of a blast's damage a target takes: all of it unless it is smaller than the blast. */
-    static double blastFactor(WeaponSpec weapon, CombatTarget target) {
+    static double blastFactor(WeaponSpec weapon, Mover target) {
         if (weapon.blastRadius() <= 0.0) return 1.0;
         return Math.min(1.0, target.signature() / weapon.blastRadius());
     }
 
-    static boolean inRange(WeaponSpec weapon, Shooter from, CombatTarget target) {
+    static boolean inRange(WeaponSpec weapon, Shooter from, Mover target) {
         return from.position().distance(target.position()) <= weapon.range();
     }
 

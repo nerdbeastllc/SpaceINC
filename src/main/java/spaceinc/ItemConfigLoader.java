@@ -51,6 +51,8 @@ final class ItemConfigLoader {
         root.blocks("starterCargo").forEach(this::readStarterStack);
         catalog.survival = SurvivalConfigLoader.read(root.block("survival"), catalog.items.keySet());
         catalog.combat = root.has("combat") ? CombatConfigLoader.read(root.block("combat")) : CombatRules.DEFAULT;
+        catalog.hostiles = root.has("hostiles")
+            ? HostileConfigLoader.read(root.block("hostiles"), catalog.weapons.keySet()) : HostileRules.DEFAULT;
         return catalog;
     }
 

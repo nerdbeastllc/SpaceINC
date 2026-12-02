@@ -1,0 +1,24 @@
+package spaceinc;
+
+/**
+ * Something of the player's that hostiles hunt: the ship, or a drone.
+ */
+interface Prey extends Mover {
+    /** A landed shot: the weapon that fired and the damage it does. */
+    record Strike(WeaponSpec weapon, double damage) {}
+
+    /** True once it can no longer be hunted here: it left the system, or the ship is disabled. */
+    boolean isGone(GameState s);
+
+    /** True for the player's ship, which is never chased unless the hostile's temper allows it. */
+    default boolean isShip() {
+        return false;
+    }
+
+    /**
+     * A shot from a hostile hits it.
+     *
+     * @return true if the shot fell on a shield
+     */
+    boolean takeHit(GameState s, Hostile by, Strike strike);
+}

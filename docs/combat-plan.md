@@ -1,7 +1,19 @@
 # Plan: Combat
 
-Status: **approved 2026-12-02. Phases 1 (foundations) and 2 (guns and a target dummy) are implemented but not
-committed.** The open questions in section 13 are still unanswered; phases 1 and 2 did not depend on any of them.
+Status: **approved 2026-12-02. Phases 1 and 2 are committed (9e2cf63). Phase 3 (first enemy: Belt Scavengers) is
+implemented but not committed.** The open questions in section 13 are still unanswered. Phase 3 uses the
+recommended answers to Q2 (40 minutes of calm, first contact by 90) and Q4 (25% of credits, cargo left in a
+recoverable wreck; no mod loss yet, since scavengers are tiers 1 to 3), all of them set in the `hostiles:`
+block of `items.yaml`.
+
+Phase 3 as built: skiffs and raiders fly a state machine (patrol, chase, attack, flee, leave) on every tier,
+with the tier's profile setting reaction, accuracy, damage share, flee point, hold range and when they may
+turn on the ship. Drones have no hit points until phase 4, so a hit on a drone steals a unit of its ore
+instead (returned when the thief is killed) and raises the attack warning. The core is calm for 40 minutes,
+then skiffs are sighted near the drones, then first contact (armed and past 60 minutes, or at 90), then a
+raid on the tier's timer. Frontier systems raid 1.5 minutes after arrival. Kills in the core pay the
+Federation bounty. Zero hull gives `Peril.DISABLED` and a tow. F9 brings a raid at once, for testing.
+Hostiles, the threat clock and the player's wrecks are saved.
 
 Phase 2 as built: T locks the nearest target (or click it), G holds or frees the weapons, O orbits at 0.9 of the
 shortest weapon's range and K keeps still at 0.9 of the longest's. Hit chance (tracking against angular speed,

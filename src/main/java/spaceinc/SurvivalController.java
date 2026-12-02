@@ -46,7 +46,7 @@ final class SurvivalController {
         }
     }
 
-    private static void enter(GameState s, Peril peril) {
+    static void enter(GameState s, Peril peril) {
         s.peril = peril;
         s.ship.setWarping(false);
         s.availableSaves = SaveManager.listSaveNames();
@@ -93,7 +93,7 @@ final class SurvivalController {
         s.setStatus("RESCUED TO " + s.activeStation.name + " FOR " + fee + " CR");
     }
 
-    private static boolean isForfeit(ShipInventory.CargoItem item) {
+    static boolean isForfeit(ShipInventory.CargoItem item) {
         SurvivalRules rules = ItemCatalog.get().survival;
         boolean essential = item.id.equals(rules.fuelItem(ShipTanks.Tank.OXYGEN))
             || item.id.equals(rules.fuelItem(ShipTanks.Tank.HYDROGEN));
@@ -101,7 +101,7 @@ final class SurvivalController {
     }
 
     /** The station a rescue would take the ship to: the nearest one here, or else one at home. */
-    private static void towToStation(GameState s) {
+    static void towToStation(GameState s) {
         if (s.starSystem.marketStations.isEmpty()) {
             s.jumpToSystem(s.galaxyMap.findById(HOME_SYSTEM));
             s.starSystem.update(0f);

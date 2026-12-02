@@ -36,6 +36,7 @@ final class ItemCatalog {
     LogisticsRules logistics;
     SurvivalRules survival;
     CombatRules combat;
+    HostileRules hostiles;
 
     static ItemCatalog get() {
         return INSTANCE;

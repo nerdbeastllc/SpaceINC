@@ -16,6 +16,9 @@ final class CombatWorld {
     final WreckField wrecks = new WreckField();
     final CombatFx fx = new CombatFx(random);
     final TrainingHulk hulk = new TrainingHulk();
+    final HostileFleet hostiles = new HostileFleet();
+    final ThreatDirector threat = new ThreatDirector();
+    final PlayerWrecks playerWrecks = new PlayerWrecks();
     /** The warning that the ship or a drone is being shot at. */
     final AttackAlert alert = new AttackAlert();
     /** While false the weapons hold their fire, even when locked on. */
@@ -25,6 +28,9 @@ final class CombatWorld {
     List<CombatTarget> targets(GameState s) {
         List<CombatTarget> here = new ArrayList<>();
         if (hulk.isPresent(s)) here.add(hulk);
+        for (Hostile h : hostiles.all()) {
+            if (!h.isDestroyed()) here.add(h);
+        }
         return here;
     }
 
@@ -48,5 +54,6 @@ final class CombatWorld {
         projectiles.clear();
         fx.clear();
         alert.clear();
+        hostiles.clear();
     }
 }

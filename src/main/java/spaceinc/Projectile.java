@@ -8,7 +8,7 @@ import org.joml.Vector3f;
  */
 final class Projectile {
     /** How sharply a projectile turns after its target, as a share of its speed a second. */
-    private static final float STEER = 3.0f;
+    private static final float STEER = 6.0f;
     /** A projectile flies this many times its weapon's range before it burns out. */
     private static final float FUEL_RANGES = 1.6f;
 

@@ -48,7 +48,7 @@ class CombatConfigLoaderTest {
 
     @Test
     void lockingAimingAndWrecksFallBackToTheirDefaults() {
-        String text = COMBAT.replace("          lockSeconds: 1.5\n          accuracy: 0.8\n          wreckMinutes: 12\n", "");
+        String text = COMBAT.replace("  lockSeconds: 1.5\n  accuracy: 0.8\n  wreckMinutes: 12\n", "");
 
         assertEquals(CombatRules.Engagement.DEFAULT, read(text).engagement());
     }

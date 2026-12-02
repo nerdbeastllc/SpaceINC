@@ -21,6 +21,12 @@ enum PersistenceSavedPart {
     SHIP(s -> List.of(vector(s.ship.position), s.ship.yaw)),
     DAMAGE(s -> List.of(s.ship.hitpoints.shieldDamage(), s.ship.hitpoints.hullDamage())),
     PLAY_TIME(s -> s.playClock.seconds()),
+    HOSTILES(s -> List.of(s.combat.hostiles.nextId(),
+        s.combat.hostiles.all().stream().map(PersistenceSavedPart::hostile).toList())),
+    THREAT(s -> List.of(s.combat.threat.firstContactDone, s.combat.threat.nextSightingAt,
+        s.combat.threat.nextEncounterAt, new TreeMap<>(s.combat.threat.graceUntil))),
+    PLAYER_WRECKS(s -> s.combat.playerWrecks.all().stream()
+        .map(w -> List.of(w.systemId, vector(w.position), items(w.cargo), w.expiresAt)).toList()),
     WRECKS(s -> List.of(s.combat.wrecks.nextId(), s.combat.wrecks.all().stream().map(PersistenceSavedPart::wreck).toList())),
     TANKS(s -> Arrays.stream(ShipTanks.Tank.values()).map(s.ship.tanks::level).toList()),
     CARGO(s -> items(s.ship.inventory)),
@@ -56,7 +62,11 @@ enum PersistenceSavedPart {
     }
 
     static List<Object> items(ShipInventory inventory) {
-        return inventory.items.stream().<Object>map(i -> List.of(i.id, i.name, i.shortCode, i.kind, i.count,
+        return items(inventory.items);
+    }
+
+    static List<Object> items(List<ShipInventory.CargoItem> cargo) {
+        return cargo.stream().<Object>map(i -> List.of(i.id, i.name, i.shortCode, i.kind, i.count,
             i.stackable, i.unitMassKg, i.unitVolumeM3, i.gridCol, i.gridRow)).toList();
     }
 
@@ -69,6 +79,13 @@ enum PersistenceSavedPart {
             }
         }
         return List.of(fitted, s.ship.inventory.maxMassKg, s.ship.inventory.maxVolumeM3);
+    }
+
+    private static Object hostile(Hostile h) {
+        Map<String, Integer> loot = new TreeMap<>();
+        h.loot.forEach((ore, n) -> loot.put(ore.key, n));
+        return List.of(h.id, h.hull.key(), h.mode, vector(h.position), h.hitpoints.shieldDamage(),
+            h.hitpoints.hullDamage(), loot, h.age, h.isProvoked());
     }
 
     private static Object wreck(Wreck w) {

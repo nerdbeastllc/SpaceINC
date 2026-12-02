@@ -38,6 +38,7 @@ final class GameLoader {
         s.credits = st.credits;
         s.playClock.restore(st.playSeconds);
         s.combat.wrecks.restore(st.wrecks, st.nextWreckId);
+        HostileSaves.restore(s, st.combat);
         s.marketDemand.restore(st.marketGluts);
         restoreShip(s.ship, st);
         restoreStations(s, st);

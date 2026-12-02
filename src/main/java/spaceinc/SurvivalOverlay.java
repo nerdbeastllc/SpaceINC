@@ -20,6 +20,8 @@ final class SurvivalOverlay {
     static void draw(HudOverlay hud, GameState s) {
         if (s.peril == Peril.DEAD) {
             drawGameOver(hud, s);
+        } else if (s.peril == Peril.DISABLED) {
+            drawDisabled(hud, s);
         } else if (s.peril == Peril.STRANDED) {
             drawStranded(hud, s);
         } else if (!s.pauseMenuOpen) {
@@ -105,6 +107,22 @@ final class SurvivalOverlay {
         drawCentred(hud, s, panel.y() + 116, new Line(1.5f, "IN YOUR HOLD, EXCEPT OXYGEN AND HYDROGEN"));
         drawCentred(hud, s, panel.y() + 148, new Line(1.5f, "YOU ARE TOWED TO A STATION WITH A FULL TANK"));
         drawButton(hud, SurvivalLayout.rescueButton(s), "ACCEPT RESCUE");
+    }
+
+    private static void drawDisabled(HudOverlay hud, GameState s) {
+        WindowRect panel = SurvivalLayout.strandedPanel(s);
+        drawPanel(hud, s, panel);
+        drawCentred(hud, s, panel.y() + 20, new Line(3.2f, "SHIP DISABLED"));
+        HostileRules.Disabled rules = HostileRules.get().disabled();
+        String fee = String.format("A TOW COSTS %d%% OF YOUR CREDITS: %d CR",
+            Math.round(rules.creditsShare() * 100.0), DisabledShip.towFee(s));
+        drawCentred(hud, s, panel.y() + 68, new Line(1.5f, fee));
+        drawCentred(hud, s, panel.y() + 94, new Line(1.5f, "ORE, ELEMENTS AND PARTS STAY IN A WRECK HERE"));
+        drawCentred(hud, s, panel.y() + 116, new Line(1.5f,
+            String.format("FOR %.0f MINUTES. FLY BACK TO IT TO RECOVER THEM", rules.wreckMinutes())));
+        drawCentred(hud, s, panel.y() + 148, new Line(1.5f,
+            String.format("THE HULL IS PATCHED TO %d%%. REPAIR THE REST AT A STATION", Math.round(rules.hullAfterTow() * 100.0))));
+        drawButton(hud, SurvivalLayout.rescueButton(s), "ACCEPT TOW");
     }
 
     private static void drawGameOver(HudOverlay hud, GameState s) {

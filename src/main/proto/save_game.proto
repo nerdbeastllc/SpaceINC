@@ -43,6 +43,50 @@ message CombatState {
   // Wrecks left in every system, and the number the next one gets.
   repeated WreckState wrecks = 2;
   int32 next_wreck_id = 3;
+  // Hostile ships in the current system, so that loading is no escape from a fight.
+  repeated HostileState hostiles = 4;
+  int32 next_hostile_id = 5;
+  ThreatState threat = 6;
+  // What was left where the player's ship was disabled.
+  repeated PlayerWreckState player_wrecks = 7;
+}
+
+// A hostile ship in the current system.
+message HostileState {
+  int32 id = 1;
+  // A key of the "hulls" in the hostiles config, such as "SKIFF".
+  string hull = 2;
+  // RAID or SIGHTING.
+  string mode = 3;
+  float x = 4;
+  float y = 5;
+  float z = 6;
+  float shield_damage = 7;
+  float hull_damage = 8;
+  // Ore stolen from the player's drones, by ore key.
+  map<string, int32> loot = 9;
+  double age = 10;
+  // True once the player has shot at it.
+  bool provoked = 11;
+}
+
+// When hostiles next come.
+message ThreatState {
+  bool first_contact_done = 1;
+  double next_sighting_at = 2;
+  double next_encounter_at = 3;
+  // Play time until which each system is left alone after a tow out of it.
+  map<string, double> grace_until = 4;
+}
+
+// The player's own wreck, holding the cargo a tow crew left behind.
+message PlayerWreckState {
+  string system_id = 1;
+  float x = 2;
+  float y = 3;
+  float z = 4;
+  InventoryState cargo = 5;
+  double expires_at = 6;
 }
 
 // A wreck waiting to be salvaged.

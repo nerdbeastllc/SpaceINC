@@ -25,6 +25,7 @@ final class PersistenceSavedGame {
         addRefinery(s);
         addFactory(s);
         addStructures(s);
+        addCombat(s);
         s.marketDemand.sell("STATION_A", "ORE_HEMATITE", 40);
         s.marketDemand.sell("STATION_B", "EL_FE", 25);
         return s;
@@ -42,11 +43,28 @@ final class PersistenceSavedGame {
         s.ship.syncFittingStats();
         s.ship.hitpoints.restore(40.0, 125.0);
         s.playClock.restore(4321.5);
-        s.combat.wrecks.leave(new Wreck.Site("SOL", new Vector3f(12f, 1.5f, -30f), "DRONE HULK"), 17, 4321.5);
         s.ship.inventory.items.clear();
         s.ship.inventory.items.add(stack("EL_O", 17, 2, 1));
         s.ship.inventory.items.add(stack("ORE_HEMATITE", 4, 5, 3));
         s.ship.inventory.items.add(stack("DRONE_MINING", 1, 0, 0));
+    }
+
+    private static void addCombat(GameState s) {
+        s.combat.wrecks.leave(new Wreck.Site("SOL", new Vector3f(12f, 1.5f, -30f), "DRONE HULK"), 17, 4321.5);
+        HostileRules rules = HostileRules.get();
+        Hostile h = s.combat.hostiles.spawn(rules.hull("RAIDER"), rules.profile(1), Hostile.Mode.SIGHTING,
+            new Vector3f(30f, 2f, -14f));
+        h.hitpoints.restore(20.0, 75.0);
+        h.age = 12.5;
+        h.provokedBefore = true;
+        h.loot.put(MineralRegistry.requireOre("HEMATITE"), 3);
+        ThreatDirector threat = s.combat.threat;
+        threat.firstContactDone = true;
+        threat.nextSightingAt = 2500.0;
+        threat.nextEncounterAt = 5000.0;
+        threat.graceUntil.put("SOL", 4800.0);
+        s.combat.playerWrecks.add(new PlayerWreck("SOL", new Vector3f(4f, 0f, 9f),
+            List.of(stack("ORE_HEMATITE", 6, 1, 1)), 7000.0));
     }
 
     private static void addHangar(GameState s) {

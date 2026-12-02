@@ -233,6 +233,7 @@ public class HudOverlay {
         drawText(30, 50, 1.5f, "STAR: " + s.starSystem.starType.displayName, GOLD);
         drawText(30, 70, 1.45f, String.format("CREDITS: %d CR   [I] INVENTORY   [M] GALAXY MAP", s.credits), GREEN);
         drawText(30, 90, 1.35f, "[C] FLEET  [B] BUILD  [F] FITTING  [ESC] MENU", MUTED);
+        ThreatLine.draw(this, s);
 
         if (s.statusMsg != null && !s.statusMsg.isEmpty()) {
             drawRect(18, 132, 560, 28, new Rgba(0.16f, 0.09f, 0.04f, 0.92f));

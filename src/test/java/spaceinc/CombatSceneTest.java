@@ -24,6 +24,14 @@ class CombatSceneTest {
     }
 
     @Test
+    void aHostileIsDrawnWhereItIsAndFacingItsWay() {
+        GameState sol = TestGames.sol();
+        Hostile h = HostileBrainTest.hostile(sol, 1, Hostile.Mode.RAID, new Vector3f(7f, 1f, 2f));
+
+        assertEquals(new Vector3f(7f, 1f, 2f), CombatScene.hostileModel(h).getTranslation(new Vector3f()));
+    }
+
+    @Test
     void theHulkIsDrawnAtItsPosition() {
         GameState sol = TestGames.sol();
         sol.combat.hulk.update(sol, 0.1f);

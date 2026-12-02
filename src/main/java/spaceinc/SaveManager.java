@@ -129,7 +129,7 @@ public final class SaveManager {
             .setShip(buildShipProto(state.ship))
             .setTanks(toTankProto(state.ship.tanks))
             .setOrbitSeconds(state.starSystem.orbitSeconds())
-            .setCombat(WreckSaves.toProto(state.combat.wrecks, state.playClock))
+            .setCombat(HostileSaves.addTo(WreckSaves.toProto(state.combat.wrecks, state.playClock), state.combat))
             .setDistanceScale(StarSystemConfig.distanceScale());
         for (Map.Entry<String, ShipInventory> entry : state.stationHangars.entrySet()) {
             builder.putStationHangars(entry.getKey(), buildInventoryProto(entry.getValue().items));
@@ -285,6 +285,7 @@ public final class SaveManager {
         state.orbitSeconds = proto.getOrbitSeconds();
         state.playSeconds = proto.getCombat().getPlaySeconds();
         WreckSaves.read(proto.getCombat(), state);
+        state.combat = proto.getCombat();
         state.distanceScale = (proto.getDistanceScale() > 0f)
             ? proto.getDistanceScale() : StarSystemConfig.baseDistanceScale();
         if (proto.hasShip()) applyShipProto(proto.getShip(), state);
@@ -443,6 +444,8 @@ public final class SaveManager {
         /** The wrecks left lying about, and the number the next one gets. */
         final List<Wreck> wrecks = new ArrayList<>();
         int nextWreckId = 1;
+        /** The rest of the fight, put back once the system is loaded: hostiles, the threat clock and the player's wrecks. */
+        spaceinc.proto.CombatState combat = spaceinc.proto.CombatState.getDefaultInstance();
         /** The distance scale the game was saved at; a new game is made at the current one. */
         float distanceScale = StarSystemConfig.distanceScale();
         final List<MarketDemand.Glut> marketGluts = new ArrayList<>();
