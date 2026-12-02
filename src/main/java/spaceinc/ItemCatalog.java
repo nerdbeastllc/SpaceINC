@@ -22,6 +22,8 @@ final class ItemCatalog {
     final Map<String, RefineryModSpec> refineryMods = new LinkedHashMap<>();
     final Map<String, ShipInventory.ItemSpec> subcomponents = new LinkedHashMap<>();
     final Map<String, BlueprintSpec> blueprints = new LinkedHashMap<>();
+    /** What an item does, by item id, for the items that have a "description". */
+    final Map<String, String> descriptions = new HashMap<>();
     final List<MarketCatalog.MarketListing> market = new ArrayList<>();
     final List<MarketCatalog.MarketListing> factoryMarket = new ArrayList<>();
     final List<ShipInventory.StarterStack> starterCargo = new ArrayList<>();

@@ -234,6 +234,55 @@ class HudOverlayCardTest {
         assertTrue(hud.says("REFINES INTO: " + MineralRegistry.oreForItem(ore).elementListText));
     }
 
+    private MarketCatalog.MarketListing selectForSale(String itemId) {
+        MarketCatalog.MarketListing listing = MarketCatalog.findById(itemId);
+        game.selectedTarget = TargetInfo.forMarketListing(listing, ScreenScenes.station(game));
+        return listing;
+    }
+
+    @Test
+    void aFittingForSaleShowsItsPriceSlotAndDescription() {
+        MarketCatalog.MarketListing listing = selectForSale("MOD_AFTERBURNER");
+        ModSpec mod = ItemCatalog.get().mods.get("MOD_AFTERBURNER");
+        List<String> lines = ItemInfoCard.descriptionLines("MOD_AFTERBURNER");
+
+        hud.show(game);
+
+        assertTrue(hud.says("PRICE:  " + listing.buyPrice + " CR / UNIT   STATIONS PAY: " + listing.sellPrice + " CR"),
+            hud.texts().toString());
+        assertTrue(hud.says("FITS: PROPULSION SLOT // " + mod.summary()));
+        assertFalse(lines.isEmpty());
+        lines.forEach(line -> assertTrue(hud.texts().contains(line), line));
+        assertTrue(cardHeight() > 156f);
+        assertFalse(hud.says("GO TO"));
+    }
+
+    @Test
+    void aRefineryModSaysWhereItGoesAndWhatItDoes() {
+        selectForSale("RMOD_SPEED");
+
+        hud.show(game);
+
+        assertTrue(hud.says("FITS: REFINERY MODIFIER NODE // REFINES TWICE AS FAST"), hud.texts().toString());
+        ItemInfoCard.descriptionLines("RMOD_SPEED").forEach(line -> assertTrue(hud.texts().contains(line), line));
+    }
+
+    @Test
+    void everyFittingAndRefineryModHasADescription() {
+        ItemCatalog catalog = ItemCatalog.get();
+        assertAll(java.util.stream.Stream.concat(catalog.mods.keySet().stream(), catalog.refineryMods.keySet().stream())
+            .map(id -> () -> assertFalse(ItemInfoCard.descriptionLines(id).isEmpty(), id)));
+    }
+
+    @Test
+    void anItemWithoutADescriptionKeepsTheShortPanel() {
+        selectForSale("EL_H");
+
+        hud.show(game);
+
+        assertEquals(156f, cardHeight());
+    }
+
     /** An item the market does not list, described by what it is. */
     private void selectUnlisted(String id, String kind) {
         ShipInventory.ItemSpec spec = new ShipInventory.ItemSpec(id, "ODDMENT", "ODD", kind, false, 1.0, 1.0);

@@ -178,6 +178,7 @@ final class ItemConfigLoader {
         if (catalog.items.putIfAbsent(spec.id, spec) != null) {
             throw def.error("id", "duplicates item " + spec.id);
         }
+        if (def.has("description")) catalog.descriptions.put(spec.id, def.text("description"));
         return spec;
     }
 

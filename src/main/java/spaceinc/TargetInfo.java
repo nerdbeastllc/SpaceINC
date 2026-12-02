@@ -18,6 +18,8 @@ public class TargetInfo {
     public PlayerStructure playerStructure;
     public boolean isPlayerShip;
     public ShipInventory.CargoItem cargoItem;
+    /** An item a station sells, picked on its BUY terminal. */
+    public MarketCatalog.MarketListing marketListing;
     private final Supplier<Vector3f> positionSupplier;
 
     public TargetInfo(String name, String category, List<MineralRegistry.OreDeposit> deposits,
@@ -76,9 +78,21 @@ public class TargetInfo {
         return info;
     }
 
-    /** True for anything out in space that the ship can fly to (not itself or its cargo). */
+    public static TargetInfo forMarketListing(MarketCatalog.MarketListing listing, StarSystem.MarketStation station) {
+        TargetInfo info = new TargetInfo(listing.item.name, "FOR SALE // " + listing.item.kind,
+            Collections.emptyList(), station.name, 0.5f, null, null, () -> station.position);
+        info.marketListing = listing;
+        return info;
+    }
+
+    /** True for an item rather than an object: cargo, or something a station sells. */
+    public boolean isItem() {
+        return cargoItem != null || marketListing != null;
+    }
+
+    /** True for anything out in space that the ship can fly to (not itself or an item). */
     public boolean isInSpace() {
-        return !isPlayerShip && cargoItem == null;
+        return !isPlayerShip && !isItem();
     }
 
     public Vector3f getPosition() {

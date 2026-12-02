@@ -46,6 +46,11 @@ final class WarpDrive {
         s.ship.tanks.drain(ShipTanks.Tank.XENON, dt / seconds);
     }
 
+    /** Ends warp when the autopilot has just brought the ship into orbit. */
+    static void checkArrival(GameState s) {
+        if (s.ship.autopilot.takeArrival()) shutDown(s, "WARP DRIVE DISABLED: IN ORBIT");
+    }
+
     /** Ends warp when there is no xenon left to burn, once the tank has been refilled. */
     static void checkFuel(GameState s) {
         if (s.ship.tanks.isEmpty(ShipTanks.Tank.XENON)) shutDown(s, "WARP DRIVE OFFLINE: OUT OF XENON");

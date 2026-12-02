@@ -162,12 +162,15 @@ drones:
     color: [0.28, 0.88, 0.56]
 
 # Ship modifications. Key <KEY> -> item id MOD_<KEY>.
+# description: what the item does, shown in the info panel when it is clicked in a
+#              cargo hold or on a station's BUY terminal. Any item may have one.
 mods:
   PULSE_LASER:
     name: "PULSE LASER MK I"
     code: "PLS-L"
     slotType: WEAPON
     summary: "RAPID ENERGY EMITTER (PLACEHOLDER)"
+    description: "A WEAPON THAT FIRES RAPID BURSTS OF LASER ENERGY. 24 DAMAGE PER SHOT, 2.2 SHOTS A SECOND, 42 KM RANGE. A CHEAP, STEADY ALL-ROUNDER."
     damage: 24
     fireRate: 2.2
     range: 42
@@ -176,6 +179,7 @@ mods:
     code: "BM-LSR"
     slotType: WEAPON
     summary: "LONG-RANGE COHERENT BEAM (PLACEHOLDER)"
+    description: "A WEAPON THAT FOCUSES A SUSTAINED BEAM ON ONE TARGET. 42 DAMAGE PER SHOT, 1.1 SHOTS A SECOND, 68 KM RANGE. HITS HARDER AND REACHES FURTHER THAN THE PULSE LASER."
     damage: 42
     fireRate: 1.1
     range: 68
@@ -184,6 +188,7 @@ mods:
     code: "40MM-AC"
     slotType: WEAPON
     summary: "RAPID KINETIC BALLISTICS (PLACEHOLDER)"
+    description: "A WEAPON THAT FIRES A STREAM OF 40MM KINETIC SHELLS. 18 DAMAGE PER SHOT, 3.8 SHOTS A SECOND, 36 KM RANGE. THE FASTEST FIRING WEAPON, BUT SHORT RANGED."
     damage: 18
     fireRate: 3.8
     range: 36
@@ -192,6 +197,7 @@ mods:
     code: "RAIL-G"
     slotType: WEAPON
     summary: "HIGH-VELOCITY SLUG LAUNCHER (PLACEHOLDER)"
+    description: "A WEAPON THAT FIRES MAGNETICALLY ACCELERATED SLUGS. 110 DAMAGE PER SHOT, 0.45 SHOTS A SECOND, 85 KM RANGE. SLOW, BUT THE LONGEST REACH OF ANY WEAPON."
     damage: 110
     fireRate: 0.45
     range: 85
@@ -200,6 +206,7 @@ mods:
     code: "MSL-PD"
     slotType: WEAPON
     summary: "GUIDED SWARM SALVO (PLACEHOLDER)"
+    description: "A WEAPON THAT LAUNCHES SALVOS OF GUIDED MICRO-MISSILES. 65 DAMAGE PER SALVO, 0.85 SALVOS A SECOND, 64 KM RANGE."
     damage: 65
     fireRate: 0.85
     range: 64
@@ -208,6 +215,7 @@ mods:
     code: "TORP-B"
     slotType: WEAPON
     summary: "ANTI-CAPITAL ORDNANCE (PLACEHOLDER)"
+    description: "A WEAPON THAT LAUNCHES HEAVY TORPEDOS MEANT FOR LARGE TARGETS. 180 DAMAGE PER TORPEDO, ONE EVERY 3.6 SECONDS, 75 KM RANGE."
     damage: 180
     fireRate: 0.28
     range: 75
@@ -216,6 +224,7 @@ mods:
     code: "SHD-1"
     slotType: SHIELD
     summary: "PROJECTS PROTECTIVE ENERGY BUBBLE"
+    description: "GIVES THE SHIP A SHIELD BUBBLE THAT TAKES DAMAGE BEFORE THE HULL DOES. ADDS 250 SHIELD HP, RECHARGING AT 8 HP A SECOND."
     shieldHp: 250
     shieldRegen: 8
   SHIELD_GEN_2:
@@ -223,6 +232,7 @@ mods:
     code: "AEGIS"
     slotType: SHIELD
     summary: "HEAVY ORBITAL DEFLECTOR MATRIX"
+    description: "A HEAVY SHIELD GENERATOR. ADDS 550 SHIELD HP, RECHARGING AT 14 HP A SECOND, AND SHOWS AS A BRIGHTER SHIELD BUBBLE."
     shieldHp: 550
     shieldRegen: 14
   SHIELD_BOOSTER:
@@ -230,18 +240,21 @@ mods:
     code: "SHD-B"
     slotType: SHIELD
     summary: "ACCELERATES SHIELD RECHARGE"
+    description: "MAKES THE SHIELD RECHARGE FASTER: +18 HP A SECOND. IT GIVES NO SHIELD OF ITS OWN, SO FIT IT WITH A SHIELD GENERATOR."
     shieldRegen: 18
   HULL_PLATING:
     name: "TITANIUM HULL PLATING"
     code: "HULL-P"
     slotType: SHIELD
     summary: "REINFORCED COMPOSITE ARMOR"
+    description: "BOLTS EXTRA ARMOR ONTO THE HULL, ADDING 320 HULL HP SO THE SHIP CAN TAKE MORE DAMAGE BEFORE IT IS DESTROYED."
     hullHp: 320
   AFTERBURNER:
     name: "ION AFTERBURNER"
     code: "AFB-1"
     slotType: PROPULSION
     summary: "+18 BOOST SPEED  +14 BOOST ACCEL"
+    description: "RAISES THE SHIP'S AFTERBURNER (BOOST) TOP SPEED BY 18 AND ITS ACCELERATION BY 14."
     boostSpeed: 18
     accel: 14
   CRUISE_DRIVE:
@@ -249,6 +262,7 @@ mods:
     code: "CRZ-D"
     slotType: PROPULSION
     summary: "+8 CRUISE SPEED  +8 ACCEL"
+    description: "RAISES THE SHIP'S NORMAL CRUISING TOP SPEED BY 8 AND ITS ACCELERATION BY 8."
     cruiseSpeed: 8
     accel: 8
   RCS_GYROS:
@@ -256,12 +270,14 @@ mods:
     code: "RCS-G"
     slotType: PROPULSION
     summary: "+2.5 TURN RATE AGILITY"
+    description: "EXTRA THRUSTERS AND GYROSCOPES THAT LET THE SHIP TURN FASTER: +2.5 TURN RATE."
     turnRate: 2.5
   CARGO_EXPANDER:
     name: "MODULAR CARGO POD"
     code: "CRG-EX"
     slotType: UTILITY
     summary: "+4000 KG  +1500 M3 CARGO"
+    description: "AN EXTRA CARGO POD THAT ENLARGES THE SHIP'S HOLD BY 4000 KG AND 1500 M3."
     cargoMass: 4000
     cargoVolume: 1500
   DRONE_LINK:
@@ -269,41 +285,48 @@ mods:
     code: "DRN-LK"
     slotType: UTILITY
     summary: "+25% DRONE SPEED"
+    description: "A TELEMETRY RELAY THAT LETS THE SHIP'S DRONES FLY 25% FASTER."
     droneSpeed: 0.25
   ORE_SCANNER:
     name: "DEEP-CORE ORE SCANNER"
     code: "ORE-SC"
     slotType: UTILITY
     summary: "+25% MINING YIELD"
+    description: "A DEEP-CORE SCANNER THAT GUIDES MINING DRONES TO RICHER VEINS, FOR 25% MORE ORE FROM EACH TRIP."
     miningYield: 0.25
   ATMOSPHERIC_RECYCLER:
     name: "ATMOSPHERIC RECYCLER"
     code: "O2-REC"
     slotType: UTILITY
     summary: "-50% OXYGEN USAGE"
+    description: "RECYCLES THE CABIN AIR SO THE SHIP USES HALF AS MUCH OXYGEN, MAKING EACH OXYGEN TANK LAST TWICE AS LONG."
     oxygenReduction: 0.50
 
 # Refinery modifications. Key <KEY> -> item id RMOD_<KEY>. One goes in the slot of a
 # Modifier node in the refinery window, and that node is wired to a refinery.
 # effect:     SPEED (cycles run faster), YIELD (more of each element) or COST (cheaper cycles)
 # multiplier: what the effect multiplies; a cost is rounded up to whole credits
+# description: what the mod does, shown in the info panel
 refineryMods:
   SPEED:
     name: "REFINERY OVERCLOCK"
     code: "RF-SPD"
     summary: "REFINES TWICE AS FAST"
+    description: "PUT IT IN THE SLOT OF A MODIFIER NODE WIRED TO A REFINERY TO MAKE THAT REFINERY'S CYCLES RUN TWICE AS FAST."
     effect: SPEED
     multiplier: 2
   YIELD:
     name: "YIELD BOOSTER"
     code: "RF-YLD"
     summary: "TWICE THE ELEMENTS PER CYCLE"
+    description: "PUT IT IN THE SLOT OF A MODIFIER NODE WIRED TO A REFINERY TO DOUBLE THE UNITS OF EACH ELEMENT THAT REFINERY MAKES PER CYCLE."
     effect: YIELD
     multiplier: 2
   COST:
     name: "COST REDUCER"
     code: "RF-CST"
     summary: "HALVES THE CREDITS PER CYCLE"
+    description: "PUT IT IN THE SLOT OF A MODIFIER NODE WIRED TO A REFINERY TO HALVE THE CREDITS THAT REFINERY CHARGES PER CYCLE."
     effect: COST
     multiplier: 0.5
 

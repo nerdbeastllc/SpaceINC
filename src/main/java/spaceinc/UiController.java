@@ -263,7 +263,7 @@ public class UiController {
     }
 
     private static boolean isActionableTarget(TargetInfo sel) {
-        return sel != null && sel.jumpTargetSystemId == null && sel.marketStation == null && sel.cargoItem == null;
+        return sel != null && sel.jumpTargetSystemId == null && sel.marketStation == null && !sel.isItem();
     }
 
     private void handleLeftRelease(float clickX, float clickY) {
@@ -354,10 +354,17 @@ public class UiController {
                 int qty = InventoryUiController.hitRect(click.x, click.y, ctx.mx + ctx.mw - 200f, rowY, 82f, 26f) ? 1
                     : (InventoryUiController.hitRect(click.x, click.y, ctx.mx + ctx.mw - 106f, rowY, 82f, 26f) ? 5 : 0);
                 if (qty > 0) executeBuy(ml, qty, ctx.hangar);
+                else showListing(ml);
                 return;
             }
             rowY += 38f;
         }
+    }
+
+    /** Puts an item the station sells in the info panel. */
+    private void showListing(MarketCatalog.MarketListing ml) {
+        s.selectedTarget = TargetInfo.forMarketListing(ml, s.activeStation);
+        s.setStatus("INSPECTING: " + ml.item.name);
     }
 
     private void executeBuy(MarketCatalog.MarketListing ml, int qty, ShipInventory hangar) {

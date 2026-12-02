@@ -254,11 +254,16 @@ public class HudOverlay {
     }
 
     private static float computeTargetCardHeight(TargetInfo sel, boolean hasMiners) {
+        if (sel.isItem()) return ItemInfoCard.height(sel);
         if (sel.jumpTargetSystemId != null) return 116f;
-        if (sel.marketStation != null || sel.drone != null || sel.isPlayerShip) return 148f;
+        if (hasOneButtonRow(sel)) return 148f;
         if (sel.playerStructure != null) return 164f;
-        if (sel.cargoItem != null) return 156f;
         return 128f + sel.deposits.size() * 20f + (hasMiners ? 32f : 0f);
+    }
+
+    /** A station, a drone or the ship: a line of detail and a row of buttons. */
+    private static boolean hasOneButtonRow(TargetInfo sel) {
+        return sel.marketStation != null || sel.drone != null || sel.isPlayerShip;
     }
 
     private void drawTargetCardBody(Pos origin, TargetInfo sel, GameState s) {
@@ -275,7 +280,9 @@ public class HudOverlay {
         } else if (sel.isPlayerShip) {
             drawPlayerShipTargetActions(origin.x, origin.y, miningDrones, s);
         } else if (sel.cargoItem != null) {
-            drawCargoItemTargetDetails(origin.x, origin.y, sel.cargoItem);
+            ItemInfoCard.drawCargo(this, origin, sel.cargoItem);
+        } else if (sel.marketListing != null) {
+            ItemInfoCard.drawListing(this, origin, sel.marketListing);
         } else {
             drawMiningSection(origin, sel, s);
         }
@@ -295,28 +302,6 @@ public class HudOverlay {
         boolean atGate = JumpController.isAtSelectedGate(s);
         String action = atGate ? "AT THE GATE: PRESS [J] TO JUMP" : "FLY TO THE GATE (GO TO), THEN PRESS [J]";
         drawText(origin.x + 14, origin.y + 82, 1.5f, action, atGate ? GREEN : GOLD);
-    }
-
-    private void drawCargoItemTargetDetails(float cx, float cy, ShipInventory.CargoItem item) {
-        drawText(cx + 14, cy + 78, 1.35f,
-            String.format("UNIT:   %.2f KG / %.2f M3   STACKABLE: %s",
-                item.unitMassKg, item.unitVolumeM3, item.stackable ? "YES" : "NO"), WHITE);
-        drawText(cx + 14, cy + 98, 1.35f,
-            String.format("TOTAL:  %.1f KG / %.1f M3   QTY: %d",
-                item.getTotalMassKg(), item.getTotalVolumeM3(), item.count), CYAN);
-        String detail = describeCargoItem(item);
-        drawText(cx + 14, cy + 120, 1.35f, detail, GREEN);
-    }
-
-    private static String describeCargoItem(ShipInventory.CargoItem item) {
-        if ("ORE".equals(item.kind)) {
-            MineralRegistry.OreType ore = MineralRegistry.oreForItem(item.id);
-            if (ore != null) return "REFINES INTO: " + ore.elementListText;
-        }
-        MarketCatalog.MarketListing ml = MarketCatalog.findById(item.id);
-        if (ml != null) return "MARKET VALUE: " + ml.sellPrice + " CR / UNIT";
-        if ("DRONE".equals(item.kind)) return "ROLE: AUTONOMOUS " + item.name + " UNIT";
-        return "CODE: " + item.shortCode + " (" + item.kind + ")";
     }
 
     private void drawPlayerShipTargetActions(float cx, float cy, int miningDrones, GameState s) {

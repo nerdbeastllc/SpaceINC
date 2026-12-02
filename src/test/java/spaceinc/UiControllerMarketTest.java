@@ -98,13 +98,24 @@ class UiControllerMarketTest {
     }
 
     @ParameterizedTest
-    @CsvSource({ "0, 400", "0, 15", "7, 66" })
+    @CsvSource({ "0, 15", "7, 66" })
     void clicksInsideTheTerminalButOffItsButtonsBuyNothing(int row, float fromRight) {
         clickRow(row, fromRight);
 
         assertTrue(hangar.items.isEmpty());
         assertEquals("BUY", game.marketMode);
         assertNull(game.selectedTarget);
+    }
+
+    @Test
+    void clickingARowOffItsButtonsShowsTheItemWithoutBuyingIt() {
+        clickRow(0, 400);
+
+        assertTrue(hangar.items.isEmpty());
+        assertEquals(1_000_000, game.credits);
+        assertEquals("BUY", game.marketMode);
+        assertEquals(listing(0), game.selectedTarget.marketListing);
+        assertEquals("INSPECTING: " + listing(0).item.name, game.statusMsg);
     }
 
     private void sellMode() {

@@ -136,6 +136,20 @@ class MarketSellOverlayTest {
     }
 
     @Test
+    void clickingAnItemForSaleShowsItInTheInfoPanelWithoutBuyingIt() {
+        game.marketMode = "BUY";
+        MarketCatalog.MarketListing first = MarketCatalog.listingsFor(game.activeStation).get(0);
+        int credits = game.credits;
+
+        hud.click(ui, first.item.name);
+
+        assertEquals(first, game.selectedTarget.marketListing);
+        assertEquals(credits, game.credits);
+        assertEquals(0, TestGames.count(hangar, first.item.id));
+        assertFalse(game.selectedTarget.isInSpace());
+    }
+
+    @Test
     void theCloseCrossIsWhereItIsDrawn() {
         hud.click(ui, "X");
 
