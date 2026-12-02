@@ -1,0 +1,296 @@
+# Combat QA checklist
+
+A play-through checklist for the whole combat system (phases 1 to 8), to finish before `dev` is merged to
+`main`. Tick each box as it passes. When something fails, note what you saw next to the box; it is the bug
+report.
+
+Each item says what to do and what should happen. "Status line" means the message under the HUD.
+
+---
+
+## 0. Setting up
+
+To make QA faster, put these temporary changes in `src/main/resources/config/items.yaml`. Undo them before the
+balance pass (section 13).
+
+| To test | Change | Normal |
+|---|---|---|
+| Hostiles soon after starting | `hostiles.calmMinutes: 1` | 40 |
+| Distress calls soon | `defence.distress.everyMinutes: 2` | 35 |
+| Ammunition (section 12) | `defence.ammunition.enabled: true` and a round under `rounds:` | `false` |
+
+Tools in the game:
+- **F9** brings a raid at once, in any system.
+- **Settings → DIFFICULTY** steps through PEACEFUL, RELAXED, STANDARD and BRUTAL.
+- Save and load from the pause menu. Every section ends with a save/load check, because most combat state is
+  saved.
+
+Before you start:
+- [ ] The game starts and a new game loads in SOL with no errors in the console.
+- [ ] An old save made before the combat work loads without errors. Its ship is at full shield and hull.
+
+---
+
+## 1. Foundations (phase 1)
+
+- [ ] Shield and hull bars show beside the tank gauges, and they are full in a new game.
+- [ ] The fitting panel shows **DPS** and **EHP**, and they change when you fit or remove a weapon or a shield
+      generator.
+- [ ] The galaxy map shows each system's tier, coloured by tier.
+- [ ] Docked at a station with a damaged ship, station repair costs credits and restores the ship to full.
+- [ ] Shields start recharging a few seconds after the last hit, not during a fight.
+- [ ] **Save/load:** the ship's damage and the play clock are the same after loading.
+
+## 2. Guns and targeting (phase 2)
+
+Fly to the training hulk, 45 km beyond the Sol trade exchange.
+
+- [ ] **T** locks the nearest target. Clicking a target also locks it.
+- [ ] **G** holds the weapons, and pressing it again frees them. The HUD shows which.
+- [ ] **O** orbits the locked target at about 0.9 of the shortest weapon's range.
+- [ ] **K** keeps still at about 0.9 of the longest weapon's range.
+- [ ] Each kind of weapon looks right when fired:
+  - [ ] Pulse laser: a flashing ribbon.
+  - [ ] Beam laser: a sustained ribbon.
+  - [ ] Autocannon: tracers.
+  - [ ] Railgun: a bright, thin ribbon and a muzzle flash.
+  - [ ] Missile pod and torpedo bay: projectiles with smoke trails, then an explosion.
+- [ ] Shots miss more often against a small, fast-crossing target than a big, slow one.
+- [ ] Shield hits ripple, and hull hits give sparks.
+- [ ] Destroying the hulk leaves a wreck with `ORE_SALVAGE`. Mining drones can mine it.
+- [ ] The hulk comes back about 90 s after it is destroyed.
+- [ ] **Save/load:** the wreck is still there with what is left in it. The hulk itself isn't saved, so it
+      appears fresh.
+
+## 3. First enemy: Belt Scavengers (phase 3)
+
+Use a new game in SOL, with the shorter calm from section 0.
+
+- [ ] Nothing hostile appears before the calm ends.
+- [ ] After the calm, lone skiffs are sighted near the drones and leave without attacking. The status line warns.
+- [ ] First contact follows, then raids on the tier's timer.
+- [ ] Skiffs and raiders patrol, chase, attack, flee when hurt, and leave.
+- [ ] Kills in the core pay the Federation bounty (the status line shows the credits).
+- [ ] **Ship disabled:** let the hull reach zero.
+  - [ ] The rescue screen appears and takes 25% of credits.
+  - [ ] The ship is towed with its hull repaired to 25%.
+  - [ ] Ore, elements and sub-components are left in your wreck at the site. It is marked and can be
+        recovered for 60 minutes of play.
+  - [ ] Fitted mods are kept.
+  - [ ] No encounters happen in that system for 10 minutes after the tow.
+- [ ] **Save/load:** hostiles, the threat clock and your wreck all come back.
+
+## 4. Drones in combat (phase 4)
+
+- [ ] A hostile's hits damage a drone and steal a unit of its ore. Killing the thief gives the ore back.
+- [ ] Mining drones fall back to the ship when a raider comes within 40 km, and go back to work after about 3
+      safe seconds.
+- [ ] **Tiers 1 to 3:** a drone at zero hull is disabled.
+  - [ ] It drifts, takes no orders, and can't be recalled.
+  - [ ] Flying within 5 km takes it in tow.
+  - [ ] Station repair (with the drone within 20 km) mends it for credits.
+- [ ] **Tiers 4 and 5:** a drone at zero hull is destroyed, along with its cargo.
+- [ ] Combat drone orders in fleet command work:
+  - [ ] GUARD SHIP (the default): circles the ship at about 8 km.
+  - [ ] ATTACK TARGET: attacks the ship's locked target.
+  - [ ] DEFEND MINERS: guards the middle of the working mining drones.
+  - [ ] STOP.
+- [ ] A combat drone shooting a hostile doesn't make that hostile turn on the ship.
+- [ ] **Save/load:** drone damage and orders come back. An ATTACK TARGET order loads as GUARD SHIP.
+
+## 5. The threat director (phase 5)
+
+- [ ] The threat line shows each system's heat.
+- [ ] Heat changes as expected:
+  - [ ] Mining raises it.
+  - [ ] Working factories and logistics deliveries raise it.
+  - [ ] Kills lower it.
+  - [ ] It drops toward the floor set by finished structures over time.
+- [ ] The galaxy map draws a heat bar under each system.
+- [ ] Each event works:
+  - [ ] Sighting.
+  - [ ] Harassment: no warning, a smaller squad.
+  - [ ] Raid: announced about 90 s ahead with a bearing, and counted down on the banner.
+- [ ] A raid's countdown pauses while you are in another system, and resumes when you return.
+- [ ] Being towed out of a system calls off the raid there.
+- [ ] Only one event runs at a time in a system.
+- [ ] Each difficulty works:
+  - [ ] PEACEFUL: no events at all.
+  - [ ] RELAXED: smaller squads and a longer calm.
+  - [ ] BRUTAL: bigger squads, and every hostile attacks the ship.
+- [ ] **Federation patrol (core systems only):** after a raider shows up, two cutters arrive about 90 s later,
+      hunt it, then leave.
+- [ ] A patrol contract (20,000 CR on a core station's card) halves that wait for 2 hours.
+- [ ] **Save/load:** heat, raids on their way and contracts come back. Patrol ships aren't saved.
+
+## 6. Defending structures (phase 6)
+
+Build a battery, an array, a depot and a factory in one system.
+
+- [ ] Each structure card shows hull, shield and status.
+- [ ] **Weapon battery:**
+  - [ ] With the ship within 22 km, dragging a weapon mod from the ship's cargo or the battery's storage onto
+        a slot fits it.
+  - [ ] Clicking a fitted gun takes it off.
+  - [ ] It fires at raiders in reach. Its hits don't turn hostiles against the ship.
+- [ ] **Shield array:** a structure within 60 km takes hits on the array's shield first. The bubble shows only
+      while that shield is up.
+- [ ] Raiders go after the nearest working structure. An announced raid heads for the structure nearest the
+      ship.
+- [ ] **Offline:** a structure at zero hull turns dark red.
+  - [ ] It stops refining, building and serving logistics, and isn't hunted any more.
+  - [ ] It is never destroyed.
+  - [ ] The raider that knocked it out takes 20% of each stack. Killing that raider gives it back.
+- [ ] REPAIR WITH BUILDERS sends builders for 25% of the build materials. The last delivery brings it back
+      online.
+- [ ] **HULL REPAIR KIT:**
+  - [ ] Stations sell it for 900 CR, and factories can build it.
+  - [ ] **R** repairs 150 hull over 10 s on the ship.
+  - [ ] With the ship at full hull, **R** repairs a drone in tow instead.
+- [ ] **Save/load:** structure damage, guns, offline state, repair progress and stolen goods come back.
+
+## 7. Factions and smarter hostiles (phase 7)
+
+Go to systems of each tier. RIGEL and EPSILON are tier 4.
+
+- [ ] Each faction flies its own tiers, with its own colours and name prefix:
+  - [ ] Scavengers: tiers 1 to 3.
+  - [ ] Syndicate: tiers 2 to 4.
+  - [ ] Void: tiers 4 and 5.
+- [ ] Each role behaves as described:
+  - [ ] **Gunboat:** circles at the edge of its range.
+  - [ ] **Bomber:** goes for structures.
+  - [ ] **Interceptor:** goes for the ship. Within 30 km it scrambles the drives: no warp, gate or jump, warp
+        drops, and the banner says so.
+  - [ ] **Carrier:** launches 5 swarm drones when its prey is within 90 km.
+- [ ] From tier 3, hostiles pull back to recharge below 25% shield and rejoin at 80%.
+- [ ] In tiers 4 and 5, squads fire on their leader's target.
+- [ ] In tier 5, a squad that loses half its ships calls one wave of reinforcements.
+- [ ] **Ambush:** a squad drops in 60 to 80 km from the ship.
+  - [ ] It waits until the ship is out of warp.
+  - [ ] Jumping into tier 3 or higher sometimes springs one about 4 s after arrival.
+  - [ ] From tier 4 it brings an interceptor.
+- [ ] **Tribute (Syndicate):** it demands 5% of credits (at least 1,000).
+  - [ ] An alarm sounds when it does.
+  - [ ] **P** pays, and the Syndicate stays out of that system for 60 minutes.
+  - [ ] If you don't pay within 60 s, it raids at once.
+- [ ] **Patrol:** a squad roams round the drones for about 180 s and only fights what comes within 50 km.
+- [ ] **Outpost (tier 3 and up):**
+  - [ ] It stands about 220 km from the star, and it shoots at the ship or the nearest drone.
+  - [ ] Its warlord comes out when the ship is within 120 km.
+  - [ ] Destroying it pays 30,000 CR and leaves salvage and a Mk II blueprint.
+  - [ ] It is rebuilt 3 to 6 hours later.
+- [ ] Kills sometimes drop a mod (Mk II only from tier 4), or occasionally a Mk II blueprint, straight into the
+      hold.
+- [ ] Mk II mods can be built from their blueprints and sold at stations, but stations never sell them.
+- [ ] **Save/load:** factions, squads, carriers that have launched, tribute demands and payments, and
+      outposts all come back. Squads in a loaded game don't call reinforcements; that is expected.
+
+## 8. Point defence (phase 8)
+
+- [ ] A station sells the POINT DEFENCE TURRET for 6,500 CR, and it fits a utility slot.
+- [ ] With one turret, about a third of incoming missiles and torpedoes are shot down. Each one shows a small
+      burst, makes an intercept sound, and does no damage.
+- [ ] With two turrets, most of them are shot down (70%).
+- [ ] Lasers, cannons and railguns are never shot down.
+- [ ] Your missiles fired at a carrier or a warlord are sometimes shot down. Missiles fired at a skiff never are.
+
+## 9. Distress calls (phase 8)
+
+Use the shorter `everyMinutes` from section 0. You need working structures in a system other than the one
+you are in, and first contact must have happened.
+
+- [ ] A call comes in.
+  - [ ] The status line and banner show "DISTRESS: <SYSTEM> STRUCTURES UNDER ATTACK m:ss", with the
+        countdown starting at 3:00.
+  - [ ] An alarm sounds.
+- [ ] **Answered:** jump there within 3 minutes. The status line says "YOU ANSWERED THE DISTRESS CALL", and a
+      raid is announced about 20 s out. Fight it as usual.
+- [ ] **Not answered, with no batteries:** let the timer run out. The status line says the system was
+      raided, with how many structures went offline and how many items were lost. Check there:
+  - [ ] The structures are offline.
+  - [ ] Their storage is short by about 20% of each stack.
+  - [ ] Nothing is destroyed.
+- [ ] **Not answered, with well-armed batteries:** the status line says "DEFENCES HELD", and that system's heat
+      goes down.
+- [ ] No call ever comes from:
+  - [ ] The system you are in.
+  - [ ] A system with no working structures.
+  - [ ] A system you were towed out of less than 10 minutes ago.
+- [ ] No calls come on PEACEFUL, and switching to PEACEFUL clears a call that is under way.
+- [ ] **Save/load:** a call under way comes back with the same system and time left.
+
+## 10. Adaptive Void (phase 8)
+
+Use a tier 4 or 5 system with Void ships.
+
+- [ ] Jump out while Void ships are hunting you; do it twice.
+- [ ] Back in a Void system, the threat line shows "VOID COLLECTIVE ADAPTING: +1 INTERCEPTOR".
+- [ ] Void squads (raids, ambushes, patrols) bring that many extra interceptors.
+- [ ] It never goes past +3.
+- [ ] It drops by one interceptor for about every 2 hours of play without escapes.
+- [ ] Escaping from Syndicate or Scavenger ships doesn't count.
+- [ ] The adapting text doesn't show in tiers where the Void doesn't fly.
+- [ ] **Save/load:** the escape count comes back.
+
+## 11. Sound (phase 8)
+
+- [ ] Every weapon makes a sound when it fires:
+  - [ ] Laser.
+  - [ ] Cannon.
+  - [ ] Railgun.
+  - [ ] Missile launch.
+- [ ] Shield hits, hull hits, explosions and point defence intercepts each have a sound.
+- [ ] Alarms sound for a raid warning, a tribute demand and a distress call.
+- [ ] Sounds near the ship are loud. A fight about 100 km away is faint, and one past 260 km is silent.
+- [ ] A big fight is busy but not a wall of noise, and doesn't crackle or clip.
+- [ ] **Settings → EFFECTS VOLUME:**
+  - [ ] It changes effect volume as you drag it.
+  - [ ] 0% is silent.
+  - [ ] It is remembered after restarting the game.
+- [ ] MUSIC VOLUME still works on its own.
+- [ ] The settings screen is laid out cleanly, with no overlap. Every control in it still works:
+  - [ ] Both volume sliders.
+  - [ ] The system scale slider and APPLY.
+  - [ ] DIFFICULTY.
+  - [ ] BACK.
+- [ ] On a machine with no audio device, the game runs silently with no crash.
+- [ ] Replacing a file in `src/main/resources/audio/sfx/` with your own `.wav` (any rate, mono or stereo)
+      plays the new sound.
+
+## 12. Ammunition switched on (optional, phase 8)
+
+This checks that ammunition can be turned on later. Switch it off again afterwards.
+
+- [ ] With `ammunition.enabled: false` (the default), every gun fires without needing anything.
+- [ ] With it set to `true` and a round named for a weapon:
+  - [ ] Each shot uses one unit from the hold.
+  - [ ] When the hold runs out, that gun stops firing, and the other guns keep firing.
+  - [ ] A weapon battery's guns use rounds from the battery's own storage.
+- [ ] A round that isn't an item, or a weapon that doesn't exist, stops the game at startup with a clear error.
+
+## 13. Balance pass
+
+Undo the section 0 changes for this section.
+
+- [ ] In SOL with no weapons, nothing attacks for the first 40 minutes.
+- [ ] A starter fit (pulse laser and `SHD-1`) beats a first-contact pair of skiffs and keeps more than half its
+      EHP.
+- [ ] In tier 1 after about 6 hours of play, events come about every 14 minutes and are never more than 4
+      skiffs.
+- [ ] A Mk I fit that jumps into a tier 5 system dies within about 2 minutes, or escapes if it reacts quickly
+      with the afterburner.
+- [ ] Distress calls every 35 minutes feel occasional, not like a chore.
+- [ ] Losses from a fight you weren't at feel bounded and recoverable.
+- [ ] Two point defence turrets (70%) make missile users weaker without making them useless.
+
+## 14. Across the whole system
+
+- [ ] A long session (2 hours or more) runs without a slowdown, a growing memory footprint or stuck sounds.
+- [ ] Jumping systems in the middle of a fight leaves nothing behind: no stuck effects, sounds, banners or
+      locks.
+- [ ] Saving in the middle of a fight and loading it puts every hostile back where it was.
+- [ ] Gunfire from your weapon batteries and combat drones never makes hostiles turn on the ship.
+- [ ] Nothing in the game destroys a structure.
+- [ ] All existing non-combat features (mining, refining, factories, logistics, markets) still work in a game
+      where combat is happening.

@@ -4,7 +4,7 @@ Status: **approved 2026-12-02. Phases 1 and 2 are committed (9e2cf63), phase 3 (
 is committed (c31e088), phase 4 (drones in combat) is committed (02a47a5), phase 5 (the threat director) is
 committed (8f45cb3), phase 6 (defending structures) is committed (2a3e327). Phase 7 (factions, smart AI and
 the frontier) is committed (19e1e09). Phase 8 (point defence, distress calls, the adaptive Void, sound) is
-built and not yet committed; ammunition is wired but switched off.** The open questions in
+committed (37c094e); ammunition is wired but switched off.** The open questions in
 section 13 are still unanswered. Phase 3 uses the recommended answers to Q2 (40 minutes of calm, first contact
 by 90) and Q4 (25% of credits, cargo left in a recoverable wreck; no mod loss yet, since scavengers are tiers 1
 to 3), all of them set in the `hostiles:` block of `items.yaml`. Phase 4 uses the recommended answer to Q3
