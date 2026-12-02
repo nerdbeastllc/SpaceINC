@@ -602,6 +602,23 @@ market:
   - { item: RMOD_SPEED, buy: 4800, sell: 3300 }
   - { item: RMOD_YIELD, buy: 7500, sell: 5200 }
   - { item: RMOD_COST,  buy: 2500, sell: 1700 }
+  # Sub-components: bought by stations but not sold, at about 1.5x the cost of
+  # their elements, 1.7x when built from one other sub-component and 1.9x when
+  # built from one of those, so longer production chains pay more.
+  - { item: SUB_STRUCTURAL_BEAM,  sell: 95 }
+  - { item: SUB_WIRE_HARNESS,     sell: 110 }
+  - { item: SUB_DECK_PLATING,     sell: 115 }
+  - { item: SUB_HULL_PLATE,       sell: 300 }
+  - { item: SUB_THERMAL_RADIATOR, sell: 310 }
+  - { item: SUB_ARMORED_WINDOW,   sell: 370 }
+  - { item: SUB_POWER_CONDUIT,    sell: 560 }
+  - { item: SUB_CAPACITOR_ARRAY,  sell: 800 }
+  - { item: SUB_ENGINE_COMP,      sell: 1340 }
+  - { item: SUB_COMPUTER_CORE,    sell: 1690 }
+  - { item: SUB_LIFE_SUPPORT,     sell: 510 }
+  - { item: SUB_SENSOR_MATRIX,    sell: 1460 }
+  - { item: SUB_AUTOMATION_EQUIP, sell: 1810 }
+  - { item: SUB_SHIELD_COIL,      sell: 2180 }
   # Refined elements, in the same order as under "elements".
   - { item: EL_H,  buy: 18,   sell: 13 }
   - { item: EL_HE, buy: 520,  sell: 405 }

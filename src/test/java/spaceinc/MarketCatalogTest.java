@@ -55,7 +55,7 @@ class MarketCatalogTest {
 
     @ParameterizedTest
     @CsvSource({"ORE_HEMATITE, 28", "DRONE_MINING, 12000", "BP_HULL_PLATE, 180000", "ORE_BAUXITE, 20",
-        "SUB_HULL_PLATE, 20"})
+        "SUB_HULL_PLATE, 300"})
     void stationsPayTheListedPriceOrTheDefault(String id, int price) {
         assertEquals(price, MarketCatalog.sellPriceFor(id));
     }
