@@ -184,6 +184,7 @@ public class UiController {
         // The galaxy map is drawn over the panels, and under every window.
         if (s.galaxyMapOpen && GalaxyMap.panel(s.winWidth, s.winHeight).contains(cx, cy)) return false;
         if (WarpDrive.click(s, cx, cy)) return true;
+        if (MaterialsPanel.click(s, cx, cy)) return true;
         if (ObjectListController.press(s, cx, cy)) return true;
         return tryInfoPanelClick(cx, cy);
     }

@@ -179,6 +179,7 @@ public class HudOverlay {
         drawTargetCard(s);
         InfoPanelButtons.draw(this, s);
         ObjectListOverlay.draw(this, s);
+        MaterialsPanel.draw(this, s);
         drawGalaxyMap(s);
         if (s.galaxyMapOpen && !s.pauseMenuOpen) {
             flush();
@@ -257,7 +258,7 @@ public class HudOverlay {
         if (sel.isItem()) return ItemInfoCard.height(sel);
         if (sel.jumpTargetSystemId != null) return 116f;
         if (hasOneButtonRow(sel)) return 148f;
-        if (sel.playerStructure != null) return 164f;
+        if (sel.playerStructure != null) return MaterialsPanel.CARD_HEIGHT;
         return 128f + sel.deposits.size() * 20f + (hasMiners ? 32f : 0f);
     }
 
@@ -343,6 +344,7 @@ public class HudOverlay {
             } else if (FleetCommand.hasBuilders(s)) {
                 drawText(cx + 14, cy + 130, 1.25f, "NO BUILDER DRONES SELECTED - PRESS [C]", MUTED);
             }
+            MaterialsPanel.drawButton(this, s);
             return;
         }
         drawText(cx + 14, cy + 78, 1.35f, "STATUS: OPERATIONAL // STATIC ANCHOR", GREEN);

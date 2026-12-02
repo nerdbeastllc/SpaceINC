@@ -124,6 +124,8 @@ public class GameState {
     public boolean stationHangarOpen = false;
     /** The player's structure whose storage the hangar window shows, or null for the station's hangar. */
     PlayerStructure openStructure = null;
+    /** The unfinished structure whose materials list is open, or null; not saved. */
+    String materialsStructureId = null;
     public boolean refineryOpen = false;
     public boolean factoryOpen = false;
     public String activeFactoryId = null;
