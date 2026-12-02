@@ -40,7 +40,8 @@ final class LogisticsPickupButton {
 
     static void toggle(GameState s) {
         String id = StorageWindow.siteId(s);
-        boolean nowAllowed = !s.logisticsPickupBlocked.remove(id);
+        // Removing it means it was blocked and is now allowed; otherwise block it.
+        boolean nowAllowed = s.logisticsPickupBlocked.remove(id);
         if (!nowAllowed) s.logisticsPickupBlocked.add(id);
         s.setStatus("ALLOW LOGISTICS PICKUP: " + (nowAllowed ? "ON" : "OFF") + " - " + StorageWindow.title(s));
     }

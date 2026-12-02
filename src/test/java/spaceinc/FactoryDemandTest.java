@@ -61,8 +61,11 @@ class FactoryDemandTest {
     void twoLinesUsingTheSameInputAddUp() {
         FactoryNode second = graph.addNode(FactoryNodeKind.ASSEMBLER, 360f, 400f);
         second.blueprintId = LogisticsKit.PLATES;
+        FactoryNode secondOutput = graph.addNode(FactoryNodeKind.OUTPUT, 680f, 400f);
         graph.addWire(1, second.id, 0);
-        graph.addWire(second.id, 4, 0);
+        graph.addWire(2, second.id, 1);
+        // Each output port takes one wire, so the second line needs an output of its own.
+        graph.addWire(second.id, secondOutput.id, 0);
 
         assertEquals(Map.of("EL_FE", 32, "EL_TI", 16), FactoryDemand.targets(graph));
     }
