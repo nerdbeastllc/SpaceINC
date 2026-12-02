@@ -667,9 +667,9 @@ public class HudOverlay {
         drawRect(x, y, size, 3, base);
         if (droneType != null) {
             drawDroneTileIcon(x, y, droneType, base);
-            drawText(x + 8, y + 36, 1.15f, item.shortCode, WHITE);
+            drawTextFitted(new Pos(x + 8, y + 36), size - 16, 1.15f, item.shortCode, WHITE);
         } else {
-            drawText(x + 12, y + 18, 2.0f, item.shortCode, WHITE);
+            drawTextFitted(new Pos(x + 12, y + 18), size - 18, 2.0f, item.shortCode, WHITE);
         }
 
         if (item.stackable) {
@@ -703,6 +703,22 @@ public class HudOverlay {
             drawRect(cx + 10, cy - 11, 6, 10, WHITE);
             drawRect(cx - 2, cy - 12, 4, 6, GOLD);
         }
+    }
+
+    /** How wide a line of text is at a scale: six units a character, less the last one's spacing. */
+    static float textWidth(String text, float scale) {
+        return text.isEmpty() ? 0f : (text.length() * 6f - 1f) * scale;
+    }
+
+    /**
+     * Text at this scale, or smaller if it would not fit in the width given. Shrunk text
+     * keeps the same middle line, so it still sits where the full-size text would.
+     */
+    void drawTextFitted(Pos at, float maxWidth, float scale, String text, Rgba col) {
+        float width = textWidth(text, scale);
+        float fitted = width > maxWidth ? scale * maxWidth / width : scale;
+        // Glyphs are seven units tall.
+        drawText(at.x, at.y + 3.5f * (scale - fitted), fitted, text, col);
     }
 
     void drawText(float x, float y, float scale, String text, Rgba col) {

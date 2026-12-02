@@ -64,7 +64,8 @@ final class FittingOverlay {
         hud.drawRect(sx, sy, SLOT_SIZE, SLOT_SIZE,
             new HudOverlay.Rgba(accent.r * 0.48f, accent.g * 0.48f, accent.b * 0.48f, 0.95f));
         hud.drawRect(sx, sy, SLOT_SIZE, 3f, accent);
-        hud.drawText(sx + 6f, sy + 18f, 1.25f, mod.item().shortCode, HudOverlay.WHITE);
+        hud.drawTextFitted(new HudOverlay.Pos(sx + 6f, sy + 18f), SLOT_SIZE - 12f, 1.25f, mod.item().shortCode,
+            HudOverlay.WHITE);
         hud.drawText(sx + 6f, sy + 36f, 1.05f, "FIT", accent);
     }
 
@@ -122,6 +123,7 @@ final class FittingOverlay {
         hud.drawRect(x, y, SLOT_SIZE, SLOT_SIZE,
             new HudOverlay.Rgba(accent.r * 0.55f, accent.g * 0.55f, accent.b * 0.55f, 0.92f));
         hud.drawRect(x, y, SLOT_SIZE, 3f, accent);
-        hud.drawText(x + 6f, y + 18f, 1.25f, mod.item().shortCode, HudOverlay.WHITE);
+        hud.drawTextFitted(new HudOverlay.Pos(x + 6f, y + 18f), SLOT_SIZE - 12f, 1.25f, mod.item().shortCode,
+            HudOverlay.WHITE);
     }
 }
