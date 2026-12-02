@@ -25,6 +25,8 @@ final class CombatWorld {
     final PlayerWrecks playerWrecks = new PlayerWrecks();
     /** The warning that the ship or a drone is being shot at. */
     final AttackAlert alert = new AttackAlert();
+    /** Hull a repair kit at work has still to mend; never saved. */
+    double kitHullLeft;
     /** While false the weapons hold their fire, even when locked on. */
     boolean weaponsFree = true;
 

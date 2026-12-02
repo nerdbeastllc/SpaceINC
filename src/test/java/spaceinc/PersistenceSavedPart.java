@@ -86,7 +86,7 @@ enum PersistenceSavedPart {
         Map<String, Integer> loot = new TreeMap<>();
         h.loot.forEach((ore, n) -> loot.put(ore.key, n));
         return List.of(h.id, h.hull.key(), h.mode, vector(h.position), h.hitpoints.shieldDamage(),
-            h.hitpoints.hullDamage(), loot, h.age, h.isProvoked());
+            h.hitpoints.hullDamage(), loot, h.age, h.isProvoked(), h.goods.toSave());
     }
 
     private static Object wreck(Wreck w) {
@@ -126,6 +126,16 @@ enum PersistenceSavedPart {
 
     static Object structure(PlayerStructure ps) {
         return List.of(ps.id, ps.systemId, ps.type, vector(ps.position), ps.proto,
-            new TreeMap<>(ps.delivered), items(ps.inventory));
+            new TreeMap<>(ps.delivered), items(ps.inventory), structureCombat(ps));
+    }
+
+    private static Object structureCombat(PlayerStructure ps) {
+        List<String> guns = new ArrayList<>();
+        for (int i = 0; i < ps.guns.slotCount(ModSlotType.WEAPON); i++) {
+            ModSpec gun = ps.guns.get(ModSlotType.WEAPON, i);
+            guns.add(gun == null ? "-" : gun.item().id);
+        }
+        return List.of(ps.hitpoints.shieldDamage(), ps.hitpoints.hullDamage(), ps.offline,
+            new TreeMap<>(ps.repairRemaining), guns);
     }
 }

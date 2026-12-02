@@ -259,6 +259,18 @@ droneCombat:
   accuracy: 0.75
   damageShare: 0.45           # a drone's gun does this share of the weapon's damage (about 30 a second)
 
+structureCombat:
+  # [shield, hull] of each finished structure; only a shield array has a shield
+  hulls: { PLAYER_STATION: [0, 8000], ORBITAL_FACTORY: [0, 5000], STORAGE_DEPOT: [0, 5000],
+           WEAPON_BATTERY: [0, 3000], SHIELD_ARRAY: [6000, 2000] }
+  weaponSlots: 4              # weapon mods a weapon battery carries, fitted from its card
+  accuracy: 0.75              # batteries aim like a tier 3 hostile
+  shieldRegen: 40             # shield points a second a shield array recharges, once unhit for a while
+  shieldRadius: 60            # a shield array takes hits for every structure this many km away
+  repairShare: 0.25           # builders need this share of the build materials to mend a structure with no hull
+  stolenShare: 0.2            # the raider that knocks a structure out takes up to this share of its storage
+  repairKit: { item: SUB_REPAIR_KIT, hull: 150, seconds: 10 }   # [R] uses one on the ship
+
 drones:
   MINING:
     name: "MINING DRONE"
@@ -502,6 +514,7 @@ subcomponents:
   CAPACITOR_ARRAY:  { name: "CAPACITOR ARRAY",   code: "CP-ARR" }
   THERMAL_RADIATOR: { name: "THERMAL RADIATOR",  code: "TH-RAD" }
   SENSOR_MATRIX:    { name: "SENSOR MATRIX",     code: "SN-MTX" }
+  REPAIR_KIT:       { name: "HULL REPAIR KIT",   code: "RPR-K" }
 
 # Unlimited-use manufacturing blueprints. Key <KEY> -> item id BP_<KEY>.
 blueprints:
@@ -706,6 +719,16 @@ blueprints:
       - { item: SUB_COMPUTER_CORE, count: 1 }
       - { item: SUB_POWER_CONDUIT, count: 1 }
 
+  REPAIR_KIT:
+    name: "BP: HULL REPAIR KIT"
+    code: "BP-RPR"
+    output: SUB_REPAIR_KIT
+    outputCount: 2
+    buildTimeSec: 12.0
+    inputs:
+      - { item: SUB_HULL_PLATE, count: 2 }
+      - { item: SUB_WIRE_HARNESS, count: 1 }
+
 # Any other item. Each needs name, code and category, plus massKg and volumeM3
 # unless its category above provides them. Example:
 #   H2_CELL: { name: "HYDROGEN CELL", code: "H2", category: FUEL, massKg: 0.2, volumeM3: 2.0 }
@@ -760,6 +783,8 @@ market:
   - { item: SUB_SENSOR_MATRIX,    sell: 1460 }
   - { item: SUB_AUTOMATION_EQUIP, sell: 1810 }
   - { item: SUB_SHIELD_COIL,      sell: 2180 }
+  # Repair kits are sold too, so a player without a factory can carry some.
+  - { item: SUB_REPAIR_KIT,       buy: 900, sell: 600 }
   # Refined elements, in the same order as under "elements".
   - { item: EL_H,  buy: 18,   sell: 13 }
   - { item: EL_HE, buy: 520,  sell: 405 }
@@ -823,6 +848,7 @@ factoryMarket:
   - { item: BP_AUTOMATION_EQUIP, buy: 1200000, sell: 720000 }
   - { item: BP_LIFE_SUPPORT,     buy: 950000,  sell: 570000 }
   - { item: BP_SENSOR_MATRIX,    buy: 1100000, sell: 660000 }
+  - { item: BP_REPAIR_KIT,       buy: 400000,  sell: 240000 }
   - { item: BP_DRONE_MINING,     buy: 1500000, sell: 900000 }
   - { item: BP_DRONE_COMBAT,     buy: 1650000, sell: 990000 }
   - { item: BP_DRONE_BUILDER,    buy: 1800000, sell: 1080000 }

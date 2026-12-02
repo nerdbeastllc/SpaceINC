@@ -20,7 +20,7 @@ final class BuilderDroneController {
     private BuilderDroneController() {}
 
     static void assignBuildTarget(GameState s, PlayerStructure ps) {
-        if (ps == null || !ps.proto) return;
+        if (ps == null || !ps.needsParts()) return;
         List<Drone> builders = FleetCommand.builders(s);
         for (Drone d : builders) {
             d.clearJob();
@@ -39,7 +39,7 @@ final class BuilderDroneController {
     static boolean step(GameState s, Drone d, float dt) {
         if (d.state == Drone.State.RECALLING || !hasBuildWork(d)) return false;
         PlayerStructure ps = findStructure(s, d.buildStructureId);
-        if (ps == null || !ps.proto) {
+        if (ps == null || !ps.needsParts()) {
             endJob(d);
             return false;
         }
@@ -119,13 +119,14 @@ final class BuilderDroneController {
             ps.position.z + (float) Math.sin(d.orbitAngle) * orbitR);
         moveToward(d, dest, dt);
 
+        boolean building = ps.proto;
         d.buildProgress += dt / INSTALL_SEC_PER_PART;
         while (canInstallMore(d, ps)) {
             d.buildProgress -= 1.0f;
             deliverOnePart(d, ps);
         }
-        if (!ps.proto) {
-            s.setStatus(ps.type.displayName + " CONSTRUCTION COMPLETE!");
+        if (!ps.needsParts()) {
+            s.setStatus(ps.type.displayName + (building ? " CONSTRUCTION COMPLETE!" : " REPAIRED - BACK ONLINE"));
             endJob(d);
         } else if (!carriesNeeded(d, ps)) {
             d.state = Drone.State.TRANSIT_TO_SUPPLY;
@@ -133,7 +134,7 @@ final class BuilderDroneController {
     }
 
     private static boolean canInstallMore(Drone d, PlayerStructure ps) {
-        return d.buildProgress >= 1.0f && ps.proto && carriesNeeded(d, ps);
+        return d.buildProgress >= 1.0f && ps.needsParts() && carriesNeeded(d, ps);
     }
 
     /** Installs one of the parts aboard that the structure needs; any others are kept. */

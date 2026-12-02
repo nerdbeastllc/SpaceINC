@@ -289,11 +289,13 @@ public class SceneRenderer {
             float scale = ps.type.radius * 0.45f;
             if (ps.proto) {
                 renderProtoMesh(ps.position, scale, 0.30f, 0.85f, 1.00f, 0.85f, s);
+            } else if (ps.offline) {
+                renderProtoMesh(ps.position, scale, 0.85f, 0.22f, 0.18f, 0.55f, s);
             } else {
                 shipShader.use();
                 shipShader.setMat4("uModel", new Matrix4f().translate(ps.position).scale(scale));
                 stationMesh.draw();
-                if (ps.type == StructureType.SHIELD_ARRAY) {
+                if (ps.type == StructureType.SHIELD_ARRAY && ps.hitpoints.shield(ps.capacity()) > 0.0) {
                     renderShieldBubble(ps.position, ps.type.radius * 2.2f, 550f, s);
                 }
             }

@@ -56,16 +56,25 @@ final class Hitpoints {
      * @return the hull damage the hit did
      */
     double takeHit(double amount, CombatRules.Multipliers hits, Capacity max) {
+        double passedThrough = absorb(amount, hits, max);
+        double onHull = Math.min(passedThrough * hits.hull(), hull(max));
+        hullDamage += onHull;
+        return onHull;
+    }
+
+    /**
+     * Takes a hit on the shield alone, as a shield array does for the structures it covers.
+     *
+     * @return the part of the hit the shield did not soak up, before any multiplier
+     */
+    double absorb(double amount, CombatRules.Multipliers hits, Capacity max) {
         if (amount <= 0.0) return 0.0;
         sinceHit = 0.0;
         hitCount++;
         double onShield = amount * hits.shield();
         double absorbed = Math.min(onShield, shield(max));
         shieldDamage += absorbed;
-        double passedThrough = (onShield - absorbed) / hits.shield();
-        double onHull = Math.min(passedThrough * hits.hull(), hull(max));
-        hullDamage += onHull;
-        return onHull;
+        return (onShield - absorbed) / hits.shield();
     }
 
     /** Recharges the shield, once enough time has gone by since the last hit. */

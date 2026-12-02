@@ -1,8 +1,8 @@
 # Plan: Combat
 
 Status: **approved 2026-12-02. Phases 1 and 2 are committed (9e2cf63), phase 3 (first enemy: Belt Scavengers)
-is committed (c31e088), phase 4 (drones in combat) is committed (02a47a5). Phase 5 (the threat director) is
-implemented but not committed.** The open questions in
+is committed (c31e088), phase 4 (drones in combat) is committed (02a47a5), phase 5 (the threat director) is
+committed (8f45cb3). Phase 6 (defending structures) is implemented but not committed.** The open questions in
 section 13 are still unanswered. Phase 3 uses the recommended answers to Q2 (40 minutes of calm, first contact
 by 90) and Q4 (25% of credits, cargo left in a recoverable wreck; no mod loss yet, since scavengers are tiers 1
 to 3), all of them set in the `hostiles:` block of `items.yaml`. Phase 4 uses the recommended answer to Q3
@@ -47,6 +47,24 @@ the calm, PEACEFUL stops all events, and BRUTAL lets every hostile attack the sh
 a **Federation patrol**: after 90 s, two cutters arrive and hunt them (hostiles ignore them), then leave. A
 patrol contract on a core station's card (20,000 CR) halves the wait for 2 hours. Heat, raids on their way
 and contracts are saved; patrol ships are not. Ambush, tribute and patrol events are left for phase 7.
+
+Phase 6 as built: a `structureCombat:` block in `items.yaml` gives every finished structure hull (station 8,000,
+factory and depot 5,000, battery 3,000, array 2,000 plus a 6,000 shield). Raiders now hunt the nearest working
+structure as well as drones, and an announced raid heads for the structure nearest the ship. A **shield array**
+within 60 km takes each hit on its own shield first (40 a second regen after the usual delay); the bubble only
+shows while that shield is up. A **weapon battery** has 4 gun slots on a panel under its card: drag a weapon mod
+from the ship's cargo or the battery's storage onto it, click a gun to take it off (the ship must be within
+22 km). It fires at the nearest raider in reach with 75% accuracy and full weapon damage, and its hits do not
+provoke hostiles against the ship. A structure with no hull goes **offline** (drawn dark red): it stops refining,
+building and serving logistics, is no longer hunted, is never destroyed, and the raider that knocked it out takes
+20% of each stack in its storage, given back to the structure (or the ship) when that raider dies. The card shows
+hull, shield and status, and **REPAIR WITH BUILDERS** sends the selected builders to fetch 25% of the build
+materials (in proportion to the damage); each part mends an equal slice and the last brings it back online. A
+**HULL REPAIR KIT** (`SUB_REPAIR_KIT`: stations sell it for 900 CR, factories build two from 2 hull plates and a
+wire harness with `BP_REPAIR_KIT`) is used with **R**: 150 hull over 10 s to the ship, then to a drone in tow.
+Structure damage, guns, offline state, repair lists and stolen goods are saved; a kit at work is not. Battery
+guns add no net worth, so defences add no pressure. Players can still move cargo by hand into an offline
+structure.
 
 Phase 2 as built: T locks the nearest target (or click it), G holds or frees the weapons, O orbits at 0.9 of the
 shortest weapon's range and K keeps still at 0.9 of the longest's. Hit chance (tracking against angular speed,

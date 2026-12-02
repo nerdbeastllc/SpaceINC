@@ -4,7 +4,7 @@ import java.util.Map;
 
 /**
  * What a hostile leaves: a wreck of salvage, the Federation's bounty in the core, and
- * the ore it stole, returned to the ship.
+ * what it stole, returned to the ship or the structure it came from.
  */
 final class HostileLoot {
     private HostileLoot() {}
@@ -17,14 +17,15 @@ final class HostileLoot {
         s.combat.heat.cool(s, s.currentSystemId, ThreatRules.get().hull(h.hull.key()).heatDrop());
         int bounty = bounty(s, h);
         s.credits += bounty;
-        int returned = returnLoot(s, h);
+        int returned = returnLoot(s, h) + h.goods.giveBack(s);
         s.setStatus(destroyedMessage(h, bounty, returned));
     }
 
     /** A hostile that ran keeps what it stole. */
     static void departed(GameState s, Hostile h) {
         forget(s, h, null);
-        String what = h.loot.isEmpty() ? "" : " WITH " + stolen(h) + " STOLEN ORE";
+        int stolen = stolen(h) + h.goods.units();
+        String what = stolen == 0 ? "" : " WITH " + stolen + " STOLEN UNITS";
         s.setStatus(h.name() + " LEFT THE SYSTEM" + what);
     }
 
@@ -52,7 +53,7 @@ final class HostileLoot {
     static String destroyedMessage(Hostile h, int bounty, int returned) {
         StringBuilder message = new StringBuilder(h.name()).append(" DESTROYED");
         if (bounty > 0) message.append(" +").append(bounty).append(" CR BOUNTY");
-        if (returned > 0) message.append(", ").append(returned).append(" STOLEN ORE RECOVERED");
+        if (returned > 0) message.append(", ").append(returned).append(" STOLEN UNITS RECOVERED");
         return message.toString();
     }
 

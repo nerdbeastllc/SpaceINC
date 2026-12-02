@@ -58,6 +58,9 @@ final class ItemConfigLoader {
         catalog.threat = root.has("threat")
             ? ThreatConfigLoader.read(root.block("threat"), catalog.hostiles.hulls().keySet(), catalog.weapons.keySet())
             : ThreatRules.DEFAULT;
+        catalog.structureCombat = root.has("structureCombat")
+            ? StructureCombatConfigLoader.read(root.block("structureCombat"), catalog.items.keySet())
+            : StructureCombatRules.DEFAULT;
         return catalog;
     }
 

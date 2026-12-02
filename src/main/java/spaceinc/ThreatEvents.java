@@ -57,12 +57,13 @@ final class ThreatEvents {
         double warning = ThreatRules.get().pacing().raidWarningSeconds();
         PendingRaid raid = new PendingRaid(warning, EncounterBudget.budget(s), angle);
         s.combat.threat.pending.put(s.currentSystemId, raid);
-        s.setStatus(raid.countdown() + " - DEFEND YOUR DRONES");
+        boolean structures = StructureDefense.nearestWorking(s, s.ship.position) != null;
+        s.setStatus(raid.countdown() + (structures ? " - DEFEND YOUR STRUCTURES" : " - DEFEND YOUR DRONES"));
     }
 
     /** The raid's squad arrives from its bearing. */
     static void launch(GameState s, PendingRaid raid) {
-        Vector3f target = target(s);
+        Vector3f target = raidTarget(s);
         Vector3f from = new Vector3f((float) Math.cos(raid.angle), 0f, (float) Math.sin(raid.angle))
             .mul(HostileSpawner.ARRIVAL_DISTANCE).add(target);
         int came = HostileSpawner.arriveAt(s, squad(s, raid.budget), Hostile.Mode.RAID, from).size();
@@ -72,6 +73,12 @@ final class ThreatEvents {
     static List<String> squad(GameState s, double budget) {
         HostileRules.AiProfile profile = HostileRules.get().profile(HostileSpawner.tier(s));
         return EncounterBudget.squad(budget, profile.squad(), s.combat.random);
+    }
+
+    /** Where a raid heads: the player's working structure nearest the ship, else as {@link #target}. */
+    static Vector3f raidTarget(GameState s) {
+        PlayerStructure structure = StructureDefense.nearestWorking(s, s.ship.position);
+        return structure != null ? structure.position : target(s);
     }
 
     /** Where hostiles head: the nearest drone to the ship, or the ship. */

@@ -4,6 +4,7 @@ import org.joml.Vector3f;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Random;
 
 /**
  * Static player-built structure anchored in space (proto while under construction, then operational).
@@ -16,12 +17,38 @@ public class PlayerStructure {
     public boolean proto = true;
     public final Map<String, Integer> delivered = new LinkedHashMap<>();
     public final ShipInventory inventory = new ShipInventory(500_000.0, 250_000.0, false);
+    /** Damage to its shield and hull; one under construction cannot be hit. */
+    final Hitpoints hitpoints = new Hitpoints();
+    /** Out of action since its hull was lost, until builders mend it. */
+    boolean offline;
+    /** Parts builders still have to bring to mend it; empty when no repair is under way. */
+    final Map<String, Integer> repairRemaining = new LinkedHashMap<>();
+    /** The weapon mods fitted to a weapon battery; other structures have no slots. */
+    final ShipFitting guns;
+    /** The fitted weapons' mounts and their cooldowns; never saved. */
+    final ShipWeapons mounts = new ShipWeapons(new Random());
 
     public PlayerStructure(String id, String systemId, StructureType type, Vector3f position) {
         this.id = id;
         this.systemId = systemId;
         this.type = type;
         this.position.set(position);
+        int slots = type == StructureType.WEAPON_BATTERY ? StructureCombatRules.get().battery().weaponSlots() : 0;
+        this.guns = new ShipFitting(slots, 0, 0, 0);
+    }
+
+    Hitpoints.Capacity capacity() {
+        return StructureCombatRules.get().of(type);
+    }
+
+    /** Finished and not knocked out: it stores, builds, refines and fires. */
+    boolean isWorking() {
+        return !proto && !offline;
+    }
+
+    /** True while builders have parts to bring: to finish it, or to mend it. */
+    boolean needsParts() {
+        return proto || !repairRemaining.isEmpty();
     }
 
     public int totalRequired() {
@@ -43,7 +70,9 @@ public class PlayerStructure {
         return (req <= 0) ? 1.0f : Math.min(1.0f, (float) totalDelivered() / req);
     }
 
+    /** Units of a part still to bring: to finish it while under construction, else to mend it. */
     public int remainingFor(String itemId) {
+        if (!proto) return repairRemaining.getOrDefault(itemId, 0);
         int req = type.cost.getOrDefault(itemId, 0);
         return Math.max(0, req - delivered.getOrDefault(itemId, 0));
     }
@@ -56,7 +85,11 @@ public class PlayerStructure {
     }
 
     public void deliver(String itemId, int qty) {
-        if (!proto || qty <= 0) return;
+        if (!proto) {
+            StructureRepairs.mend(this, itemId, qty);
+            return;
+        }
+        if (qty <= 0) return;
         int take = Math.min(qty, remainingFor(itemId));
         if (take > 0) delivered.merge(itemId, take, Integer::sum);
         if (totalDelivered() >= totalRequired()) {

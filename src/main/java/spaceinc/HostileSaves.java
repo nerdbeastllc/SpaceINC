@@ -77,6 +77,7 @@ final class HostileSaves {
             .setShieldDamage((float) h.hitpoints.shieldDamage()).setHullDamage((float) h.hitpoints.hullDamage())
             .setAge(h.age).setProvoked(h.isProvoked());
         for (Map.Entry<MineralRegistry.OreType, Integer> e : h.loot.entrySet()) b.putLoot(e.getKey().key, e.getValue());
+        b.putAllStolenGoods(h.goods.toSave());
         return b.build();
     }
 
@@ -94,6 +95,7 @@ final class HostileSaves {
             MineralRegistry.OreType ore = MineralRegistry.findOre(key);
             if (ore != null) h.loot.put(ore, count);
         });
+        h.goods.restore(saved.getStolenGoodsMap());
         return h;
     }
 

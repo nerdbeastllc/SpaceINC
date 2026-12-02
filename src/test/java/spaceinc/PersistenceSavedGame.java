@@ -58,6 +58,7 @@ final class PersistenceSavedGame {
         h.age = 12.5;
         h.provokedBefore = true;
         h.loot.put(MineralRegistry.requireOre("HEMATITE"), 3);
+        h.goods.take("PSTRUCT_2", "SUB_COMPUTER_CORE", 2);
         ThreatDirector threat = s.combat.threat;
         threat.firstContactDone = true;
         threat.nextSightingAt = 2500.0;
@@ -155,8 +156,19 @@ final class PersistenceSavedGame {
             StructureType.ORBITAL_FACTORY, new Vector3f(-30f, 1f, 40f));
         finished.proto = false;
         finished.inventory.items.add(stack("SUB_COMPUTER_CORE", 6, 1, 4));
-        s.playerStructures.addAll(List.of(unfinished, finished));
-        s.nextStructureId = 3;
+        finished.hitpoints.restore(0.0, 5000.0);
+        finished.offline = true;
+        finished.repairRemaining.put("SUB_HULL_PLATE", 7);
+        PlayerStructure battery = new PlayerStructure("PSTRUCT_3", "SOL",
+            StructureType.WEAPON_BATTERY, new Vector3f(-40f, 0f, 45f));
+        battery.proto = false;
+        battery.guns.fit(ModSlotType.WEAPON, 1, ItemCatalog.get().weapons.values().iterator().next().mod());
+        PlayerStructure array = new PlayerStructure("PSTRUCT_4", "SOL",
+            StructureType.SHIELD_ARRAY, new Vector3f(-50f, 0f, 45f));
+        array.proto = false;
+        array.hitpoints.restore(1500.0, 250.0);
+        s.playerStructures.addAll(List.of(unfinished, finished, battery, array));
+        s.nextStructureId = 5;
     }
 
     static ShipInventory.CargoItem stack(String itemId, int count, int col, int row) {

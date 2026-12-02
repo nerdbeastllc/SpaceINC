@@ -35,6 +35,8 @@ final class Hostile implements CombatTarget {
     final List<WeaponMount> mounts = new ArrayList<>();
     /** Ore snatched from the player's drones, returned when it is destroyed. */
     final Map<MineralRegistry.OreType, Integer> loot = new TreeMap<>();
+    /** Goods taken from the player's structures, returned when it is destroyed. */
+    final StolenGoods goods = new StolenGoods();
     Doing doing = Doing.PATROL;
     Prey prey;
     /** Seconds until it next decides what to do. */

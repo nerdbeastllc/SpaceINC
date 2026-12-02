@@ -355,11 +355,8 @@ public class HudOverlay {
             MaterialsPanel.drawButton(this, s);
             return;
         }
-        drawText(cx + 14, cy + 78, 1.35f, "STATUS: OPERATIONAL // STATIC ANCHOR", GREEN);
-        drawStationBtn(cx + 14, cy + 112, 114, "INVENTORY", CYAN);
-        if (ps.type == StructureType.ORBITAL_FACTORY) {
-            drawStationBtn(cx + 136, cy + 112, 108, "FACTORY", CYAN);
-        }
+        StructureCard.draw(this, s, new Pos(cx, cy), ps);
+        BatteryPanel.draw(this, s);
     }
 
     private void drawStationTargetActions(float cx, float cy, float dist, int miningDrones, boolean isFactory) {

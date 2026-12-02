@@ -2,7 +2,7 @@ package spaceinc;
 
 /**
  * Runs a frame of fighting: the training hulk drifts, the ship's weapons lock on and fire,
- * missiles fly, and whatever is destroyed leaves a wreck.
+ * missiles fly, structures defend themselves, and whatever is destroyed leaves a wreck.
  */
 final class CombatController {
     /** Units of salvage the training hulk's wreck holds. */
@@ -21,6 +21,8 @@ final class CombatController {
         }
         w.projectiles.update(dt, w.fx);
         w.hostiles.update(s, dt);
+        StructureDefense.update(s, dt);
+        RepairKits.update(s, dt);
         w.heat.update(s, dt);
         w.threat.update(s, dt);
         w.patrol.update(s, dt);

@@ -65,6 +65,12 @@ final class SaveStructureHelper {
             .setProto(ps.proto)
             .setInventory(SaveManager.buildInventoryProto(ps.inventory.items));
         b.putAllDelivered(ps.delivered);
+        b.setHullDamage((float) ps.hitpoints.hullDamage()).setShieldDamage((float) ps.hitpoints.shieldDamage())
+            .setOffline(ps.offline).putAllRepairRemaining(ps.repairRemaining);
+        for (int i = 0; i < ps.guns.slotCount(ModSlotType.WEAPON); i++) {
+            ModSpec gun = ps.guns.get(ModSlotType.WEAPON, i);
+            b.addGuns(gun == null ? "" : gun.item().id);
+        }
         return b.build();
     }
 
@@ -79,6 +85,21 @@ final class SaveStructureHelper {
         if (ss.hasInventory()) {
             ps.inventory.items.addAll(SaveManager.parseItems(ss.getInventory()));
         }
+        restoreCombat(ss, ps);
         return ps;
+    }
+
+    /** Its damage, repair and guns; a gun config no longer defines is dropped. */
+    private static void restoreCombat(PlayerStructureState ss, PlayerStructure ps) {
+        ps.hitpoints.restore(ss.getShieldDamage(), ss.getHullDamage());
+        ps.hitpoints.clampTo(ps.capacity());
+        ps.offline = ss.getOffline() && !ps.proto;
+        ss.getRepairRemainingMap().forEach((id, left) -> {
+            if (left > 0) ps.repairRemaining.put(id, left);
+        });
+        for (int i = 0; i < ss.getGunsCount(); i++) {
+            ModSpec gun = ItemCatalog.get().mods.get(ss.getGuns(i));
+            if (gun != null) ps.guns.fit(ModSlotType.WEAPON, i, gun);
+        }
     }
 }

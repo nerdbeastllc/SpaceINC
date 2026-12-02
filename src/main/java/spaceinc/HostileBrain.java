@@ -5,7 +5,7 @@ import org.joml.Vector3f;
 /**
  * A hostile's decisions, made every reaction time of its tier: flee when hurt, otherwise
  * pick something of the player's to hunt and close in on it. Scavengers in safe systems
- * go after drones and leave the ship alone unless it shoots them.
+ * go after drones and structures and leave the ship alone unless it shoots them.
  */
 final class HostileBrain {
     /** Seconds a sighting hangs around the drones before it leaves. */
@@ -55,13 +55,26 @@ final class HostileBrain {
         return inReach && h.mode == Hostile.Mode.RAID ? Hostile.Doing.ATTACK : Hostile.Doing.CHASE;
     }
 
-    /** The ship if it may be hunted and has provoked this hostile, else the nearest drone, else the ship if allowed. */
+    /**
+     * The ship if it may be hunted and has provoked this hostile, else the nearest drone or
+     * (for a raider) working structure, else the ship if allowed.
+     */
     static Prey choosePrey(GameState s, Hostile h) {
         boolean shipAllowed = mayAttackShip(s, h);
         if (shipAllowed && h.isProvoked()) return new ShipPrey(s.ship);
-        Drone drone = nearestDrone(s, h.position);
-        if (drone != null) return new DronePrey(drone);
+        Prey nearest = nearestAsset(s, h);
+        if (nearest != null) return nearest;
         return shipAllowed ? new ShipPrey(s.ship) : null;
+    }
+
+    /** The nearest drone, or a working structure if this is a raider and one is nearer; null if neither. */
+    static Prey nearestAsset(GameState s, Hostile h) {
+        Drone drone = nearestDrone(s, h.position);
+        PlayerStructure structure = h.mode == Hostile.Mode.RAID ? StructureDefense.nearestWorking(s, h.position) : null;
+        if (structure == null) return drone == null ? null : new DronePrey(drone);
+        boolean structureNearer = drone == null
+            || structure.position.distance(h.position) < drone.position.distance(h.position);
+        return structureNearer ? new StructurePrey(structure) : new DronePrey(drone);
     }
 
     /** Whether this hostile's temper lets it turn on the player's ship. */

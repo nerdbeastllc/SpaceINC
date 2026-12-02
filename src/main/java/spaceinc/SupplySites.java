@@ -16,7 +16,7 @@ final class SupplySites {
             sites.add(new SupplySite(st.id, st.name, s.getHangarFor(st), st.position, st.radius, st.isFactory));
         }
         for (PlayerStructure ps : s.playerStructures) {
-            if (!ps.proto && ps.systemId.equals(s.currentSystemId)) sites.add(of(ps));
+            if (ps.isWorking() && ps.systemId.equals(s.currentSystemId)) sites.add(of(ps));
         }
         return sites;
     }

@@ -200,6 +200,7 @@ public class UiController {
         if (InfoPanelButtons.click(s, cx, cy)) return true;
         if (handleTargetActionClick(cx, cy)) return true;
         if (StationRepair.click(s, cx, cy) || PatrolContractButton.click(s, cx, cy)) return true;
+        if (BatteryPanel.click(s, cx, cy)) return true;
         return handleStationCardClick(cx, cy);
     }
 
@@ -230,15 +231,7 @@ public class UiController {
             }
             return false;
         }
-        if (InventoryUiController.hitRect(cx, cy, cardX + 14f, 130f, 114f, 30f)) {
-            StorageWindow.showStructure(s, ps);
-            return true;
-        }
-        if (ps.type == StructureType.ORBITAL_FACTORY && InventoryUiController.hitRect(cx, cy, cardX + 136f, 130f, 108f, 30f)) {
-            s.openFactoryForStructure(ps);
-            return true;
-        }
-        return false;
+        return StructureCard.click(s, new HudOverlay.Pos(cardX, 18f), ps, new HudOverlay.Pos(cx, cy));
     }
 
     private boolean handlePlayerShipCardClick(float cx, float cy, float cardX) {
@@ -291,7 +284,8 @@ public class UiController {
     private void handleDraggedCargoRelease(float clickX, float clickY) {
         if (s.draggingItem == null) return;
         ShipInventory srcInv = (s.draggingFromInventory != null) ? s.draggingFromInventory : s.ship.inventory;
-        if (fittingUi.tryDropCargoItem(srcInv, s.draggingItem, clickX, clickY)) {
+        if (fittingUi.tryDropCargoItem(srcInv, s.draggingItem, clickX, clickY)
+            || BatteryPanel.drop(s, srcInv, s.draggingItem, clickX, clickY)) {
             invUi.restoreSplitOnExternalDrop();
             invUi.clearDragState();
         } else {

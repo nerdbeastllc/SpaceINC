@@ -58,7 +58,7 @@ public final class FactoryController {
         ShipInventory inv = s.stationHangars.get(id);
         if (inv != null) return inv;
         for (PlayerStructure ps : s.playerStructures) {
-            if (ps.id.equals(id) && !ps.proto) return ps.inventory;
+            if (ps.id.equals(id) && ps.isWorking()) return ps.inventory;
         }
         return null;
     }

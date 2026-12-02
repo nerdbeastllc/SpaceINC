@@ -68,6 +68,8 @@ message HostileState {
   double age = 10;
   // True once the player has shot at it.
   bool provoked = 11;
+  // Goods taken from the player's structures, keyed "structure id/item id".
+  map<string, int32> stolen_goods = 12;
 }
 
 // When hostiles next come.
@@ -165,6 +167,15 @@ message PlayerStructureState {
   bool proto = 7;
   map<string, int32> delivered = 8;
   InventoryState inventory = 9;
+  // Damage taken, so that 0 is undamaged and older saves load whole.
+  float hull_damage = 10;
+  float shield_damage = 11;
+  // A weapon battery's weapon mods by slot; "" for an empty slot.
+  repeated string guns = 12;
+  // Knocked out by raiders and waiting for builders.
+  bool offline = 13;
+  // Parts builders still have to bring to mend it.
+  map<string, int32> repair_remaining = 14;
 }
 
 message RefineryGraphState {

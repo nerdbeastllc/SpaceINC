@@ -59,7 +59,7 @@ class HostileLootTest {
         GameState s = TestGames.sol();
         Hostile h = hostile(s);
 
-        assertEquals(h.name() + " DESTROYED +400 CR BOUNTY, 3 STOLEN ORE RECOVERED", HostileLoot.destroyedMessage(h, 400, 3));
+        assertEquals(h.name() + " DESTROYED +400 CR BOUNTY, 3 STOLEN UNITS RECOVERED", HostileLoot.destroyedMessage(h, 400, 3));
         assertEquals(h.name() + " DESTROYED", HostileLoot.destroyedMessage(h, 0, 0));
     }
 
@@ -75,7 +75,7 @@ class HostileLootTest {
 
         assertNull(s.combat.lock.target());
         assertNull(s.selectedTarget);
-        assertEquals(h.name() + " LEFT THE SYSTEM WITH 2 STOLEN ORE", s.statusMsg);
+        assertEquals(h.name() + " LEFT THE SYSTEM WITH 2 STOLEN UNITS", s.statusMsg);
     }
 
     @Test
