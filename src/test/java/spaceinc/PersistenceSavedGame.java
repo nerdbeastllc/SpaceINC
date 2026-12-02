@@ -3,6 +3,7 @@ package spaceinc;
 import org.joml.Vector3f;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * A game with something in every part that is saved, none of it left at its default.
@@ -59,6 +60,10 @@ final class PersistenceSavedGame {
         h.provokedBefore = true;
         h.loot.put(MineralRegistry.requireOre("HEMATITE"), 3);
         h.goods.take("PSTRUCT_2", "SUB_COMPUTER_CORE", 2);
+        h.faction = HostileRules.get().faction("VOID");
+        h.squad = 2;
+        h.launched = true;
+        h.home = new Vector3f(-20f, 1f, 40f);
         ThreatDirector threat = s.combat.threat;
         threat.firstContactDone = true;
         threat.nextSightingAt = 2500.0;
@@ -67,6 +72,11 @@ final class PersistenceSavedGame {
         threat.pending.put("VEGA", new PendingRaid(42.5, 63.0, 1.25));
         s.combat.heat.add("SOL", 27.5);
         s.combat.patrol.contractUntil.put("SOL", 9000.0);
+        threat.pending.put("SIRIUS", new PendingRaid(12.0, 80.0, 2.5, "SYNDICATE"));
+        threat.demands.put("VEGA", new TributeDemand("SYNDICATE", 1500, 33.5));
+        threat.tributeUntil.put(ThreatDirector.tributeKey("CENTAURI", "SYNDICATE"), 6600.0);
+        s.combat.heat.restoreQuiet(Map.of("EPSILON", 12000.0));
+        s.combat.outposts.restore(Map.of("RIGEL", new Outposts.Saved(150.0, 2400.0, true)), Map.of("EPSILON", 15000.0));
         s.combat.playerWrecks.add(new PlayerWreck("SOL", new Vector3f(4f, 0f, 9f),
             List.of(stack("ORE_HEMATITE", 6, 1, 1)), 7000.0));
     }

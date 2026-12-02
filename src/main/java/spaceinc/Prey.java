@@ -7,6 +7,9 @@ interface Prey extends Mover {
     /** A landed shot: the weapon that fired and the damage it does. */
     record Strike(WeaponSpec weapon, double damage) {}
 
+    /** The share of its hull left, from 0 to 1; thinking hostiles go for the weakest. */
+    double healthFraction();
+
     /** True once it can no longer be hunted here: it left the system, or the ship is disabled. */
     boolean isGone(GameState s);
 

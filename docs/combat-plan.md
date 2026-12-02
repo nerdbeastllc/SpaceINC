@@ -2,7 +2,8 @@
 
 Status: **approved 2026-12-02. Phases 1 and 2 are committed (9e2cf63), phase 3 (first enemy: Belt Scavengers)
 is committed (c31e088), phase 4 (drones in combat) is committed (02a47a5), phase 5 (the threat director) is
-committed (8f45cb3). Phase 6 (defending structures) is implemented but not committed.** The open questions in
+committed (8f45cb3), phase 6 (defending structures) is committed (2a3e327). Phase 7 (factions, smart AI and
+the frontier) is implemented but not committed.** The open questions in
 section 13 are still unanswered. Phase 3 uses the recommended answers to Q2 (40 minutes of calm, first contact
 by 90) and Q4 (25% of credits, cargo left in a recoverable wreck; no mod loss yet, since scavengers are tiers 1
 to 3), all of them set in the `hostiles:` block of `items.yaml`. Phase 4 uses the recommended answer to Q3
@@ -65,6 +66,34 @@ wire harness with `BP_REPAIR_KIT`) is used with **R**: 150 hull over 10 s to the
 Structure damage, guns, offline state, repair lists and stolen goods are saved; a kit at work is not. Battery
 guns add no net worth, so defences add no pressure. Players can still move cargo by hand into an offline
 structure.
+
+Phase 7 as built: `hostiles.factions` replaces the single `faction` name (which still loads, flying every tier).
+**Belt Scavengers** fly tiers 1 to 3 (skiff, raider), the **Crimson Syndicate** tiers 2 to 4 (raider, gunboat,
+bomber) and takes tribute, the **Void Collective** tiers 4 and 5 (interceptor, gunboat, carrier); each tints its
+ships and prefixes their names. Hull roles: a **kiter** (gunboat) circles at 95% of its longest reach, a
+**bomber** favours structures 4 to 1, a **tackler** (interceptor) favours the ship, holds close and, within
+30 km, scrambles the drives (no warp, gate or jump; warp drops; the banner says so), a **carrier** launches 5
+swarm drones once its prey is within 90 km; the **warlord** and **swarm drone** are never bought. Brains by
+tier: tiers 1 and 2 keep the state machine; tier 3 weighs targets (worth by role, how hurt, how near, double
+for a ship that shot it) and pulls back to recharge below 25% shield, rejoining at 80% (hostile shields now
+recharge 5% a second); tiers 4 and 5 also fire on their squad leader's target, favouring drones. A tier 5 squad
+that loses half its ships calls one wave of reinforcements at half its budget (not after a load). A `frontier:`
+block holds the rest. New events: **ambush** (a squad 60 to 80 km from the ship, waiting until it leaves warp;
+a jump into tier 3+ springs one 4 s after arrival 25% of the time; from tier 4 it brings an interceptor),
+**tribute** (the Syndicate demands 5% of credits, at least 1,000; **P** pays and buys 60 minutes free of its
+raids in that system; 60 s unanswered and it raids at once) and **patrol** (a squad roams round the drones for
+180 s and fights only what comes within 50 km). Each event picks a faction of the tier that has not been paid
+off. Tiers 3+ have an **outpost** 220 km from the star at a bearing fixed by the system, held by one of the
+tier's factions: 4,000 shield, 8,000 hull, a railgun and an autocannon (80% accuracy) that fire at the ship or
+else the nearest drone in reach; its warlord comes out once the ship is within 120 km, and raids come from its
+bearing. Destroying it pays 30,000 CR anywhere, leaves 400 salvage and a Mk II blueprint, holds the system's heat
+at its floor for 3 hours, and it is rebuilt after 3 to 6 hours. Kills (not swarm drones) drop a mod 15/20/25/32/
+40% of the time by tier (Mk II only from tier 4) and a Mk II blueprint 1% in tier 4, 3% in tier 5, straight into
+the hold. Seven **Mk II mods** (pulse laser, beam laser, autocannon, railgun, missile pod, torpedo bay, shield
+generator) hit about 1.3 times as hard as Mk I and reach a little further, built from `BP_*_MK2` with sub-components, and sold but never bought
+at stations. New hulls are drawn with the skiff or raider meshes and the outpost with the derelict hulk mesh,
+scaled up, in faction colours: placeholders until proper meshes are made. Saves keep each hostile's faction,
+squad, launch and home, raid factions, tribute demands and payments, quiet systems and outposts.
 
 Phase 2 as built: T locks the nearest target (or click it), G holds or frees the weapons, O orbits at 0.9 of the
 shortest weapon's range and K keeps still at 0.9 of the longest's. Hit chance (tracking against angular speed,

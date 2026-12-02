@@ -18,6 +18,14 @@ final class HostileSteering {
     static final float WATCH_RADIUS = 25f;
     /** Hostiles that fly straight in still stop at this share of their reach. */
     static final float STRAIGHT_IN_SHARE = 0.45f;
+    /** A kiter circles at this share of its longest reach. */
+    static final float KITE_SHARE = 0.95f;
+    /** A tackler holds this close, as a share of its reach, to keep the drives scrambled. */
+    static final float TACKLE_SHARE = 0.3f;
+    /** A regrouping hostile pulls back to this many times its longest reach. */
+    static final float REGROUP_SHARE = 1.8f;
+    /** Km round its home a roaming hostile with nothing to fight circles at. */
+    static final float ROAM_RADIUS = 60f;
     static final float SEPARATION = 6f;
     /** Seconds to reach the wanted velocity. */
     private static final float RESPONSE = 0.8f;
@@ -49,13 +57,20 @@ final class HostileSteering {
     static Vector3f wantedVelocity(GameState s, Hostile h) {
         float speed = h.hull.build().speed();
         if (isRunning(h)) return away(h.position, s.ship.position).mul(speed);
-        if (h.prey == null) return circle(h, s.ship.position, PATROL_RADIUS);
-        return circle(h, h.prey.position(), holdRadius(h));
+        if (h.doing == Hostile.Doing.REGROUP) {
+            Vector3f from = h.prey != null ? h.prey.position() : s.ship.position;
+            return circle(h, from, (float) h.longestReach() * REGROUP_SHARE);
+        }
+        if (h.prey != null) return circle(h, h.prey.position(), holdRadius(h));
+        if (h.home != null) return circle(h, h.home, ROAM_RADIUS);
+        return circle(h, s.ship.position, PATROL_RADIUS);
     }
 
-    /** How far from its prey it circles. */
+    /** How far from its prey it circles: as its role, or else its tier, says. */
     static float holdRadius(Hostile h) {
         if (h.mode == Hostile.Mode.SIGHTING) return WATCH_RADIUS;
+        if (h.role() == HostileRules.Role.KITER) return (float) h.longestReach() * KITE_SHARE;
+        if (h.role() == HostileRules.Role.TACKLER) return (float) h.reach() * TACKLE_SHARE;
         double share = h.profile.temper().holdRange();
         return (float) (h.reach() * (share > 0.0 ? share : STRAIGHT_IN_SHARE));
     }

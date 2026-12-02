@@ -21,6 +21,8 @@ final class CombatController {
         }
         w.projectiles.update(dt, w.fx);
         w.hostiles.update(s, dt);
+        w.outposts.update(s, dt);
+        Tackle.update(s);
         StructureDefense.update(s, dt);
         RepairKits.update(s, dt);
         w.heat.update(s, dt);

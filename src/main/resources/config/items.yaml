@@ -77,7 +77,13 @@ combat:
 # Hostile ships. They fit the same weapon mods as the player. Every time is in minutes of
 # unpaused play.
 hostiles:
-  faction: "BELT SCAVENGERS"
+  # Who flies hostile ships, the tiers of system they are found in, the colour laid over their
+  # hulls and the hulls their squads are bought from. A faction with tribute: true demands
+  # credits before it raids.
+  factions:
+    SCAVENGERS: { name: "BELT SCAVENGERS",   prefix: "SCAVENGER", tiers: [1, 3], tint: [1.00, 0.42, 0.16], hulls: [SKIFF, RAIDER] }
+    SYNDICATE:  { name: "CRIMSON SYNDICATE", prefix: "SYNDICATE", tiers: [2, 4], tint: [0.95, 0.14, 0.22], hulls: [RAIDER, GUNBOAT, BOMBER], tribute: true }
+    VOID:       { name: "VOID COLLECTIVE",   prefix: "VOID",      tiers: [4, 5], tint: [0.62, 0.30, 0.96], hulls: [INTERCEPTOR, GUNBOAT, CARRIER] }
   calmMinutes: 40             # nothing hostile in the core until then
   sightingMinutes: 20         # after the calm, lone skiffs pass by for this long without attacking
   sightingEvery: 6            # minutes between sightings
@@ -88,18 +94,28 @@ hostiles:
   # When the ship's hull is gone it is towed to a station.
   disabled: { creditsShare: 0.25, hullAfterTow: 0.25, wreckMinutes: 60 }
   hulls:
-    SKIFF:  { name: "SCAVENGER SKIFF",  signature: 2.0, shield: 0,   hull: 300, speed: 26, weapons: [MOD_AUTOCANNON], salvage: 15, bounty: 400 }
-    RAIDER: { name: "SCAVENGER RAIDER", signature: 3.0, shield: 200, hull: 600, speed: 22, weapons: [MOD_AUTOCANNON, MOD_PULSE_LASER], salvage: 35, bounty: 1200 }
+    # role: KITER stays at its longest reach, BOMBER goes for structures, TACKLER for the ship
+    # (and scrambles its drives), CARRIER launches drones; WARLORD and DRONE are never bought.
+    SKIFF:       { name: "SKIFF",       signature: 2.0, shield: 0,    hull: 300,  speed: 26, weapons: [MOD_AUTOCANNON], salvage: 15, bounty: 400 }
+    RAIDER:      { name: "RAIDER",      signature: 3.0, shield: 200,  hull: 600,  speed: 22, weapons: [MOD_AUTOCANNON, MOD_PULSE_LASER], salvage: 35, bounty: 1200 }
+    GUNBOAT:     { name: "GUNBOAT",     signature: 3.5, shield: 300,  hull: 700,  speed: 18, weapons: [MOD_RAILGUN], salvage: 45, bounty: 2000, role: KITER }
+    BOMBER:      { name: "BOMBER",      signature: 4.0, shield: 250,  hull: 800,  speed: 16, weapons: [MOD_TORPEDO_BAY], salvage: 55, bounty: 2500, role: BOMBER }
+    INTERCEPTOR: { name: "INTERCEPTOR", signature: 1.8, shield: 150,  hull: 350,  speed: 40, weapons: [MOD_PULSE_LASER], salvage: 20, bounty: 1800, role: TACKLER }
+    CARRIER:     { name: "CARRIER",     signature: 7.0, shield: 1200, hull: 2500, speed: 12, weapons: [MOD_MISSILE_POD], salvage: 140, bounty: 8000, role: CARRIER, launches: 5 }
+    WARLORD:     { name: "WARLORD",     signature: 9.0, shield: 3000, hull: 6000, speed: 10, weapons: [MOD_RAILGUN, MOD_BEAM_LASER, MOD_MISSILE_POD, MOD_AUTOCANNON, MOD_AUTOCANNON, MOD_PULSE_LASER], salvage: 300, bounty: 25000, role: WARLORD }
+    DRONE:       { name: "SWARM DRONE", signature: 1.0, shield: 0,    hull: 120,  speed: 34, weapons: [MOD_AUTOCANNON], salvage: 0, bounty: 0, role: DRONE }
   # How hostiles fight, by system tier from 1 to 5. damageShare scales their weapons' damage;
   # squad is the fewest and most ships an encounter brings (its budget decides between them);
   # they flee below fleeAt of their hull; holdRange is the share of weapon range they circle at
   # (0 flies straight in). attacksShip is WHEN_SHOT, WHEN_CARRYING (cargo in the hold) or ALWAYS.
+  # raiders is the most ships bigger than the faction's cheapest. brain is FSM (hunt the nearest),
+  # UTILITY (weigh targets, pull back to recharge shields) or SQUAD (as UTILITY, firing together).
   profiles:
-    - { reaction: 1.5, accuracy: 0.55, damageShare: 0.5,  fleeAt: 0.5,  holdRange: 0.0, attacksShip: WHEN_SHOT,     squad: [1, 4], raiders: 0 }
-    - { reaction: 1.1, accuracy: 0.65, damageShare: 0.7,  fleeAt: 0.35, holdRange: 0.7, attacksShip: WHEN_CARRYING, squad: [1, 6], raiders: 1 }
-    - { reaction: 0.8, accuracy: 0.75, damageShare: 0.85, fleeAt: 0.25, holdRange: 0.9, attacksShip: ALWAYS,        squad: [2, 8], raiders: 2 }
-    - { reaction: 0.5, accuracy: 0.85, damageShare: 1.0,  fleeAt: 0.2,  holdRange: 0.9, attacksShip: ALWAYS,        squad: [3, 10], raiders: 3 }
-    - { reaction: 0.3, accuracy: 0.92, damageShare: 1.0,  fleeAt: 0.15, holdRange: 0.9, attacksShip: ALWAYS,        squad: [4, 12], raiders: 5 }
+    - { reaction: 1.5, accuracy: 0.55, damageShare: 0.5,  fleeAt: 0.5,  holdRange: 0.0, attacksShip: WHEN_SHOT,     squad: [1, 4], raiders: 0, brain: FSM }
+    - { reaction: 1.1, accuracy: 0.65, damageShare: 0.7,  fleeAt: 0.35, holdRange: 0.7, attacksShip: WHEN_CARRYING, squad: [1, 6], raiders: 1, brain: FSM }
+    - { reaction: 0.8, accuracy: 0.75, damageShare: 0.85, fleeAt: 0.25, holdRange: 0.9, attacksShip: ALWAYS,        squad: [2, 8], raiders: 2, brain: UTILITY }
+    - { reaction: 0.5, accuracy: 0.85, damageShare: 1.0,  fleeAt: 0.2,  holdRange: 0.9, attacksShip: ALWAYS,        squad: [3, 10], raiders: 3, brain: SQUAD }
+    - { reaction: 0.3, accuracy: 0.92, damageShare: 1.0,  fleeAt: 0.15, holdRange: 0.9, attacksShip: ALWAYS,        squad: [4, 12], raiders: 5, brain: SQUAD }
 
 defaultSellPrice: 20
 
@@ -223,16 +239,22 @@ threat:
     floor: { PLAYER_STATION: 10, ORBITAL_FACTORY: 8, STORAGE_DEPOT: 5 }   # weapons and shields add none
     floorCap: 40
   hulls:                      # cost out of the budget, and heat a kill takes off
-    SKIFF:  { cost: 10, heat: 3 }
-    RAIDER: { cost: 30, heat: 6 }
+    SKIFF:       { cost: 10,  heat: 3 }
+    RAIDER:      { cost: 30,  heat: 6 }
+    GUNBOAT:     { cost: 40,  heat: 8 }
+    BOMBER:      { cost: 50,  heat: 8 }
+    INTERCEPTOR: { cost: 35,  heat: 6 }
+    CARRIER:     { cost: 120, heat: 15 }
+    WARLORD:     { cost: 300, heat: 25 }
+    DRONE:       { cost: 5,   heat: 1 }
   # By tier from 1 to 5: budget base and cap, the least minutes after a fight before the next
   # event, and how likely each event is.
   tiers:
     - { base: 20,  cap: 40,  gapMinutes: 6,   events: { SIGHTING: 30, HARASSMENT: 70 } }
-    - { base: 45,  cap: 90,  gapMinutes: 4,   events: { SIGHTING: 15, HARASSMENT: 45, RAID: 40 } }
-    - { base: 90,  cap: 180, gapMinutes: 3,   events: { HARASSMENT: 30, RAID: 70 } }
-    - { base: 160, cap: 320, gapMinutes: 2.5, events: { RAID: 100 } }
-    - { base: 260, cap: 520, gapMinutes: 2,   events: { RAID: 100 } }
+    - { base: 45,  cap: 90,  gapMinutes: 4,   events: { SIGHTING: 15, HARASSMENT: 40, RAID: 35, TRIBUTE: 10 } }
+    - { base: 90,  cap: 180, gapMinutes: 3,   events: { HARASSMENT: 25, RAID: 45, AMBUSH: 10, TRIBUTE: 10, PATROL: 10 } }
+    - { base: 160, cap: 320, gapMinutes: 2.5, events: { RAID: 55, AMBUSH: 20, TRIBUTE: 10, PATROL: 15 } }
+    - { base: 260, cap: 520, gapMinutes: 2,   events: { RAID: 60, AMBUSH: 25, PATROL: 15 } }
   # Federation patrols answer raiders in the core. A contract bought at a core station halves
   # the wait in that system.
   patrol:
@@ -270,6 +292,42 @@ structureCombat:
   repairShare: 0.25           # builders need this share of the build materials to mend a structure with no hull
   stolenShare: 0.2            # the raider that knocks a structure out takes up to this share of its storage
   repairKit: { item: SUB_REPAIR_KIT, hull: 150, seconds: 10 }   # [R] uses one on the ship
+
+# The outer systems: how smarter hostiles fight, tribute, outposts and what kills drop.
+frontier:
+  tactics:
+    scrambleKm: 30            # an interceptor this close stops the ship's warp and jump drives
+    shieldRegen: 0.05         # share of its shield a hostile recharges a second, once unhit for a while
+    regroupShield: 0.25       # thinking hostiles pull back below this share of shield...
+    rejoinShield: 0.8         # ...and go back in above this share
+    reinforceAt: 0.5          # a tier 5 squad calls one more wave once it has lost this share
+    droneHull: DRONE          # what a carrier launches
+  ambush:
+    km: [60, 80]              # how far from the ship an ambush appears
+    arrivalChance: 0.25       # chance that arriving by jump springs one...
+    fromTier: 3               # ...in systems of this tier and above
+  tribute:                    # "pay or be raided", from a faction with tribute: true
+    share: 0.05
+    least: 1000
+    answerSeconds: 60
+    quietMinutes: 60          # paying keeps that faction's raids away from the system this long
+  outpost:                    # one per system from fromTier, where its raids come from
+    fromTier: 3
+    shield: 4000
+    hull: 8000
+    guns: [MOD_RAILGUN, MOD_AUTOCANNON]
+    accuracy: 0.8
+    distanceKm: 220           # from the star
+    guardKm: 120              # its warlord comes out when the ship is this close
+    bounty: 30000             # paid wherever it is
+    salvage: 400
+    quietHours: 3             # heat stays at its floor this long after it falls
+    respawnHours: [3, 6]
+  drops:                      # by tier from 1 to 5
+    modChance: [0.15, 0.2, 0.25, 0.32, 0.4]
+    blueprintChance: [0, 0, 0, 0.01, 0.03]
+    blueprints: [BP_PULSE_LASER_MK2, BP_BEAM_LASER_MK2, BP_AUTOCANNON_MK2, BP_RAILGUN_MK2,
+                 BP_MISSILE_POD_MK2, BP_TORPEDO_BAY_MK2, BP_SHIELD_GEN_MK2]
 
 drones:
   MINING:
@@ -403,6 +461,84 @@ mods:
     description: "A HEAVY SHIELD GENERATOR. ADDS 550 SHIELD HP, RECHARGING AT 14 HP A SECOND, AND SHOWS AS A BRIGHTER SHIELD BUBBLE."
     shieldHp: 550
     shieldRegen: 14
+  # Mk II: found only as blueprints dropped in the frontier. A third more damage and a tenth
+  # more reach than Mk I.
+  PULSE_LASER_MK2:
+    name: "PULSE LASER MK II"
+    code: "PLS-L2"
+    slotType: WEAPON
+    summary: "RAPID ENERGY EMITTER, FRONTIER GRADE"
+    description: "A FRONTIER-BUILT PULSE LASER. 31 DAMAGE PER SHOT, 2.2 SHOTS A SECOND, 46 KM RANGE."
+    damage: 31
+    fireRate: 2.2
+    range: 46
+    damageType: ENERGY
+    tracking: 0.9
+  BEAM_LASER_MK2:
+    name: "BEAM LASER MK II"
+    code: "BM-LS2"
+    slotType: WEAPON
+    summary: "LONG-RANGE COHERENT BEAM, FRONTIER GRADE"
+    description: "A FRONTIER-BUILT BEAM LASER. 55 DAMAGE PER SHOT, 1.1 SHOTS A SECOND, 75 KM RANGE."
+    damage: 55
+    fireRate: 1.1
+    range: 75
+    damageType: ENERGY
+    tracking: 0.5
+  AUTOCANNON_MK2:
+    name: "AUTOCANNON MK II"
+    code: "40MM-2"
+    slotType: WEAPON
+    summary: "RAPID KINETIC BALLISTICS, FRONTIER GRADE"
+    description: "A FRONTIER-BUILT AUTOCANNON. 23 DAMAGE PER SHOT, 3.8 SHOTS A SECOND, 40 KM RANGE."
+    damage: 23
+    fireRate: 3.8
+    range: 40
+    damageType: KINETIC
+    tracking: 1.2
+  RAILGUN_MK2:
+    name: "RAILGUN MK II"
+    code: "RAIL-2"
+    slotType: WEAPON
+    summary: "HIGH-VELOCITY SLUG LAUNCHER, FRONTIER GRADE"
+    description: "A FRONTIER-BUILT RAILGUN. 143 DAMAGE PER SHOT, 0.45 SHOTS A SECOND, 94 KM RANGE."
+    damage: 143
+    fireRate: 0.45
+    range: 94
+    damageType: KINETIC
+    tracking: 0.25
+  MISSILE_POD_MK2:
+    name: "MISSILE POD MK II"
+    code: "MSL-P2"
+    slotType: WEAPON
+    summary: "GUIDED SWARM SALVO, FRONTIER GRADE"
+    description: "A FRONTIER-BUILT MISSILE POD. 85 DAMAGE PER SALVO, 0.85 SALVOS A SECOND, 70 KM RANGE."
+    damage: 85
+    fireRate: 0.85
+    range: 70
+    damageType: EXPLOSIVE
+    projectileSpeed: 60
+    blastRadius: 4
+  TORPEDO_BAY_MK2:
+    name: "TORPEDO BAY MK II"
+    code: "TORP-2"
+    slotType: WEAPON
+    summary: "ANTI-CAPITAL ORDNANCE, FRONTIER GRADE"
+    description: "A FRONTIER-BUILT TORPEDO BAY. 234 DAMAGE PER TORPEDO, ONE EVERY 3.6 SECONDS, 83 KM RANGE."
+    damage: 234
+    fireRate: 0.28
+    range: 83
+    damageType: EXPLOSIVE
+    projectileSpeed: 30
+    blastRadius: 12
+  SHIELD_GEN_MK2:
+    name: "DEFLECTOR SHIELD MK II"
+    code: "SHD-2"
+    slotType: SHIELD
+    summary: "PROJECTS PROTECTIVE ENERGY BUBBLE, FRONTIER GRADE"
+    description: "A FRONTIER-BUILT DEFLECTOR. ADDS 380 SHIELD HP, RECHARGING AT 11 HP A SECOND."
+    shieldHp: 380
+    shieldRegen: 11
   SHIELD_BOOSTER:
     name: "CAPACITOR SHD BOOSTER"
     code: "SHD-B"
@@ -729,6 +865,82 @@ blueprints:
       - { item: SUB_HULL_PLATE, count: 2 }
       - { item: SUB_WIRE_HARNESS, count: 1 }
 
+  # Mk II mod blueprints: never sold, only dropped by frontier kills and outposts.
+  PULSE_LASER_MK2:
+    name: "BP: PULSE LASER MK II"
+    code: "BP-PL2"
+    output: MOD_PULSE_LASER_MK2
+    outputCount: 1
+    buildTimeSec: 60.0
+    inputs:
+      - { item: SUB_CAPACITOR_ARRAY, count: 4 }
+      - { item: SUB_POWER_CONDUIT, count: 4 }
+      - { item: SUB_COMPUTER_CORE, count: 2 }
+      - { item: SUB_SENSOR_MATRIX, count: 1 }
+  BEAM_LASER_MK2:
+    name: "BP: BEAM LASER MK II"
+    code: "BP-BL2"
+    output: MOD_BEAM_LASER_MK2
+    outputCount: 1
+    buildTimeSec: 60.0
+    inputs:
+      - { item: SUB_CAPACITOR_ARRAY, count: 4 }
+      - { item: SUB_POWER_CONDUIT, count: 4 }
+      - { item: SUB_COMPUTER_CORE, count: 2 }
+      - { item: SUB_SENSOR_MATRIX, count: 1 }
+  AUTOCANNON_MK2:
+    name: "BP: AUTOCANNON MK II"
+    code: "BP-AC2"
+    output: MOD_AUTOCANNON_MK2
+    outputCount: 1
+    buildTimeSec: 60.0
+    inputs:
+      - { item: SUB_HULL_PLATE, count: 6 }
+      - { item: SUB_ENGINE_COMP, count: 2 }
+      - { item: SUB_COMPUTER_CORE, count: 2 }
+      - { item: SUB_SENSOR_MATRIX, count: 1 }
+  RAILGUN_MK2:
+    name: "BP: RAILGUN MK II"
+    code: "BP-RG2"
+    output: MOD_RAILGUN_MK2
+    outputCount: 1
+    buildTimeSec: 60.0
+    inputs:
+      - { item: SUB_HULL_PLATE, count: 6 }
+      - { item: SUB_ENGINE_COMP, count: 2 }
+      - { item: SUB_COMPUTER_CORE, count: 2 }
+      - { item: SUB_SENSOR_MATRIX, count: 1 }
+  MISSILE_POD_MK2:
+    name: "BP: MISSILE POD MK II"
+    code: "BP-MP2"
+    output: MOD_MISSILE_POD_MK2
+    outputCount: 1
+    buildTimeSec: 60.0
+    inputs:
+      - { item: SUB_ENGINE_COMP, count: 3 }
+      - { item: SUB_COMPUTER_CORE, count: 2 }
+      - { item: SUB_SENSOR_MATRIX, count: 2 }
+  TORPEDO_BAY_MK2:
+    name: "BP: TORPEDO BAY MK II"
+    code: "BP-TB2"
+    output: MOD_TORPEDO_BAY_MK2
+    outputCount: 1
+    buildTimeSec: 60.0
+    inputs:
+      - { item: SUB_ENGINE_COMP, count: 3 }
+      - { item: SUB_COMPUTER_CORE, count: 2 }
+      - { item: SUB_SENSOR_MATRIX, count: 2 }
+  SHIELD_GEN_MK2:
+    name: "BP: DEFLECTOR SHIELD MK II"
+    code: "BP-SH2"
+    output: MOD_SHIELD_GEN_MK2
+    outputCount: 1
+    buildTimeSec: 60.0
+    inputs:
+      - { item: SUB_SHIELD_COIL, count: 4 }
+      - { item: SUB_CAPACITOR_ARRAY, count: 4 }
+      - { item: SUB_COMPUTER_CORE, count: 2 }
+
 # Any other item. Each needs name, code and category, plus massKg and volumeM3
 # unless its category above provides them. Example:
 #   H2_CELL: { name: "HYDROGEN CELL", code: "H2", category: FUEL, massKg: 0.2, volumeM3: 2.0 }
@@ -754,6 +966,14 @@ market:
   - { item: MOD_TORPEDO_BAY,    buy: 6400,  sell: 4400 }
   - { item: MOD_SHIELD_GEN_1,   buy: 2200,  sell: 1500 }
   - { item: MOD_SHIELD_GEN_2,   buy: 5800,  sell: 4000 }
+  # Mk II mods are never sold, only bought from the player.
+  - { item: MOD_PULSE_LASER_MK2, sell: 3600 }
+  - { item: MOD_BEAM_LASER_MK2,  sell: 6900 }
+  - { item: MOD_AUTOCANNON_MK2,  sell: 3000 }
+  - { item: MOD_RAILGUN_MK2,     sell: 10800 }
+  - { item: MOD_MISSILE_POD_MK2, sell: 5850 }
+  - { item: MOD_TORPEDO_BAY_MK2, sell: 13200 }
+  - { item: MOD_SHIELD_GEN_MK2,  sell: 4500 }
   - { item: MOD_SHIELD_BOOSTER, buy: 3100,  sell: 2100 }
   - { item: MOD_HULL_PLATING,   buy: 2400,  sell: 1650 }
   - { item: MOD_AFTERBURNER,    buy: 2600,  sell: 1800 }

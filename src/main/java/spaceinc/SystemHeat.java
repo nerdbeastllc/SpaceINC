@@ -15,6 +15,10 @@ final class SystemHeat {
     static final double MAX = 100.0;
 
     private final Map<String, Double> heat = new HashMap<>();
+    /** Play time until which each system's heat is held at its floor, after its outpost fell. */
+    private final Map<String, Double> quietUntil = new HashMap<>();
+    /** The play time of the last update. */
+    private double now;
 
     double of(String systemId) {
         return heat.getOrDefault(systemId, 0.0);
@@ -31,7 +35,28 @@ final class SystemHeat {
     }
 
     void add(String systemId, double amount) {
+        if (isQuiet(systemId)) return;
         set(systemId, of(systemId) + amount);
+    }
+
+    /** Holds a system at its floor until this play time. */
+    void quiet(GameState s, String systemId, double until) {
+        quietUntil.put(systemId, until);
+        set(systemId, floor(s, systemId));
+    }
+
+    boolean isQuiet(String systemId) {
+        return quietUntil.getOrDefault(systemId, 0.0) > now;
+    }
+
+    Map<String, Double> quietUntil() {
+        return Collections.unmodifiableMap(quietUntil);
+    }
+
+    /** Puts back when each system's quiet ends, from a loaded game. */
+    void restoreQuiet(Map<String, Double> saved) {
+        quietUntil.clear();
+        quietUntil.putAll(saved);
     }
 
     /** Takes heat off, as a kill does, but never below the floor the system's structures hold it at. */
@@ -55,6 +80,7 @@ final class SystemHeat {
 
     /** Every system is held at its floor; running factories warm theirs above it; then all cool toward it. */
     void update(GameState s, double dt) {
+        now = s.playClock.seconds();
         Set<String> systems = new HashSet<>(heat.keySet());
         for (PlayerStructure ps : s.playerStructures) systems.add(ps.systemId);
         coolToward(s, systems, 0.0);

@@ -16,6 +16,7 @@ record StructurePrey(PlayerStructure structure) implements Prey {
     @Override public Vector3f velocity() { return STILL; }
     @Override public float signature() { return SIGNATURE; }
     @Override public float radius() { return structure.type.radius; }
+    @Override public double healthFraction() { return ShipPrey.fraction(structure.hitpoints, structure.capacity()); }
 
     @Override
     public boolean isGone(GameState s) {

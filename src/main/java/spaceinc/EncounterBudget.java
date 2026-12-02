@@ -42,25 +42,51 @@ final class EncounterBudget {
     }
 
     /**
-     * The hulls a budget buys: as many ships as it pays for within the tier's squad size,
-     * some of them raiders where the tier allows. A squad is never smaller than the tier's
-     * least, so even a small budget brings someone.
+     * The scavengers' hulls a budget buys: skiffs, and raiders where the tier allows. A squad
+     * is never smaller than the tier's least, so even a small budget brings someone.
      */
     static List<String> squad(double budget, HostileRules.Squad size, Random random) {
+        List<String> hulls = new ArrayList<>(List.of(HostileSpawner.SKIFF));
+        if (HostileRules.get().hulls().containsKey(HostileSpawner.RAIDER)) hulls.add(HostileSpawner.RAIDER);
+        return buy(budget, size, hulls, random);
+    }
+
+    /** The hulls a budget buys from a faction's, as {@link #squad(double, HostileRules.Squad, Random)}. */
+    static List<String> squad(double budget, HostileRules.Squad size, HostileRules.Faction faction, Random random) {
+        List<String> bought = faction.hulls().stream()
+            .filter(key -> HostileRules.get().hull(key).role().isBought()).toList();
+        return buy(budget, size, bought, random);
+    }
+
+    /**
+     * Buys as many ships as the budget pays for within the squad size: the cheapest hull,
+     * or now and then (up to the tier's limit) one of the bigger ones it can afford.
+     */
+    static List<String> buy(double budget, HostileRules.Squad size, List<String> hulls, Random random) {
         ThreatRules rules = ThreatRules.get();
-        int skiff = rules.hull(HostileSpawner.SKIFF).cost();
-        int raider = rules.hull(HostileSpawner.RAIDER).cost();
-        boolean raidersFlown = HostileRules.get().hulls().containsKey(HostileSpawner.RAIDER);
-        int raidersLeft = raidersFlown ? size.raiders() : 0;
+        String cheapest = hulls.stream().min(java.util.Comparator.comparingInt(h -> rules.hull(h).cost())).orElseThrow();
+        int cheap = rules.hull(cheapest).cost();
+        int biggerLeft = size.raiders();
         double left = budget;
-        List<String> hulls = new ArrayList<>();
-        while (hulls.size() < size.max() && left >= skiff) {
-            boolean takeRaider = raidersLeft > 0 && left >= raider && random.nextBoolean();
-            hulls.add(takeRaider ? HostileSpawner.RAIDER : HostileSpawner.SKIFF);
-            left -= takeRaider ? raider : skiff;
-            if (takeRaider) raidersLeft--;
+        List<String> bought = new ArrayList<>();
+        while (bought.size() < size.max() && left >= cheap) {
+            String bigger = bigger(hulls, cheapest, left, random);
+            boolean takeBigger = biggerLeft > 0 && bigger != null && random.nextBoolean();
+            String hull = takeBigger ? bigger : cheapest;
+            bought.add(hull);
+            left -= rules.hull(hull).cost();
+            if (takeBigger) biggerLeft--;
         }
-        while (hulls.size() < Math.max(1, size.min())) hulls.add(HostileSpawner.SKIFF);
-        return hulls;
+        while (bought.size() < Math.max(1, size.min())) bought.add(cheapest);
+        return bought;
+    }
+
+    /** One of the hulls dearer than the cheapest that the budget left affords, or null; a pick only when there are several. */
+    private static String bigger(List<String> hulls, String cheapest, double left, Random random) {
+        ThreatRules rules = ThreatRules.get();
+        List<String> affordable = hulls.stream()
+            .filter(h -> !h.equals(cheapest) && rules.hull(h).cost() <= left).toList();
+        if (affordable.isEmpty()) return null;
+        return affordable.size() == 1 ? affordable.get(0) : affordable.get(random.nextInt(affordable.size()));
     }
 }

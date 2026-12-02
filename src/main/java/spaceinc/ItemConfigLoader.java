@@ -49,6 +49,12 @@ final class ItemConfigLoader {
         root.blocks("market").forEach(d -> readListing(d, catalog.market));
         if (root.has("factoryMarket")) root.blocks("factoryMarket").forEach(d -> readListing(d, catalog.factoryMarket));
         root.blocks("starterCargo").forEach(this::readStarterStack);
+        readCombat();
+        return catalog;
+    }
+
+    /** Survival, combat, hostiles, threat and the rest of the fighting, which read the items above. */
+    private void readCombat() {
         catalog.survival = SurvivalConfigLoader.read(root.block("survival"), catalog.items.keySet());
         catalog.combat = root.has("combat") ? CombatConfigLoader.read(root.block("combat")) : CombatRules.DEFAULT;
         catalog.hostiles = root.has("hostiles")
@@ -61,7 +67,9 @@ final class ItemConfigLoader {
         catalog.structureCombat = root.has("structureCombat")
             ? StructureCombatConfigLoader.read(root.block("structureCombat"), catalog.items.keySet())
             : StructureCombatRules.DEFAULT;
-        return catalog;
+        catalog.frontier = root.has("frontier") ? FrontierConfigLoader.read(root.block("frontier"),
+            new FrontierConfigLoader.Known(catalog.hostiles.hulls().keySet(), catalog.weapons.keySet(), catalog.items.keySet()))
+            : FrontierRules.DEFAULT;
     }
 
     private void readCategory(String name, YamlSection def) {

@@ -52,6 +52,14 @@ final class YamlSection {
         return values.get(key) != null;
     }
 
+    /** A yes-or-no setting; false when it is left out. */
+    boolean flag(String key) {
+        Object val = values.get(key);
+        if (val == null) return false;
+        if (val instanceof Boolean b) return b;
+        throw error(key, "must be true or false");
+    }
+
     String text(String key) {
         if (require(key) instanceof String text && !text.isBlank()) return text;
         throw error(key, "must be text");

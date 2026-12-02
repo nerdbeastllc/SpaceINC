@@ -92,7 +92,7 @@ final class ThreatConfigLoader {
         try {
             return ThreatEvent.valueOf(key.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw def.error(key, "is not SIGHTING, HARASSMENT or RAID");
+            throw def.error(key, "is not one of " + java.util.Arrays.toString(ThreatEvent.values()));
         }
     }
 

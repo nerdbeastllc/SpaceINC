@@ -19,6 +19,7 @@ record DronePrey(Drone drone) implements Prey {
     @Override public Vector3f velocity() { return STILL; }
     @Override public float signature() { return SIGNATURE; }
     @Override public float radius() { return RADIUS; }
+    @Override public double healthFraction() { return ShipPrey.fraction(drone.hitpoints, drone.capacity()); }
 
     @Override
     public boolean isGone(GameState s) {

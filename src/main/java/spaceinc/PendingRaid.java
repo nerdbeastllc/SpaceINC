@@ -11,11 +11,19 @@ final class PendingRaid {
     final double budget;
     /** The direction it comes from, in radians on the plane, as the bearing the player is told. */
     final double angle;
+    /** The key of the faction that sends it. */
+    final String faction;
 
+    /** A raid by the first faction, as in the core. */
     PendingRaid(double secondsLeft, double budget, double angle) {
+        this(secondsLeft, budget, angle, HostileRules.get().firstFaction().key());
+    }
+
+    PendingRaid(double secondsLeft, double budget, double angle, String faction) {
         this.secondsLeft = secondsLeft;
         this.budget = budget;
         this.angle = angle;
+        this.faction = faction;
     }
 
     /** The compass bearing it comes from, 0 to 359 degrees. */

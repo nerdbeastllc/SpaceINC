@@ -18,6 +18,8 @@ final class CombatWorld {
     final TrainingHulk hulk = new TrainingHulk();
     final HostileFleet hostiles = new HostileFleet();
     final ThreatDirector threat = new ThreatDirector();
+    /** The faction outposts of the lawless systems. */
+    final Outposts outposts = new Outposts();
     /** How busy the player has been in each system. */
     final SystemHeat heat = new SystemHeat();
     /** Federation ships answering raiders in the core. */
@@ -34,6 +36,8 @@ final class CombatWorld {
     List<CombatTarget> targets(GameState s) {
         List<CombatTarget> here = new ArrayList<>();
         if (hulk.isPresent(s)) here.add(hulk);
+        Outpost outpost = outposts.here(s);
+        if (outpost != null && !outpost.isDestroyed()) here.add(outpost);
         for (Hostile h : hostiles.all()) {
             if (!h.isDestroyed()) here.add(h);
         }

@@ -11,12 +11,13 @@ import java.util.TreeMap;
  * A hostile ship: its hull and fit, how it fights, where it is and what it is doing.
  */
 final class Hostile implements CombatTarget {
-    /** Why it came: to raid, or only to look the player's drones over. */
-    enum Mode { RAID, SIGHTING }
+    /** Why it came: to raid, only to look the player's drones over, or to roam and fight what comes near. */
+    enum Mode { RAID, SIGHTING, ROAM }
 
     /** What it is doing, as its card shows it. */
     enum Doing {
-        PATROL("PATROLLING"), CHASE("CLOSING IN"), ATTACK("ATTACKING"), FLEE("FLEEING"), LEAVE("LEAVING");
+        PATROL("PATROLLING"), CHASE("CLOSING IN"), ATTACK("ATTACKING"), REGROUP("REGROUPING"), FLEE("FLEEING"),
+        LEAVE("LEAVING");
 
         final String label;
 
@@ -37,6 +38,14 @@ final class Hostile implements CombatTarget {
     final Map<MineralRegistry.OreType, Integer> loot = new TreeMap<>();
     /** Goods taken from the player's structures, returned when it is destroyed. */
     final StolenGoods goods = new StolenGoods();
+    /** Who flies it; the first faction until it is told otherwise. */
+    HostileRules.Faction faction = HostileRules.get().firstFaction();
+    /** The squad it came with, which picks targets together; 0 for none. */
+    int squad;
+    /** Set once a carrier has launched its drones. */
+    boolean launched;
+    /** What a roaming hostile with nothing to fight circles; null for others. */
+    Vector3f home;
     Doing doing = Doing.PATROL;
     Prey prey;
     /** Seconds until it next decides what to do. */
@@ -66,7 +75,7 @@ final class Hostile implements CombatTarget {
         }
     }
 
-    @Override public String name() { return hull.name() + " #" + id; }
+    @Override public String name() { return faction.shipName(hull) + " #" + id; }
     @Override public Vector3f position() { return position; }
     @Override public Vector3f velocity() { return velocity; }
     @Override public float signature() { return hull.build().signature(); }
@@ -82,7 +91,7 @@ final class Hostile implements CombatTarget {
 
     @Override
     public String faction() {
-        return HostileRules.get().faction();
+        return faction.name();
     }
 
     /** True once the player's ship has shot at it; even a coward then turns on the ship. */
@@ -90,9 +99,23 @@ final class Hostile implements CombatTarget {
         return provokedBefore || hitpoints.hits() > alliedHits;
     }
 
-    /** True while it is raiding and has not turned to run. */
+    /** True while it is raiding or roaming and has not turned to run. */
     boolean isThreat() {
-        return mode == Mode.RAID && !isDestroyed() && doing != Doing.FLEE && doing != Doing.LEAVE;
+        return mode != Mode.SIGHTING && !isDestroyed() && doing != Doing.FLEE && doing != Doing.LEAVE;
+    }
+
+    double shieldFraction() {
+        double max = capacity().shield();
+        return max <= 0.0 ? 1.0 : hitpoints.shield(capacity()) / max;
+    }
+
+    /** The longest reach of its weapons, which a kiter holds at. */
+    double longestReach() {
+        return mounts.stream().mapToDouble(m -> m.weapon.range()).max().orElse(30.0);
+    }
+
+    HostileRules.Role role() {
+        return hull.role();
     }
 
     double hullFraction() {

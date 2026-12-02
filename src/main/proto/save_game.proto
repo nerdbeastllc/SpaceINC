@@ -56,7 +56,7 @@ message HostileState {
   int32 id = 1;
   // A key of the "hulls" in the hostiles config, such as "SKIFF".
   string hull = 2;
-  // RAID or SIGHTING.
+  // RAID, SIGHTING or ROAM.
   string mode = 3;
   float x = 4;
   float y = 5;
@@ -70,6 +70,14 @@ message HostileState {
   bool provoked = 11;
   // Goods taken from the player's structures, keyed "structure id/item id".
   map<string, int32> stolen_goods = 12;
+  // The key of the faction that flies it; empty for the first faction.
+  string faction = 13;
+  // The squad it came with; 0 for none.
+  int32 squad = 14;
+  // True once a carrier has launched its drones.
+  bool launched = 15;
+  // What a roaming hostile circles, as x, y, z; empty for others.
+  repeated float home = 16;
 }
 
 // When hostiles next come.
@@ -85,6 +93,30 @@ message ThreatState {
   map<string, double> system_heat = 6;
   // Play time until which each system's Federation patrol contract runs.
   map<string, double> patrol_contract_until = 7;
+  // Play time until which a faction paid tribute leaves a system alone, keyed "system id/faction".
+  map<string, double> tribute_until = 8;
+  // Tribute demanded and not yet answered, by system id.
+  map<string, TributeDemandState> tribute_demands = 9;
+  // Play time until which each system's heat is held at its floor, after its outpost fell.
+  map<string, double> heat_quiet_until = 10;
+  // The damage of each standing outpost, by system id.
+  map<string, OutpostState> outposts = 11;
+  // Play time at which each destroyed outpost is rebuilt, by system id.
+  map<string, double> outpost_rebuild_at = 12;
+}
+
+// A faction's demand for tribute, and the time left to pay it.
+message TributeDemandState {
+  string faction = 1;
+  int32 amount = 2;
+  double seconds_left = 3;
+}
+
+// A standing faction outpost.
+message OutpostState {
+  double shield_damage = 1;
+  double hull_damage = 2;
+  bool warlord_called = 3;
 }
 
 // A raid that has been announced; its countdown only runs while the player is in its system.
@@ -92,6 +124,8 @@ message PendingRaidState {
   double seconds_left = 1;
   double budget = 2;
   double angle = 3;
+  // The key of the faction that sends it; empty for the first faction.
+  string faction = 4;
 }
 
 // The player's own wreck, holding the cargo a tow crew left behind.

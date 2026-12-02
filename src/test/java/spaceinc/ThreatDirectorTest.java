@@ -11,6 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ThreatDirectorTest {
+    /** A seed whose first roll is low enough to pick a raid in tier 4, where raids come first. */
+    static final long RAID_SEED = 4096L;
     private static final double STEP = 0.1;
     private final GameState s = TestGames.sol();
     private final ThreatDirector threat = s.combat.threat;
@@ -213,6 +215,9 @@ class ThreatDirectorTest {
         assertEquals(first, director.nextEncounterAt, 1e-6);
 
         frontier.playClock.restore(first);
+        director.ambushIn = -1.0;
+        // A first roll of 0.098 picks the raid, the heaviest of the tier's events.
+        frontier.combat.random.setSeed(RAID_SEED);
         director.update(frontier, STEP);
 
         assertTrue(frontier.combat.hostiles.isEmpty());

@@ -26,6 +26,9 @@ enum PersistenceSavedPart {
     THREAT(s -> List.of(s.combat.threat.firstContactDone, s.combat.threat.nextSightingAt,
         s.combat.threat.nextEncounterAt, new TreeMap<>(s.combat.threat.graceUntil), pendingRaids(s),
         new TreeMap<>(s.combat.heat.all()), new TreeMap<>(s.combat.patrol.contractUntil))),
+    FRONTIER(s -> List.of(new TreeMap<>(s.combat.threat.tributeUntil), demands(s),
+        new TreeMap<>(s.combat.heat.quietUntil()), new TreeMap<>(s.combat.outposts.standingToSave()),
+        new TreeMap<>(s.combat.outposts.rebuildAt()))),
     PLAYER_WRECKS(s -> s.combat.playerWrecks.all().stream()
         .map(w -> List.of(w.systemId, vector(w.position), items(w.cargo), w.expiresAt)).toList()),
     WRECKS(s -> List.of(s.combat.wrecks.nextId(), s.combat.wrecks.all().stream().map(PersistenceSavedPart::wreck).toList())),
@@ -86,7 +89,8 @@ enum PersistenceSavedPart {
         Map<String, Integer> loot = new TreeMap<>();
         h.loot.forEach((ore, n) -> loot.put(ore.key, n));
         return List.of(h.id, h.hull.key(), h.mode, vector(h.position), h.hitpoints.shieldDamage(),
-            h.hitpoints.hullDamage(), loot, h.age, h.isProvoked(), h.goods.toSave());
+            h.hitpoints.hullDamage(), loot, h.age, h.isProvoked(), h.goods.toSave(), h.faction.key(), h.squad,
+            h.launched, h.home == null ? List.of() : vector(h.home));
     }
 
     private static Object wreck(Wreck w) {
@@ -95,8 +99,14 @@ enum PersistenceSavedPart {
 
     private static Object pendingRaids(GameState s) {
         Map<String, Object> raids = new TreeMap<>();
-        s.combat.threat.pending.forEach((id, raid) -> raids.put(id, List.of(raid.secondsLeft, raid.budget, raid.angle)));
+        s.combat.threat.pending.forEach((id, raid) -> raids.put(id, List.of(raid.secondsLeft, raid.budget, raid.angle, raid.faction)));
         return raids;
+    }
+
+    private static Object demands(GameState s) {
+        Map<String, Object> demands = new TreeMap<>();
+        s.combat.threat.demands.forEach((id, d) -> demands.put(id, List.of(d.faction, d.amount, d.secondsLeft)));
+        return demands;
     }
 
     private static Object drone(Drone d) {

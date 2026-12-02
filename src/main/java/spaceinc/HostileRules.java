@@ -9,8 +9,90 @@ import java.util.Map;
  *
  * @param profiles how hostiles fight, by tier from 1 (index 0)
  */
-record HostileRules(String faction, Timing timing, Disabled disabled, Map<String, HullSpec> hulls,
+record HostileRules(Map<String, Faction> factions, Timing timing, Disabled disabled, Map<String, HullSpec> hulls,
                     List<AiProfile> profiles) {
+
+    /**
+     * Who flies hostile ships.
+     *
+     * @param prefix   put before a hull's name, as in "SCAVENGER SKIFF"
+     * @param tiers    the tiers of system it is found in
+     * @param tint     its colour laid over the hull, red, green and blue
+     * @param hulls    the hulls its squads are bought from
+     * @param tribute  true if it demands tribute rather than always raiding
+     */
+    record Faction(String key, String name, String prefix, TierRange tiers, float[] tint, List<String> hulls,
+                   boolean tribute) {
+        boolean flies(int tier) {
+            return tier >= tiers.min() && tier <= tiers.max();
+        }
+
+        /** The name of a ship of this faction. */
+        String shipName(HullSpec hull) {
+            return prefix.isEmpty() ? hull.name() : prefix + " " + hull.name();
+        }
+    }
+
+    record TierRange(int min, int max) {}
+
+    /** What a hull does in a fight, beyond shooting. */
+    enum Role {
+        /** Fights as its tier's profile says. */
+        SKIRMISHER,
+        /** Stays at its longest weapon's reach. */
+        KITER,
+        /** Goes for structures first. */
+        BOMBER,
+        /** Goes for the ship and scrambles its warp and jump drives. */
+        TACKLER,
+        /** Launches its drones once it is in the fight. */
+        CARRIER,
+        /** Guards an outpost; never bought for an encounter. */
+        WARLORD,
+        /** Only launched by a carrier; never bought for an encounter. */
+        DRONE;
+
+        /** True for hulls an encounter's budget may buy. */
+        boolean isBought() {
+            return this != WARLORD && this != DRONE;
+        }
+    }
+
+    /** How a tier's hostiles decide what to do. */
+    enum Brain {
+        /** A simple state machine: hunt the nearest thing, flee when hurt. */
+        FSM,
+        /** Scores targets and pulls back to recharge shields. */
+        UTILITY,
+        /** As UTILITY, and squads pick one target and fire on it together. */
+        SQUAD
+    }
+
+    /** The faction a config with only a "faction" name has: every hull, in every tier. */
+    static Faction onlyFaction(String name, java.util.Collection<String> hulls) {
+        return new Faction("HOSTILES", name, "", new TierRange(1, HostileConfigLoader.TIERS),
+            new float[]{1.0f, 0.42f, 0.16f}, List.copyOf(hulls), false);
+    }
+
+    /** The name of the first faction, which the calm start's sightings and first contact belong to. */
+    String faction() {
+        return firstFaction().name();
+    }
+
+    Faction firstFaction() {
+        return factions.values().iterator().next();
+    }
+
+    /** A faction by key, or the first if there is no such faction. */
+    Faction faction(String key) {
+        Faction f = key == null ? null : factions.get(key);
+        return f != null ? f : firstFaction();
+    }
+
+    /** The factions found in a tier, in config order. */
+    List<Faction> factionsIn(int tier) {
+        return factions.values().stream().filter(f -> f.flies(tier)).toList();
+    }
 
     /** When hostiles come. Every time is in minutes of unpaused play. */
     record Timing(Calm calm, double frontierFirstMinutes, double graceMinutes, List<Double> encounterMinutes) {
@@ -30,8 +112,12 @@ record HostileRules(String faction, Timing timing, Disabled disabled, Map<String
     /** What being towed away with no hull costs. */
     record Disabled(double creditsShare, double hullAfterTow, double wreckMinutes) {}
 
-    /** A hostile hull: how it is built, what it carries and what it leaves. */
-    record HullSpec(String key, String name, Build build, List<String> weapons, Loot loot) {}
+    /**
+     * A hostile hull: how it is built, what it carries and what it leaves.
+     *
+     * @param launches drones a carrier launches; 0 for other hulls
+     */
+    record HullSpec(String key, String name, Build build, List<String> weapons, Loot loot, Role role, int launches) {}
 
     record Build(float signature, Hitpoints.Capacity capacity, float speed) {}
 
@@ -41,7 +127,7 @@ record HostileRules(String faction, Timing timing, Disabled disabled, Map<String
     /** When a hostile turns on the player's ship rather than only the drones. */
     enum ShipRule { WHEN_SHOT, WHEN_CARRYING, ALWAYS }
 
-    record AiProfile(double reactionSeconds, Aim aim, Temper temper, Squad squad) {}
+    record AiProfile(double reactionSeconds, Aim aim, Temper temper, Squad squad, Brain brain) {}
 
     /** How well its guns are pointed, and the share of their damage it does. */
     record Aim(double accuracy, double damageShare) {}
@@ -56,12 +142,15 @@ record HostileRules(String faction, Timing timing, Disabled disabled, Map<String
     record Squad(int min, int max, int raiders) {}
 
     /** The rules a config without a "hostiles" block plays by: one skiff hull, the same in every tier. */
-    static final HostileRules DEFAULT = new HostileRules("BELT SCAVENGERS",
+    static final HostileRules DEFAULT = new HostileRules(
+        Map.of("HOSTILES", onlyFaction("BELT SCAVENGERS", List.of("SKIFF"))),
         new Timing(new Calm(40.0, 20.0, 6.0, 90.0), 1.5, 10.0, List.of(14.0, 11.0, 9.0, 7.0, 6.0)),
         new Disabled(0.25, 0.25, 60.0),
         Map.of("SKIFF", new HullSpec("SKIFF", "SCAVENGER SKIFF",
-            new Build(2.0f, new Hitpoints.Capacity(0.0, 300.0), 26f), List.of("MOD_AUTOCANNON"), new Loot(15, 400))),
-        List.of(new AiProfile(1.5, new Aim(0.55, 0.5), new Temper(0.5, 0.0, ShipRule.WHEN_SHOT), new Squad(1, 2, 0))));
+            new Build(2.0f, new Hitpoints.Capacity(0.0, 300.0), 26f), List.of("MOD_AUTOCANNON"), new Loot(15, 400),
+            Role.SKIRMISHER, 0)),
+        List.of(new AiProfile(1.5, new Aim(0.55, 0.5), new Temper(0.5, 0.0, ShipRule.WHEN_SHOT), new Squad(1, 2, 0),
+            Brain.FSM)));
 
     static HostileRules get() {
         return ItemCatalog.get().hostiles;

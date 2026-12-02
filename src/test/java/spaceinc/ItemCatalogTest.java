@@ -77,10 +77,11 @@ class ItemCatalogTest {
 
     @Test
     void everyElementAndDroneAndModCanBeBought() {
+        // Mk II mods are frontier loot: stations buy them but never sell them.
         Stream<String> wanted = Stream.of(
                 catalog.elements.values().stream().map(e -> e.item.id),
                 catalog.drones.values().stream().map(d -> d.toItemSpec().id),
-                catalog.mods.keySet().stream())
+                catalog.mods.keySet().stream().filter(id -> !id.endsWith(KillDrops.MK2)))
             .flatMap(group -> group);
         Set<String> forSale = listed(catalog.market.stream().filter(MarketCatalog.MarketListing::isForSale).toList());
 
@@ -88,8 +89,20 @@ class ItemCatalogTest {
     }
 
     @Test
-    void factoriesSellEveryBlueprint() {
-        assertEquals(catalog.blueprints.keySet(), listed(catalog.factoryMarket));
+    void factoriesSellEveryBlueprintButTheFrontiersOwn() {
+        Set<String> dropOnly = Set.copyOf(catalog.frontier.drops().blueprints());
+        Set<String> sold = catalog.blueprints.keySet().stream().filter(id -> !dropOnly.contains(id))
+            .collect(java.util.stream.Collectors.toSet());
+
+        assertEquals(sold, listed(catalog.factoryMarket));
+    }
+
+    @Test
+    void everyMkIIModCanBeSoldBackToAStation() {
+        Set<String> sold = listed(catalog.market);
+        for (String id : catalog.mods.keySet()) {
+            if (id.endsWith(KillDrops.MK2)) assertTrue(sold.contains(id), id);
+        }
     }
 
     @Test

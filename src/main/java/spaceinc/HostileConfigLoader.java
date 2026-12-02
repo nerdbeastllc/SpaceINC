@@ -17,8 +17,9 @@ final class HostileConfigLoader {
 
     /** @param weaponIds the weapon mods there are, which hulls may fit */
     static HostileRules read(YamlSection def, Set<String> weaponIds) {
-        return new HostileRules(def.text("faction"), readTiming(def), readDisabled(def.block("disabled")),
-            readHulls(def, weaponIds), readProfiles(def));
+        Map<String, HostileRules.HullSpec> hulls = readHulls(def, weaponIds);
+        return new HostileRules(FactionConfigLoader.read(def, hulls), readTiming(def),
+            readDisabled(def.block("disabled")), hulls, readProfiles(def));
     }
 
     private static HostileRules.Timing readTiming(YamlSection def) {
@@ -60,7 +61,18 @@ final class HostileConfigLoader {
             if (!weaponIds.contains(weapon)) throw def.error("weapons", "has " + weapon + ", which is not a weapon mod");
         }
         HostileRules.Loot loot = new HostileRules.Loot(def.wholeNumber("salvage", 0), def.wholeNumber("bounty", 0));
-        return new HostileRules.HullSpec(key, def.text("name"), build, List.copyOf(weapons), loot);
+        HostileRules.Role role = def.has("role") ? choice(def, "role", HostileRules.Role.values()) : HostileRules.Role.SKIRMISHER;
+        int launches = role == HostileRules.Role.CARRIER ? def.wholeNumber("launches", 1) : 0;
+        return new HostileRules.HullSpec(key, def.text("name"), build, List.copyOf(weapons), loot, role, launches);
+    }
+
+    /** One of an enum's values, named in config in any case. */
+    static <E extends Enum<E>> E choice(YamlSection def, String key, E[] values) {
+        String word = def.text(key).toUpperCase(Locale.ROOT);
+        for (E value : values) {
+            if (value.name().equals(word)) return value;
+        }
+        throw def.error(key, "must be one of " + java.util.Arrays.toString(values));
     }
 
     private static List<HostileRules.AiProfile> readProfiles(YamlSection def) {
@@ -76,7 +88,8 @@ final class HostileConfigLoader {
             def.optionalNumber("holdRange", 0.0), shipRule(def));
         if (temper.fleeAt() < 0.0 || temper.fleeAt() >= 1.0) throw def.error("fleeAt", "must be from 0 up to 1");
         if (temper.holdRange() < 0.0 || temper.holdRange() > 1.0) throw def.error("holdRange", "must be from 0 to 1");
-        return new HostileRules.AiProfile(def.positiveNumber("reaction"), aim, temper, readSquad(def));
+        HostileRules.Brain brain = def.has("brain") ? choice(def, "brain", HostileRules.Brain.values()) : HostileRules.Brain.FSM;
+        return new HostileRules.AiProfile(def.positiveNumber("reaction"), aim, temper, readSquad(def), brain);
     }
 
     private static HostileRules.Squad readSquad(YamlSection def) {
@@ -88,11 +101,7 @@ final class HostileConfigLoader {
     }
 
     private static HostileRules.ShipRule shipRule(YamlSection def) {
-        String word = def.text("attacksShip").toUpperCase(Locale.ROOT);
-        for (HostileRules.ShipRule rule : HostileRules.ShipRule.values()) {
-            if (rule.name().equals(word)) return rule;
-        }
-        throw def.error("attacksShip", "must be WHEN_SHOT, WHEN_CARRYING or ALWAYS");
+        return choice(def, "attacksShip", HostileRules.ShipRule.values());
     }
 
     /** A number above 0 and at most 1. */

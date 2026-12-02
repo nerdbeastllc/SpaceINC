@@ -18,6 +18,11 @@ final class JumpController {
 
     /** Uses the gate the player has selected, if the ship is at it. */
     static void useSelectedGate(GameState s) {
+        String scrambled = Tackle.refusal(s);
+        if (scrambled != null) {
+            s.setStatus(scrambled);
+            return;
+        }
         if (!isAtSelectedGate(s)) {
             s.setStatus(String.format("TOO FAR FROM THE GATE: %.0f KM. FLY TO IT OR USE THE XENON DRIVE", gateGap(s)));
             return;
@@ -28,6 +33,8 @@ final class JumpController {
     /** Why the drive cannot jump to a system now, or null when it can. */
     static String driveRefusal(GameState s, GalaxyMap.SystemNode destination) {
         if (destination.id.equals(s.currentSystemId)) return "ALREADY IN THE " + destination.name.replaceFirst(" SYSTEM$", "") + " SYSTEM";
+        String scrambled = Tackle.refusal(s);
+        if (scrambled != null) return scrambled;
         boolean spareUnit = ShipTanks.spareUnits(ShipTanks.Tank.XENON, s.ship.inventory) > 0;
         if (!s.ship.tanks.isFull(ShipTanks.Tank.XENON) && !spareUnit) return "THE JUMP DRIVE NEEDS A FULL XENON TANK";
         return null;

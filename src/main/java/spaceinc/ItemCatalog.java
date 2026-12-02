@@ -40,6 +40,7 @@ final class ItemCatalog {
     DroneCombatRules droneCombat;
     ThreatRules threat;
     StructureCombatRules structureCombat;
+    FrontierRules frontier;
 
     static ItemCatalog get() {
         return INSTANCE;

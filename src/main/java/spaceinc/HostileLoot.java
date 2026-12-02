@@ -3,8 +3,9 @@ package spaceinc;
 import java.util.Map;
 
 /**
- * What a hostile leaves: a wreck of salvage, the Federation's bounty in the core, and
- * what it stole, returned to the ship or the structure it came from.
+ * What a hostile leaves: a wreck of salvage, the Federation's bounty in the core, what it
+ * stole, returned to the ship or the structure it came from, and now and then a mod or
+ * blueprint ({@link KillDrops}).
  */
 final class HostileLoot {
     private HostileLoot() {}
@@ -18,7 +19,8 @@ final class HostileLoot {
         int bounty = bounty(s, h);
         s.credits += bounty;
         int returned = returnLoot(s, h) + h.goods.giveBack(s);
-        s.setStatus(destroyedMessage(h, bounty, returned));
+        String found = KillDrops.give(s, KillDrops.roll(h, HostileSpawner.tier(s), s.combat.random));
+        s.setStatus(destroyedMessage(h, bounty, returned) + found);
     }
 
     /** A hostile that ran keeps what it stole. */

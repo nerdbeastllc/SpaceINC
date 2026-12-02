@@ -24,6 +24,12 @@ final class ThreatDirector {
     final Map<String, Double> graceUntil = new HashMap<>();
     /** Raids announced and on their way, by system id. */
     final Map<String, PendingRaid> pending = new HashMap<>();
+    /** Tribute demanded and not yet answered, by system id. */
+    final Map<String, TributeDemand> demands = new HashMap<>();
+    /** Play time until which a faction that was paid tribute leaves a system alone, by {@link #tributeKey}. */
+    final Map<String, Double> tributeUntil = new HashMap<>();
+    /** Seconds until an ambush springs once the ship is out of warp, or below 0 for none; not saved. */
+    double ambushIn = -1.0;
     /** True while hostiles were here last frame, so that the end of a fight is noticed; not saved. */
     private boolean fighting;
 
@@ -31,9 +37,11 @@ final class ThreatDirector {
         if (watchFight(s)) return;
         if (s.settings.difficulty() == Difficulty.PEACEFUL) {
             pending.clear();
+            demands.clear();
+            ambushIn = -1.0;
             return;
         }
-        if (countDownRaid(s, dt) || isBusy(s)) return;
+        if (countDownRaid(s, dt) || FrontierEvents.update(s, dt) || isBusy(s)) return;
         double now = s.playClock.seconds();
         if (graceUntil.getOrDefault(s.currentSystemId, 0.0) > now) return;
         if (isCore(s) && !firstContactDone) updateCalm(s, now);
@@ -73,12 +81,27 @@ final class ThreatDirector {
         HostileRules.Timing timing = HostileRules.get().timing();
         if (isCore(s)) nextEncounterAt = Math.max(nextEncounterAt, now + ARRIVAL_SECONDS);
         else nextEncounterAt = now + timing.frontierFirstMinutes() * 60.0;
+        ambushIn = -1.0;
+        FrontierRules.Ambush ambush = FrontierRules.get().ambush();
+        boolean lawless = HostileSpawner.tier(s) >= ambush.fromTier() && s.settings.difficulty() != Difficulty.PEACEFUL;
+        if (lawless && s.combat.random.nextDouble() < ambush.arrivalChance()) ambushIn = FrontierEvents.ARRIVAL_DELAY;
+    }
+
+    /** The key of {@link #tributeUntil} for a faction in a system. */
+    static String tributeKey(String systemId, String faction) {
+        return systemId + "/" + faction;
+    }
+
+    /** True while tribute paid to this faction keeps it out of the current system. */
+    boolean isPaidOff(GameState s, String faction) {
+        return tributeUntil.getOrDefault(tributeKey(s.currentSystemId, faction), 0.0) > s.playClock.seconds();
     }
 
     /** Leaves a system alone for a while after the player is towed out of it, calling off any raid on it. */
     void grantGrace(String systemId, double now) {
         graceUntil.put(systemId, now + HostileRules.get().timing().graceMinutes() * 60.0);
         pending.remove(systemId);
+        demands.remove(systemId);
     }
 
     /** The core before first contact: calm, then sightings, then first contact. */
@@ -116,12 +139,20 @@ final class ThreatDirector {
         if (count > 0) return count + (count == 1 ? " HOSTILE" : " HOSTILES") + " IN SYSTEM";
         PendingRaid raid = pending.get(s.currentSystemId);
         if (raid != null) return raid.countdown();
+        TributeDemand demand = demands.get(s.currentSystemId);
+        if (demand != null) return demand.text();
         if (s.settings.difficulty() == Difficulty.PEACEFUL) return "PEACEFUL";
-        if (!isCore(s) || firstContactDone) return "SCAVENGERS ACTIVE";
+        if (!isCore(s) || firstContactDone) return active(s);
         double calmMinutes = HostileRules.get().timing().calm().calmMinutes() * s.settings.difficulty().calm;
         double left = calmMinutes - s.playClock.minutes();
         if (left > 0.0) return String.format("SECTOR CALM (%d MIN)", (long) Math.ceil(left));
         return "SCAVENGERS SIGHTED";
+    }
+
+    /** Who is about: the scavengers alone, or how many factions. */
+    static String active(GameState s) {
+        int factions = HostileRules.get().factionsIn(HostileSpawner.tier(s)).size();
+        return factions <= 1 ? "SCAVENGERS ACTIVE" : factions + " FACTIONS ACTIVE";
     }
 
     /** Two skiffs come for the drones, with a reminder of how to fight. */

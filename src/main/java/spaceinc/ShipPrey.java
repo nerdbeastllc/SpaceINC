@@ -14,6 +14,12 @@ record ShipPrey(Ship ship) implements Prey {
     @Override public float signature() { return SHIP_SIGNATURE; }
     @Override public float radius() { return RADIUS; }
     @Override public boolean isShip() { return true; }
+    @Override public double healthFraction() { return fraction(ship.hitpoints, ship.capacity()); }
+
+    /** The share of hull these hitpoints have left. */
+    static double fraction(Hitpoints hp, Hitpoints.Capacity max) {
+        return max.hull() <= 0.0 ? 0.0 : hp.hull(max) / max.hull();
+    }
 
     @Override
     public boolean isGone(GameState s) {

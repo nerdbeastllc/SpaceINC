@@ -1,8 +1,9 @@
 package spaceinc;
 
 /**
- * The banner under the attack warning that counts a raid down, with the bearing it comes
- * from, or says when the Federation patrol will arrive.
+ * The banner under the attack warning: that a tackler has the drives scrambled, a tribute
+ * demand's countdown, a raid's countdown with the bearing it comes from, or when the
+ * Federation patrol will arrive.
  */
 final class ThreatBanner {
     static final float TOP = AttackAlertBanner.TOP + AttackAlertBanner.HEIGHT + 6f;
@@ -15,6 +16,10 @@ final class ThreatBanner {
 
     /** The banner's text, or null when there is nothing to show. */
     static String text(GameState s) {
+        String scrambled = Tackle.refusal(s);
+        if (scrambled != null) return scrambled;
+        TributeDemand demand = s.combat.threat.demands.get(s.currentSystemId);
+        if (demand != null) return demand.text();
         PendingRaid raid = s.combat.threat.pending.get(s.currentSystemId);
         if (raid != null && s.combat.hostiles.isEmpty()) return raid.countdown();
         double eta = s.combat.patrol.arrivesIn();
@@ -25,7 +30,7 @@ final class ThreatBanner {
     static void draw(HudOverlay hud, GameState s) {
         String text = text(s);
         if (text == null) return;
-        boolean raid = text.startsWith("RAID");
+        boolean raid = !text.startsWith("FEDERATION");
         boolean lit = ((int) (s.currentElapsed * 2f)) % 2 == 0;
         HudOverlay.Rgba back = raid ? (lit ? RAID_LIT : RAID_DIM) : PATROL;
         hud.drawRect(AttackAlertBanner.LEFT, TOP, AttackAlertBanner.WIDTH, HEIGHT, back);

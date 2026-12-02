@@ -15,6 +15,10 @@ final class CombatScene {
     static final float HOSTILE_SCALE = 1.4f;
     /** Scavenger rust, laid over the hull and engines. */
     static final Vector4f SCAVENGER_TINT = new Vector4f(1.0f, 0.42f, 0.16f, 0.75f);
+    /** How strongly a faction's colour is laid over its ships. */
+    static final float FACTION_TINT = 0.75f;
+    static final float OUTPOST_SCALE = 5f;
+    private static final float OUTPOST_TURN = 0.05f;
     /** Federation blue and white, for the patrol cutters. */
     static final Vector4f FEDERATION_TINT = new Vector4f(0.55f, 0.78f, 1.0f, 0.7f);
     static final float PATROL_SCALE = 1.6f;
@@ -32,6 +36,15 @@ final class CombatScene {
         Mesh forHull(String hullKey) {
             return HostileSpawner.RAIDER.equals(hullKey) ? raider : skiff;
         }
+
+        /** The light, fast hulls are drawn as skiffs, the rest as raiders. */
+        Mesh forHull(HostileRules.HullSpec hull) {
+            return switch (hull.role()) {
+                case TACKLER, DRONE -> skiff;
+                case SKIRMISHER -> forHull(hull.key());
+                default -> raider;
+            };
+        }
     }
 
     /** Draws with the lit shader, which must already be in use with the camera set. */
@@ -43,6 +56,7 @@ final class CombatScene {
             meshes.derelict().draw();
         }
         drawHostiles(s, shader, meshes);
+        drawOutpost(s, shader, meshes);
         drawPatrols(s, shader, meshes);
         shader.setFloat("uThrust", 0f);
         for (Wreck w : s.combat.wrecks.inSystem(s.currentSystemId)) {
@@ -59,12 +73,31 @@ final class CombatScene {
 
     private static void drawHostiles(GameState s, Shader shader, Meshes meshes) {
         shader.setFloat("uThrust", 0.9f);
-        shader.setVec4("uTint", SCAVENGER_TINT);
         for (Hostile h : s.combat.hostiles.all()) {
+            shader.setVec4("uTint", tint(h.faction));
             shader.setMat4("uModel", hostileModel(h));
-            meshes.forHull(h.hull.key()).draw();
+            meshes.forHull(h.hull).draw();
         }
         shader.setVec4("uTint", NO_TINT);
+    }
+
+    /** The system's outpost, a great slow-turning hull in its faction's colours. */
+    private static void drawOutpost(GameState s, Shader shader, Meshes meshes) {
+        Outpost outpost = s.combat.outposts.here(s);
+        if (outpost == null || outpost.isDestroyed()) return;
+        shader.setFloat("uThrust", 0.1f);
+        shader.setVec4("uTint", tint(outpost.faction));
+        shader.setMat4("uModel", new Matrix4f().translate(outpost.position())
+            .rotateY(s.currentElapsed * OUTPOST_TURN).scale(OUTPOST_SCALE));
+        meshes.derelict().draw();
+        shader.setVec4("uTint", NO_TINT);
+    }
+
+    /** A faction's colour as a tint, or scavenger rust if it has none. */
+    static Vector4f tint(HostileRules.Faction faction) {
+        float[] c = faction.tint();
+        if (c == null || c.length < 3) return SCAVENGER_TINT;
+        return new Vector4f(c[0], c[1], c[2], FACTION_TINT);
     }
 
     private static void drawPatrols(GameState s, Shader shader, Meshes meshes) {

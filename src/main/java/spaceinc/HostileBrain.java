@@ -3,15 +3,19 @@ package spaceinc;
 import org.joml.Vector3f;
 
 /**
- * A hostile's decisions, made every reaction time of its tier: flee when hurt, otherwise
- * pick something of the player's to hunt and close in on it. Scavengers in safe systems
- * go after drones and structures and leave the ship alone unless it shoots them.
+ * A hostile's decisions, made every reaction time of its tier: flee when hurt, leave when
+ * done, otherwise pick something of the player's to hunt and close in on it. In the safer
+ * tiers a simple state machine hunts the nearest thing; scavengers there go after drones
+ * and structures and leave the ship alone unless it shoots them. In the outer tiers
+ * {@link HostileTactics} weighs targets instead.
  */
 final class HostileBrain {
     /** Seconds a sighting hangs around the drones before it leaves. */
     static final double SIGHTING_SECONDS = 40.0;
     /** Seconds a raider with nothing to hunt patrols before it gives up and leaves. */
     static final double PATROL_SECONDS = 60.0;
+    /** Seconds a roaming squad stays in the system. */
+    static final double ROAM_SECONDS = 180.0;
 
     private HostileBrain() {}
 
@@ -26,7 +30,7 @@ final class HostileBrain {
 
     static void think(GameState s, Hostile h) {
         if (h.doing == Hostile.Doing.FLEE || h.doing == Hostile.Doing.LEAVE) return;
-        if (h.mode == Hostile.Mode.RAID && h.hullFraction() < h.profile.temper().fleeAt()) {
+        if (h.mode != Hostile.Mode.SIGHTING && h.hullFraction() < h.profile.temper().fleeAt()) {
             run(h, Hostile.Doing.FLEE);
             return;
         }
@@ -34,8 +38,12 @@ final class HostileBrain {
             run(h, Hostile.Doing.LEAVE);
             return;
         }
-        h.prey = choosePrey(s, h);
-        h.doing = nextDoing(h);
+        if (h.profile.brain() == HostileRules.Brain.FSM) {
+            h.prey = choosePrey(s, h);
+            h.doing = nextDoing(h);
+        } else {
+            HostileTactics.think(s, h);
+        }
     }
 
     private static void run(Hostile h, Hostile.Doing doing) {
@@ -43,16 +51,20 @@ final class HostileBrain {
         h.prey = null;
     }
 
-    /** A sighting leaves after a look; a raider leaves after patrolling with nothing to hunt. */
+    /** A sighting leaves after a look, a roaming squad after its time, a raider after patrolling with nothing to hunt. */
     private static boolean isDoneHere(Hostile h) {
-        if (h.mode == Hostile.Mode.SIGHTING) return h.age >= SIGHTING_SECONDS;
-        return h.doing == Hostile.Doing.PATROL && h.age >= PATROL_SECONDS;
+        return switch (h.mode) {
+            case SIGHTING -> h.age >= SIGHTING_SECONDS;
+            case ROAM -> h.age >= ROAM_SECONDS;
+            case RAID -> h.doing == Hostile.Doing.PATROL && h.age >= PATROL_SECONDS && h.role() != HostileRules.Role.WARLORD;
+        };
     }
 
-    private static Hostile.Doing nextDoing(Hostile h) {
+    /** Attack what is in reach, close in on what is not; a sighting only watches. */
+    static Hostile.Doing nextDoing(Hostile h) {
         if (h.prey == null) return Hostile.Doing.PATROL;
         boolean inReach = h.position.distance(h.prey.position()) <= h.reach();
-        return inReach && h.mode == Hostile.Mode.RAID ? Hostile.Doing.ATTACK : Hostile.Doing.CHASE;
+        return inReach && h.mode != Hostile.Mode.SIGHTING ? Hostile.Doing.ATTACK : Hostile.Doing.CHASE;
     }
 
     /**
@@ -70,7 +82,7 @@ final class HostileBrain {
     /** The nearest drone, or a working structure if this is a raider and one is nearer; null if neither. */
     static Prey nearestAsset(GameState s, Hostile h) {
         Drone drone = nearestDrone(s, h.position);
-        PlayerStructure structure = h.mode == Hostile.Mode.RAID ? StructureDefense.nearestWorking(s, h.position) : null;
+        PlayerStructure structure = h.mode != Hostile.Mode.SIGHTING ? StructureDefense.nearestWorking(s, h.position) : null;
         if (structure == null) return drone == null ? null : new DronePrey(drone);
         boolean structureNearer = drone == null
             || structure.position.distance(h.position) < drone.position.distance(h.position);

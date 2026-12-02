@@ -8,7 +8,9 @@ import java.util.Random;
 
 /**
  * Starts the hostile events the threat director picks: a sighting, harassment of the
- * drones, or a raid announced with a countdown and then launched.
+ * drones, or a raid announced with a countdown and then launched. Each comes from one of
+ * the factions that fly the system's tier, other than those paid off there; the frontier's
+ * own events are {@link FrontierEvents}.
  */
 final class ThreatEvents {
     private ThreatEvents() {}
@@ -33,7 +35,18 @@ final class ThreatEvents {
             case SIGHTING -> sighting(s);
             case HARASSMENT -> harass(s);
             case RAID -> announceRaid(s);
+            case AMBUSH -> FrontierEvents.ambush(s);
+            case TRIBUTE -> FrontierEvents.demandTribute(s);
+            case PATROL -> FrontierEvents.patrol(s);
         }
+    }
+
+    /** One of the factions flying this tier that has not been paid off here, at random; null if none. */
+    static HostileRules.Faction faction(GameState s) {
+        List<HostileRules.Faction> here = HostileRules.get().factionsIn(HostileSpawner.tier(s)).stream()
+            .filter(f -> !s.combat.threat.isPaidOff(s, f.key())).toList();
+        if (here.size() <= 1) return here.isEmpty() ? null : here.get(0);
+        return here.get(s.combat.random.nextInt(here.size()));
     }
 
     /** A lone skiff looks the drones over and leaves. */
@@ -47,15 +60,19 @@ final class ThreatEvents {
 
     /** A small squad slips in after the drones, with no warning. */
     static void harass(GameState s) {
+        HostileRules.Faction faction = faction(s);
+        if (faction == null) return;
         double budget = EncounterBudget.budget(s) * EncounterBudget.HARASSMENT_SHARE;
-        HostileSpawner.arrive(s, squad(s, budget), Hostile.Mode.RAID, target(s));
+        HostileSpawner.Party party = new HostileSpawner.Party(faction, squad(s, budget, faction), Hostile.Mode.RAID, budget);
+        HostileSpawner.arriveAt(s, party, HostileSpawner.arrivalPoint(s, target(s)));
     }
 
     /** Announces a raid on this system, with a bearing to come from. */
     static void announceRaid(GameState s) {
-        double angle = s.combat.random.nextDouble() * Math.PI * 2.0;
+        HostileRules.Faction faction = faction(s);
+        if (faction == null) return;
         double warning = ThreatRules.get().pacing().raidWarningSeconds();
-        PendingRaid raid = new PendingRaid(warning, EncounterBudget.budget(s), angle);
+        PendingRaid raid = new PendingRaid(warning, EncounterBudget.budget(s), raidAngle(s), faction.key());
         s.combat.threat.pending.put(s.currentSystemId, raid);
         boolean structures = StructureDefense.nearestWorking(s, s.ship.position) != null;
         s.setStatus(raid.countdown() + (structures ? " - DEFEND YOUR STRUCTURES" : " - DEFEND YOUR DRONES"));
@@ -66,13 +83,29 @@ final class ThreatEvents {
         Vector3f target = raidTarget(s);
         Vector3f from = new Vector3f((float) Math.cos(raid.angle), 0f, (float) Math.sin(raid.angle))
             .mul(HostileSpawner.ARRIVAL_DISTANCE).add(target);
-        int came = HostileSpawner.arriveAt(s, squad(s, raid.budget), Hostile.Mode.RAID, from).size();
-        s.setStatus(HostileRules.get().faction() + " RAID: " + came + (came == 1 ? " SHIP" : " SHIPS") + " ARRIVING");
+        HostileRules.Faction faction = HostileRules.get().faction(raid.faction);
+        HostileSpawner.Party party = new HostileSpawner.Party(faction, squad(s, raid.budget, faction), Hostile.Mode.RAID, raid.budget);
+        int came = HostileSpawner.arriveAt(s, party, from).size();
+        s.setStatus(faction.name() + " RAID: " + came + (came == 1 ? " SHIP" : " SHIPS") + " ARRIVING");
     }
 
+    /** The bearing a raid comes from: that of the system's outpost, if there is one, else at random. */
+    static double raidAngle(GameState s) {
+        Outpost outpost = s.combat.outposts.here(s);
+        if (outpost == null) return s.combat.random.nextDouble() * Math.PI * 2.0;
+        Vector3f target = raidTarget(s);
+        return Math.atan2(outpost.position().z - target.z, outpost.position().x - target.x);
+    }
+
+    /** A squad of the first faction's hulls for this budget. */
     static List<String> squad(GameState s, double budget) {
+        return squad(s, budget, HostileRules.get().firstFaction());
+    }
+
+    /** A squad of the faction's hulls for this budget, as many as the tier allows. */
+    static List<String> squad(GameState s, double budget, HostileRules.Faction faction) {
         HostileRules.AiProfile profile = HostileRules.get().profile(HostileSpawner.tier(s));
-        return EncounterBudget.squad(budget, profile.squad(), s.combat.random);
+        return EncounterBudget.squad(budget, profile.squad(), faction, s.combat.random);
     }
 
     /** Where a raid heads: the player's working structure nearest the ship, else as {@link #target}. */

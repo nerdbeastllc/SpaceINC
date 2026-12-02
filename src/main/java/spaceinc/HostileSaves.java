@@ -3,11 +3,14 @@ package spaceinc;
 import org.joml.Vector3f;
 import spaceinc.proto.CombatState;
 import spaceinc.proto.HostileState;
+import spaceinc.proto.OutpostState;
 import spaceinc.proto.PlayerWreckState;
 import spaceinc.proto.PendingRaidState;
 import spaceinc.proto.ThreatState;
+import spaceinc.proto.TributeDemandState;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -51,8 +54,20 @@ final class HostileSaves {
             .putAllSystemHeat(world.heat.all())
             .putAllPatrolContractUntil(world.patrol.contractUntil);
         threat.pending.forEach((id, raid) -> b.putPendingRaids(id, PendingRaidState.newBuilder()
-            .setSecondsLeft(raid.secondsLeft).setBudget(raid.budget).setAngle(raid.angle).build()));
-        return b.build();
+            .setSecondsLeft(raid.secondsLeft).setBudget(raid.budget).setAngle(raid.angle).setFaction(raid.faction).build()));
+        return addFrontier(b, world).build();
+    }
+
+    /** Tribute, quiet systems and outposts. */
+    static ThreatState.Builder addFrontier(ThreatState.Builder b, CombatWorld world) {
+        b.putAllTributeUntil(world.threat.tributeUntil)
+            .putAllHeatQuietUntil(world.heat.quietUntil())
+            .putAllOutpostRebuildAt(world.outposts.rebuildAt());
+        world.threat.demands.forEach((id, d) -> b.putTributeDemands(id, TributeDemandState.newBuilder()
+            .setFaction(d.faction).setAmount(d.amount).setSecondsLeft(d.secondsLeft).build()));
+        world.outposts.standingToSave().forEach((id, o) -> b.putOutposts(id, OutpostState.newBuilder()
+            .setShieldDamage(o.shieldDamage()).setHullDamage(o.hullDamage()).setWarlordCalled(o.warlordCalled()).build()));
+        return b;
     }
 
     static void fromProto(ThreatState saved, CombatWorld into) {
@@ -63,11 +78,31 @@ final class HostileSaves {
         threat.graceUntil.clear();
         threat.graceUntil.putAll(saved.getGraceUntilMap());
         threat.pending.clear();
-        saved.getPendingRaidsMap().forEach((id, raid) ->
-            threat.pending.put(id, new PendingRaid(raid.getSecondsLeft(), raid.getBudget(), raid.getAngle())));
+        saved.getPendingRaidsMap().forEach((id, raid) -> threat.pending.put(id,
+            new PendingRaid(raid.getSecondsLeft(), raid.getBudget(), raid.getAngle(), factionKey(raid.getFaction()))));
         into.heat.restore(saved.getSystemHeatMap());
         into.patrol.contractUntil.clear();
         into.patrol.contractUntil.putAll(saved.getPatrolContractUntilMap());
+        restoreFrontier(saved, into);
+    }
+
+    static void restoreFrontier(ThreatState saved, CombatWorld into) {
+        ThreatDirector threat = into.threat;
+        threat.tributeUntil.clear();
+        threat.tributeUntil.putAll(saved.getTributeUntilMap());
+        threat.demands.clear();
+        saved.getTributeDemandsMap().forEach((id, d) -> threat.demands.put(id,
+            new TributeDemand(factionKey(d.getFaction()), d.getAmount(), d.getSecondsLeft())));
+        into.heat.restoreQuiet(saved.getHeatQuietUntilMap());
+        Map<String, Outposts.Saved> outposts = new HashMap<>();
+        saved.getOutpostsMap().forEach((id, o) ->
+            outposts.put(id, new Outposts.Saved(o.getShieldDamage(), o.getHullDamage(), o.getWarlordCalled())));
+        into.outposts.restore(outposts, saved.getOutpostRebuildAtMap());
+    }
+
+    /** A saved faction key that is still in the config, else the first faction's. */
+    static String factionKey(String saved) {
+        return HostileRules.get().faction(saved).key();
     }
 
     static HostileState toProto(Hostile h) {
@@ -75,7 +110,9 @@ final class HostileSaves {
             .setId(h.id).setHull(h.hull.key()).setMode(h.mode.name())
             .setX(h.position.x).setY(h.position.y).setZ(h.position.z)
             .setShieldDamage((float) h.hitpoints.shieldDamage()).setHullDamage((float) h.hitpoints.hullDamage())
-            .setAge(h.age).setProvoked(h.isProvoked());
+            .setAge(h.age).setProvoked(h.isProvoked())
+            .setFaction(h.faction.key()).setSquad(h.squad).setLaunched(h.launched);
+        if (h.home != null) b.addHome(h.home.x).addHome(h.home.y).addHome(h.home.z);
         for (Map.Entry<MineralRegistry.OreType, Integer> e : h.loot.entrySet()) b.putLoot(e.getKey().key, e.getValue());
         b.putAllStolenGoods(h.goods.toSave());
         return b.build();
@@ -85,9 +122,12 @@ final class HostileSaves {
     static Hostile fromProto(HostileState saved, HostileRules.AiProfile profile) {
         HostileRules.HullSpec hull = HostileRules.get().hulls().get(saved.getHull());
         if (hull == null) return null;
-        Hostile.Mode mode = Hostile.Mode.SIGHTING.name().equals(saved.getMode()) ? Hostile.Mode.SIGHTING : Hostile.Mode.RAID;
-        Hostile h = new Hostile(new Hostile.Spec(saved.getId(), hull, profile, mode),
+        Hostile h = new Hostile(new Hostile.Spec(saved.getId(), hull, profile, mode(saved.getMode())),
             new Vector3f(saved.getX(), saved.getY(), saved.getZ()));
+        h.faction = HostileRules.get().faction(saved.getFaction());
+        h.squad = saved.getSquad();
+        h.launched = saved.getLaunched();
+        if (saved.getHomeCount() == 3) h.home = new Vector3f(saved.getHome(0), saved.getHome(1), saved.getHome(2));
         h.hitpoints.restore(saved.getShieldDamage(), saved.getHullDamage());
         h.age = saved.getAge();
         h.provokedBefore = saved.getProvoked();
@@ -97,6 +137,14 @@ final class HostileSaves {
         });
         h.goods.restore(saved.getStolenGoodsMap());
         return h;
+    }
+
+    /** A saved mode, or RAID if it is not one there is now. */
+    static Hostile.Mode mode(String saved) {
+        for (Hostile.Mode mode : Hostile.Mode.values()) {
+            if (mode.name().equals(saved)) return mode;
+        }
+        return Hostile.Mode.RAID;
     }
 
     static PlayerWreckState toProto(PlayerWreck w) {

@@ -9,8 +9,11 @@ final class WarpDrive {
 
     /** Turns warp on if the ship has xenon to burn, or off. */
     static void toggle(GameState s) {
+        String scrambled = Tackle.refusal(s);
         if (s.ship.isWarping()) {
             shutDown(s, "WARP DRIVE DISABLED");
+        } else if (scrambled != null) {
+            s.setStatus(scrambled);
         } else if (hasXenon(s)) {
             s.ship.setWarping(true);
             s.setStatus("WARP DRIVE ENABLED");
