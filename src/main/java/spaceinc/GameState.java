@@ -44,6 +44,7 @@ public class GameState {
     public String menuSubMode = null; // null, "SAVE", "LOAD", "SETTINGS"
     public final PlayerSettings settings = PlayerSettings.load(PlayerSettings.FILE);
     public boolean draggingVolume = false;
+    public boolean draggingSfxVolume = false;
     /** The system scale on the slider, in percent; it is not the player's setting until applied and the game restarted. */
     int pendingSystemScale = SystemScale.DEFAULT_PERCENT;
     boolean draggingScale = false;
@@ -263,6 +264,7 @@ public class GameState {
             d.targetPosSupplier = null;
         }
         fleet.reset();
+        combat.threat.noteDeparture(this);
         combat.leaveSystem();
         combat.threat.arrive(this);
         selectedTarget = null;
@@ -280,5 +282,7 @@ public class GameState {
         ship.velocity.set(0f, 0f, 0f);
         ship.autopilot.disengage();
         setStatus("JUMPED TO " + node.name + " SYSTEM");
+        String news = combat.threat.takeArrivalNews();
+        if (news != null) setStatus(news);
     }
 }

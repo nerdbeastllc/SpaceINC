@@ -29,6 +29,7 @@ enum PersistenceSavedPart {
     FRONTIER(s -> List.of(new TreeMap<>(s.combat.threat.tributeUntil), demands(s),
         new TreeMap<>(s.combat.heat.quietUntil()), new TreeMap<>(s.combat.outposts.standingToSave()),
         new TreeMap<>(s.combat.outposts.rebuildAt()))),
+    DEFENCE(s -> List.of(s.combat.threat.nextDistressAt, s.combat.threat.escapes, distress(s.combat.threat.distress))),
     PLAYER_WRECKS(s -> s.combat.playerWrecks.all().stream()
         .map(w -> List.of(w.systemId, vector(w.position), items(w.cargo), w.expiresAt)).toList()),
     WRECKS(s -> List.of(s.combat.wrecks.nextId(), s.combat.wrecks.all().stream().map(PersistenceSavedPart::wreck).toList())),
@@ -101,6 +102,10 @@ enum PersistenceSavedPart {
         Map<String, Object> raids = new TreeMap<>();
         s.combat.threat.pending.forEach((id, raid) -> raids.put(id, List.of(raid.secondsLeft, raid.budget, raid.angle, raid.faction)));
         return raids;
+    }
+
+    private static Object distress(DistressCall call) {
+        return call == null ? List.of() : List.of(call.systemId, call.faction, call.budget, call.secondsLeft);
     }
 
     private static Object demands(GameState s) {

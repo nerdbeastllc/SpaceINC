@@ -16,6 +16,8 @@ public class Main {
     private final GameState state = new GameState();
     private UiController ui;
     private GameWindowMemory windowMemory;
+    /** Plays the sounds each frame of fighting asks for. */
+    private SoundMixer sounds;
 
     public static void main(String[] args) {
         new Main().run();
@@ -23,8 +25,11 @@ public class Main {
 
     public void run() {
         initWindow();
-        try (MusicPlayer music = new MusicPlayer(Soundtrack.tracks(), state.settings::getMusicVolume)) {
+        try (MusicPlayer music = new MusicPlayer(Soundtrack.tracks(), state.settings::getMusicVolume);
+             SoundMixer effects = new SoundMixer(SoundBank.load(SoundRules.get()), state.settings::getSfxVolume)) {
             music.start();
+            effects.start();
+            sounds = effects;
             loop();
         }
         // Closing the window leaves the game too, so it can be continued next time.
@@ -159,6 +164,7 @@ public class Main {
 
     private void updateSimulation(float dt) {
         Simulation.frame(state, this::isKeyDown, dt);
+        CombatSounds.play(state, sounds);
     }
 
     private boolean isKeyDown(int key) {

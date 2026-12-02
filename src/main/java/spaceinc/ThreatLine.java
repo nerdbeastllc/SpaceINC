@@ -16,7 +16,15 @@ final class ThreatLine {
         GalaxyMap.SystemNode node = s.galaxyMap.findById(s.currentSystemId);
         double heat = s.combat.heat.of(s.currentSystemId);
         String warmth = heat >= 1.0 ? " // HEAT " + Math.round(heat) : "";
-        return ThreatTierLabel.text(node) + warmth + " // " + s.combat.threat.outlook(s);
+        return ThreatTierLabel.text(node) + warmth + " // " + s.combat.threat.outlook(s) + adapting(s);
+    }
+
+    /** " // VOID COLLECTIVE ADAPTING: +2 INTERCEPTORS" where the adapting faction flies and has learned something. */
+    static String adapting(GameState s) {
+        HostileRules.Faction faction = HostileRules.get().faction(DefenceRules.get().adaptive().faction());
+        int extra = s.combat.threat.extraInterceptors(faction);
+        if (extra <= 0 || !faction.flies(HostileSpawner.tier(s))) return "";
+        return " // " + faction.name() + " ADAPTING: +" + extra + (extra == 1 ? " INTERCEPTOR" : " INTERCEPTORS");
     }
 
     static void draw(HudOverlay hud, GameState s) {

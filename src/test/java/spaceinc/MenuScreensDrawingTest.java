@@ -114,7 +114,7 @@ class MenuScreensDrawingTest {
         BufferedImage picture = draw();
 
         float left = (game.winWidth - 400f) * 0.5f + 24f;
-        int y = (int) ((game.winHeight - 350f) * 0.5f) + 95;
+        int y = (int) ((game.winHeight - SettingsMenu.PANEL_H) * 0.5f + SettingsMenu.MUSIC_SLIDER_Y) + 5;
         List<Integer> samples = List.of(40, 120, 232, 312);
         List<Boolean> filled = samples.stream()
             .map(along -> blue(picture.getRGB((int) left + along, y) & 0xFFFFFF) > 200).toList();

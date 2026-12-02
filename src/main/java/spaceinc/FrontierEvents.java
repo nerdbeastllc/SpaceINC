@@ -89,6 +89,7 @@ final class FrontierEvents {
         TributeDemand demand = new TributeDemand(faction.key(), amount, rules.answerSeconds());
         s.combat.threat.demands.put(s.currentSystemId, demand);
         s.setStatus(demand.text());
+        CombatSounds.alarm(s);
     }
 
     /** The first faction flying this tier that takes tribute and has not been paid off here, or null. */

@@ -18,7 +18,17 @@ final class AlliedGunnery {
      * @return true if it fired
      */
     static boolean fire(GameState s, WeaponMount mount, DamageModel.Shooter from, Aimed at) {
+        return fire(s, mount, new Loaded(from, Magazine.FREE), at);
+    }
+
+    /** A shooter and the ammunition its guns draw on. */
+    record Loaded(DamageModel.Shooter from, Magazine magazine) {}
+
+    /** As {@link #fire(GameState, WeaponMount, DamageModel.Shooter, Aimed)}, drawing on a magazine. */
+    static boolean fire(GameState s, WeaponMount mount, Loaded shooter, Aimed at) {
+        DamageModel.Shooter from = shooter.from();
         if (!mount.isReady() || !DamageModel.inRange(mount.weapon, from, at.target())) return false;
+        if (!shooter.magazine().load(mount.weapon)) return false;
         mount.fire();
         shoot(s, mount.weapon, from, at);
         return true;

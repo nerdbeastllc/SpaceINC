@@ -38,13 +38,14 @@ class PlayerSettingsTest {
 
     /** Everything a settings file holds. */
     private static List<Object> everything(PlayerSettings s) {
-        return Arrays.asList(s.getMusicVolume(), s.getSystemScale(), s.acceptedAgreement(), s.difficulty(), s.gameWindow(),
+        return Arrays.asList(s.getMusicVolume(), s.getSfxVolume(), s.getSystemScale(), s.acceptedAgreement(), s.difficulty(), s.gameWindow(),
             Arrays.stream(UiWindow.values()).map(w -> s.windowLayout(w.key)).toList());
     }
 
     private static PlayerSettings chosen() {
         PlayerSettings s = load();
         s.setMusicVolume(35);
+        s.setSfxVolume(45);
         s.setSystemScale(150);
         s.setAcceptedAgreement(3);
         s.setDifficulty(Difficulty.BRUTAL);
@@ -105,6 +106,9 @@ class PlayerSettingsTest {
 
         assertEquals(kept, s.getMusicVolume());
         assertEquals(kept, loadText("musicVolume: " + chosenVolume).getMusicVolume());
+        s.setSfxVolume(chosenVolume);
+        assertEquals(kept, s.getSfxVolume());
+        assertEquals(kept, loadText("sfxVolume: " + chosenVolume).getSfxVolume());
     }
 
     @ParameterizedTest

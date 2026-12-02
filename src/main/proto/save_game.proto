@@ -103,6 +103,20 @@ message ThreatState {
   map<string, OutpostState> outposts = 11;
   // Play time at which each destroyed outpost is rebuilt, by system id.
   map<string, double> outpost_rebuild_at = 12;
+  // Structures elsewhere calling for help; unset if none.
+  DistressState distress = 13;
+  // Play time of the next distress call, at the soonest.
+  double next_distress_at = 14;
+  // How often the player has escaped the adapting faction, less what it has forgotten.
+  double adaptive_escapes = 15;
+}
+
+// A raid on the player's structures in another system, waiting for the player to answer.
+message DistressState {
+  string system_id = 1;
+  string faction = 2;
+  double budget = 3;
+  double seconds_left = 4;
 }
 
 // A faction's demand for tribute, and the time left to pay it.

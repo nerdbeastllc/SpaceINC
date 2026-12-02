@@ -28,6 +28,10 @@ record ShipPrey(Ship ship) implements Prey {
 
     @Override
     public boolean takeHit(GameState s, Hostile by, Strike strike) {
+        if (PointDefence.intercepts(strike.weapon(), PointDefence.shipChance(ship), s.combat.random)) {
+            s.combat.fx.intercept(ship.position);
+            return false;
+        }
         Hitpoints.Capacity max = ship.capacity();
         boolean onShield = ship.hitpoints.shield(max) > 0.0;
         ship.hitpoints.takeHit(strike.damage(), CombatRules.get().multipliers(strike.weapon().type()), max);

@@ -22,6 +22,8 @@ final class ThreatBanner {
         if (demand != null) return demand.text();
         PendingRaid raid = s.combat.threat.pending.get(s.currentSystemId);
         if (raid != null && s.combat.hostiles.isEmpty()) return raid.countdown();
+        DistressCall distress = s.combat.threat.distress;
+        if (distress != null) return distress.text(s);
         double eta = s.combat.patrol.arrivesIn();
         if (eta >= 0.0) return String.format("FEDERATION PATROL ETA %.0f S", Math.ceil(eta));
         return null;

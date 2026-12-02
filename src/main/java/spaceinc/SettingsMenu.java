@@ -9,8 +9,11 @@ final class SettingsMenu {
     static final String MODE = "SETTINGS";
 
     private static final float PANEL_W = 400f;
-    private static final float PANEL_H = 350f;
+    static final float PANEL_H = 420f;
     private static final float DIFFICULTY_Y = 254f;
+    /** Where the music and sound effect volume sliders are, down from the panel's top. */
+    static final float MUSIC_SLIDER_Y = 90f;
+    static final float SFX_SLIDER_Y = 330f;
     private static final float MARGIN = 24f;
     static final float SLIDER_W = PANEL_W - MARGIN * 2f;
 
@@ -45,10 +48,8 @@ final class SettingsMenu {
         hud.drawRect(x, y, PANEL_W, 2, HudOverlay.CYAN);
         hud.drawText(x + MARGIN, y + 16, 1.75f, "SETTINGS", HudOverlay.CYAN);
 
-        int volume = s.settings.getMusicVolume();
-        hud.drawText(x + MARGIN, y + 58, 1.4f, "MUSIC VOLUME", HudOverlay.MUTED);
-        hud.drawText(x + PANEL_W - MARGIN - 48, y + 58, 1.4f, volume + "%", HudOverlay.GOLD);
-        drawSlider(hud, x + MARGIN, y + 90, volume / 100f);
+        drawVolume(hud, x, y + MUSIC_SLIDER_Y, "MUSIC VOLUME", s.settings.getMusicVolume());
+        drawVolume(hud, x, y + SFX_SLIDER_Y, "EFFECTS VOLUME", s.settings.getSfxVolume());
 
         SystemScaleMenu.draw(hud, s, x, y);
         hud.drawText(x + MARGIN, y + DIFFICULTY_Y + 9, 1.4f, "DIFFICULTY", HudOverlay.MUTED);
@@ -64,6 +65,18 @@ final class SettingsMenu {
         return new WindowRect(left(s) + PANEL_W - MARGIN - 160f, top(s) + DIFFICULTY_Y, 160f, 30f);
     }
 
+    /** A volume's label, its percent, and its slider at this height. */
+    private static void drawVolume(HudOverlay hud, float x, float sliderY, String label, int percent) {
+        hud.drawText(x + MARGIN, sliderY - 32, 1.4f, label, HudOverlay.MUTED);
+        hud.drawText(x + PANEL_W - MARGIN - 48, sliderY - 32, 1.4f, percent + "%", HudOverlay.GOLD);
+        drawSlider(hud, x + MARGIN, sliderY, percent / 100f);
+    }
+
+    /** True if the point is on the volume slider at this height. */
+    private static boolean onSlider(GameState s, float mouseX, float mouseY, float sliderY) {
+        return InventoryUiController.hitRect(mouseX, mouseY, left(s) + MARGIN - 8, top(s) + sliderY - 10, SLIDER_W + 16, 30);
+    }
+
     static void drawSlider(HudOverlay hud, float x, float y, float level) {
         hud.drawRect(x, y, SLIDER_W, 10, new HudOverlay.Rgba(0.09f, 0.12f, 0.18f, 0.95f));
         hud.drawRect(x, y, SLIDER_W * level, 10, HudOverlay.CYAN);
@@ -72,8 +85,11 @@ final class SettingsMenu {
 
     static void click(GameState s, float mouseX, float mouseY) {
         float x = left(s), y = top(s);
-        if (InventoryUiController.hitRect(mouseX, mouseY, x + MARGIN - 8, y + 80, SLIDER_W + 16, 30)) {
+        if (onSlider(s, mouseX, mouseY, MUSIC_SLIDER_Y)) {
             s.draggingVolume = true;
+            drag(s, mouseX);
+        } else if (onSlider(s, mouseX, mouseY, SFX_SLIDER_Y)) {
+            s.draggingSfxVolume = true;
             drag(s, mouseX);
         } else if (SystemScaleMenu.click(s, mouseX, mouseY, x, y)) {
             return;
@@ -88,16 +104,17 @@ final class SettingsMenu {
     static void drag(GameState s, float mouseX) {
         if (!MODE.equals(s.menuSubMode)) return;
         SystemScaleMenu.drag(s, mouseX, left(s));
-        if (!s.draggingVolume) return;
-        float level = (mouseX - left(s) - MARGIN) / SLIDER_W;
-        s.settings.setMusicVolume(Math.round(level * 100f));
+        int percent = Math.round((mouseX - left(s) - MARGIN) / SLIDER_W * 100f);
+        if (s.draggingVolume) s.settings.setMusicVolume(percent);
+        if (s.draggingSfxVolume) s.settings.setSfxVolume(percent);
     }
 
     /** Saves once the player lets go of the volume slider, not on every movement. */
     static void release(GameState s) {
         s.draggingScale = false;
-        if (!s.draggingVolume) return;
+        if (!s.draggingVolume && !s.draggingSfxVolume) return;
         s.draggingVolume = false;
+        s.draggingSfxVolume = false;
         saveSettings(s);
     }
 

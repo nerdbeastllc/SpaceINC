@@ -41,6 +41,8 @@ final class ItemCatalog {
     ThreatRules threat;
     StructureCombatRules structureCombat;
     FrontierRules frontier;
+    DefenceRules defence;
+    SoundRules sounds;
 
     static ItemCatalog get() {
         return INSTANCE;

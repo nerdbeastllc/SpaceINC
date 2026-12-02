@@ -16,7 +16,7 @@ final class ItemConfigLoader {
     private static final List<String> MOD_STAT_KEYS = List.of(
         "damage", "fireRate", "range", "shieldHp", "shieldRegen", "hullHp",
         "cruiseSpeed", "boostSpeed", "accel", "turnRate",
-        "cargoMass", "cargoVolume", "droneSpeed", "miningYield", "oxygenReduction"
+        "cargoMass", "cargoVolume", "droneSpeed", "miningYield", "oxygenReduction", "pointDefence"
     );
 
     private final ItemCatalog catalog = new ItemCatalog();
@@ -70,6 +70,11 @@ final class ItemConfigLoader {
         catalog.frontier = root.has("frontier") ? FrontierConfigLoader.read(root.block("frontier"),
             new FrontierConfigLoader.Known(catalog.hostiles.hulls().keySet(), catalog.weapons.keySet(), catalog.items.keySet()))
             : FrontierRules.DEFAULT;
+        catalog.defence = root.has("defence") ? DefenceConfigLoader.read(root.block("defence"),
+            new DefenceConfigLoader.Known(catalog.hostiles.hulls().keySet(), catalog.weapons.keySet(),
+                catalog.items.keySet(), catalog.hostiles.factions().keySet()))
+            : DefenceRules.DEFAULT;
+        catalog.sounds = root.has("sounds") ? SoundConfigLoader.read(root.block("sounds")) : SoundRules.DEFAULT;
     }
 
     private void readCategory(String name, YamlSection def) {

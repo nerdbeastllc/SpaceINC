@@ -19,7 +19,7 @@ final class CombatController {
         if (w.weaponsFree && w.lock.isLocked()) {
             Gunnery.fire(w.weapons.fitted(), battery(s), w.lock.target(), w.projectiles);
         }
-        w.projectiles.update(dt, w.fx);
+        w.projectiles.update(dt, w.fx, w.random);
         w.hostiles.update(s, dt);
         w.outposts.update(s, dt);
         Tackle.update(s);
@@ -48,7 +48,8 @@ final class CombatController {
     /** The ship's guns, with the configured accuracy. */
     static Gunnery.Battery battery(GameState s) {
         DamageModel.Shooter from = new DamageModel.Shooter(s.ship.position, s.ship.velocity);
-        return new Gunnery.Battery(from, CombatRules.get().engagement().accuracy(), s.combat.random, s.combat.fx);
+        return new Gunnery.Battery(from, CombatRules.get().engagement().accuracy(), s.combat.random, s.combat.fx,
+            Magazine.of(s.ship.inventory));
     }
 
     private static void leaveWrecks(GameState s) {

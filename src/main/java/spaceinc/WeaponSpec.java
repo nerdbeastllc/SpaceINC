@@ -47,6 +47,16 @@ record WeaponSpec(ModSpec mod, DamageType type, Shot shot, double tracking, doub
         return 1.0 / shot.fireRate();
     }
 
+    /** Damage a second, if every shot hits. */
+    double dps() {
+        return shot.damage() * shot.fireRate();
+    }
+
+    /** The item id of the mod this weapon is. */
+    String id() {
+        return mod.item().id;
+    }
+
     String name() {
         return mod.item().name;
     }

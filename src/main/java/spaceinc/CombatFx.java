@@ -80,7 +80,14 @@ final class CombatFx {
     private static final Vector4f FLASH = new Vector4f(4f, 3.2f, 2f, 1f);
     private static final Vector4f DEBRIS = new Vector4f(0.5f, 0.45f, 0.42f, 1f);
 
+    /** A sound to play, and where it comes from. */
+    record Cue(SoundCue sound, Vector3f at) {}
+
+    /** The most sounds kept waiting; with no one playing them, as in tests, the rest are dropped. */
+    static final int MAX_CUES = 64;
+
     private final List<Streak> streaks = new ArrayList<>();
+    private final List<Cue> cues = new ArrayList<>();
     private final List<Mote> motes = new ArrayList<>();
     private final Random random;
 
@@ -103,28 +110,51 @@ final class CombatFx {
     void clear() {
         streaks.clear();
         motes.clear();
+        cues.clear();
+    }
+
+    /** Asks for a sound from this point. */
+    void cue(SoundCue sound, Vector3f at) {
+        if (cues.size() < MAX_CUES) cues.add(new Cue(sound, new Vector3f(at)));
+    }
+
+    /** The sounds asked for since the last call, which are then forgotten. */
+    List<Cue> takeCues() {
+        List<Cue> taken = List.copyOf(cues);
+        cues.clear();
+        return taken;
     }
 
     /** A shot from an instant-hit weapon, landing on the target or flying past it. */
     void shot(WeaponSpec weapon, Vector3f from, Vector3f to, boolean onShield) {
         streaks.add(new Streak(from, to, ShotLook.of(weapon)));
         burst(from, 1, ShotLook.of(weapon).color(), 0.12f);
+        cue(SoundCue.ofWeapon(weapon), from);
         impact(to, onShield);
     }
 
     /** A shot that missed: its line ends beside the target, with nothing to show where it went. */
     void miss(WeaponSpec weapon, Vector3f from, Vector3f to) {
         streaks.add(new Streak(from, to, ShotLook.of(weapon)));
+        cue(SoundCue.ofWeapon(weapon), from);
     }
 
     /** Sparks where a hit lands: blue on a shield, orange on a hull. */
     void impact(Vector3f at, boolean onShield) {
         burst(at, 6, onShield ? SHIELD_SPARK : HULL_SPARK, 0.14f);
+        cue(onShield ? SoundCue.SHIELD_HIT : SoundCue.HULL_HIT, at);
+    }
+
+    /** A missile or torpedo shot down by point defence: a small white burst. */
+    void intercept(Vector3f at) {
+        burst(at, 10, FLASH, 0.1f);
+        cue(SoundCue.INTERCEPT, at);
     }
 
     /** A guided projectile's launch flash. */
     void launch(Vector3f at) {
         burst(at, 3, FIRE, 0.14f);
+        cue(SoundCue.MISSILE, at);
     }
 
     /** A puff of smoke left behind a missile in flight. */
@@ -135,6 +165,7 @@ final class CombatFx {
 
     /** Something destroyed: a flash, a ball of fire, smoke and flying debris. */
     void explosion(Vector3f at, float size) {
+        cue(SoundCue.EXPLOSION, at);
         add(new Mote(at, new Vector3f(), new MoteLook(FLASH, FxBatch.Shape.GLOW, size * 1.6f, 0.35f), 0f));
         burst(at, 40, FIRE, size * 0.18f);
         for (int i = 0; i < 14; i++) {

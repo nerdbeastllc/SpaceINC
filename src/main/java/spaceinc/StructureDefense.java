@@ -33,7 +33,8 @@ final class StructureDefense {
         List<WeaponMount> fitted = ps.mounts.fitted();
         Hostile target = nearestThreat(s, ps.position, reach(fitted));
         if (target == null) return 0;
-        DamageModel.Shooter from = new DamageModel.Shooter(ps.position, AlliedGunnery.STILL);
+        AlliedGunnery.Loaded from = new AlliedGunnery.Loaded(new DamageModel.Shooter(ps.position, AlliedGunnery.STILL),
+            Magazine.of(ps.inventory));
         AlliedGunnery.Aimed at = new AlliedGunnery.Aimed(target, aim());
         int shots = 0;
         for (WeaponMount mount : fitted) {

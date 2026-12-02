@@ -75,6 +75,9 @@ final class PersistenceSavedGame {
         threat.pending.put("SIRIUS", new PendingRaid(12.0, 80.0, 2.5, "SYNDICATE"));
         threat.demands.put("VEGA", new TributeDemand("SYNDICATE", 1500, 33.5));
         threat.tributeUntil.put(ThreatDirector.tributeKey("CENTAURI", "SYNDICATE"), 6600.0);
+        threat.distress = new DistressCall("RIGEL", "SYNDICATE", 95.0, 121.5);
+        threat.nextDistressAt = 9100.0;
+        threat.escapes = 2.5;
         s.combat.heat.restoreQuiet(Map.of("EPSILON", 12000.0));
         s.combat.outposts.restore(Map.of("RIGEL", new Outposts.Saved(150.0, 2400.0, true)), Map.of("EPSILON", 15000.0));
         s.combat.playerWrecks.add(new PlayerWreck("SOL", new Vector3f(4f, 0f, 9f),

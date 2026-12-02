@@ -13,8 +13,13 @@ final class Gunnery {
     /** Shots leave this far above the shooter's centre, clear of its hull. */
     private static final float MUZZLE_HEIGHT = 0.4f;
 
-    /** What a volley is aimed with: the shooter, its accuracy, and where the flashes go. */
-    record Battery(DamageModel.Shooter from, double accuracy, Random random, CombatFx fx) {}
+    /** What a volley is aimed with: the shooter, its accuracy, where the flashes go, and its ammunition. */
+    record Battery(DamageModel.Shooter from, double accuracy, Random random, CombatFx fx, Magazine magazine) {
+        /** Guns that need no ammunition. */
+        Battery(DamageModel.Shooter from, double accuracy, Random random, CombatFx fx) {
+            this(from, accuracy, random, fx, Magazine.FREE);
+        }
+    }
 
     private Gunnery() {}
 
@@ -24,6 +29,7 @@ final class Gunnery {
         int shots = 0;
         for (WeaponMount mount : mounts) {
             if (!mount.isReady() || !DamageModel.inRange(mount.weapon, battery.from(), target)) continue;
+            if (!battery.magazine().load(mount.weapon)) continue;
             mount.fire();
             shots++;
             if (mount.weapon.isGuided()) launch(mount.weapon, battery, target, projectiles);

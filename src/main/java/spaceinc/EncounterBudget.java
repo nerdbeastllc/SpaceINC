@@ -25,10 +25,15 @@ final class EncounterBudget {
 
     /** The budget of a full encounter in the current system now. */
     static double budget(GameState s) {
-        int tier = HostileSpawner.tier(s);
+        return budget(s, s.currentSystemId);
+    }
+
+    /** The budget of an encounter in any system, by its tier and heat. */
+    static double budget(GameState s, String systemId) {
+        int tier = CombatRules.get().tierOf(s.galaxyMap.findById(systemId));
         double calm = HostileRules.get().timing().calm().calmMinutes() * s.settings.difficulty().calm;
         double ramp = ramp(s.playClock.minutes(), calm, ThreatRules.get().pacing().rampHours());
-        Pressure pressure = new Pressure(ramp, s.combat.heat.of(s.currentSystemId), NetWorth.factor(s));
+        Pressure pressure = new Pressure(ramp, s.combat.heat.of(systemId), NetWorth.factor(s));
         return budget(ThreatRules.get().tier(tier), pressure, s.settings.difficulty());
     }
 

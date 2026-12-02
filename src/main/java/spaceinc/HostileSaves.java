@@ -2,6 +2,7 @@ package spaceinc;
 
 import org.joml.Vector3f;
 import spaceinc.proto.CombatState;
+import spaceinc.proto.DistressState;
 import spaceinc.proto.HostileState;
 import spaceinc.proto.OutpostState;
 import spaceinc.proto.PlayerWreckState;
@@ -62,7 +63,12 @@ final class HostileSaves {
     static ThreatState.Builder addFrontier(ThreatState.Builder b, CombatWorld world) {
         b.putAllTributeUntil(world.threat.tributeUntil)
             .putAllHeatQuietUntil(world.heat.quietUntil())
-            .putAllOutpostRebuildAt(world.outposts.rebuildAt());
+            .putAllOutpostRebuildAt(world.outposts.rebuildAt())
+            .setNextDistressAt(world.threat.nextDistressAt)
+            .setAdaptiveEscapes(world.threat.escapes);
+        DistressCall call = world.threat.distress;
+        if (call != null) b.setDistress(DistressState.newBuilder().setSystemId(call.systemId)
+            .setFaction(call.faction).setBudget(call.budget).setSecondsLeft(call.secondsLeft).build());
         world.threat.demands.forEach((id, d) -> b.putTributeDemands(id, TributeDemandState.newBuilder()
             .setFaction(d.faction).setAmount(d.amount).setSecondsLeft(d.secondsLeft).build()));
         world.outposts.standingToSave().forEach((id, o) -> b.putOutposts(id, OutpostState.newBuilder()
@@ -98,6 +104,11 @@ final class HostileSaves {
         saved.getOutpostsMap().forEach((id, o) ->
             outposts.put(id, new Outposts.Saved(o.getShieldDamage(), o.getHullDamage(), o.getWarlordCalled())));
         into.outposts.restore(outposts, saved.getOutpostRebuildAtMap());
+        threat.nextDistressAt = saved.getNextDistressAt();
+        threat.escapes = saved.getAdaptiveEscapes();
+        DistressState call = saved.getDistress();
+        threat.distress = saved.hasDistress() ? new DistressCall(call.getSystemId(),
+            factionKey(call.getFaction()), call.getBudget(), call.getSecondsLeft()) : null;
     }
 
     /** A saved faction key that is still in the config, else the first faction's. */

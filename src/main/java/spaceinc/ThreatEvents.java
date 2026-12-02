@@ -76,6 +76,7 @@ final class ThreatEvents {
         s.combat.threat.pending.put(s.currentSystemId, raid);
         boolean structures = StructureDefense.nearestWorking(s, s.ship.position) != null;
         s.setStatus(raid.countdown() + (structures ? " - DEFEND YOUR STRUCTURES" : " - DEFEND YOUR DRONES"));
+        CombatSounds.alarm(s);
     }
 
     /** The raid's squad arrives from its bearing. */
@@ -105,7 +106,9 @@ final class ThreatEvents {
     /** A squad of the faction's hulls for this budget, as many as the tier allows. */
     static List<String> squad(GameState s, double budget, HostileRules.Faction faction) {
         HostileRules.AiProfile profile = HostileRules.get().profile(HostileSpawner.tier(s));
-        return EncounterBudget.squad(budget, profile.squad(), faction, s.combat.random);
+        List<String> hulls = new java.util.ArrayList<>(EncounterBudget.squad(budget, profile.squad(), faction, s.combat.random));
+        for (int i = s.combat.threat.extraInterceptors(faction); i > 0; i--) FrontierEvents.addTackler(faction, hulls);
+        return hulls;
     }
 
     /** Where a raid heads: the player's working structure nearest the ship, else as {@link #target}. */

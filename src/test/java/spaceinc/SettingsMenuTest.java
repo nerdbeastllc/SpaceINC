@@ -26,9 +26,9 @@ class SettingsMenuTest {
         player = new TestUi(game);
         player.key(GLFW_KEY_ESCAPE);
         player.click(PauseMenu.button(game, PauseMenu.Item.SETTINGS));
-        // The panel is 400 by 350 in the middle; the slider is 352 long, 24 in and 90 down.
+        // The panel is 400 wide in the middle; the music slider is 352 long, 24 in and 90 down.
         sliderLeft = (TestGames.WIDTH - 400f) * 0.5f + 24f;
-        sliderY = (TestGames.HEIGHT - 350f) * 0.5f + 95f;
+        sliderY = (TestGames.HEIGHT - SettingsMenu.PANEL_H) * 0.5f + SettingsMenu.MUSIC_SLIDER_Y + 5f;
     }
 
     private int savedVolume() {
@@ -79,7 +79,7 @@ class SettingsMenuTest {
 
     @Test
     void backReturnsToTheMenu() {
-        float backY = (TestGames.HEIGHT - 350f) * 0.5f + 350f - 31f;
+        float backY = (TestGames.HEIGHT - SettingsMenu.PANEL_H) * 0.5f + SettingsMenu.PANEL_H - 31f;
 
         player.click(TestGames.WIDTH * 0.5f, backY);
 

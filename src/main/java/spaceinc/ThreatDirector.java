@@ -30,14 +30,26 @@ final class ThreatDirector {
     final Map<String, Double> tributeUntil = new HashMap<>();
     /** Seconds until an ambush springs once the ship is out of warp, or below 0 for none; not saved. */
     double ambushIn = -1.0;
+    /** Structures elsewhere calling for help, or null. */
+    DistressCall distress;
+    /** Play time of the next distress call, at the soonest. */
+    double nextDistressAt;
+    /** How often the player has jumped away from the adapting faction's ships, less what it has forgotten. */
+    double escapes;
+    /** What arriving in a system brought, to tell the player once the jump is done; not saved. */
+    private String arrivalNews;
     /** True while hostiles were here last frame, so that the end of a fight is noticed; not saved. */
     private boolean fighting;
 
     void update(GameState s, double dt) {
+        forget(dt);
+        boolean peaceful = s.settings.difficulty() == Difficulty.PEACEFUL;
+        if (!peaceful) DistressCalls.update(s, dt);
         if (watchFight(s)) return;
-        if (s.settings.difficulty() == Difficulty.PEACEFUL) {
+        if (peaceful) {
             pending.clear();
             demands.clear();
+            distress = null;
             ambushIn = -1.0;
             return;
         }
@@ -82,6 +94,10 @@ final class ThreatDirector {
         if (isCore(s)) nextEncounterAt = Math.max(nextEncounterAt, now + ARRIVAL_SECONDS);
         else nextEncounterAt = now + timing.frontierFirstMinutes() * 60.0;
         ambushIn = -1.0;
+        if (DistressCalls.answer(s)) {
+            arrivalNews = "YOU ANSWERED THE DISTRESS CALL: " + pending.get(s.currentSystemId).countdown();
+            return;
+        }
         FrontierRules.Ambush ambush = FrontierRules.get().ambush();
         boolean lawless = HostileSpawner.tier(s) >= ambush.fromTier() && s.settings.difficulty() != Difficulty.PEACEFUL;
         if (lawless && s.combat.random.nextDouble() < ambush.arrivalChance()) ambushIn = FrontierEvents.ARRIVAL_DELAY;
@@ -94,7 +110,41 @@ final class ThreatDirector {
 
     /** True while tribute paid to this faction keeps it out of the current system. */
     boolean isPaidOff(GameState s, String faction) {
-        return tributeUntil.getOrDefault(tributeKey(s.currentSystemId, faction), 0.0) > s.playClock.seconds();
+        return isPaidOff(s.currentSystemId, faction, s.playClock.seconds());
+    }
+
+    /** True while tribute paid to this faction keeps it out of a system at this play time. */
+    boolean isPaidOff(String systemId, String faction, double now) {
+        return tributeUntil.getOrDefault(tributeKey(systemId, faction), 0.0) > now;
+    }
+
+    /** What arriving brought, once; null if nothing. */
+    String takeArrivalNews() {
+        String news = arrivalNews;
+        arrivalNews = null;
+        return news;
+    }
+
+    /**
+     * The player is jumping out: if ships of the adapting faction were after them, it counts
+     * an escape.
+     */
+    void noteDeparture(GameState s) {
+        String adapting = DefenceRules.get().adaptive().faction();
+        boolean chased = s.combat.hostiles.all().stream()
+            .anyMatch(h -> h.isThreat() && h.faction.key().equals(adapting));
+        if (chased) escapes += 1.0;
+    }
+
+    /** The adapting faction forgets escapes over time. */
+    private void forget(double dt) {
+        escapes = Math.max(0.0, escapes - DefenceRules.get().adaptive().decayPerHour() * dt / 3600.0);
+    }
+
+    /** The extra interceptors a faction's squads bring for the player's escapes. */
+    int extraInterceptors(HostileRules.Faction faction) {
+        DefenceRules.Adaptive adaptive = DefenceRules.get().adaptive();
+        return faction.key().equals(adaptive.faction()) ? adaptive.interceptors(escapes) : 0;
     }
 
     /** Leaves a system alone for a while after the player is towed out of it, calling off any raid on it. */
@@ -141,6 +191,7 @@ final class ThreatDirector {
         if (raid != null) return raid.countdown();
         TributeDemand demand = demands.get(s.currentSystemId);
         if (demand != null) return demand.text();
+        if (distress != null) return distress.text(s);
         if (s.settings.difficulty() == Difficulty.PEACEFUL) return "PEACEFUL";
         if (!isCore(s) || firstContactDone) return active(s);
         double calmMinutes = HostileRules.get().timing().calm().calmMinutes() * s.settings.difficulty().calm;

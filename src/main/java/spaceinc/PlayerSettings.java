@@ -20,7 +20,9 @@ import java.util.TreeMap;
 public final class PlayerSettings {
     static final Path FILE = DataFolder.resolve("settings.yaml");
     static final int DEFAULT_MUSIC_VOLUME = 50;
+    static final int DEFAULT_SFX_VOLUME = 70;
     private static final String MUSIC_VOLUME = "musicVolume";
+    private static final String SFX_VOLUME = "sfxVolume";
     private static final String SYSTEM_SCALE = "systemScale";
     private static final String WINDOWS = "windows";
     private static final String GAME_WINDOW = "gameWindow";
@@ -31,6 +33,8 @@ public final class PlayerSettings {
     private final Path file;
     /** Percent, 0 to 100. Volatile because the music thread reads it. */
     private volatile int musicVolume = DEFAULT_MUSIC_VOLUME;
+    /** Percent, 0 to 100, for the sound effects. Volatile because the mixing thread reads it. */
+    private volatile int sfxVolume = DEFAULT_SFX_VOLUME;
     /** Percent of the usual size of the solar systems; the game reads it once, when it starts. */
     private int systemScale = SystemScale.DEFAULT_PERCENT;
     /** Layouts of the windows the player has moved or resized, by window name. */
@@ -60,6 +64,7 @@ public final class PlayerSettings {
 
     private void read(Map<?, ?> values) {
         if (values.get(MUSIC_VOLUME) instanceof Number volume) setMusicVolume(volume.intValue());
+        if (values.get(SFX_VOLUME) instanceof Number volume) setSfxVolume(volume.intValue());
         if (values.get(SYSTEM_SCALE) instanceof Number scale) setSystemScale(scale.intValue());
         if (values.get(ACCEPTED_AGREEMENT) instanceof Number version) setAcceptedAgreement(version.intValue());
         if (values.get(DIFFICULTY) instanceof String name) readDifficulty(name);
@@ -94,6 +99,7 @@ public final class PlayerSettings {
     void save() throws IOException {
         StringBuilder text = new StringBuilder("# SpaceINC player settings, written by the game.\n");
         text.append(MUSIC_VOLUME).append(": ").append(musicVolume).append('\n');
+        if (sfxVolume != DEFAULT_SFX_VOLUME) text.append(SFX_VOLUME).append(": ").append(sfxVolume).append('\n');
         if (systemScale != SystemScale.DEFAULT_PERCENT) {
             text.append(SYSTEM_SCALE).append(": ").append(systemScale).append('\n');
         }
@@ -135,6 +141,14 @@ public final class PlayerSettings {
 
     int getMusicVolume() {
         return musicVolume;
+    }
+
+    int getSfxVolume() {
+        return sfxVolume;
+    }
+
+    void setSfxVolume(int percent) {
+        sfxVolume = Math.max(0, Math.min(100, percent));
     }
 
     void setMusicVolume(int percent) {
