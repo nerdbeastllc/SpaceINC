@@ -69,6 +69,10 @@ final class ObjectListOverlay {
         }
         HudOverlay.Rgba color = style == ObjectListTab.Style.CHILD ? HudOverlay.MUTED : HudOverlay.WHITE;
         hud.drawText(pos.x + style.indent, pos.y + 6, 1.35f, row.name(), selected ? HudOverlay.CYAN : color);
+        if (row.note() != null) {
+            float after = pos.x + style.indent + HudOverlay.textWidth(row.name(), 1.35f) + 8f;
+            hud.drawText(after, pos.y + 6, 1.35f, row.note(), HudOverlay.GOLD);
+        }
     }
 
     private static void drawScrollbar(HudOverlay hud, ObjectListLayout at, int rowCount, int first) {

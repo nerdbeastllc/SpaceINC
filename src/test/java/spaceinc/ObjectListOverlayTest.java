@@ -67,6 +67,20 @@ class ObjectListOverlayTest {
     }
 
     @Test
+    void anUnfinishedStructureIsListedWithANoteAfterItsName() {
+        ScreenScenes.structure(game, StructureType.ORBITAL_FACTORY, false);
+        game.objectList.tab = ObjectListTab.STATIONS;
+
+        hud.show(game);
+
+        ScreenHud.Label name = hud.exactly(StructureType.ORBITAL_FACTORY.displayName);
+        ScreenHud.Label note = hud.exactly(ObjectListTab.UNFINISHED);
+        assertEquals(name.y(), note.y());
+        assertTrue(note.x() > name.x() + HudOverlay.textWidth(name.text(), 1.35f));
+        assertEquals(HudOverlay.GOLD, note.color());
+    }
+
+    @Test
     void aRowClickedIsHighlightedAsTheTarget() {
         hud.click(ui, "EARTH");
         hud.show(game);

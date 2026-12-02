@@ -110,6 +110,29 @@ class ObjectListTabTest {
     }
 
     @Test
+    void thePlayersStructuresFollowTheMarketsAndUnfinishedOnesAreMarked() {
+        PlayerStructure building = ScreenScenes.structure(game, StructureType.ORBITAL_FACTORY, false);
+        PlayerStructure built = ScreenScenes.structure(game, StructureType.SHIELD_ARRAY, true);
+
+        List<ObjectListTab.Row> rows = rows(ObjectListTab.STATIONS);
+
+        assertEquals(4, rows.size());
+        assertEquals(StructureType.ORBITAL_FACTORY.displayName, rows.get(2).name());
+        assertEquals(ObjectListTab.UNFINISHED, rows.get(2).note());
+        assertSame(building, rows.get(2).target().get().playerStructure);
+        assertEquals(StructureType.SHIELD_ARRAY.displayName, rows.get(3).name());
+        assertNull(rows.get(3).note());
+        assertSame(built, rows.get(3).target().get().playerStructure);
+    }
+
+    @Test
+    void structuresInOtherSystemsAreNotListed() {
+        game.playerStructures.add(new PlayerStructure("PSTRUCT_9", "VEGA", StructureType.SHIELD_ARRAY, new Vector3f()));
+
+        assertEquals(2, rows(ObjectListTab.STATIONS).size());
+    }
+
+    @Test
     void theShipsTabHoldsThePlayersShip() {
         List<ObjectListTab.Row> rows = rows(ObjectListTab.SHIPS);
 

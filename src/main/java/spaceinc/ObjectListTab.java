@@ -17,12 +17,18 @@ public enum ObjectListTab {
         }
     },
     STATIONS("STATIONS", "NO STATIONS IN THIS SYSTEM") {
+        /** The market stations, then the player's own structures here, unfinished ones marked. */
         @Override
         List<Row> rows(GameState s) {
             StarSystem system = s.starSystem;
-            return system.marketStations.stream()
-                .map(st -> Row.plain(st.name, () -> system.describe(st)))
-                .toList();
+            List<Row> rows = new ArrayList<>();
+            for (StarSystem.MarketStation st : system.marketStations) {
+                rows.add(Row.plain(st.name, () -> system.describe(st)));
+            }
+            for (PlayerStructure ps : s.playerStructures) {
+                if (ps.systemId.equals(s.currentSystemId)) rows.add(structureRow(ps));
+            }
+            return rows;
         }
     },
     SHIPS("SHIPS", "NO SHIPS IN THIS SYSTEM") {
@@ -68,10 +74,23 @@ public enum ObjectListTab {
      *
      * @param foldKey identifies a row whose children can be hidden, otherwise null
      */
-    record Row(String name, Style style, String foldKey, Supplier<TargetInfo> target) {
+    record Row(String name, Style style, String foldKey, Supplier<TargetInfo> target, String note) {
+        Row(String name, Style style, String foldKey, Supplier<TargetInfo> target) {
+            this(name, style, foldKey, target, null);
+        }
+
         static Row plain(String name, Supplier<TargetInfo> target) {
             return new Row(name, Style.PLAIN, null, target);
         }
+    }
+
+    /** Shown after the name of a structure that is still being built. */
+    static final String UNFINISHED = "(UNFINISHED)";
+
+    /** A player's structure, named as its info panel names it, with a note while it is unfinished. */
+    private static Row structureRow(PlayerStructure ps) {
+        return new Row(ps.type.displayName, Style.PLAIN, null, () -> TargetInfo.forStructure(ps),
+            ps.proto ? UNFINISHED : null);
     }
 
     final String label;
