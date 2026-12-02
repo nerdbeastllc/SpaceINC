@@ -9,18 +9,33 @@ final class SettingsMenu {
     static final String MODE = "SETTINGS";
 
     private static final float PANEL_W = 400f;
-    private static final float PANEL_H = 190f;
+    private static final float PANEL_H = 300f;
     private static final float MARGIN = 24f;
-    private static final float SLIDER_W = PANEL_W - MARGIN * 2f;
+    static final float SLIDER_W = PANEL_W - MARGIN * 2f;
 
     private SettingsMenu() {}
 
-    private static float left(GameState s) {
+    /** Shows the screen with the system scale slider at the player's current setting. */
+    static void open(GameState s) {
+        s.pendingSystemScale = s.settings.getSystemScale();
+        s.draggingScale = false;
+        s.menuSubMode = MODE;
+    }
+
+    static float left(GameState s) {
         return (s.winWidth - PANEL_W) * 0.5f;
     }
 
-    private static float top(GameState s) {
+    static float top(GameState s) {
         return (s.winHeight - PANEL_H) * 0.5f;
+    }
+
+    static float panelWidth() {
+        return PANEL_W;
+    }
+
+    static float margin() {
+        return MARGIN;
     }
 
     static void draw(HudOverlay hud, GameState s) {
@@ -34,12 +49,14 @@ final class SettingsMenu {
         hud.drawText(x + PANEL_W - MARGIN - 48, y + 58, 1.4f, volume + "%", HudOverlay.GOLD);
         drawSlider(hud, x + MARGIN, y + 90, volume / 100f);
 
+        SystemScaleMenu.draw(hud, s, x, y);
+
         float backY = y + PANEL_H - 48;
         hud.drawRect(x + 18, backY, PANEL_W - 36, 34, new HudOverlay.Rgba(0.16f, 0.10f, 0.12f, 0.95f));
         hud.drawText(x + 162, backY + 10, 1.5f, "BACK", HudOverlay.MUTED);
     }
 
-    private static void drawSlider(HudOverlay hud, float x, float y, float level) {
+    static void drawSlider(HudOverlay hud, float x, float y, float level) {
         hud.drawRect(x, y, SLIDER_W, 10, new HudOverlay.Rgba(0.09f, 0.12f, 0.18f, 0.95f));
         hud.drawRect(x, y, SLIDER_W * level, 10, HudOverlay.CYAN);
         hud.drawRect(x + SLIDER_W * level - 5, y - 6, 10, 22, HudOverlay.WHITE);
@@ -50,19 +67,24 @@ final class SettingsMenu {
         if (InventoryUiController.hitRect(mouseX, mouseY, x + MARGIN - 8, y + 80, SLIDER_W + 16, 30)) {
             s.draggingVolume = true;
             drag(s, mouseX);
+        } else if (SystemScaleMenu.click(s, mouseX, mouseY, x, y)) {
+            return;
         } else if (InventoryUiController.hitRect(mouseX, mouseY, x + 18, y + PANEL_H - 48, PANEL_W - 36, 34)) {
             s.menuSubMode = null;
         }
     }
 
     static void drag(GameState s, float mouseX) {
-        if (!s.draggingVolume || !MODE.equals(s.menuSubMode)) return;
+        if (!MODE.equals(s.menuSubMode)) return;
+        SystemScaleMenu.drag(s, mouseX, left(s));
+        if (!s.draggingVolume) return;
         float level = (mouseX - left(s) - MARGIN) / SLIDER_W;
         s.settings.setMusicVolume(Math.round(level * 100f));
     }
 
-    /** Saves once the player lets go of the slider, not on every movement. */
+    /** Saves once the player lets go of the volume slider, not on every movement. */
     static void release(GameState s) {
+        s.draggingScale = false;
         if (!s.draggingVolume) return;
         s.draggingVolume = false;
         try {

@@ -42,6 +42,11 @@ public class GameState {
     public String menuSubMode = null; // null, "SAVE", "LOAD", "SETTINGS"
     public final PlayerSettings settings = PlayerSettings.load(PlayerSettings.FILE);
     public boolean draggingVolume = false;
+    /** The system scale on the slider, in percent; it is not the player's setting until applied and the game restarted. */
+    int pendingSystemScale = SystemScale.DEFAULT_PERCENT;
+    boolean draggingScale = false;
+    /** Set by a menu that has finished the game's business and wants it closed. */
+    boolean quitRequested = false;
     /** The name the running game was loaded from or saved as; a new game gets an unused one. */
     String gameName = AutosaveFiles.unusedGameName();
     final Autosave autosave = new Autosave();

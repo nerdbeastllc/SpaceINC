@@ -143,6 +143,7 @@ public class Main {
             }
 
             glfwPollEvents();
+            if (state.quitRequested) glfwSetWindowShouldClose(window, true);
             windowMemory.update();
             updateSimulation(dt);
             renderer.renderFrame(state, hud, currentFps);

@@ -66,15 +66,7 @@ final class BuildUiController {
     }
 
     private boolean hasClearance(Vector3f pos, float radius) {
-        for (StarSystem.StarBody sb : s.starSystem.stars) {
-            if (pos.distance(sb.position) < sb.starType.radius + radius + 14f) return false;
-        }
-        for (StarSystem.Planet p : s.starSystem.planets) {
-            if (pos.distance(p.position) < p.radius + radius + 8f) return false;
-        }
-        for (StarSystem.MarketStation ms : s.starSystem.marketStations) {
-            if (pos.distance(ms.position) < ms.radius + radius + 8f) return false;
-        }
+        if (!BodyClearance.isClear(s.starSystem, pos, radius)) return false;
         for (PlayerStructure ps : s.playerStructures) {
             if (ps.systemId.equals(s.currentSystemId) && pos.distance(ps.position) < ps.type.radius + radius + 6f) {
                 return false;

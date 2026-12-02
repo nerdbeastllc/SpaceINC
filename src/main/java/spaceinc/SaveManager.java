@@ -128,7 +128,8 @@ public final class SaveManager {
             .setCredits(state.credits)
             .setShip(buildShipProto(state.ship))
             .setTanks(toTankProto(state.ship.tanks))
-            .setOrbitSeconds(state.starSystem.orbitSeconds());
+            .setOrbitSeconds(state.starSystem.orbitSeconds())
+            .setDistanceScale(StarSystemConfig.distanceScale());
         for (Map.Entry<String, ShipInventory> entry : state.stationHangars.entrySet()) {
             builder.putStationHangars(entry.getKey(), buildInventoryProto(entry.getValue().items));
         }
@@ -275,7 +276,11 @@ public final class SaveManager {
         if (!proto.getCurrentSystemId().isEmpty()) state.currentSystemId = proto.getCurrentSystemId();
         state.credits = proto.getCredits();
         state.orbitSeconds = proto.getOrbitSeconds();
+        state.distanceScale = (proto.getDistanceScale() > 0f)
+            ? proto.getDistanceScale() : StarSystemConfig.baseDistanceScale();
         if (proto.hasShip()) applyShipProto(proto.getShip(), state);
+        // Without a saved ship it starts at the arrival point, which was made for this game's scale.
+        else state.shipPos.mul(1f / SavedScale.ratio(state));
         if (proto.hasTanks()) applyTankProto(proto.getTanks(), state.tanks);
         loadStationAndStructureData(proto, state);
         for (MarketGlutState g : proto.getMarketGlutsList()) {
@@ -418,6 +423,8 @@ public final class SaveManager {
         public String currentSystemId = "SOL";
         public int credits;
         double orbitSeconds;
+        /** The distance scale the game was saved at; a new game is made at the current one. */
+        float distanceScale = StarSystemConfig.distanceScale();
         final List<MarketDemand.Glut> marketGluts = new ArrayList<>();
         public final Vector3f shipPos = Ship.arrivalPoint();
         final ShipTanks tanks = new ShipTanks();

@@ -25,6 +25,9 @@ message SaveGame {
   // Seconds the stars, planets, moons, stations and asteroids had been moving, which
   // says where they all were. Absent in older saves, which load with them at the start.
   double orbit_seconds = 12;
+  // The distance scale the game was running at, which says how far apart everything saved
+  // here was. Absent in older saves, which were made at the usual system size.
+  float distance_scale = 13;
 }
 
 // How full the ship's tanks are, from 0 to 1.

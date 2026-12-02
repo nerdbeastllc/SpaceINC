@@ -205,7 +205,7 @@ public class StarSystem {
         public final float orbitRadius;
         public double angle;
         public final float orbitSpeed = 0.045f;
-        public final float radius = 2.4f;
+        public final float radius = STATION_RADIUS;
         public final boolean isFactory;
         public final Vector3f position = new Vector3f();
 
@@ -255,6 +255,8 @@ public class StarSystem {
             );
         }
     }
+
+    private static final float STATION_RADIUS = 2.4f;
 
     /** How fast stars, planets, moons and asteroids orbit, relative to their listed speeds. */
     public static final float ORBIT_TIME_SCALE = 0.2f;
@@ -314,7 +316,7 @@ public class StarSystem {
         this.starType = stars.isEmpty() ? node.starType : stars.get(0).starType;
         if (!stars.isEmpty()) starPos.set(stars.get(0).position);
 
-        planets.addAll(StarSystemConfig.loadSystemPlanets(node.id));
+        planets.addAll(StarSystemConfig.loadSystemPlanets(node.id, stars));
         refreshMoonDeposits();
         if (node.isCoreFederation) {
             spawnCoreInfrastructure(node, map);
@@ -362,7 +364,8 @@ public class StarSystem {
     /** Centre-to-centre distance of a station from its planet, worked out from the base radius. */
     private static float stationOrbit(Planet host) {
         float baseRadius = host.radius / StarSystemConfig.bodyScale();
-        return (baseRadius * 3.8f + 3.5f) * StarSystemConfig.distanceScale();
+        return OrbitClearance.station((baseRadius * 3.8f + 3.5f) * StarSystemConfig.distanceScale(),
+            host.radius, STATION_RADIUS);
     }
 
     /**

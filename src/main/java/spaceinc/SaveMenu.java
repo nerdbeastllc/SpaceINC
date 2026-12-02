@@ -35,7 +35,8 @@ final class SaveMenu {
 
     /** Escape: from the confirmation back to the save screen, otherwise back to the menu. */
     static void leave(GameState s) {
-        if (s.saveToOverwrite != null) s.saveToOverwrite = null;
+        if (ScaleConfirm.MODE.equals(s.menuSubMode)) ScaleConfirm.cancel(s);
+        else if (s.saveToOverwrite != null) s.saveToOverwrite = null;
         else s.menuSubMode = null;
     }
 

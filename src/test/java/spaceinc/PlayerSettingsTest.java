@@ -38,13 +38,14 @@ class PlayerSettingsTest {
 
     /** Everything a settings file holds. */
     private static List<Object> everything(PlayerSettings s) {
-        return Arrays.asList(s.getMusicVolume(), s.acceptedAgreement(), s.gameWindow(),
+        return Arrays.asList(s.getMusicVolume(), s.getSystemScale(), s.acceptedAgreement(), s.gameWindow(),
             Arrays.stream(UiWindow.values()).map(w -> s.windowLayout(w.key)).toList());
     }
 
     private static PlayerSettings chosen() {
         PlayerSettings s = load();
         s.setMusicVolume(35);
+        s.setSystemScale(150);
         s.setAcceptedAgreement(3);
         s.setGameWindow(new GameWindowPlacement(new WindowRect(-1200f, 40f, 1024f, 700f), true));
         for (UiWindow window : UiWindow.values()) {
@@ -197,5 +198,26 @@ class PlayerSettingsTest {
         } finally {
             Locale.setDefault(before);
         }
+    }
+
+    @Test
+    void theSystemScaleDefaultsToTheUsualSizeAndIsNotWrittenWhileItIs() throws IOException {
+        PlayerSettings s = load();
+        s.save();
+
+        assertEquals(100, s.getSystemScale());
+        assertFalse(Files.readString(FILE).contains("systemScale"));
+    }
+
+    @Test
+    void aSystemScaleOffTheStepsOrOutsideTheRangeIsSnapped() throws IOException {
+        assertEquals(40, loadText("systemScale: 3\n").getSystemScale());
+        assertEquals(200, loadText("systemScale: 900\n").getSystemScale());
+        assertEquals(130, loadText("systemScale: 134\n").getSystemScale());
+    }
+
+    @Test
+    void aSystemScaleThatIsNotANumberFallsBackToTheDefault() throws IOException {
+        assertEquals(100, loadText("systemScale: big\n").getSystemScale());
     }
 }

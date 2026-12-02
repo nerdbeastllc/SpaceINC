@@ -61,7 +61,7 @@ final class PauseMenu {
             case CONTINUE -> s.pauseMenuOpen = false;
             case SAVE -> SaveMenu.open(s);
             case LOAD -> LoadMenu.open(s);
-            case SETTINGS -> s.menuSubMode = SettingsMenu.MODE;
+            case SETTINGS -> SettingsMenu.open(s);
             case ABOUT -> s.legal.open(LegalState.Mode.ABOUT);
             case MAIN_MENU -> TitleMenu.leaveGame(s);
             case QUIT -> { }

@@ -21,6 +21,7 @@ public final class PlayerSettings {
     static final Path FILE = DataFolder.resolve("settings.yaml");
     static final int DEFAULT_MUSIC_VOLUME = 50;
     private static final String MUSIC_VOLUME = "musicVolume";
+    private static final String SYSTEM_SCALE = "systemScale";
     private static final String WINDOWS = "windows";
     private static final String GAME_WINDOW = "gameWindow";
     private static final String MAXIMIZED = "maximized";
@@ -29,6 +30,8 @@ public final class PlayerSettings {
     private final Path file;
     /** Percent, 0 to 100. Volatile because the music thread reads it. */
     private volatile int musicVolume = DEFAULT_MUSIC_VOLUME;
+    /** Percent of the usual size of the solar systems; the game reads it once, when it starts. */
+    private int systemScale = SystemScale.DEFAULT_PERCENT;
     /** Layouts of the windows the player has moved or resized, by window name. */
     private final Map<String, WindowRect> windows = new TreeMap<>();
     /** Null until the game's own window has been moved or resized. */
@@ -54,6 +57,7 @@ public final class PlayerSettings {
 
     private void read(Map<?, ?> values) {
         if (values.get(MUSIC_VOLUME) instanceof Number volume) setMusicVolume(volume.intValue());
+        if (values.get(SYSTEM_SCALE) instanceof Number scale) setSystemScale(scale.intValue());
         if (values.get(ACCEPTED_AGREEMENT) instanceof Number version) setAcceptedAgreement(version.intValue());
         readGameWindow(values.get(GAME_WINDOW));
         if (!(values.get(WINDOWS) instanceof Map<?, ?> layouts)) return;
@@ -79,6 +83,9 @@ public final class PlayerSettings {
     void save() throws IOException {
         StringBuilder text = new StringBuilder("# SpaceINC player settings, written by the game.\n");
         text.append(MUSIC_VOLUME).append(": ").append(musicVolume).append('\n');
+        if (systemScale != SystemScale.DEFAULT_PERCENT) {
+            text.append(SYSTEM_SCALE).append(": ").append(systemScale).append('\n');
+        }
         if (acceptedAgreement > 0) {
             text.append(ACCEPTED_AGREEMENT).append(": ").append(acceptedAgreement).append('\n');
         }
@@ -112,6 +119,15 @@ public final class PlayerSettings {
 
     void setMusicVolume(int percent) {
         musicVolume = Math.max(0, Math.min(100, percent));
+    }
+
+    int getSystemScale() {
+        return systemScale;
+    }
+
+    /** Snaps to a step between the smallest and largest size. */
+    void setSystemScale(int percent) {
+        systemScale = SystemScale.snap(percent);
     }
 
     /** Empty if the game's own window has never been moved or resized. */

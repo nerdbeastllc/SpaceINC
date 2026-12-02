@@ -52,7 +52,7 @@ class MenuScreensTest {
         game.menuSubMode = SettingsMenu.MODE;
         float sliderLeft = (game.winWidth - 400f) * 0.5f + 24f;
 
-        assertTrue(MenuScreens.click(game, sliderLeft, (game.winHeight - 190f) * 0.5f + 95f));
+        assertTrue(MenuScreens.click(game, sliderLeft, (game.winHeight - 300f) * 0.5f + 95f));
 
         assertEquals(0, game.settings.getMusicVolume());
         assertTrue(game.draggingVolume);

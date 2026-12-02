@@ -65,7 +65,7 @@ final class TitleMenu {
             case CONTINUE -> GameLoader.load(s, s.continueSave);
             case NEW_GAME -> GameLoader.newGame(s);
             case LOAD -> LoadMenu.open(s);
-            case SETTINGS -> s.menuSubMode = SettingsMenu.MODE;
+            case SETTINGS -> SettingsMenu.open(s);
             case LICENSE -> s.legal.open(LegalState.Mode.ABOUT);
             case QUIT -> { }
         }

@@ -31,6 +31,7 @@ final class GameLoader {
     }
 
     private static void apply(GameState s, SaveManager.LoadedState st) {
+        boolean rescaled = SavedScale.rescale(st);
         // Set before the system is loaded, so that its bodies are built where they were.
         s.starSystem.setOrbitSeconds(st.orbitSeconds);
         s.jumpToSystem(s.galaxyMap.findById(st.currentSystemId));
@@ -42,6 +43,7 @@ final class GameLoader {
         s.playerStructures.clear();
         s.playerStructures.addAll(st.playerStructures);
         s.nextStructureId = st.playerStructures.size() + 1;
+        if (rescaled) SavedScale.clearOfBodies(s);
         s.autosave.restart();
         closeWindows(s);
     }

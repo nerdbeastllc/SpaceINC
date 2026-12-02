@@ -15,6 +15,8 @@ final class MenuScreens {
             LoadMenu.draw(hud, s);
         } else if (SettingsMenu.MODE.equals(s.menuSubMode)) {
             SettingsMenu.draw(hud, s);
+        } else if (ScaleConfirm.MODE.equals(s.menuSubMode)) {
+            ScaleConfirm.draw(hud, s);
         } else {
             return false;
         }
@@ -29,6 +31,8 @@ final class MenuScreens {
             LoadMenu.click(s, x, y);
         } else if (SettingsMenu.MODE.equals(s.menuSubMode)) {
             SettingsMenu.click(s, x, y);
+        } else if (ScaleConfirm.MODE.equals(s.menuSubMode)) {
+            ScaleConfirm.click(s, x, y);
         } else {
             return false;
         }
