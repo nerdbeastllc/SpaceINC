@@ -99,6 +99,20 @@ class SurvivalControllerTest {
     }
 
     @Test
+    void orbitModeBurnsOnlyATenthOfTheHydrogen() {
+        org.joml.Vector3f rock = new org.joml.Vector3f(game.ship.position);
+        game.ship.autopilot.engage(new TargetInfo("ROCK", "TEST ROCK", java.util.List.of(), "NONE", 1f, () -> rock));
+        game.ship.position.add(1f + Autopilot.ORBIT_ALTITUDE, 0f, 0f);
+        game.ship.autopilot.desiredVelocity(game.ship.position, STEP, 10f, 5f);
+        game.ship.velocity.set(6f, 0f, 0f);
+
+        run(85);
+
+        assertEquals("ORBIT", game.ship.autopilot.modeLabel());
+        assertEquals(0.99, tanks.level(HYDROGEN), 0.001);
+    }
+
+    @Test
     void theAfterburnerTriplesTheHydrogenUsed() {
         game.ship.update(1f, new org.joml.Vector3f(1f, 0f, 0f), true);
 

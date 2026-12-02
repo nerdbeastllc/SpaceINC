@@ -21,16 +21,20 @@ public final class Autopilot {
     private TargetInfo target;
     private final Vector3f lastTargetPos = new Vector3f();
     private boolean inOrbit;
+    /** Set when the ship settles into orbit, until {@link #takeArrival()} reads it. */
+    private boolean arrived;
 
     public void engage(TargetInfo newTarget) {
         target = newTarget;
         lastTargetPos.set(newTarget.getPosition());
         inOrbit = false;
+        arrived = false;
     }
 
     public void disengage() {
         target = null;
         inOrbit = false;
+        arrived = false;
     }
 
     /** Stops flying to a drone that no longer exists. */
@@ -40,6 +44,18 @@ public final class Autopilot {
 
     public boolean isActive() {
         return target != null;
+    }
+
+    /** True while the ship is circling its target. */
+    public boolean isInOrbit() {
+        return target != null && inOrbit;
+    }
+
+    /** True once each time the ship has just settled into orbit around its target. */
+    public boolean takeArrival() {
+        boolean was = arrived;
+        arrived = false;
+        return was;
     }
 
     public String modeLabel() {
@@ -67,7 +83,7 @@ public final class Autopilot {
         // Head for the nearest point of the orbit track, which is level with the target.
         Vector3f velocity = new Vector3f(outward).mul(target.radius + ORBIT_ALTITUDE).add(center).sub(shipPos);
         float gap = velocity.length();
-        inOrbit = gap < IN_ORBIT_GAP;
+        noteOrbit(gap);
         if (gap > 1e-4f) {
             float braking = (float) Math.sqrt(2f * BRAKE_SHARE * brakeAccel * gap);
             velocity.mul(Math.min(APPROACH_GAIN * gap, braking) / gap);
@@ -77,5 +93,12 @@ public final class Autopilot {
         velocity.add(-outward.z * circling, 0f, outward.x * circling).add(drift);
         if (velocity.length() > maxSpeed) velocity.normalize(maxSpeed);
         return velocity;
+    }
+
+    /** Records whether the ship is on the orbit track, and whether it has just got there. */
+    private void noteOrbit(float gap) {
+        boolean wasInOrbit = inOrbit;
+        inOrbit = gap < IN_ORBIT_GAP;
+        if (inOrbit && !wasInOrbit) arrived = true;
     }
 }

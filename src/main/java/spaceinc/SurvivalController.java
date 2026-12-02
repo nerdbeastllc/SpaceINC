@@ -14,6 +14,9 @@ final class SurvivalController {
     /** Where a rescue goes from a system that has no station. */
     private static final String HOME_SYSTEM = "SOL";
 
+    /** Share of the normal hydrogen a ship uses while circling a target in orbit mode. */
+    static final double ORBIT_HYDROGEN_SHARE = 0.1;
+
     private SurvivalController() {}
 
     /** How much of the normal oxygen the ship uses, less with a recycler fitted. */
@@ -27,11 +30,13 @@ final class SurvivalController {
         tanks.drain(ShipTanks.Tank.OXYGEN, oxygenUse(s) * dt / burn.oxygenSeconds());
         if (s.ship.isMoving()) {
             double rate = s.ship.isAfterburning() ? burn.afterburnerRate() : 1.0;
+            if (s.ship.autopilot.isInOrbit()) rate *= ORBIT_HYDROGEN_SHARE;
             tanks.drain(ShipTanks.Tank.HYDROGEN, rate * dt / burn.hydrogenSeconds());
         }
         WarpDrive.burn(s, dt);
         for (ShipTanks.Tank tank : ShipTanks.Tank.values()) tanks.refillIfEmpty(tank, s.ship.inventory);
         WarpDrive.checkFuel(s);
+        WarpDrive.checkArrival(s);
         forgetUsedUpCargo(s);
 
         if (tanks.isEmpty(ShipTanks.Tank.OXYGEN)) {

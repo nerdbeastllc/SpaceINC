@@ -75,6 +75,20 @@ class GameWindowMemoryTest {
         glfwPollEvents();
     }
 
+    /** Minimizing is animated on some systems, so it takes more than one poll to show. */
+    private void pollUntilMinimized() {
+        long deadline = System.currentTimeMillis() + 3000;
+        while (glfwGetWindowAttrib(window, GLFW_ICONIFIED) != GLFW_TRUE && System.currentTimeMillis() < deadline) {
+            poll();
+            try {
+                Thread.sleep(20);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+    }
+
     @Test
     void aNewPlayersWindowIsLeftWhereItOpened() {
         WindowRect before = bounds();
@@ -199,7 +213,7 @@ class GameWindowMemoryTest {
     void aMinimizedWindowIsNotRemembered() {
         showAndMove(680f);
         glfwIconifyWindow(window);
-        poll();
+        pollUntilMinimized();
 
         memory.save();
 

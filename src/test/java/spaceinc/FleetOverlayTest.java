@@ -72,11 +72,13 @@ class FleetOverlayTest {
     void aSelectedDroneIsTickedAndCounted() {
         Drone first = ScreenScenes.drone(game, "MINING");
         ScreenScenes.drone(game, "MINING");
+        hud.show(game);
+        long otherTicks = hud.texts().stream().filter("[X]"::equals).count(); // the warp button's hint
         game.fleet.toggleSelected(first.id);
 
         hud.show(game);
 
-        assertEquals(1, hud.texts().stream().filter("[X]"::equals).count());
+        assertEquals(otherTicks + 1, hud.texts().stream().filter("[X]"::equals).count());
         assertEquals(1, hud.texts().stream().filter("[ ]"::equals).count());
         assertTrue(hud.says("ORDERS GO TO 1 SELECTED DRONE(S)"));
     }
