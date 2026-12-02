@@ -8,14 +8,14 @@ import java.util.List;
  */
 record FleetLayout(float x, float y, float width, float height) {
     static final float DEFAULT_WIDTH = 780f;
-    static final float DEFAULT_HEIGHT = 420f;
+    static final float DEFAULT_HEIGHT = 456f;
     static final float MIN_WIDTH = 680f;
     static final float TITLE_HEIGHT = 28f;
     static final float ROW_HEIGHT = 26f;
     private static final float TOOLBAR_OFFSET = 36f;
     private static final float HEADING_OFFSET = 72f;
     private static final float LIST_OFFSET = 90f;
-    private static final float FOOTER_HEIGHT = 82f;
+    private static final float FOOTER_HEIGHT = 118f;
     static final float MIN_HEIGHT = LIST_OFFSET + ROW_HEIGHT * 3 + FOOTER_HEIGHT;
     /** Size of the resize handle in the bottom right corner. */
     private static final float HANDLE = 18f;
@@ -104,12 +104,12 @@ record FleetLayout(float x, float y, float width, float height) {
 
     /** One for each heading of the drone list; target and dropoff share the spare width. */
     List<Column> columns() {
-        float drone = 100f, status = 108f, cargo = 48f;
+        float drone = 100f, status = 108f, cargo = 48f, hull = 48f;
         float rowWidth = width - SIDE - SCROLLBAR_ROOM;
-        float shared = (rowWidth - TICK_WIDTH - drone - status - cargo - VIEW_WIDTH - 8f) * 0.5f;
+        float shared = (rowWidth - TICK_WIDTH - drone - status - cargo - hull - VIEW_WIDTH - 8f) * 0.5f;
         List<Column> columns = new ArrayList<>();
         float left = x + SIDE + TICK_WIDTH;
-        for (float w : new float[] { drone, status, shared, shared, cargo }) {
+        for (float w : new float[] { drone, status, shared, shared, cargo, hull }) {
             columns.add(new Column(left, w));
             left += w;
         }
@@ -117,7 +117,12 @@ record FleetLayout(float x, float y, float width, float height) {
     }
 
     float footerTextY() {
-        return bottom() - 68f;
+        return bottom() - 104f;
+    }
+
+    /** The combat drones' order buttons, in a row above the other orders. */
+    WindowRect fightButton(int index) {
+        return new WindowRect(x + SIDE + index * 140f, bottom() - 84f, 132f, 30f);
     }
 
     /** The order buttons along the bottom, counted from the left. */

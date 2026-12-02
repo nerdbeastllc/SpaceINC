@@ -27,7 +27,12 @@ public class Drone {
         TRANSIT_TO_PICKUP("FETCHING"),
         TRANSIT_TO_DROPOFF("DELIVERING"),
         DROPOFF_BLOCKED("HANGAR FULL"),
-        RETURNING_CARGO("RETURNING");
+        RETURNING_CARGO("RETURNING"),
+        EVADING("EVADING"),
+        DISABLED("DISABLED"),
+        IN_TOW("IN TOW"),
+        GUARDING("GUARDING"),
+        ENGAGING("ENGAGING");
 
         /** What the player is told the drone is doing. */
         final String label;
@@ -83,6 +88,19 @@ public class Drone {
     /** Seconds until a logistics drone looks for work, or tries its delivery, again. Never saved. */
     public float replanTimer = 0f;
 
+    /** Damage to the drone's shield and hull. */
+    final Hitpoints hitpoints = new Hitpoints();
+    /** What a combat drone has been told to do in a fight. */
+    DroneOrder order = DroneOrder.GUARD_SHIP;
+    /** What a combat drone ordered to attack goes after; never saved. */
+    CombatTarget attackTarget = null;
+    /** A combat drone's gun, made when it first fights; never saved. */
+    WeaponMount gun = null;
+    /** How a disabled drone drifts, in km a second; never saved. */
+    final Vector3f drift = new Vector3f();
+    /** Seconds an evading drone has gone with no raider near; never saved. */
+    float safeFor = 0f;
+
     public Drone(int id, DroneType type, String systemId, Vector3f spawnPos) {
         this.id = id;
         this.type = type;
@@ -94,11 +112,12 @@ public class Drone {
     /** True while the drone is flying to or staying with the player's ship. */
     public boolean isHeadingToShip() {
         return switch (state) {
-            case FOLLOW_SHIP, WAITING_FOR_PLAYER, RECALLING -> true;
+            case FOLLOW_SHIP, WAITING_FOR_PLAYER, RECALLING, EVADING, IN_TOW -> true;
             case RETURN_TO_SHIP -> depositMode == DepositMode.PLAYER_SHIP;
             case TRANSIT_TO_SUPPLY -> supplyStationId == null;
             case TRANSIT_TO_TARGET, ORBIT_MINING, ORBIT_BUILDING, LOGISTICS_STANDBY, NO_SOURCE,
-                 TRANSIT_TO_PICKUP, TRANSIT_TO_DROPOFF, DROPOFF_BLOCKED, RETURNING_CARGO -> false;
+                 TRANSIT_TO_PICKUP, TRANSIT_TO_DROPOFF, DROPOFF_BLOCKED, RETURNING_CARGO,
+                 DISABLED, GUARDING, ENGAGING -> false;
         };
     }
 
@@ -119,6 +138,16 @@ public class Drone {
         this.ratioCredits.clear();
         this.buildStructureId = null;
         this.state = State.TRANSIT_TO_TARGET;
+    }
+
+    /** How much shield and hull a drone of this kind has. */
+    Hitpoints.Capacity capacity() {
+        return DroneCombatRules.get().durability().of(type.model);
+    }
+
+    /** True while the drone is out of action: drifting with no hull, or towed until it is repaired. */
+    boolean isKnockedOut() {
+        return state == State.DISABLED || state == State.IN_TOW;
     }
 
     /** True while the drone has something it was told to work on. */

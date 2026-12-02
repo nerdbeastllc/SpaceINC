@@ -43,7 +43,7 @@ class FleetWindowDragTest {
     void draggingTheTitleBarMovesTheWindow() {
         player.drag(200f, 110f, 260f, 150f);
 
-        assertEquals(new FleetLayout(160f, 140f, 780f, 420f), at());
+        assertEquals(new FleetLayout(160f, 140f, 780f, 456f), at());
         assertEquals(FleetState.Drag.NONE, game.fleet.drag);
     }
 
@@ -61,7 +61,7 @@ class FleetWindowDragTest {
 
         player.drag(x, y, x + 100f, y + 60f);
 
-        assertEquals(new FleetLayout(100f, 100f, 880f, 480f), at());
+        assertEquals(new FleetLayout(100f, 100f, 880f, 516f), at());
     }
 
     @Test
@@ -158,6 +158,6 @@ class FleetWindowDragTest {
         player.press(at().x() + 50f, at().y() + 10f);
 
         assertEquals(330f, game.fleet.x);
-        assertEquals(240f, game.fleet.y);
+        assertEquals(222f, game.fleet.y);
     }
 }

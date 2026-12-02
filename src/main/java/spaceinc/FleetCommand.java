@@ -5,14 +5,14 @@ import java.util.function.Consumer;
 
 /**
  * Orders for the player's drones. They go to the selected drones, or to every drone in
- * this system when none is selected. A drone in another system, or on its way back into
- * the cargo hold, takes no orders.
+ * this system when none is selected. A drone in another system, on its way back into
+ * the cargo hold, or knocked out takes no orders.
  */
 final class FleetCommand {
     private FleetCommand() {}
 
     static boolean isCommandable(GameState s, Drone d) {
-        return d.systemId.equals(s.currentSystemId) && d.state != Drone.State.RECALLING;
+        return d.systemId.equals(s.currentSystemId) && d.state != Drone.State.RECALLING && !d.isKnockedOut();
     }
 
     static List<Drone> commandable(GameState s) {
@@ -39,6 +39,10 @@ final class FleetCommand {
 
     static List<Drone> haulers(GameState s) {
         return ordered(s).stream().filter(d -> d.type.canHaul).toList();
+    }
+
+    static List<Drone> fighters(GameState s) {
+        return ordered(s).stream().filter(d -> d.type.canCombat).toList();
     }
 
     /** True if any drone here could mine, whether or not it is selected. */
@@ -87,12 +91,32 @@ final class FleetCommand {
     }
 
     private static void stop(Drone d) {
+        if (d.type.canCombat) {
+            d.order = DroneOrder.STOP;
+            d.attackTarget = null;
+        }
         if (d.type.canHaul) {
             LogisticsDroneController.stop(d);
             return;
         }
         d.clearJob();
         d.state = d.cargoHold.isEmpty() ? Drone.State.FOLLOW_SHIP : Drone.State.RETURN_TO_SHIP;
+    }
+
+    /** Gives the ordered combat drones an order; attacking needs a target locked or being locked. */
+    static void fight(GameState s, DroneOrder order) {
+        CombatTarget target = s.combat.lock.target();
+        if (order == DroneOrder.ATTACK_TARGET && target == null) {
+            s.setStatus("LOCK A TARGET FIRST [T]");
+            return;
+        }
+        int count = giveEach(fighters(s), d -> {
+            d.order = order;
+            d.attackTarget = order == DroneOrder.ATTACK_TARGET ? target : null;
+        });
+        if (count == 0) return;
+        String what = order == DroneOrder.ATTACK_TARGET ? "ATTACK " + target.name() : order.label;
+        s.setStatus("COMBAT DRONES (" + count + "): " + what);
     }
 
     /** Brings the ordered drones back into the cargo hold. */
@@ -103,15 +127,27 @@ final class FleetCommand {
 
     static void recall(GameState s, Drone drone) {
         if (drone == null || !drone.systemId.equals(s.currentSystemId)) return;
+        if (drone.isKnockedOut()) {
+            s.setStatus(knockedOutMessage(drone));
+            return;
+        }
         startRecall(s, drone);
         s.setStatus("RECALLING " + drone.type.displayName + " #" + drone.id);
     }
 
     /** Recalls every drone in this system, selected or not. */
     static void recallAll(GameState s) {
-        int count = giveEach(s.deployedDrones.stream().filter(d -> d.systemId.equals(s.currentSystemId)).toList(),
+        int count = giveEach(s.deployedDrones.stream()
+                .filter(d -> d.systemId.equals(s.currentSystemId) && !d.isKnockedOut()).toList(),
             d -> startRecall(s, d));
         if (count > 0) s.setStatus("RECALLING " + count + " DRONE(S) TO SHIP");
+    }
+
+    /** Why a knocked out drone cannot come back aboard yet. */
+    static String knockedOutMessage(Drone d) {
+        if (d.state == Drone.State.IN_TOW) return TargetInfo.droneName(d) + " NEEDS REPAIR AT A STATION FIRST";
+        return String.format("%s IS DISABLED - FLY WITHIN %.0f KM TO TAKE IT IN TOW", TargetInfo.droneName(d),
+            DroneCombatRules.get().ranges().recoverDistance());
     }
 
     private static void startRecall(GameState s, Drone d) {

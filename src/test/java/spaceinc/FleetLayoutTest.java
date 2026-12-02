@@ -33,7 +33,7 @@ class FleetLayoutTest {
     void anUnplacedWindowIsCentred() {
         FleetLayout at = FleetLayout.of(game);
 
-        assertEquals(new FleetLayout(330f, 240f, 780f, 420f), at);
+        assertEquals(new FleetLayout(330f, 222f, 780f, 456f), at);
     }
 
     @Test
@@ -41,7 +41,7 @@ class FleetLayoutTest {
         game.fleet.x = 20f;
         game.fleet.y = 30f;
 
-        assertEquals(new WindowRect(20f, 30f, 780f, 420f), FleetLayout.of(game).bounds());
+        assertEquals(new WindowRect(20f, 30f, 780f, 456f), FleetLayout.of(game).bounds());
     }
 
     @Test

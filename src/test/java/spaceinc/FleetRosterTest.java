@@ -49,7 +49,7 @@ class FleetRosterTest {
         Drone miner = AutomationKit.drone(game, "MINING");
 
         assertEquals(FleetRoster.HEADINGS.size(), cellsOf(miner).size());
-        assertEquals(List.of("#1 MINING", "IDLE", "-", "SHIP", "0/8"), cellsOf(miner));
+        assertEquals(List.of("#1 MINING", "IDLE", "-", "SHIP", "0/8", "100%"), cellsOf(miner));
     }
 
     @Test
@@ -60,7 +60,7 @@ class FleetRosterTest {
         miner.assignDepositStation(AutomationKit.market(game));
         miner.addOre(MineralRegistry.requireOre("HEMATITE"));
 
-        assertEquals(List.of("#1 MINING", "MINING", "MARS", AutomationKit.market(game).name, "1/8"),
+        assertEquals(List.of("#1 MINING", "MINING", "MARS", AutomationKit.market(game).name, "1/8", "100%"),
             cellsOf(miner));
     }
 
@@ -77,7 +77,7 @@ class FleetRosterTest {
         Drone builder = AutomationKit.drone(game, "BUILDER");
         builder.itemCargo.put("SUB_HULL_PLATE", 4);
 
-        assertEquals(List.of("#1 BUILDER", "IDLE", "-", "-", "4/6"), cellsOf(builder));
+        assertEquals(List.of("#1 BUILDER", "IDLE", "-", "-", "4/6", "100%"), cellsOf(builder));
     }
 
     @Test
@@ -89,7 +89,7 @@ class FleetRosterTest {
         hauler.pickupSiteId = depot.id;
         hauler.itemCargo.put("SUB_HULL_PLATE", 10);
 
-        assertEquals(List.of("#1 LOGISTICS", "FETCHING", "ORBITAL FACTORY", "FROM ORBITAL STORAGE DEPOT", "35%"),
+        assertEquals(List.of("#1 LOGISTICS", "FETCHING", "ORBITAL FACTORY", "FROM ORBITAL STORAGE DEPOT", "35%", "100%"),
             cellsOf(hauler));
     }
 
@@ -102,10 +102,10 @@ class FleetRosterTest {
     }
 
     @Test
-    void aCombatDroneShowsNeitherDropoffNorCargo() {
+    void aCombatDroneShowsItsOrderButNeitherDropoffNorCargo() {
         Drone fighter = AutomationKit.drone(game, "COMBAT");
 
-        assertEquals(List.of("#1 COMBAT", "IDLE", "-", "-", "-"), cellsOf(fighter));
+        assertEquals(List.of("#1 COMBAT", "IDLE", "GUARD SHIP", "-", "-", "100%"), cellsOf(fighter));
     }
 
     @Test

@@ -59,6 +59,9 @@ final class FleetOverlay {
         for (FleetButton.Order order : FleetButton.Order.values()) {
             drawButton(hud, at.orderButton(order.ordinal()), order.label, order.isAvailable(s));
         }
+        for (FleetButton.Fight fight : FleetButton.Fight.values()) {
+            drawButton(hud, at.fightButton(fight.ordinal()), fight.label(), fight.isAvailable(s));
+        }
     }
 
     private static void drawDrones(HudOverlay hud, GameState s, FleetLayout at) {

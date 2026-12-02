@@ -203,6 +203,20 @@ logistics:
 # model:         built-in 3D mesh and cargo icon, one of mining, combat, builder, logistics
 # cargoMassKg,
 # cargoVolumeM3: what a haul drone's hold carries; required for haul drones
+# How the player's drones fare in a fight. Distances are in km.
+droneCombat:
+  # [shield, hull] of each kind of drone
+  hulls: { MINING: [0, 200], COMBAT: [200, 500], BUILDER: [0, 250], LOGISTICS: [0, 400] }
+  shieldRegen: 20             # shield points a second, once a drone has gone unhit for a while
+  destroyedFromTier: 4        # from this tier a drone with no hull is destroyed; below it it is disabled
+  evadeDistance: 40           # mining drones run to the ship when a raider comes this close...
+  safeSeconds: 3              # ...and go back to work once none has been near for this long
+  recoverDistance: 5          # fly this close to a disabled drone to take it in tow
+  guardRadius: 8              # combat drones circle what they guard this far out
+  weapon: MOD_AUTOCANNON      # the gun a combat drone carries inside
+  accuracy: 0.75
+  damageShare: 0.45           # a drone's gun does this share of the weapon's damage (about 30 a second)
+
 drones:
   MINING:
     name: "MINING DRONE"

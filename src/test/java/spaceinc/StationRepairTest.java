@@ -113,4 +113,32 @@ class StationRepairTest {
 
         assertFalse(StationRepair.click(game, BUTTON_X, BUTTON_Y));
     }
+
+    @Test
+    void dronesNearTheShipAreMendedWithIt() {
+        Drone near = DroneDamageTest.deploy(game, "DRONE_MINING", new org.joml.Vector3f(game.ship.position).add(5f, 0f, 0f));
+        Drone far = DroneDamageTest.deploy(game, "DRONE_MINING", new org.joml.Vector3f(game.ship.position).add(90f, 0f, 0f));
+        near.hitpoints.restore(0.0, 100.0);
+        far.hitpoints.restore(0.0, 100.0);
+        game.ship.hitpoints.restore(0.0, 20.0);
+
+        assertEquals("REPAIR 120 HP (SHIP + 1 DRONE): 600 CR", StationRepair.label(game));
+        assertEquals(120.0, StationRepair.repair(game), 1e-9);
+
+        assertEquals(0.0, near.hitpoints.hullDamage());
+        assertEquals(100.0, far.hitpoints.hullDamage());
+        assertEquals(10_000 - 600, game.credits);
+    }
+
+    @Test
+    void aDroneInTowIsBackInActionOnceMended() {
+        Drone towed = DroneDamageTest.deploy(game, "DRONE_MINING", new org.joml.Vector3f(game.ship.position));
+        DroneDamage.knockOut(game, towed);
+        towed.state = Drone.State.IN_TOW;
+
+        assertTrue(StationRepair.click(game, BUTTON_X, BUTTON_Y));
+
+        assertEquals(Drone.State.FOLLOW_SHIP, towed.state);
+        assertTrue(game.statusMsg.startsWith("REPAIRED 200 HULL"), game.statusMsg);
+    }
 }

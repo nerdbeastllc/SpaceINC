@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * The fleet command window's two rows of buttons: which drones to select, and what
- * to order them to do.
+ * The fleet command window's rows of buttons: which drones to select, what to order
+ * them to do, and how combat drones fight.
  */
 final class FleetButton {
     /** Selects the drones here that match. */
@@ -88,6 +88,33 @@ final class FleetButton {
         }
 
         abstract void give(GameState s);
+    }
+
+    /** The combat drones' orders, in a row above the others. */
+    enum Fight {
+        GUARD(DroneOrder.GUARD_SHIP),
+        ATTACK(DroneOrder.ATTACK_TARGET),
+        DEFEND(DroneOrder.DEFEND_MINERS);
+
+        final DroneOrder order;
+
+        Fight(DroneOrder order) {
+            this.order = order;
+        }
+
+        String label() {
+            return order.label;
+        }
+
+        /** False with no combat drone to give it to, or nothing locked to attack. */
+        boolean isAvailable(GameState s) {
+            if (FleetCommand.fighters(s).isEmpty()) return false;
+            return order != DroneOrder.ATTACK_TARGET || s.combat.lock.target() != null;
+        }
+
+        void give(GameState s) {
+            FleetCommand.fight(s, order);
+        }
     }
 
     private FleetButton() {}

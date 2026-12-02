@@ -8,7 +8,7 @@ import java.util.List;
  * those in this system first.
  */
 final class FleetRoster {
-    static final List<String> HEADINGS = List.of("DRONE", "STATUS", "TARGET", "DROPOFF", "CARGO");
+    static final List<String> HEADINGS = List.of("DRONE", "STATUS", "TARGET", "DROPOFF", "CARGO", "HULL");
     private static final String NONE = "-";
 
     /**
@@ -32,8 +32,21 @@ final class FleetRoster {
     private static Row row(GameState s, Drone d) {
         boolean here = d.systemId.equals(s.currentSystemId);
         String status = here ? status(d) : "AWAY";
-        String target = here ? orNone(d.targetName) : "IN " + s.galaxyMap.findById(d.systemId).name;
-        return new Row(d, here, List.of("#" + d.id + " " + d.type.key, status, target, dropoff(s, d), cargo(d)));
+        String target = here ? target(d) : "IN " + s.galaxyMap.findById(d.systemId).name;
+        return new Row(d, here, List.of("#" + d.id + " " + d.type.key, status, target, dropoff(s, d), cargo(d),
+            hull(d)));
+    }
+
+    /** What the drone works on; for a combat drone, its order or what it was told to attack. */
+    private static String target(Drone d) {
+        if (!d.type.canCombat || d.isKnockedOut()) return orNone(d.targetName);
+        return d.attackTarget != null ? d.attackTarget.name() : d.order.label;
+    }
+
+    /** The share of its hull the drone has left. */
+    static String hull(Drone d) {
+        Hitpoints.Capacity max = d.capacity();
+        return Math.round(100.0 * d.hitpoints.hull(max) / max.hull()) + "%";
     }
 
     /**

@@ -1,10 +1,11 @@
 # Plan: Combat
 
-Status: **approved 2026-12-02. Phases 1 and 2 are committed (9e2cf63). Phase 3 (first enemy: Belt Scavengers) is
-implemented but not committed.** The open questions in section 13 are still unanswered. Phase 3 uses the
-recommended answers to Q2 (40 minutes of calm, first contact by 90) and Q4 (25% of credits, cargo left in a
-recoverable wreck; no mod loss yet, since scavengers are tiers 1 to 3), all of them set in the `hostiles:`
-block of `items.yaml`.
+Status: **approved 2026-12-02. Phases 1 and 2 are committed (9e2cf63), phase 3 (first enemy: Belt Scavengers)
+is committed (c31e088). Phase 4 (drones in combat) is implemented but not committed.** The open questions in
+section 13 are still unanswered. Phase 3 uses the recommended answers to Q2 (40 minutes of calm, first contact
+by 90) and Q4 (25% of credits, cargo left in a recoverable wreck; no mod loss yet, since scavengers are tiers 1
+to 3), all of them set in the `hostiles:` block of `items.yaml`. Phase 4 uses the recommended answer to Q3
+(drones disabled in tiers 1 to 3, destroyed from tier 4), set in the `droneCombat:` block.
 
 Phase 3 as built: skiffs and raiders fly a state machine (patrol, chase, attack, flee, leave) on every tier,
 with the tier's profile setting reaction, accuracy, damage share, flee point, hold range and when they may
@@ -14,6 +15,19 @@ then skiffs are sighted near the drones, then first contact (armed and past 60 m
 raid on the tier's timer. Frontier systems raid 1.5 minutes after arrival. Kills in the core pay the
 Federation bounty. Zero hull gives `Peril.DISABLED` and a tow. F9 brings a raid at once, for testing.
 Hostiles, the threat clock and the player's wrecks are saved.
+
+Phase 4 as built: drones have shield and hull (mining 200, builder 250, logistics 400, combat 200 + 500), and
+a hostile's hit now damages the drone as well as stealing a unit of its ore. A drone with no hull is
+disabled in tiers 1 to 3: it drifts, takes no orders and cannot be recalled until the ship flies within
+5 km and takes it in tow, and it stays in tow until the station repair button mends it (with the ship, for
+credits; the button covers drones within 20 km of the ship). From tier 4 it is destroyed with what it
+carries. Mining drones at work fall back to the ship when a raider comes within 40 km and go back to work
+after 3 safe seconds. Combat drones take GUARD SHIP (the default), ATTACK TARGET (the ship's lock), DEFEND
+MINERS and STOP from a new row of buttons in fleet command; they circle at 8 km and engage raiders that are
+hunting within the circle plus gun range, with an internal autocannon at 45% damage and 75% accuracy
+(about 30 DPS). Hits from drones do not count as the ship provoking a hostile. "DEFEND STRUCTURE or MINING
+SITE" became DEFEND MINERS, which guards the middle of the working mining drones, so no target chooser is
+needed. Drone damage and orders are saved (an attack order loads as guarding).
 
 Phase 2 as built: T locks the nearest target (or click it), G holds or frees the weapons, O orbits at 0.9 of the
 shortest weapon's range and K keeps still at 0.9 of the longest's. Hit chance (tracking against angular speed,

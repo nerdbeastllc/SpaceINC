@@ -96,7 +96,8 @@ enum PersistenceSavedPart {
         return Stream.of(d.id, d.type.key, d.systemId, vector(d.position), d.yaw, d.state, d.targetName,
             vector(d.lastTargetPos), d.targetRadius, d.depositMode, d.depositStationId, d.depositStationName,
             vector(d.depositStationPos), d.cargoHold, d.buildStructureId, d.supplyStationId, d.itemCargo,
-            d.logisticsSiteId, d.pickupSiteId, d.pickupPlan)
+            d.logisticsSiteId, d.pickupSiteId, d.pickupPlan, d.hitpoints.shieldDamage(), d.hitpoints.hullDamage(),
+            d.order)
             .map(String::valueOf).toList();
     }
 

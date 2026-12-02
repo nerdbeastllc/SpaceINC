@@ -106,6 +106,8 @@ final class PersistenceSavedGame {
         d.logisticsSiteId = "PSTRUCT_2";
         d.pickupSiteId = "STATION_A";
         d.pickupPlan.put("EL_FE", 16);
+        d.hitpoints.restore(12.5, 140.0);
+        d.order = DroneOrder.DEFEND_MINERS;
         d.itemCargo.put("EL_TI", 3);
         s.deployedDrones.add(d);
         s.logisticsPickupBlocked.add("STATION_B");

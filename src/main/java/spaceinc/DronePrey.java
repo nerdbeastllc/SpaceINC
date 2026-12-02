@@ -6,8 +6,8 @@ import java.util.Iterator;
 import java.util.Map;
 
 /**
- * A drone as hostiles see it. Drones have no armour yet, so each hit lets the hostile
- * snatch a unit of the ore the drone is carrying.
+ * A drone as hostiles see it. Each hit damages it, and lets the hostile snatch a unit of
+ * any ore the drone is carrying.
  */
 record DronePrey(Drone drone) implements Prey {
     static final float SIGNATURE = 1.0f;
@@ -22,7 +22,8 @@ record DronePrey(Drone drone) implements Prey {
 
     @Override
     public boolean isGone(GameState s) {
-        return !s.deployedDrones.contains(drone) || !drone.systemId.equals(s.currentSystemId);
+        return !s.deployedDrones.contains(drone) || !drone.systemId.equals(s.currentSystemId)
+            || drone.isKnockedOut();
     }
 
     @Override
@@ -30,9 +31,9 @@ record DronePrey(Drone drone) implements Prey {
         MineralRegistry.OreType taken = takeOneUnit(drone);
         if (taken != null) by.loot.merge(taken, 1, Integer::sum);
         if (s.combat.alert.report(name())) {
-            s.setStatus(s.combat.alert.message() + ": SCAVENGERS ARE STEALING ITS ORE");
+            s.setStatus(s.combat.alert.message() + (taken != null ? ": SCAVENGERS ARE STEALING ITS ORE" : ""));
         }
-        return false;
+        return DroneDamage.takeHit(s, drone, strike);
     }
 
     /** Takes one unit of whatever ore the drone carries. @return the ore taken, or null if the hold is empty */

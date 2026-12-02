@@ -1,5 +1,6 @@
 package spaceinc;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -82,7 +83,7 @@ final class FleetController {
     }
 
     private static void pressRoster(GameState s, float mouseX, float mouseY) {
-        if (trySelectButton(s, mouseX, mouseY) || tryOrderButton(s, mouseX, mouseY)) return;
+        if (tryRosterButton(s, mouseX, mouseY)) return;
         List<FleetRoster.Row> rows = FleetRoster.rows(s);
         int position = rowAt(s, rows.size(), mouseX, mouseY);
         if (position < 0) return;
@@ -95,22 +96,29 @@ final class FleetController {
         }
     }
 
-    private static boolean trySelectButton(GameState s, float mouseX, float mouseY) {
+    /** A button in the roster's rows: where it is, whether it may be pressed, and what it does. */
+    private record Button(WindowRect at, boolean enabled, Runnable press) {}
+
+    private static List<Button> rosterButtons(GameState s) {
         FleetLayout at = FleetLayout.of(s);
-        for (FleetButton.Select button : FleetButton.Select.values()) {
-            if (at.selectButton(button.ordinal()).contains(mouseX, mouseY)) {
-                button.press(s);
-                return true;
-            }
+        List<Button> buttons = new ArrayList<>();
+        for (FleetButton.Select b : FleetButton.Select.values()) {
+            buttons.add(new Button(at.selectButton(b.ordinal()), true, () -> b.press(s)));
         }
-        return false;
+        for (FleetButton.Order b : FleetButton.Order.values()) {
+            buttons.add(new Button(at.orderButton(b.ordinal()), b.isAvailable(s), () -> b.give(s)));
+        }
+        for (FleetButton.Fight b : FleetButton.Fight.values()) {
+            buttons.add(new Button(at.fightButton(b.ordinal()), b.isAvailable(s), () -> b.give(s)));
+        }
+        return buttons;
     }
 
-    private static boolean tryOrderButton(GameState s, float mouseX, float mouseY) {
-        FleetLayout at = FleetLayout.of(s);
-        for (FleetButton.Order order : FleetButton.Order.values()) {
-            if (at.orderButton(order.ordinal()).contains(mouseX, mouseY)) {
-                if (order.isAvailable(s)) order.give(s);
+    /** Returns true if the press was on one of the roster's buttons, pressing it if it is enabled. */
+    private static boolean tryRosterButton(GameState s, float mouseX, float mouseY) {
+        for (Button b : rosterButtons(s)) {
+            if (b.at().contains(mouseX, mouseY)) {
+                if (b.enabled()) b.press().run();
                 return true;
             }
         }

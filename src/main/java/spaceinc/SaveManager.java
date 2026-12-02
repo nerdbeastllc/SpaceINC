@@ -220,6 +220,8 @@ public final class SaveManager {
         if (d.logisticsSiteId != null) b.setLogisticsSiteId(d.logisticsSiteId);
         if (d.pickupSiteId != null) b.setPickupSiteId(d.pickupSiteId);
         b.putAllPickupPlan(d.pickupPlan);
+        b.setShieldDamage((float) d.hitpoints.shieldDamage()).setHullDamage((float) d.hitpoints.hullDamage());
+        b.setCombatOrder(d.order.name());
         return b.build();
     }
 
@@ -353,6 +355,7 @@ public final class SaveManager {
         applyDroneDepositProto(ds, d);
         applyDroneCargoProto(ds, d);
         applyDroneBuildProto(ds, d);
+        applyDroneCombatProto(ds, d);
         return d;
     }
 
@@ -363,6 +366,13 @@ public final class SaveManager {
         if (!ds.getLogisticsSiteId().isEmpty()) d.logisticsSiteId = ds.getLogisticsSiteId();
         if (!ds.getPickupSiteId().isEmpty()) d.pickupSiteId = ds.getPickupSiteId();
         d.pickupPlan.putAll(ds.getPickupPlanMap());
+    }
+
+    /** An order an attack target was given for is kept as guarding, since the target is not saved. */
+    private static void applyDroneCombatProto(DeployedDroneState ds, Drone d) {
+        d.hitpoints.restore(ds.getShieldDamage(), ds.getHullDamage());
+        DroneOrder order = ds.getCombatOrder().isEmpty() ? DroneOrder.GUARD_SHIP : DroneOrder.valueOf(ds.getCombatOrder());
+        d.order = order == DroneOrder.ATTACK_TARGET ? DroneOrder.GUARD_SHIP : order;
     }
 
     private static void applyDroneDepositProto(DeployedDroneState ds, Drone d) {

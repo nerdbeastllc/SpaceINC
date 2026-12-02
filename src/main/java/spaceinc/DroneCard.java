@@ -37,7 +37,8 @@ final class DroneCard {
         Drone d = s.selectedTarget.drone;
         String target = whereTo(s, d);
         hud.drawText(panel.x + 14, panel.y + 76, 1.35f, "STATE:  " + FleetRoster.status(d) + target, HudOverlay.GREEN);
-        hud.drawText(panel.x + 14, panel.y + 94, 1.35f, "CARGO:  " + d.getCargoSummary(), HudOverlay.WHITE);
+        hud.drawText(panel.x + 14, panel.y + 94, 1.35f,
+            "CARGO:  " + d.getCargoSummary() + "   HULL " + FleetRoster.hull(d), HudOverlay.WHITE);
         for (Button b : buttons(s, d, panel)) {
             WindowRect at = b.at();
             boolean recall = b.label().startsWith("RECALL");

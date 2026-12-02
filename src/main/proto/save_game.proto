@@ -209,6 +209,11 @@ message DeployedDroneState {
   string logistics_site_id = 26;
   string pickup_site_id = 27;
   map<string, int32> pickup_plan = 28;
+  // Damage taken, so that 0 (and older saves) means undamaged.
+  float shield_damage = 29;
+  float hull_damage = 30;
+  // A combat drone's order; empty in older saves, which guard the ship.
+  string combat_order = 31;
 }
 
 message ShipState {

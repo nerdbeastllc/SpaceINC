@@ -79,15 +79,21 @@ public final class DroneController {
     }
 
     private static boolean stepDroneInSystem(GameState s, Drone d, float dt) {
+        if (stepInFight(s, d, dt)) return false;
         if (d.type.canBuild && BuilderDroneController.step(s, d, dt)) return false;
         if (d.type.canHaul && LogisticsDroneController.step(s, d, dt)) return false;
         if (needsTargetLink(d)) ensureTargetLinked(s, d);
         if (d.state == Drone.State.WAITING_FOR_PLAYER) d.state = Drone.State.RETURN_TO_SHIP;
-        if (d.state == Drone.State.FOLLOW_SHIP) { updateFollow(s, d, dt); resumeWhenRoom(s, d); return false; }
+        if (d.state == Drone.State.FOLLOW_SHIP) { follow(s, d, dt); resumeWhenRoom(s, d); return false; }
         if (d.state == Drone.State.TRANSIT_TO_TARGET) { updateTransitToTarget(d, dt); return false; }
         if (d.state == Drone.State.ORBIT_MINING) { updateOrbitMining(d, dt); return false; }
         if (d.state == Drone.State.RETURN_TO_SHIP) { updateReturnToShip(s, d, dt); return false; }
         return updateRecalling(s, d, dt);
+    }
+
+    /** A drone out of action, running from raiders or fighting does nothing else. */
+    private static boolean stepInFight(GameState s, Drone d, float dt) {
+        return DroneDamage.step(s, d, dt) || DroneEvasion.step(s, d, dt) || CombatDroneController.step(s, d, dt);
     }
 
     private static boolean needsTargetLink(Drone d) {
@@ -149,7 +155,8 @@ public final class DroneController {
         } catch (NumberFormatException ignored) {}
     }
 
-    private static void updateFollow(GameState s, Drone d, float dt) {
+    /** Keeps the drone circling close beside the ship. */
+    static void follow(GameState s, Drone d, float dt) {
         d.orbitAngle += dt * 0.85f;
         Vector3f goal = new Vector3f(
             s.ship.position.x + (float) Math.cos(d.orbitAngle) * 3.4f,
@@ -340,7 +347,7 @@ public final class DroneController {
         return d.cargoHold.isEmpty();
     }
 
-    private static void moveToward(Drone d, Vector3f goal, float dt, float speed) {
+    static void moveToward(Drone d, Vector3f goal, float dt, float speed) {
         Vector3f delta = new Vector3f(goal).sub(d.position);
         float dist = delta.length();
         if (dist < 0.05f) return;

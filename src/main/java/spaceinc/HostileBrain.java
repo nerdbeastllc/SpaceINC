@@ -74,12 +74,12 @@ final class HostileBrain {
         };
     }
 
-    /** The nearest of the player's drones here that is out working, or null. */
+    /** The nearest of the player's drones here that is not out of action, or null. */
     static Drone nearestDrone(GameState s, Vector3f from) {
         Drone best = null;
         float bestDistance = Float.MAX_VALUE;
         for (Drone d : s.deployedDrones) {
-            if (!d.systemId.equals(s.currentSystemId)) continue;
+            if (!d.systemId.equals(s.currentSystemId) || d.isKnockedOut()) continue;
             float distance = d.position.distance(from);
             if (distance < bestDistance) {
                 bestDistance = distance;

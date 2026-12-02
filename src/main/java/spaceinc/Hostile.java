@@ -46,6 +46,8 @@ final class Hostile implements CombatTarget {
     boolean departed;
     /** Shot at before this game was loaded; hits since then are counted by its hitpoints. */
     boolean provokedBefore;
+    /** Hits from the player's combat drones, which do not count as the ship shooting at it. */
+    int droneHits;
 
     /** What a new hostile is: its number, hull and how it fights. */
     record Spec(int id, HostileRules.HullSpec hull, HostileRules.AiProfile profile, Mode mode) {}
@@ -81,9 +83,14 @@ final class Hostile implements CombatTarget {
         return HostileRules.get().faction();
     }
 
-    /** True once the player has shot at it; even a coward then turns on the ship. */
+    /** True once the player's ship has shot at it; even a coward then turns on the ship. */
     boolean isProvoked() {
-        return provokedBefore || hitpoints.hits() > 0;
+        return provokedBefore || hitpoints.hits() > droneHits;
+    }
+
+    /** True while it is raiding and has not turned to run. */
+    boolean isThreat() {
+        return mode == Mode.RAID && !isDestroyed() && doing != Doing.FLEE && doing != Doing.LEAVE;
     }
 
     double hullFraction() {
