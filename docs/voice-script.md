@@ -1,6 +1,6 @@
-# Voice Script: Comms (Phase 1)
+# Voice Script: Comms (Phases 1 and 2)
 
-The recording script for every voiced comms line in phase 1 of `docs/lore-features-roadmap.md`. Each
+The recording script for every voiced comms line in phases 1 and 2 of `docs/lore-features-roadmap.md`. Each
 line has a fixed file name. The game finds a line's audio by that name, and shows the same words on
 the comms card. The characters and their voices come from `docs/universe-bible.md`.
 
@@ -43,7 +43,7 @@ section 5). Use **Multilingual v2** instead if v3 drifts between takes.
 - **Who:** your Halcyon assistant AI, woken from Lot 7. The game's narrator and the most-heard voice.
 - **Voice name:** `SpaceINC - LEDGER`
 - **Voice ID:** `0TIoZLXzkOFgGmYQ4JZA` (designed 2026-12-03, preview 1 of the first round)
-- **Recorded:** all 47 phase 1 lines on 2026-12-03 with Eleven v3, one take each, generated through
+- **Recorded:** all 47 phase 1 lines and the 55 phase 2 induction lines on 2026-12-03 with Eleven v3, one take each, generated through
   the ElevenLabs connector (flow "SpaceINC - LEDGER phase 1 lines"). "SpaceINC" was sent as "Space Ink".
 - **Voice Design prompt:**
   > A calm, precise, mid-pitched voice of an artificial intelligence assistant, gender-neutral leaning
@@ -291,7 +291,161 @@ its lines at random, with a cooldown so lines don't repeat back to back.
 | vo_rattle_rumour_02 | Now and then, while scavenger standing is NEUTRAL or better | My gran said the gates were never ours. Said we just borrowed the holes. Mad old bat. Probably. | Storytelling, uneasy on "Probably." |
 | vo_rattle_rumour_03 | Now and then, while scavenger standing is NEUTRAL or better | Halcyon wrecks out at the white dwarf. Nobody salvages them. Nobody comes back the same. | Spooky campfire tone. |
 
-**Total for phase 1: 80 lines.**
+### 4.5 LEDGER: the induction (phase 2, 55 lines)
+
+The guided tutorial from phase 2 of the roadmap. Each step has a start, a nudge (once, if the player is
+stuck) and a done line. The lines never name keys or buttons: those are on the HUD objective line, so
+controls can change without re-recording.
+
+**Recorded:** all 55 lines on 2026-12-03 with Eleven v3 and the LEDGER voice, one take each (flow
+"SpaceINC - LEDGER induction lines").
+
+#### Offer, skipping and resuming
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_offer_01 | New game, with the TAKE THE INDUCTION / SKIP card (once) | Halcyon policy requires every new contractor to complete the induction. Halcyon no longer exists, so the policy is unenforceable. I'd still recommend it. | Reading a regulation. Small beat before the last sentence. |
+| vo_ledger_induction_skip_01 | The player skips the induction | Induction skipped. I've noted that you are either very experienced or very confident. We'll find out which. | Flat, faintly ominous on the last sentence. |
+| vo_ledger_induction_resume_01 | A save is loaded during the induction | Resuming your induction where you left it. You were doing adequately. | Brisk. "Adequately" is a compliment. |
+| vo_ledger_induction_already_01 | A step starts with its goal already met | Already done. I'll mark it complete and pretend I asked. | Dry. |
+| vo_ledger_induction_already_02 | A step starts with its goal already met | You're ahead of the syllabus. Moving on. | Mildly impressed, hiding it. |
+| vo_ledger_induction_air_reserve_01 | Oxygen reaches the low warning during the induction (once) | Air is low. I've released Halcyon's induction reserve. It was meant for trainees. That's you. | Calm and quick. Bad news, good news, same tone. |
+
+#### 1. Flight
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_flight_01 | Step 1 starts | Module one: flight. The ship goes where you point it, which already puts it ahead of most contractors. Take her out a little way. | Starting a lecture. Brief pause after "flight." |
+| vo_ledger_induction_flight_nudge_01 | Step 1 not done after a while | The ship is still parked. That's very safe, and very unprofitable. | Patient. |
+| vo_ledger_induction_flight_done_01 | Step 1 done | Good. You've moved, and nothing hit us. Both of those go on the form. | Ticking boxes. |
+
+#### 2. Camera
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_camera_01 | Step 2 starts | You can turn the view and pull it in or out. Situational awareness is cheaper than hull plating. | Matter of fact. |
+| vo_ledger_induction_camera_nudge_01 | Step 2 not done after a while | Have a look around. Space is mostly behind you, and so is trouble. | Light. |
+| vo_ledger_induction_camera_done_01 | Step 2 done | Excellent. Now you can see what's coming. Usually invoices. | Deadpan on "Usually invoices." |
+
+#### 3. Targets
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_targets_01 | Step 3 starts | Pick something and look at it properly. A target tells you what it is, what it holds, and what you can do with it. | Instructional. |
+| vo_ledger_induction_targets_nudge_01 | Step 3 not done after a while | Any asteroid will do. They are not shy. | Dry. |
+| vo_ledger_induction_targets_done_01 | Step 3 done | Target acquired. Mostly rock, with commercial ambitions. | Appraising. |
+
+#### 4. Life support
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_life_support_01 | Step 4 starts | Now, the dull part that keeps you alive. Your tanks hold oxygen for breathing and hydrogen for the engines. When a tank runs dry, it draws a fresh unit from the cargo hold. | Careful, slower. This one matters. |
+| vo_ledger_induction_life_support_nudge_01 | Step 4 not done after a while | Open the cargo hold. I'd like you to see the air you're breathing. While there is some. | Pointed pause before "While there is some." |
+| vo_ledger_induction_life_support_done_01 | Step 4 done | That's our oxygen and our hydrogen. When either runs out, so do we. Stations sell more, and a refinery can make it from ice. | Even. No drama, which is the drama. |
+
+#### 5. Deploying a drone
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_drone_deploy_01 | Step 5 starts | There's a mining drone in the hold. It works for nothing and complains to no one. Let's put it outside. | Fond, in a dry way. |
+| vo_ledger_induction_drone_deploy_nudge_01 | Step 5 not done after a while | The drone is still in the hold. It is not mining from in there. I've checked. | Flat. Beat before "I've checked." |
+| vo_ledger_induction_drone_deploy_done_01 | Step 5 done | Drone deployed. That is our entire workforce, in one unit. | Mock pride. |
+
+#### 6. Fleet command
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_fleet_01 | Step 6 starts | Drones need orders. Open fleet command, pick the drone, and assign it to an asteroid. | Clear and practical. |
+| vo_ledger_induction_fleet_nudge_01 | Step 6 not done after a while | The drone is waiting for instructions. It will wait forever. It is very loyal, and very literal. | Slight sigh. |
+| vo_ledger_induction_fleet_done_01 | Step 6 done | Assigned. It will mine until it's full, then bring the ore back to us. | Satisfied. |
+
+#### 7. First ore
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_ore_01 | Step 7 starts | Now we wait for a delivery. Ore comes back to the ship's hold, and the hold is where money starts. | Unhurried. |
+| vo_ledger_induction_ore_nudge_01 | Step 7 not done after a while | Mining is slow. I'd recommend patience, or a second drone. Patience is cheaper. | Accountant's advice. |
+| vo_ledger_induction_ore_done_01 | Step 7 done | Ore in the hold. Technically, we are now a mining company. | Quietly pleased. |
+
+#### 8. Stations
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_station_01 | Step 8 starts | Ore is worth nothing out here. Find a station and get close enough to trade. | Practical. |
+| vo_ledger_induction_station_nudge_01 | Step 8 not done after a while | Stations are the large, lit structures. Target one and close the distance. | Patient. |
+| vo_ledger_induction_station_done_01 | Step 8 done | In range. The station will talk to us now. Mostly about money. | Dry. |
+
+#### 9. Hangar
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_hangar_01 | Step 9 starts | Stations rent hangar space. Anything stored there is safe from pirates, debt collectors, and you. | Beat before "and you." |
+| vo_ledger_induction_hangar_nudge_01 | Step 9 not done after a while | Open the station's inventory and move something across. The hangar won't fill itself, though I have asked. | Put-upon. |
+| vo_ledger_induction_hangar_done_01 | Step 9 done | Stored. If we lose the ship, we don't lose the hangar. | Reassuring, technically. |
+
+#### 10. Selling
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_sell_01 | Step 10 starts | Now sell something. Prices differ between stations, and they fall if you flood a market. | Teaching. |
+| vo_ledger_induction_sell_nudge_01 | Step 10 not done after a while | The market is open. All you have to do is say yes to money. | Coaxing. |
+| vo_ledger_induction_sell_done_01 | Step 10 done | Sold. Our first revenue. I've framed it. | Deadpan sentiment. |
+
+#### 11. Buying air
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_buy_air_01 | Step 11 starts | With that money, buy oxygen. It is the one purchase I will never question. | Firm. |
+| vo_ledger_induction_buy_air_nudge_01 | Step 11 not done after a while | We still need air. I'm not being dramatic. I'm being numerical. | Flat. Beat between sentences. |
+| vo_ledger_induction_buy_air_done_01 | Step 11 done | Air secured. You keep breathing, and I keep the receipts. | Content. |
+
+#### 12. Refinery
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_refinery_01 | Step 12 starts | A refinery turns raw ore into elements. Water ice gives oxygen and hydrogen. Quartz gives oxygen too. Gas harvests give xenon, for the warp drive. | List-like, even pace. |
+| vo_ledger_induction_refinery_nudge_01 | Step 12 not done after a while | Open the refinery. Buying air works, but making it is cheaper. | Thrifty. |
+| vo_ledger_induction_refinery_done_01 | Step 12 done | Mine ice, refine it, breathe it. Very circular. Very economical. | Approving. |
+
+#### 13. Warp
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_warp_01 | Step 13 starts | Distances inside a system are large. The warp drive covers them quickly, and burns xenon to do it. | Explaining. |
+| vo_ledger_induction_warp_nudge_01 | Step 13 not done after a while | Pick something far away and engage the warp drive. Mind the xenon. | Brief. |
+| vo_ledger_induction_warp_done_01 | Step 13 done | Warp complete. Everything arrived, including you. | Dry relief. |
+
+#### 14. Galaxy map
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_map_01 | Step 14 starts | The galaxy map shows every system we can reach. Gates take us between them for free. Jumping without a gate costs xenon. | Clear. |
+| vo_ledger_induction_map_nudge_01 | Step 14 not done after a while | Open the galaxy map. The frontier is out there, and so is most of the profit. | Faint enthusiasm, suppressed. |
+| vo_ledger_induction_map_done_01 | Step 14 done | The further out, the richer the ore, and the worse the neighbours. Halcyon's surveys were very clear on both. | Knowing. Slight weight on "Halcyon's." |
+
+#### 15. Building
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_build_01 | Step 15 starts | A company that only mines is a drone with ambitions. Structures mine, refine and defend while you're elsewhere. Open the build menu. | Pitching, flatly. |
+| vo_ledger_induction_build_nudge_01 | Step 15 not done after a while | Open the build menu and have a look. Looking is free. Building isn't. | Dry. |
+| vo_ledger_induction_build_done_01 | Step 15 done | Place a structure, then assign builder drones to it. They'll need materials. They always need materials. | Weary on the repeat. |
+
+#### 16. Fitting and combat
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_fitting_01 | Step 16 starts | Last module. The frontier is not empty. Your ship can carry weapons and shields. Open the fitting screen. | Serious for once, still calm. |
+| vo_ledger_induction_fitting_nudge_01 | Step 16 not done after a while | Open the fitting screen. I'd rather you met the weapons before you meet the pirates. | Pointed. |
+| vo_ledger_induction_fitting_done_01 | Step 16 done | Fitted ships live longer. Unfitted ships become my paperwork. | Deadpan. |
+
+#### Sign-off
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_induction_graduate_01 | Step 16 done (the induction ends) | Induction complete. By Halcyon standards, you are now a certified contractor. By any other standard, you are a person with a ship and a drone. It's a start. | Formal, then dry. Warm on "It's a start." |
+
+**Total: 80 lines for phase 1 (recorded) and 55 for phase 2 (recorded).**
 
 ---
 
@@ -310,5 +464,5 @@ its lines at random, with a cooldown so lines don't repeat back to back.
 ## 6. Adding lines later
 
 New events or variants go into the right speaker's table with the next free number, and into
-`docs/voice-script.csv`. Phase 2 (contracts and rank) will add lines for Okafor, Margit Vance and
+`docs/voice-script.csv`. Phase 3 (contracts and rank) will add lines for Okafor, Margit Vance and
 LEDGER. The prologue and Act 1 story pass will add the first scripted conversations.

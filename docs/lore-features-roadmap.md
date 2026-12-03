@@ -26,12 +26,13 @@ The story is tied in act by act, as soon as the features each act needs are in.
 
 | Story pass | Needs | Becomes possible after |
 |---|---|---|
-| **Prologue and Act 1** (core) | Comms, reputation, contracts, company rank | Phase 2 |
-| **Act 2** (near frontier) | Act 1 plus discoveries and the Archive, planet surveys, station identities | Phase 4 |
-| **Act 3** (becoming a power) | Act 2 plus allies, settlements, campaigns, player gates, the Choir | Phase 7 |
-| **Act 4 and endings** | Everything, plus FOREMAN's comms and the ending switches | Phase 8 |
+| **Prologue and Act 1** (core) | Comms, reputation, the induction, contracts, company rank | Phase 3 |
+| **Act 2** (near frontier) | Act 1 plus discoveries and the Archive, planet surveys, station identities | Phase 5 |
+| **Act 3** (becoming a power) | Act 2 plus allies, settlements, campaigns, player gates, the Choir | Phase 8 |
+| **Act 4 and endings** | Everything, plus FOREMAN's comms and the ending switches | Phase 9 |
 
-So the first story pass (Prologue and Act 1) can start after only two phases.
+So the first story pass (Prologue and Act 1) can start after three phases. The induction (phase 2) is
+the playable half of the prologue: the story pass adds the auction and LEDGER waking up around it.
 
 ---
 
@@ -89,14 +90,140 @@ fine for system messages, but characters need a voice of their own.
 
 ---
 
-## Phase 2: Contracts and company rank
+## Phase 2: The induction (a guided tutorial) and the objective engine
+
+LEDGER walks a new player through the game, one skill at a time, and moves on only when the player
+has actually done each thing. The tutorial is built as the first user of a general **objective
+engine**, which contracts (phase 3) and story missions reuse.
+
+**In the story:** LEDGER still runs Halcyon's *New Contractor Induction* (revision 9, FC 251), written
+for the seed fleet's crews. Halcyon has not existed for a century and a half; LEDGER runs it anyway,
+because policy is policy.
+
+### 2.1 The objective engine
+
+- **A chain** is an ordered list of **steps** in YAML (`config/objectives.yaml`). The induction is one
+  chain; a contract later is a short chain made from a template; a story mission is a hand-written
+  chain.
+- **A step** has:
+  - a **goal**: one named check from a fixed library, with parameters (below);
+  - an **objective line** for the HUD with the exact keys and buttons, such as
+    `I FOR CARGO · CLICK THE MINING DRONE · DEPLOY`, and progress where it counts (`ORE 3 / 5`);
+  - optional **comms lines**: *start* (when the step begins), *nudge* (once, if the goal is not met
+    after `nudgeSeconds`) and *done* (when the goal is met);
+  - an optional **pause** before the next step, so lines don't run into each other.
+- **Spoken lines stay general; the objective line carries the specifics.** LEDGER says "open fleet
+  command and assign the drone"; the HUD says `C · SELECT THE DRONE · ASSIGN DRONES ON THE ASTEROID'S
+  CARD`. If a key or a button changes, only YAML text changes and nothing is re-recorded.
+- **An objective panel** on the HUD shows the current step: the chain's name, the objective line and
+  progress. It sits under the threat line, top-left, and gives way to combat warnings.
+- **Saved:** for each active chain, the current step, and which chains are finished or skipped.
+
+### 2.2 Watching what the player does
+
+The engine checks the current step's goal **every half second** (cheap), from `StoryEvents.update`
+like `StoryWatch` does. There are two kinds of goal:
+
+1. **State goals** read what is already in `GameState`, compared with a small snapshot taken when the
+   step began (so "ore in the hold" means *more* ore than at the start, not the starter cargo). Most
+   steps use these and need **no new hooks**:
+
+   | Goal | Reads |
+   |---|---|
+   | `SHIP_MOVED {km}` | the ship's distance from where the step began |
+   | `CAMERA_USED` | the camera's yaw and zoom changed |
+   | `TARGET_SELECTED {kind}` | `selectedTarget` (asteroid, station, gate, hostile) |
+   | `WINDOW_OPEN {window}` | `inventoryOpen`, `fleet.open`, `fittingOpen`, `buildMenuOpen`, `galaxyMapOpen`, `refineryOpen`, `stationHangarOpen`, `marketMode` |
+   | `DRONE_DEPLOYED {type}` | `deployedDrones` |
+   | `DRONES_ASSIGNED` | a deployed miner with an asteroid target |
+   | `CARGO_GAINED {item or group, n}` | `ship.inventory` against the snapshot |
+   | `IN_TRADE_RANGE` | `activeStation` set |
+   | `WARP_ENGAGED` | the warp drive is on |
+   | `STRUCTURE_PLACED` | `playerStructures` grew |
+
+2. **Event goals** for things that happen in a moment and leave nothing to read afterwards: an item
+   sold, an item bought, a transfer to the hangar, a jump. These are new `StoryEvent`s raised where
+   the action already succeeds, one line per site, exactly like phase 1's hooks: `ITEM_SOLD`,
+   `ITEM_BOUGHT`, `HANGAR_TRANSFER`, `SYSTEM_JUMPED`. The engine remembers which events fired since the
+   step began, so `EVENT {ITEM_SOLD}` is a goal like any other.
+
+**Why not read the status banner.** `setStatus` has about 180 callers and a good number fire for
+failures ("NOT ENOUGH CREDITS") as well as successes; its wording changes freely, and some actions
+don't set it at all. Matching its text would break silently. The banner's call sites are still the
+best map of **where** to put the event hooks, so the build starts from them.
+
+### 2.3 The induction steps
+
+The induction starts after LEDGER's new-game line. A two-button card asks **TAKE THE INDUCTION** or
+**SKIP**. Each step is skipped automatically if its goal is already met when it starts ("Already done.
+Moving on."), so an experienced player who races ahead is never held back.
+
+| # | Step | Goal | Objective line (HUD) |
+|---|---|---|---|
+| 1 | Flight | `SHIP_MOVED {km: 2}` | `W A S D TO FLY · SHIFT FOR AFTERBURNER` |
+| 2 | Camera | `CAMERA_USED` | `Q / E TO TURN THE VIEW · SCROLL TO ZOOM · TAB TO CHANGE FOCUS` |
+| 3 | Targets | `TARGET_SELECTED {asteroid}` | `CLICK AN ASTEROID TO TARGET IT` |
+| 4 | Life support | `WINDOW_OPEN {inventory}` | `I FOR CARGO · OXYGEN IS AIR · HYDROGEN IS FUEL` |
+| 5 | Deploy a drone | `DRONE_DEPLOYED {mining}` | `IN CARGO, CLICK THE MINING DRONE · DEPLOY` |
+| 6 | Fleet command | `DRONES_ASSIGNED` | `C FOR FLEET · SELECT THE DRONE · ON THE ASTEROID'S CARD PRESS ASSIGN DRONES` |
+| 7 | First ore | `CARGO_GAINED {ore, 5}` | `WAIT FOR THE DRONE TO DELIVER · ORE 0 / 5` |
+| 8 | Stations | `IN_TRADE_RANGE` | `TARGET A STATION · FLY WITHIN TRADING RANGE` |
+| 9 | Hangar | `EVENT {HANGAR_TRANSFER}` | `ON THE STATION'S CARD PRESS INVENTORY · MOVE AN ITEM TO THE HANGAR` |
+| 10 | Selling | `EVENT {ITEM_SOLD}` | `PRESS SELL ON THE STATION'S CARD · SELL SOME ORE` |
+| 11 | Buying air | `EVENT {ITEM_BOUGHT: EL_O}` | `PRESS BUY · BUY OXYGEN` |
+| 12 | Refinery | `WINDOW_OPEN {refinery}` | `PRESS REFINERY · ICE GIVES OXYGEN AND HYDROGEN · GAS GIVES XENON` |
+| 13 | Warp | `WARP_ENGAGED` | `X FOR THE WARP DRIVE · IT BURNS XENON` |
+| 14 | Galaxy map | `WINDOW_OPEN {galaxyMap}` | `M FOR THE MAP · GATES (J) ARE FREE · JUMPS COST XENON` |
+| 15 | Building | `WINDOW_OPEN {buildMenu}` | `B TO BUILD · PLACE A STRUCTURE · ASSIGN BUILDERS ON ITS CARD` |
+| 16 | Fitting and combat | `WINDOW_OPEN {fitting}` | `F TO FIT WEAPONS · T TARGETS THE NEAREST HOSTILE` |
+
+After step 16 LEDGER signs the player off as a "certified contractor", and one objective stays on the
+panel as homework: **BUILD YOUR FIRST STRUCTURE**, finished by phase 1's existing
+`FIRST_STRUCTURE` event (and its line).
+
+**Air during the induction.** The starter cargo holds about 20 minutes of oxygen, and the induction
+reaches "buy oxygen" at step 11. If oxygen falls to the low-oxygen warning while the induction is
+running, LEDGER releases a one-time **induction reserve** of 10 units with its own line. No pause, no
+change to the survival rules, and the safety net is in the story.
+
+### 2.4 Lines
+
+**55 new LEDGER lines** (`vo_ledger_induction_<step>_<nn>`): a start, a nudge and a done line
+per step, plus the offer, skip, resume-after-load, "already done", air-reserve and sign-off lines. The
+full script is in `docs/voice-script.md` section 4.5. No other speaker is needed.
+
+### 2.5 Replay and skipping
+
+- **Skip** at the offer card, or at any time from the objective panel (hold-to-confirm, so it is not
+  hit by accident). Skipping is saved.
+- **Replay** from the controls screen ("REPLAY THE INDUCTION"). A replay starts at step 1 and
+  auto-skips everything already met.
+- **Loading a save mid-induction** resumes at the saved step with the resume line.
+- **Old saves** never start the induction: it is only offered on a new game.
+
+### 2.6 Build notes
+
+- Classes in `spaceinc.story.objectives`: `Chain`, `Step`, `Goal` (the library, one small class per
+  goal kind behind one interface), `StepSnapshot`, `Objectives` (runs the active chains),
+  `ObjectivesConfigLoader`; `ui.story.ObjectivePanel` and the offer card; `save.StorySaves` grows an
+  objectives block (`ObjectiveState` in the proto, optional).
+- The induction is pure YAML on top of the engine, so steps can be reordered, re-worded or dropped
+  without code changes.
+- **Tests:** each goal against a hand-built `GameState`; a chain advancing, auto-skipping and
+  nudging; the air reserve firing once; save round-trips mid-chain; skip and replay.
+- **Out of scope:** contracts, rank and story missions (phase 3 and the story passes).
+
+---
+
+## Phase 3: Contracts and company rank
 
 ### 2.1 Objectives and contracts
 
-- **An objective engine** that contracts and, later, story missions both use. An objective is a small
-  typed condition with progress: DELIVER (items to a place), BUILD (a structure type in a system),
-  DESTROY (hostiles, or an outpost), DEFEND (a structure for N minutes), REACH (a system or body),
-  SCAN (a body or a point of interest, from phase 3).
+- **Contracts use phase 2's objective engine.** A contract is a chain of one or two objectives built
+  from a template, so it adds only the goals that need a place, an amount or a deadline: DELIVER
+  (items to a place), BUILD (a structure type in a system), DESTROY (hostiles, or an outpost), DEFEND
+  (a structure for N minutes), REACH (a system or body), SCAN (a body or a point of interest, from
+  phase 4).
 - **Contract boards** at stations. Each faction that owns stations posts contracts in its own voice,
   built from templates in YAML. A board offers 3 to 5 contracts and refreshes over time.
 - Contracts pay credits and standing, and have a time limit. Failing or abandoning costs a little
@@ -108,19 +235,19 @@ fine for system messages, but characters need a voice of their own.
 
 - Six ranks from the bible (Sole Trader to Sovereign Charter), earned by **net worth, contracts
   completed and milestones**, all in YAML.
-- Each rank unlocks something visible. In phase 2 only ranks 1 to 3 have real unlocks, chosen so
+- Each rank unlocks something visible. In phase 3 only ranks 1 to 3 have real unlocks, chosen so
   **nothing a current save already has is taken away** (rank is computed on load, and anything already
   built stays usable).
 - A rank-up is a moment: a comms message from LEDGER or Okafor and a banner.
 - **Company name and livery** are picked at rank 2: a colour pair used on structures and drones.
 
-**After phase 2: Story pass 1 (Prologue and Act 1).** A first-launch prologue, LEDGER waking up, the
+**After phase 3: Story pass 1 (Prologue and Act 1).** A first-launch prologue, LEDGER waking up, the
 Okafor contract chain, the Kessler-Vance underbid, the scripted first contact with Rattle, and the
 charter at the end of Act 1.
 
 ---
 
-## Phase 3: Discoveries and the Archive
+## Phase 4: Discoveries and the Archive
 
 - **Points of interest** placed per system in YAML: wrecks (Halcyon, colony ship, Federation), dead
   stations, data caches, anomalies. They show on the system list once found.
@@ -132,7 +259,7 @@ charter at the end of Act 1.
   finished chain gives a reward. This is the main way to add lore to the game without missions.
 - Wrecks from combat (`WreckField`) stay as they are: points of interest are hand-placed and lasting.
 
-## Phase 4: Planets, stations and trade goods
+## Phase 5: Planets, stations and trade goods
 
 - **Planet surveys:** scan a planet or moon from orbit to reveal its resources, habitability and
   anything hidden there. Each body gets a short description from YAML.
@@ -141,13 +268,13 @@ charter at the end of Act 1.
   structure and materials flow.
 - **Station identities:** every station gets a name, an owner faction and a market leaning from YAML.
   "NPC MARKET STATION" becomes, for example, "OKAFOR'S BUREAU, ALPHA CENTAURI (FEDERATION)".
-- **New trade goods with a story:** Halcyon salvage, Holdout goods, and (from phase 7) Void cores, choir
+- **New trade goods with a story:** Halcyon salvage, Holdout goods, and (from phase 8) Void cores, choir
   resin and well-glass. Each has a source, a lore line and markets that want it.
 
-**After phase 4: Story pass 2 (Act 2).** The Holdouts at Tau Ceti, the Drift, the Sirius-B wrecks, the
+**After phase 5: Story pass 2 (Act 2).** The Holdouts at Tau Ceti, the Drift, the Sirius-B wrecks, the
 Vega listening post, the Syndicate invoices and the Rigel reveal.
 
-## Phase 5: Allies
+## Phase 6: Allies
 
 - **Allied NPC ships** built on the hostile AI with the sides swapped: escorts you hire, Holdout militia
   defending their systems, convoys that trade between stations.
@@ -156,14 +283,14 @@ Vega listening post, the Syndicate invoices and the Rigel reveal.
   by you (a contract), which makes the frontier feel inhabited.
 - The Federation patrol becomes one kind of ally.
 
-## Phase 6: Settlements and colonies
+## Phase 7: Settlements and colonies
 
 - Planet outposts grow into **settlements** once a system is secured and the Holdouts are FRIENDLY:
   colonists arrive, the settlement produces goods and asks for supplies and defence.
 - **Colonies** under your charter at rank 4: they pay income, raise militia and have simple needs
   (supplies, safety). An unhappy colony produces less and complains on comms.
 
-## Phase 7: Campaigns, player gates and the Choir
+## Phase 8: Campaigns, player gates and the Choir
 
 - **Campaigns:** chains of objectives against a faction across several systems, with allies joining.
   Each campaign changes the map when it ends: outposts gone for good, a faction pushed back or a deal
@@ -173,14 +300,14 @@ Vega listening post, the Syndicate invoices and the Rigel reveal.
 - **The Choir:** drifters in belts and leviathans in gas giants, with simple herd behaviour. They can
   be followed and harvested gently, or hunted. Hunting has standing costs.
 
-**After phase 7: Story pass 3 (Act 3).**
+**After phase 8: Story pass 3 (Act 3).**
 
-## Phase 8: The endgame
+## Phase 9: The endgame
 
 - FOREMAN's comms, the Crab Pulsar relay, the Foundry campaign and the three ending switches. Each
   ending changes faction behaviour in the post-game.
 
-**After phase 8: Story pass 4 (Act 4, endings and the post-game).**
+**After phase 9: Story pass 4 (Act 4, endings and the post-game).**
 
 ---
 
@@ -246,5 +373,5 @@ Contracts, rank, portraits and any story missions.
 2. **Keys:** which keys for the comms log and the faction panel?
 3. **Reputation strength:** should standing ever lock you out of core stations (EVE-style), or only
    change prices and patrols?
-4. **Rank unlocks in phase 2:** is it acceptable to gate *new* things (such as frontier charter
+4. **Rank unlocks in phase 3:** is it acceptable to gate *new* things (such as frontier charter
    benefits) behind rank, as long as existing features stay open?
