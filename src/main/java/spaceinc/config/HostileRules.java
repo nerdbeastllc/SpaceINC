@@ -97,8 +97,17 @@ public record HostileRules(Map<String, Faction> factions, Timing timing, Disable
     }
 
     /** When hostiles come. Every time is in minutes of unpaused play. */
+    /**
+     * @param systemWaits waits that systems keep instead of their tier's, by system id
+     */
     public record Timing(Calm calm, double frontierFirstMinutes, double graceMinutes, List<Double> encounterMinutes,
-                         List<Double> encounterLeastMinutes) {
+                         List<Double> encounterLeastMinutes, Map<String, Wait> systemWaits) {
+        /** The wait between hostile visits in a system: its own, or else its tier's. */
+        public Wait waitIn(String systemId, int tier) {
+            Wait own = systemWaits.get(systemId);
+            return own != null ? own : new Wait(encounterLeastMinutes(tier), encounterMinutes(tier));
+        }
+
         /** The longest wait between encounters in a system of this tier, in minutes. */
         public double encounterMinutes(int tier) {
             return encounterMinutes.get(byTier(encounterMinutes, tier));
@@ -113,6 +122,12 @@ public record HostileRules(Map<String, Faction> factions, Timing timing, Disable
             return Math.max(0, Math.min(minutes.size() - 1, tier - 1));
         }
     }
+
+    /**
+     * How long a system is left alone between hostile visits, in minutes: never less than the
+     * least, and a random time beyond it up to the most.
+     */
+    public record Wait(double leastMinutes, double mostMinutes) {}
 
     /** The quiet start in the core: calm, then sightings, then first contact. */
     public record Calm(double calmMinutes, double sightingMinutes, double sightingEvery, double firstContactMinutes) {
@@ -157,7 +172,7 @@ public record HostileRules(Map<String, Faction> factions, Timing timing, Disable
     static final HostileRules DEFAULT = new HostileRules(
         Map.of("HOSTILES", onlyFaction("BELT SCAVENGERS", List.of("SKIFF"))),
         new Timing(new Calm(40.0, 20.0, 6.0, 90.0), 1.5, 10.0, List.of(10.0, 9.0, 8.0, 7.0, 6.0),
-            List.of(3.0, 3.0, 2.5, 2.0, 2.0)),
+            List.of(3.0, 3.0, 2.5, 2.0, 2.0), Map.of("SOL", new Wait(20.0, 60.0))),
         new Disabled(0.25, 0.25, 60.0),
         Map.of("SKIFF", new HullSpec("SKIFF", "SCAVENGER SKIFF",
             new Build(2.0f, new Hitpoints.Capacity(0.0, 300.0), 26f), List.of("MOD_AUTOCANNON"), new Loot(15, 400),

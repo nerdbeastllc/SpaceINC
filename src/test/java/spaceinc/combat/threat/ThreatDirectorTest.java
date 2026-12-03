@@ -143,21 +143,56 @@ class ThreatDirectorTest {
         threat.update(s, STEP);
         assertFalse(s.combat.hostiles.isEmpty());
         double wait = threat.nextEncounterAt - 100.1 * 60.0;
-        assertTrue(wait >= 3.0 * 60.0 - 1e-6 && wait <= 10.0 * 60.0 + 1e-6, "waits " + wait);
+        assertTrue(wait >= 20.0 * 60.0 - 1e-6 && wait <= 60.0 * 60.0 + 1e-6, "waits " + wait);
     }
 
     @Test
-    void wavesInTheCoreComeThreeToTenMinutesApartAtRandom() {
+    void wavesInSolComeTwentyMinutesToAnHourApartAtRandom() {
+        assertWaitsBetween(s, 20.0, 60.0);
+    }
+
+    @Test
+    void theOtherCoreSystemsKeepTheirTiersWait() {
+        assertWaitsBetween(TestGames.in("CENTAURI"), 3.0, 10.0);
+    }
+
+    /** The shortest and longest of many waits lie just inside these minutes. */
+    private static void assertWaitsBetween(GameState game, double leastMinutes, double mostMinutes) {
         double least = Double.MAX_VALUE;
         double most = 0.0;
-        for (int i = 0; i < 500; i++) {
-            double wait = ThreatDirector.interval(s);
+        for (int i = 0; i < 2000; i++) {
+            double wait = ThreatDirector.interval(game) / 60.0;
             least = Math.min(least, wait);
             most = Math.max(most, wait);
         }
+        double slack = (mostMinutes - leastMinutes) * 0.1;
 
-        assertTrue(least >= 3.0 * 60.0 && least < 4.0 * 60.0, "shortest " + least);
-        assertTrue(most <= 10.0 * 60.0 && most > 9.0 * 60.0, "longest " + most);
+        assertTrue(least >= leastMinutes && least < leastMinutes + slack, "shortest " + least);
+        assertTrue(most <= mostMinutes && most > mostMinutes - slack, "longest " + most);
+    }
+
+    @Test
+    void noSecondSightingComesInSolWithinTwentyMinutes() {
+        drone();
+        at(calm.calmMinutes() + 1.0);
+        threat.update(s, STEP);
+        assertEquals(1, s.combat.hostiles.all().size());
+        s.combat.hostiles.clear();
+
+        at(calm.calmMinutes() + 1.0 + calm.sightingEvery());
+        threat.update(s, STEP);
+
+        assertTrue(s.combat.hostiles.isEmpty());
+    }
+
+    @Test
+    void aSightingSetsTheTwentyMinuteFloor() {
+        drone();
+        at(calm.calmMinutes() + 1.0);
+
+        threat.update(s, STEP);
+
+        assertEquals(20.0 * 60.0, threat.nextEncounterAt - s.playClock.seconds(), 1e-6);
     }
 
     @Test
@@ -192,7 +227,7 @@ class ThreatDirectorTest {
         threat.update(s, STEP);
 
         double wait = threat.nextEncounterAt - 100.0 * 60.0;
-        assertTrue(wait >= 3.0 * 60.0 - 1e-6 && wait <= 10.0 * 60.0 + 1e-6, "waits " + wait);
+        assertTrue(wait >= 20.0 * 60.0 - 1e-6 && wait <= 60.0 * 60.0 + 1e-6, "waits " + wait);
     }
 
     @Test

@@ -16,6 +16,7 @@ public final class DroneMeshFactory {
         if (model == DroneType.Model.COMBAT) return createCombatDrone();
         if (model == DroneType.Model.BUILDER) return createBuilderDrone();
         if (model == DroneType.Model.LOGISTICS) return createLogisticsDrone();
+        if (model == DroneType.Model.REPAIR) return createRepairDrone();
         return createMiningDrone();
     }
 
@@ -77,6 +78,23 @@ public final class DroneMeshFactory {
         for (int side = -1; side <= 1; side += 2) {
             addHaulerFlank(v, idx, side);
         }
+        return Mesh.buildFromLists(v, idx);
+    }
+
+    /** Repair drone: a rounded tender with a forward mending emitter, side tool pods and a lit cross on top. */
+    public static Mesh createRepairDrone() {
+        List<Float> v = new ArrayList<>();
+        List<Integer> idx = new ArrayList<>();
+
+        addBox(v, idx, new float[]{0f, 0f, 0f}, new float[]{0.28f, 0.20f, 0.34f}, 0.1f);
+        addBox(v, idx, new float[]{0f, -0.04f, 0.40f}, new float[]{0.06f, 0.06f, 0.12f}, 0.5f);
+        addBox(v, idx, new float[]{0f, -0.04f, 0.54f}, new float[]{0.08f, 0.08f, 0.03f}, 0.9f);
+        for (int side = -1; side <= 1; side += 2) {
+            addBox(v, idx, new float[]{side * 0.36f, -0.02f, 0.04f}, new float[]{0.08f, 0.10f, 0.20f}, 0.5f);
+        }
+        addBox(v, idx, new float[]{0f, 0.24f, 0f}, new float[]{0.16f, 0.03f, 0.05f}, 0.9f);
+        addBox(v, idx, new float[]{0f, 0.24f, 0f}, new float[]{0.05f, 0.03f, 0.16f}, 0.9f);
+        addBox(v, idx, new float[]{0f, 0f, -0.38f}, new float[]{0.14f, 0.09f, 0.06f}, 0.9f);
         return Mesh.buildFromLists(v, idx);
     }
 

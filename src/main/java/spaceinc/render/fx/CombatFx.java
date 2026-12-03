@@ -68,6 +68,8 @@ public final class CombatFx {
         static final ShotLook BEAM = new ShotLook(new Vector4f(3.0f, 1.6f, 0.4f, 1f), 0.24f, 0.45f);
         static final ShotLook TRACER = new ShotLook(new Vector4f(3.0f, 2.4f, 0.9f, 1f), 0.07f, 0.07f);
         public static final ShotLook RAIL = new ShotLook(new Vector4f(1.6f, 2.6f, 3.6f, 1f), 0.12f, 0.3f);
+        /** A repair drone's mending beam: a soft green thread. */
+        static final ShotLook REPAIR = new ShotLook(new Vector4f(0.5f, 2.8f, 1.2f, 0.8f), 0.1f, 0.35f);
 
         /** The red every hostile's shots glow, whatever the weapon. */
         static final Vector4f HOSTILE_RED = new Vector4f(3.6f, 0.28f, 0.2f, 1f);
@@ -93,6 +95,7 @@ public final class CombatFx {
     private static final Vector4f FLASH = new Vector4f(4f, 3.2f, 2f, 1f);
     private static final Vector4f DEBRIS = new Vector4f(0.5f, 0.45f, 0.42f, 1f);
     /** A hostile's engine trail: a red glow fading behind it. */
+    static final MoteLook DRONE_TRAIL = new MoteLook(new Vector4f(0.5f, 1.6f, 2.8f, 1f), FxBatch.Shape.GLOW, 0.26f, 0.45f);
     static final MoteLook HOSTILE_TRAIL = new MoteLook(new Vector4f(2.8f, 0.22f, 0.14f, 1f), FxBatch.Shape.GLOW, 0.32f, 0.55f);
 
     /** A sound to play, and where it comes from. */
@@ -173,6 +176,16 @@ public final class CombatFx {
     }
 
     /** A puff of a hostile's red engine trail, left where its engines are. */
+    /** A repair drone's beam to what it mends, for a moment. */
+    public void repairBeam(Vector3f from, Vector3f to) {
+        streaks.add(new Streak(from, to, ShotLook.REPAIR));
+    }
+
+    /** The blue glow a drone under warp leaves behind it. */
+    public void droneTrail(Vector3f at) {
+        add(new Mote(at, new Vector3f(), DRONE_TRAIL, random.nextFloat()));
+    }
+
     public void hostileTrail(Vector3f at) {
         add(new Mote(at, new Vector3f(), HOSTILE_TRAIL, random.nextFloat()));
     }

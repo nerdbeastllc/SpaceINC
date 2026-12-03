@@ -4,7 +4,7 @@ import spaceinc.combat.CombatTarget;
 import spaceinc.combat.weapons.WeaponSpec;
 import spaceinc.config.DroneCombatRules;
 import spaceinc.drones.Drone;
-import spaceinc.drones.DroneController;
+import spaceinc.drones.DroneWarp;
 import spaceinc.game.GameState;
 
 import org.joml.Vector3f;
@@ -12,7 +12,8 @@ import org.joml.Vector3f;
 /**
  * Combat drones in a fight. On guard they circle the ship, or the mining drones, and go
  * after any raider hunting the player's things; ordered to attack they go after the
- * ship's target. Told to stop, they follow the ship and hold fire.
+ * ship's target. Told to stop, they follow the ship and hold fire. Anything far off they
+ * warp to, and they hold fire under warp.
  */
 public final class CombatDroneController {
     /** km a second: faster than the raiders they chase. */
@@ -35,24 +36,24 @@ public final class CombatDroneController {
         CombatTarget target = CombatDroneTargets.choose(s, d);
         if (target == null) {
             d.state = Drone.State.GUARDING;
-            circle(d, CombatDroneTargets.anchor(s, d), (float) DroneCombatRules.get().ranges().guardRadius(), dt);
+            circle(s, d, CombatDroneTargets.anchor(s, d), (float) DroneCombatRules.get().ranges().guardRadius(), dt);
             return true;
         }
         d.state = Drone.State.ENGAGING;
         WeaponSpec weapon = DroneCombatRules.get().gun().weapon();
         float hold = weapon == null ? 10f : (float) weapon.range() * HOLD_SHARE;
-        circle(d, target.position(), hold, dt);
-        if (weapon != null) CombatDroneGuns.fire(s, d, weapon, target);
+        circle(s, d, target.position(), hold, dt);
+        if (weapon != null && !d.warping) CombatDroneGuns.fire(s, d, weapon, target);
         return true;
     }
 
-    /** Moves the drone round a point at this distance from it. */
-    static void circle(Drone d, Vector3f centre, float radius, float dt) {
+    /** Moves the drone round a point at this distance from it, warping there if it is far off. */
+    static void circle(GameState s, Drone d, Vector3f centre, float radius, float dt) {
         d.orbitAngle += dt * CIRCLE_RATE;
         Vector3f goal = new Vector3f(
             centre.x + (float) Math.cos(d.orbitAngle) * radius,
             centre.y + 0.6f,
             centre.z + (float) Math.sin(d.orbitAngle) * radius);
-        DroneController.moveToward(d, goal, dt, SPEED);
+        DroneWarp.fly(s, d, goal, dt, SPEED);
     }
 }

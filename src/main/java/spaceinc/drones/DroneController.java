@@ -95,6 +95,7 @@ public final class DroneController {
         if (stepInFight(s, d, dt)) return false;
         if (d.type.canBuild && BuilderDroneController.step(s, d, dt)) return false;
         if (d.type.canHaul && LogisticsDroneController.step(s, d, dt)) return false;
+        if (d.type.canRepair && RepairDroneController.step(s, d, dt)) return false;
         if (needsTargetLink(d)) ensureTargetLinked(s, d);
         if (d.state == Drone.State.WAITING_FOR_PLAYER) d.state = Drone.State.RETURN_TO_SHIP;
         if (d.state == Drone.State.FOLLOW_SHIP && SalvageOrder.next(s, d)) return false;
@@ -177,7 +178,7 @@ public final class DroneController {
             s.ship.position.y + 0.9f + 0.25f * (float) Math.sin(d.orbitAngle * 2f),
             s.ship.position.z + (float) Math.sin(d.orbitAngle) * 3.4f
         );
-        moveToward(d, goal, dt, DRONE_SPEED);
+        DroneWarp.fly(s, d, goal, dt, DRONE_SPEED);
     }
 
     /** A drone left holding ore for want of room delivers it as soon as some of it fits. */
@@ -310,7 +311,7 @@ public final class DroneController {
     }
 
     private static boolean updateRecalling(GameState s, Drone d, float dt) {
-        moveToward(d, s.ship.position, dt, DRONE_SPEED * 1.25f);
+        DroneWarp.fly(s, d, s.ship.position, dt, DRONE_SPEED * 1.25f);
         if (d.position.distance(s.ship.position) > DOCK_DISTANCE) return false;
 
         if (!tryStow(s, d)) {

@@ -59,6 +59,20 @@ public final class StructureRepairs {
         BuilderDroneController.assignBuildTarget(s, ps);
     }
 
+    /**
+     * Mends hull with no parts, as a repair drone does. Once whole the structure is back
+     * online and any repair the builders had under way is done.
+     *
+     * @return the hull mended
+     */
+    public static double mendHull(PlayerStructure ps, double amount) {
+        double mended = ps.hitpoints.repairHull(amount);
+        if (ps.hitpoints.hullDamage() > 0.0) return mended;
+        ps.repairRemaining.clear();
+        ps.offline = false;
+        return mended;
+    }
+
     /** Installs delivered parts the repair needs; the last part mends the hull in full. */
     public static void mend(PlayerStructure ps, String itemId, int qty) {
         int take = Math.min(Math.max(0, qty), ps.remainingFor(itemId));

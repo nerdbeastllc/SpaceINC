@@ -42,7 +42,8 @@ public class Drone {
         DISABLED("DISABLED"),
         IN_TOW("IN TOW"),
         GUARDING("GUARDING"),
-        ENGAGING("ENGAGING");
+        ENGAGING("ENGAGING"),
+        REPAIRING("REPAIRING");
 
         /** What the player is told the drone is doing. */
         public final String label;
@@ -112,6 +113,12 @@ public class Drone {
     public final Vector3f drift = new Vector3f();
     /** Seconds an evading drone has gone with no raider near; never saved. */
     public float safeFor = 0f;
+    /** Seconds until a repair drone's beam is drawn again; never saved. */
+    public float beamIn = 0f;
+    /** True while the drone is under warp; never saved. */
+    public boolean warping;
+    /** Where the drone flew to last step, to tell when that is racing away; never saved. */
+    public final Vector3f lastGoal = new Vector3f();
 
     public Drone(int id, DroneType type, String systemId, Vector3f spawnPos) {
         this.id = id;
@@ -129,7 +136,7 @@ public class Drone {
             case TRANSIT_TO_SUPPLY -> supplyStationId == null;
             case TRANSIT_TO_TARGET, ORBIT_MINING, ORBIT_BUILDING, LOGISTICS_STANDBY, NO_SOURCE,
                  TRANSIT_TO_PICKUP, TRANSIT_TO_DROPOFF, DROPOFF_BLOCKED, RETURNING_CARGO,
-                 DISABLED, GUARDING, ENGAGING -> false;
+                 DISABLED, GUARDING, ENGAGING, REPAIRING -> false;
         };
     }
 

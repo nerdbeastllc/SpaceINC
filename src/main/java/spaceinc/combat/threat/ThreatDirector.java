@@ -18,8 +18,9 @@ import java.util.Map;
 /**
  * Decides when hostiles come. The core is calm at first; then lone scavengers are sighted
  * near the drones; then, once the ship is armed or enough time has passed, first contact.
- * After that, and from the start in frontier systems, an event every few minutes: sooner
- * in a hotter system, never too soon after a fight, and picked by the tier's weights. Only
+ * After that, and from the start in frontier systems, an event every so often: a random
+ * wait from the end of the last fight, never shorter than the system's least (which holds
+ * for sightings too), and picked by the tier's weights. Only
  * one event runs in a system at a time. Nothing comes while a station window is open, just
  * after a tow, or ever on the peaceful setting.
  */
@@ -166,13 +167,14 @@ public final class ThreatDirector {
     private void updateCalm(GameState s, double now) {
         HostileRules.Calm calm = HostileRules.get().timing().calm();
         double minutes = now / 60.0 / s.settings.difficulty().calm;
-        if (minutes < calm.calmMinutes()) return;
+        if (minutes < calm.calmMinutes() || now < nextEncounterAt) return;
         boolean armedAndWarned = isArmed(s) && minutes >= calm.sightingsEnd();
         if (armedAndWarned || minutes >= calm.firstContactMinutes()) {
             firstContact(s);
         } else if (now >= nextSightingAt) {
             ThreatEvents.sighting(s);
             nextSightingAt = now + calm.sightingEvery() * 60.0 * s.settings.difficulty().calm;
+            nextEncounterAt = now + waitHere(s).leastMinutes() * 60.0;
         }
     }
 
@@ -183,13 +185,16 @@ public final class ThreatDirector {
         nextEncounterAt = s.playClock.seconds() + interval(s);
     }
 
-    /** Seconds until the next event: anywhere between the tier's shortest and longest wait, at random. */
+    /** Seconds until the next event: anywhere between the system's shortest and longest wait, at random. */
     static double interval(GameState s) {
-        HostileRules.Timing timing = HostileRules.get().timing();
-        int tier = HostileSpawner.tier(s);
-        double least = timing.encounterLeastMinutes(tier);
-        double most = timing.encounterMinutes(tier);
-        return (least + (most - least) * s.combat.random.nextDouble()) * 60.0;
+        HostileRules.Wait wait = waitHere(s);
+        double least = wait.leastMinutes();
+        return (least + (wait.mostMinutes() - least) * s.combat.random.nextDouble()) * 60.0;
+    }
+
+    /** The wait between hostile visits here: the system's own, or its tier's. */
+    static HostileRules.Wait waitHere(GameState s) {
+        return HostileRules.get().timing().waitIn(s.currentSystemId, HostileSpawner.tier(s));
     }
 
     /** What the HUD says about the danger here. */
