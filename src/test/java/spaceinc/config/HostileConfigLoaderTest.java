@@ -51,6 +51,30 @@ class HostileConfigLoaderTest {
     }
 
     @Test
+    void aSystemCanKeepItsOwnWait() {
+        String text = HOSTILES.replace("  disabled:", "  systemWaits:\n    SOL: { leastMinutes: 20, mostMinutes: 60 }\n  disabled:");
+
+        HostileRules.Timing timing = read(text).timing();
+
+        assertEquals(new HostileRules.Wait(20.0, 60.0), timing.waitIn("SOL", 1));
+        assertEquals(new HostileRules.Wait(10.0, 10.0), timing.waitIn("CENTAURI", 1));
+    }
+
+    @Test
+    void aSystemsLeastWaitMayNotPassItsMost() {
+        String text = HOSTILES.replace("  disabled:", "  systemWaits:\n    SOL: { leastMinutes: 70, mostMinutes: 60 }\n  disabled:");
+
+        String message = assertThrows(IllegalStateException.class, () -> read(text)).getMessage();
+
+        assertTrue(message.contains("SOL.leastMinutes"), message);
+    }
+
+    @Test
+    void solWaitsTwentyMinutesToAnHourInTheGameConfig() {
+        assertEquals(new HostileRules.Wait(20.0, 60.0), HostileRules.get().timing().waitIn("SOL", 1));
+    }
+
+    @Test
     void readsTheHulls() {
         HostileRules.HullSpec skiff = read(HOSTILES).hull("SKIFF");
 

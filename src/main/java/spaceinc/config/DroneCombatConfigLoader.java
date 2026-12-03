@@ -16,7 +16,8 @@ final class DroneCombatConfigLoader {
 
     /** @param weaponIds the weapon mods there are, one of which combat drones carry */
     static DroneCombatRules read(YamlSection def, Set<String> weaponIds) {
-        return new DroneCombatRules(readDurability(def), readRanges(def), readGun(def, weaponIds));
+        return new DroneCombatRules(readDurability(def), readRanges(def), readGun(def, weaponIds),
+            readRepair(def.block("repair")), readWarp(def.block("warp")));
     }
 
     private static DroneCombatRules.Durability readDurability(YamlSection def) {
@@ -45,6 +46,18 @@ final class DroneCombatConfigLoader {
         String weapon = def.text("weapon").toUpperCase(Locale.ROOT);
         if (!weaponIds.contains(weapon)) throw def.error("weapon", "is " + weapon + ", which is not a weapon mod");
         return new DroneCombatRules.Gun(weapon, share(def, "accuracy"), share(def, "damageShare"));
+    }
+
+    private static DroneCombatRules.Repair readRepair(YamlSection def) {
+        return new DroneCombatRules.Repair(def.positiveNumber("reach"), def.positiveNumber("droneHull"),
+            def.positiveNumber("structureHull"));
+    }
+
+    private static DroneCombatRules.Warp readWarp(YamlSection def) {
+        double from = def.positiveNumber("fromKm");
+        double drop = def.positiveNumber("dropKm");
+        if (drop > from) throw def.error("dropKm", "must not be farther than fromKm");
+        return new DroneCombatRules.Warp(def.positiveNumber("speed"), from, drop);
     }
 
     private static double share(YamlSection def, String key) {

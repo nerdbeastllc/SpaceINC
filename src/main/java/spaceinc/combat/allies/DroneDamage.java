@@ -110,10 +110,16 @@ public final class DroneDamage {
         s.setStatus(TargetInfo.droneName(d) + " IN TOW - REPAIR IT AT A STATION");
     }
 
-    /** Mends a drone's hull; one that was in tow and is whole again goes back to the ship's side. */
+    /**
+     * Mends a drone's hull. One that was disabled or in tow and is whole again goes back to
+     * the ship's side.
+     */
     public static double repair(Drone d, double amount) {
         double mended = d.hitpoints.repairHull(amount);
-        if (d.state == Drone.State.IN_TOW && d.hitpoints.hullDamage() <= 0.0) d.state = Drone.State.FOLLOW_SHIP;
+        if (d.isKnockedOut() && d.hitpoints.hullDamage() <= 0.0) {
+            d.state = Drone.State.FOLLOW_SHIP;
+            d.drift.zero();
+        }
         return mended;
     }
 }

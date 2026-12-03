@@ -94,6 +94,11 @@ hostiles:
   # shortest to the longest of these, in minutes, by tier.
   encounterLeastMinutes: [3, 3, 2.5, 2, 2]
   encounterMinutes: [10, 9, 8, 7, 6]
+  # Systems that keep their own wait instead of their tier's. leastMinutes is a hard floor:
+  # nothing hostile comes sooner after the last visit, sightings and first contact included.
+  # The next visit comes at random between leastMinutes and mostMinutes.
+  systemWaits:
+    SOL: { leastMinutes: 20, mostMinutes: 60 }
   # When the ship's hull is gone it is towed to a station.
   disabled: { creditsShare: 0.25, hullAfterTow: 0.25, wreckMinutes: 60 }
   hulls:
@@ -219,8 +224,8 @@ ores:
 logistics:
   bufferJobs: 2             # jobs' worth of each input a factory is filled to (1..10); each factory can change its own
 
-# abilities:     any of mine, combat, build, haul
-# model:         built-in 3D mesh and cargo icon, one of mining, combat, builder, logistics
+# abilities:     any of mine, combat, build, haul, repair, warp
+# model:         built-in 3D mesh and cargo icon, one of mining, combat, builder, logistics, repair
 # cargoMassKg,
 # cargoVolumeM3: what a haul drone's hold carries; required for haul drones
 # How hostile pressure builds. An encounter's budget is
@@ -271,7 +276,7 @@ threat:
 # How the player's drones fare in a fight. Distances are in km.
 droneCombat:
   # [shield, hull] of each kind of drone
-  hulls: { MINING: [0, 200], COMBAT: [200, 500], BUILDER: [0, 250], LOGISTICS: [0, 400] }
+  hulls: { MINING: [0, 200], COMBAT: [200, 500], BUILDER: [0, 250], LOGISTICS: [0, 400], REPAIR: [100, 300] }
   shieldRegen: 20             # shield points a second, once a drone has gone unhit for a while
   destroyedFromTier: 4        # from this tier a drone with no hull is destroyed; below it it is disabled
   evadeDistance: 40           # mining drones run to the ship when a raider comes this close...
@@ -281,6 +286,20 @@ droneCombat:
   weapon: MOD_AUTOCANNON      # the gun a combat drone carries inside
   accuracy: 0.75
   damageShare: 0.45           # a drone's gun does this share of the weapon's damage (about 30 a second)
+  # Repair drones go by themselves to the nearest damaged drone or finished structure in
+  # their system and mend its hull, parts free. A disabled drone mended whole is back in
+  # action; a structure mended whole is back online.
+  repair:
+    reach: 4                  # km from the edge of what it mends that it works from
+    droneHull: 20             # hull points a second it mends on a drone
+    structureHull: 30         # hull points a second it mends on a structure
+  # Drones with the warp ability (combat drones) warp, fuel free, to anything farther off
+  # than fromKm: a raider, the miners they guard, or the ship. They hold fire under warp and
+  # drop out of it within dropKm, once what they fly to is no longer racing away.
+  warp:
+    speed: 600                # km a second; the ship's warp is 500, so they keep up with it
+    fromKm: 50
+    dropKm: 15
 
 structureCombat:
   # [shield, hull] of each finished structure; only a shield array has a shield
@@ -380,7 +399,7 @@ drones:
     code: "C-DRN"
     massKg: 14.0
     volumeM3: 4.5
-    abilities: [combat]
+    abilities: [combat, warp]
     model: combat
     color: [0.96, 0.30, 0.34]
   BUILDER:
@@ -401,6 +420,16 @@ drones:
     color: [0.36, 0.62, 1.00]
     cargoMassKg: 400.0
     cargoVolumeM3: 200.0
+  # Needs no orders: flies to the nearest damaged drone or structure in its system and
+  # mends its hull (see droneCombat.repair).
+  REPAIR:
+    name: "REPAIR DRONE"
+    code: "R-DRN"
+    massKg: 14.0
+    volumeM3: 4.5
+    abilities: [repair]
+    model: repair
+    color: [0.40, 1.00, 0.62]
 
 # Ship modifications. Key <KEY> -> item id MOD_<KEY>.
 # A weapon (slotType WEAPON) also has:
@@ -899,6 +928,21 @@ blueprints:
       - { item: SUB_COMPUTER_CORE, count: 1 }
       - { item: SUB_POWER_CONDUIT, count: 1 }
 
+  DRONE_REPAIR:
+    name: "BP: REPAIR DRONE"
+    code: "BP-RD"
+    output: DRONE_REPAIR
+    outputCount: 1
+    buildTimeSec: 28.0
+    inputs:
+      - { item: SUB_STRUCTURAL_BEAM, count: 2 }
+      - { item: SUB_HULL_PLATE, count: 2 }
+      - { item: SUB_ENGINE_COMP, count: 1 }
+      - { item: SUB_COMPUTER_CORE, count: 1 }
+      - { item: SUB_AUTOMATION_EQUIP, count: 1 }
+      - { item: SUB_REPAIR_KIT, count: 4 }
+      - { item: SUB_POWER_CONDUIT, count: 1 }
+
   REPAIR_KIT:
     name: "BP: HULL REPAIR KIT"
     code: "BP-RPR"
@@ -1002,6 +1046,7 @@ market:
   - { item: DRONE_COMBAT,     buy: 128000, sell: 12000 }
   - { item: DRONE_BUILDER,    buy: 128000, sell: 12000 }
   - { item: DRONE_LOGISTICS,  buy: 128000, sell: 12000 }
+  - { item: DRONE_REPAIR,     buy: 140000, sell: 13000 }
   - { item: MOD_PULSE_LASER,    buy: 1800,  sell: 1200 }
   - { item: MOD_BEAM_LASER,     buy: 3400,  sell: 2300 }
   - { item: MOD_AUTOCANNON,     buy: 1500,  sell: 1000 }
@@ -1118,6 +1163,7 @@ factoryMarket:
   - { item: BP_DRONE_COMBAT,     buy: 1650000, sell: 990000 }
   - { item: BP_DRONE_BUILDER,    buy: 1800000, sell: 1080000 }
   - { item: BP_DRONE_LOGISTICS,  buy: 1800000, sell: 1080000 }
+  - { item: BP_DRONE_REPAIR,     buy: 1900000, sell: 1140000 }
 
 # Cargo aboard a new ship. slot is [column, row] in the 6 x 12 cargo grid.
 starterCargo:

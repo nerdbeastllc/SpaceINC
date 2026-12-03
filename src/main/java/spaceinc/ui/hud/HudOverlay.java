@@ -737,6 +737,10 @@ public class HudOverlay {
             drawRect(cx - 3, cy + 6, 6, 4, GOLD);
         } else if (type.model == DroneType.Model.LOGISTICS) {
             drawCrateIcon(cx, cy, accent);
+        } else if (type.model == DroneType.Model.REPAIR) {
+            drawRect(cx - 12, cy - 8, 24, 16, accent);
+            drawRect(cx - 2, cy - 6, 4, 12, WHITE);
+            drawRect(cx - 6, cy - 2, 12, 4, WHITE);
         } else {
             drawRect(cx - 12, cy - 6, 24, 12, accent);
             drawRect(cx - 16, cy - 11, 6, 10, WHITE);

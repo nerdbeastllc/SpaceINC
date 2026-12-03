@@ -10,10 +10,10 @@ import java.util.Set;
  * A new drone needs only config: its abilities and one of the built-in models.
  */
 public final class DroneType {
-    public enum Ability { MINE, COMBAT, BUILD, HAUL }
+    public enum Ability { MINE, COMBAT, BUILD, HAUL, REPAIR, WARP }
 
     /** Built-in 3D mesh and cargo tile icon. */
-    public enum Model { MINING, COMBAT, BUILDER, LOGISTICS }
+    public enum Model { MINING, COMBAT, BUILDER, LOGISTICS, REPAIR }
 
     public static final class Look {
         final Model model;
@@ -39,6 +39,10 @@ public final class DroneType {
     public final boolean canCombat;
     public final boolean canBuild;
     public final boolean canHaul;
+    /** Looks after itself: mends damaged drones and structures with no orders. */
+    public final boolean canRepair;
+    /** Warps, fuel free, to anything far off; see {@link DroneWarp}. */
+    public final boolean canWarp;
     public final Hold hold;
     public final float accentR;
     public final float accentG;
@@ -58,6 +62,8 @@ public final class DroneType {
         this.canCombat = abilities.contains(Ability.COMBAT);
         this.canBuild = abilities.contains(Ability.BUILD);
         this.canHaul = abilities.contains(Ability.HAUL);
+        this.canRepair = abilities.contains(Ability.REPAIR);
+        this.canWarp = abilities.contains(Ability.WARP);
         this.hold = hold;
         this.accentR = look.color[0];
         this.accentG = look.color[1];

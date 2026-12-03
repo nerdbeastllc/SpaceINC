@@ -39,7 +39,21 @@ final class HostileConfigLoader {
             }
         }
         return new HostileRules.Timing(calm, def.positiveNumber("frontierFirstMinutes"),
-            def.positiveNumber("graceMinutes"), longest, shortest);
+            def.positiveNumber("graceMinutes"), longest, shortest, systemWaits(def));
+    }
+
+    /** The waits systems keep instead of their tier's; none if the block is left out. */
+    private static Map<String, HostileRules.Wait> systemWaits(YamlSection def) {
+        if (!def.has("systemWaits")) return Map.of();
+        Map<String, HostileRules.Wait> waits = new LinkedHashMap<>();
+        for (Map.Entry<String, YamlSection> entry : def.namedBlocks("systemWaits").entrySet()) {
+            YamlSection wait = entry.getValue();
+            double least = wait.positiveNumber("leastMinutes");
+            double most = wait.positiveNumber("mostMinutes");
+            if (least > most) throw wait.error("leastMinutes", "must not be longer than mostMinutes");
+            waits.put(entry.getKey(), new HostileRules.Wait(least, most));
+        }
+        return Map.copyOf(waits);
     }
 
     /** One number above 0 for each tier. */
