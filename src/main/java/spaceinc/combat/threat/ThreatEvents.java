@@ -11,6 +11,9 @@ import spaceinc.config.ThreatRules;
 import spaceinc.drones.Drone;
 import spaceinc.game.GameState;
 import spaceinc.game.TargetInfo;
+import spaceinc.story.StoryEffects;
+import spaceinc.story.StoryEvent;
+import spaceinc.story.StoryEvents;
 import spaceinc.structures.PlayerStructure;
 
 import org.joml.Vector3f;
@@ -57,7 +60,7 @@ public final class ThreatEvents {
     /** One of the factions flying this tier that has not been paid off here, at random; null if none. */
     static HostileRules.Faction faction(GameState s) {
         List<HostileRules.Faction> here = HostileRules.get().factionsIn(HostileSpawner.tier(s)).stream()
-            .filter(f -> !s.combat.threat.isPaidOff(s, f.key())).toList();
+            .filter(f -> !s.combat.threat.isPaidOff(s, f.key()) && !StoryEffects.leavesAlone(s, f.key())).toList();
         if (here.size() <= 1) return here.isEmpty() ? null : here.get(0);
         return here.get(s.combat.random.nextInt(here.size()));
     }
@@ -65,13 +68,14 @@ public final class ThreatEvents {
     /** A lone skiff comes in after the drones. */
     static void sighting(GameState s) {
         Drone drone = HostileBrain.nearestDrone(s, s.ship.position);
-        if (drone == null) return;
+        if (drone == null || StoryEffects.leavesAlone(s, HostileRules.get().firstFaction().key())) return;
         HostileSpawner.Party party = new HostileSpawner.Party(HostileRules.get().firstFaction(),
             List.of(HostileSpawner.SKIFF), Hostile.Mode.RAID, 0.0);
         HostileSpawner.Approach approach = HostileSpawner.approach(s, drone.position);
         HostileSpawner.inbound(s, party, approach, drone.position);
         String near = drone.targetName != null ? drone.targetName : TargetInfo.droneName(drone);
         s.setStatus("SCAVENGER INBOUND " + approach.text() + " FOR YOUR DRONE AT " + near);
+        StoryEvents.raise(s, StoryEvent.SCAVENGERS_SIGHTED, party.faction().key());
     }
 
     /** A small squad comes in after the drones. */
@@ -95,6 +99,7 @@ public final class ThreatEvents {
         s.combat.threat.pending.put(s.currentSystemId, raid);
         boolean structures = StructureDefense.nearestWorking(s, s.ship.position) != null;
         s.setStatus(raid.countdown() + (structures ? " - DEFEND YOUR STRUCTURES" : " - DEFEND YOUR DRONES"));
+        StoryEvents.raise(s, StoryEvent.RAID_INCOMING, faction.key());
         CombatSounds.alarm(s);
     }
 

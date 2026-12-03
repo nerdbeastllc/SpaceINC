@@ -4,6 +4,7 @@ import spaceinc.audio.CombatSounds;
 import spaceinc.audio.MusicPlayer;
 import spaceinc.audio.SoundBank;
 import spaceinc.audio.SoundMixer;
+import spaceinc.audio.VoicePlayer;
 import spaceinc.audio.Soundtrack;
 import spaceinc.config.SoundRules;
 import spaceinc.game.GameState;
@@ -42,9 +43,12 @@ public class Main {
     public void run() {
         initWindow();
         try (MusicPlayer music = new MusicPlayer(Soundtrack.tracks(), state.settings::getMusicVolume);
-             SoundMixer effects = new SoundMixer(SoundBank.load(SoundRules.get()), state.settings::getSfxVolume)) {
+             SoundMixer effects = new SoundMixer(SoundBank.load(SoundRules.get()), state.settings::getSfxVolume);
+             VoicePlayer voice = new VoicePlayer(state.settings::getSfxVolume)) {
             music.start();
             effects.start();
+            voice.start();
+            state.story.comms.hearOn(voice);
             sounds = effects;
             loop();
         }

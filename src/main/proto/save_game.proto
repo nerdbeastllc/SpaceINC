@@ -33,6 +33,34 @@ message SaveGame {
   repeated string logistics_pickup_blocked = 14;
   // Combat: time played and, later, threats. Missing in older saves.
   CombatState combat = 15;
+  // Comms and reputation. Missing in older saves, which load as a new game's story: nothing
+  // said, every faction at its starting standing.
+  StoryState story = 16;
+}
+
+// The story so far.
+message StoryState {
+  // The comms log, newest first.
+  repeated CommsEntryState comms_log = 1;
+  // Lines said once a game, and introductions, already said.
+  repeated string said = 2;
+  // Standing by faction key, from -100 to 100.
+  map<string, double> standing = 3;
+  // Factions the company has met.
+  repeated string met = 4;
+  // Systems the ship has been to.
+  repeated string visited = 5;
+}
+
+// One message in the comms log.
+message CommsEntryState {
+  // The speaker's key in config/story.yaml, such as "LEDGER".
+  string speaker = 1;
+  string text = 2;
+  // The voice line's resource, such as "/audio/voice/ledger/vo_ledger_big_sale_01.mp3".
+  string resource = 3;
+  // Play time it was said.
+  double at = 4;
 }
 
 // How full the ship's tanks are, from 0 to 1.

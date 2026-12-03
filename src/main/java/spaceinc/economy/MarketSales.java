@@ -1,8 +1,12 @@
 package spaceinc.economy;
 
+import spaceinc.config.CommsRules;
 import spaceinc.drones.DroneType;
 import spaceinc.game.GameState;
 import spaceinc.items.ShipInventory;
+import spaceinc.story.StoryEffects;
+import spaceinc.story.StoryEvent;
+import spaceinc.story.StoryEvents;
 
 import java.util.stream.Stream;
 
@@ -21,8 +25,11 @@ public final class MarketSales {
             return;
         }
         int earned = s.marketDemand.sell(s.activeStation.id, item.id, quantity);
+        boolean core = s.starSystem.isCoreFederation;
+        if (core) earned = (int) Math.round(earned * StoryEffects.corePriceFactor(s.story.reputation));
         hangar.removeUnits(item, quantity);
         s.credits += earned;
+        if (earned >= CommsRules.get().bigSaleCredits()) StoryEvents.raise(s, StoryEvent.BIG_SALE, StoryEvent.place(core));
         String kept = (quantity < wanted) ? ". KEPT YOUR LAST MINING DRONE" : "";
         s.setStatus("SOLD " + quantity + "X " + item.name + " FOR " + earned + " CR" + kept);
     }

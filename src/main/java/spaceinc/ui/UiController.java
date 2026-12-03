@@ -38,6 +38,8 @@ import spaceinc.ui.menu.SaveMenu;
 import spaceinc.ui.menu.SettingsMenu;
 import spaceinc.ui.menu.TitleMenu;
 import spaceinc.ui.objectlist.ObjectListController;
+import spaceinc.ui.story.CommsLogWindow;
+import spaceinc.ui.story.StoryKeys;
 import spaceinc.world.GalaxyMap;
 import spaceinc.world.StarSystem;
 
@@ -83,8 +85,7 @@ public class UiController {
     }
 
     public void handleScroll(double yoff, float curX, float curY) {
-        if (s.legal.isOpen()) { LegalController.scroll(s, yoff); return; }
-        if (SaveList.scrollShown(s, yoff) || s.atTitle) return;
+        if (scrollsAList(yoff)) return;
         if (tryMarketScroll(curX, curY, yoff)) return;
         if (tryWindowScroll(curX, curY, yoff)) return;
         if (tryRefineryScroll(curX, curY, yoff)) return;
@@ -93,6 +94,15 @@ public class UiController {
         } else {
             s.camera.zoom((float) yoff);
         }
+    }
+
+    /** The license, the save list or the comms log takes the wheel while shown, and the main menu ignores it. */
+    private boolean scrollsAList(double yoff) {
+        if (s.legal.isOpen()) {
+            LegalController.scroll(s, yoff);
+            return true;
+        }
+        return SaveList.scrollShown(s, yoff) || s.atTitle || CommsLogWindow.scroll(s, yoff);
     }
 
     /** A sideways swipe or tilt of the wheel, which only the refinery layout uses. */
@@ -607,6 +617,7 @@ public class UiController {
     }
 
     private boolean togglePanelKey(int key) {
+        if (StoryKeys.press(s, key)) return true;
         if (key == GLFW_KEY_C) {
             FleetController.toggle(s);
             return true;
@@ -647,11 +658,19 @@ public class UiController {
 
     private void handleEscape() {
         if (s.menuSubMode != null) SaveMenu.leave(s);
-        else if (!s.pauseMenuOpen && FleetController.cancelChoice(s)) return;
+        else if (!s.pauseMenuOpen && closesAChoiceOrStoryWindow()) return;
         else if (s.placingStructureType != null) s.placingStructureType = null;
         else if (s.refineryOpen) { s.refineryOpen = false; s.wiringFromNodeId = 0; }
         else if (s.galaxyMapOpen) s.galaxyMapOpen = false;
         else s.pauseMenuOpen = !s.pauseMenuOpen;
+    }
+
+    /** Esc first drops a fleet choice, then closes the comms log or factions window. @return true if it did */
+    private boolean closesAChoiceOrStoryWindow() {
+        if (FleetController.cancelChoice(s)) return true;
+        if (!s.storyWindows.anyOpen()) return false;
+        s.storyWindows.closeAll();
+        return true;
     }
 
     private void handleFocusKey(int key, int mods) {

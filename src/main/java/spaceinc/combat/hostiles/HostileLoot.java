@@ -5,6 +5,8 @@ import spaceinc.config.ThreatRules;
 import spaceinc.game.GameState;
 import spaceinc.game.TargetInfo;
 import spaceinc.items.MineralRegistry;
+import spaceinc.story.StoryEvent;
+import spaceinc.story.StoryEvents;
 
 import java.util.Map;
 
@@ -27,6 +29,8 @@ final class HostileLoot {
         int returned = returnLoot(s, h) + h.goods.giveBack(s);
         String found = KillDrops.give(s, KillDrops.roll(h, HostileSpawner.tier(s), s.combat.random));
         s.setStatus(destroyedMessage(h, bounty, returned) + found);
+        StoryEvents.raise(s, StoryEvent.HOSTILE_KILLED, h.faction.key());
+        if (bounty > 0) StoryEvents.raise(s, StoryEvent.BOUNTY_PAID);
     }
 
     /** A hostile that ran keeps what it stole. */

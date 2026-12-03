@@ -186,6 +186,24 @@ Vega listening post, the Syndicate invoices and the Rigel reveal.
 
 ## Phase 1 in detail
 
+**Status:** built on `feature/lore-phase1-comms-reputation` (2026-12-03), awaiting QA. What was
+built differs from the plan below in these ways:
+
+- **Voiced from the start.** Every comms line plays its recording from `audio/voice/` at the
+  effects volume, and the card stays up until the line finishes. All 80 phase 1 lines are wired.
+- **One config file**, `config/story.yaml`, holds both comms (speakers and line pools) and
+  reputation (factions, bands, changes, effects). The classes live in `spaceinc.story`
+  (`Story`, `StoryEvents`, `StoryWatch`, `Comms`, `CommsLog`, `Reputation`, `StoryEffects`), with
+  the loaders in `spaceinc.config`, `ui.story` for the card and windows, and `save.StorySaves`.
+- **Decisions on the open questions:** the comms card sits bottom-left above the flight readout;
+  **L** opens the comms log and **N** the factions window; standing never locks you out of
+  stations (prices, patrols, tribute and raids only).
+- **Syndicate at ALLIED** skips half of the raids, sightings and harassment it would send, rather
+  than "less frequent" by a timer. Friendly scavengers send none.
+- **Federation prices** apply to sales at core stations (up to ±5%). Buying prices are unchanged.
+- **A new game is quiet until it begins:** the story is muted at the title screen and while a
+  save is applied, so loading never replays old events.
+
 ### New classes (proposed packages)
 
 | Package | Classes |
@@ -220,7 +238,7 @@ said-once lines, comms log capping, save round-trips, and each of the standing e
 
 ### Out of scope for phase 1
 
-Contracts, rank, portraits, voiced lines, and any story missions.
+Contracts, rank, portraits and any story missions.
 
 ## Open questions
 

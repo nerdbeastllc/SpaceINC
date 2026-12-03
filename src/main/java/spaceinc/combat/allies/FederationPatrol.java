@@ -6,6 +6,9 @@ import spaceinc.combat.threat.ThreatDirector;
 import spaceinc.combat.weapons.DamageModel;
 import spaceinc.config.ThreatRules;
 import spaceinc.game.GameState;
+import spaceinc.story.StoryEffects;
+import spaceinc.story.StoryEvent;
+import spaceinc.story.StoryEvents;
 
 import org.joml.Vector3f;
 
@@ -51,7 +54,7 @@ public final class FederationPatrol {
     /** Seconds a patrol takes to answer here. */
     double responseSeconds(GameState s) {
         double seconds = ThreatRules.get().patrol().response().seconds();
-        return hasContract(s) ? seconds * 0.5 : seconds;
+        return (hasContract(s) ? seconds * 0.5 : seconds) * StoryEffects.patrolShare(s.story.reputation);
     }
 
     public void update(GameState s, float dt) {
@@ -74,6 +77,7 @@ public final class FederationPatrol {
         if (arrivesIn < 0.0) {
             arrivesIn = responseSeconds(s);
             s.setStatus(String.format("FEDERATION PATROL RESPONDING - ETA %.0f S", arrivesIn));
+            StoryEvents.raise(s, StoryEvent.PATROL_RESPONDING);
             return;
         }
         arrivesIn -= dt;
@@ -128,6 +132,7 @@ public final class FederationPatrol {
         double now = s.playClock.seconds();
         double from = Math.max(now, contractUntil.getOrDefault(s.currentSystemId, now));
         contractUntil.put(s.currentSystemId, from + contract.hours() * 3600.0);
+        StoryEvents.raise(s, StoryEvent.PATROL_CONTRACT);
         return true;
     }
 }

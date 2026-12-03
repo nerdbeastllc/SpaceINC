@@ -5,6 +5,8 @@ import spaceinc.config.CombatRules;
 import spaceinc.config.DefenceRules;
 import spaceinc.config.HostileRules;
 import spaceinc.game.GameState;
+import spaceinc.story.StoryEvent;
+import spaceinc.story.StoryEvents;
 import spaceinc.structures.PlayerStructure;
 
 import java.util.ArrayList;
@@ -56,6 +58,7 @@ final class DistressCalls {
         DistressCall call = new DistressCall(systemId, faction.key(), EncounterBudget.budget(s, systemId), seconds);
         s.combat.threat.distress = call;
         s.setStatus(call.text(s) + " BY THE " + faction.name() + ". GET THERE IN TIME");
+        StoryEvents.raise(s, StoryEvent.DISTRESS_CALL, faction.key());
         CombatSounds.alarm(s);
         return call;
     }
@@ -101,6 +104,7 @@ final class DistressCalls {
         String raider = HostileRules.get().faction(call.faction).name();
         if (fight.held()) {
             s.combat.heat.cool(s, call.systemId, fight.heatDrop());
+            StoryEvents.raise(s, StoryEvent.DISTRESS_HELD, call.faction);
             return "DISTRESS: " + place + " DEFENCES HELD AGAINST THE " + raider;
         }
         PaperFight.Losses losses = fight.inflict(s);

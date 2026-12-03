@@ -6,6 +6,7 @@ import spaceinc.render.IsometricCamera;
 import spaceinc.ship.SurvivalController;
 import spaceinc.structures.FactoryController;
 import spaceinc.structures.RefineryController;
+import spaceinc.story.StoryEvents;
 
 import org.joml.Vector3f;
 
@@ -38,6 +39,7 @@ public final class Simulation {
         if (isDown.test(GLFW_KEY_E)) s.camera.orbit(CAMERA_TURN * dt, 0f);
 
         if (!s.isPaused()) updateWorld(s, isDown, dt);
+        StoryEvents.update(s, dt, s.isPaused());
         s.camera.update(dt, s.cameraFocus.position(s.ship), (float) s.fbWidth / s.fbHeight);
     }
 

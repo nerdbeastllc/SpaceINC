@@ -29,6 +29,9 @@ import spaceinc.ui.inventory.MarketSellOverlay;
 import spaceinc.ui.menu.LegalOverlay;
 import spaceinc.ui.menu.TitleOverlay;
 import spaceinc.ui.objectlist.ObjectListOverlay;
+import spaceinc.ui.story.CommsCard;
+import spaceinc.ui.story.CommsLogWindow;
+import spaceinc.ui.story.FactionsWindow;
 
 import org.lwjgl.system.MemoryUtil;
 
@@ -214,6 +217,7 @@ public class HudOverlay {
         InfoPanelButtons.draw(this, s);
         ObjectListOverlay.draw(this, s);
         MaterialsPanel.draw(this, s);
+        CommsCard.draw(this, s);
         drawGalaxyMap(s);
         if (s.galaxyMapOpen && !s.pauseMenuOpen) {
             flush();
@@ -226,6 +230,8 @@ public class HudOverlay {
         drawInventoryOverlays(s);
         FittingOverlay.draw(this, s);
         FleetOverlay.draw(this, s);
+        CommsLogWindow.draw(this, s);
+        FactionsWindow.draw(this, s);
         drawMarketModal(s);
         drawSplitDialog(s);
         drawPauseMenu(s);

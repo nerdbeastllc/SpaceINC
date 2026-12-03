@@ -9,6 +9,8 @@ import spaceinc.save.HostileSaves;
 import spaceinc.save.SaveManager;
 import spaceinc.save.SavedScale;
 import spaceinc.ship.Ship;
+import spaceinc.story.StoryEvent;
+import spaceinc.story.StoryEvents;
 
 import java.util.List;
 import java.util.Map;
@@ -24,6 +26,7 @@ public final class GameLoader {
         try {
             SaveManager.LoadedState st = SaveManager.loadGame(saveName);
             apply(s, st);
+            StoryEvents.begin(s, StoryEvent.LOAD_GAME);
             s.gameName = AutosaveFiles.gameNameOf(saveName);
             s.setStatus("LOADED SAVE: " + saveName + ".PB (V" + st.schemaVersion + ")");
         } catch (Exception e) {
@@ -36,12 +39,15 @@ public final class GameLoader {
         st.credits = ItemCatalog.get().economy.startingCredits();
         st.shipItems = new ShipInventory().items;
         apply(s, st);
+        StoryEvents.begin(s, StoryEvent.NEW_GAME);
         s.gameName = AutosaveFiles.unusedGameName();
         s.setStatus("STARTED A NEW GAME");
     }
 
     private static void apply(GameState s, SaveManager.LoadedState st) {
         boolean rescaled = SavedScale.rescale(st);
+        StoryEvents.mute(s);
+        s.story.restore(st.story);
         // Set before the system is loaded, so that its bodies are built where they were.
         s.starSystem.setOrbitSeconds(st.orbitSeconds);
         s.jumpToSystem(s.galaxyMap.findById(st.currentSystemId));
@@ -109,6 +115,7 @@ public final class GameLoader {
         s.galaxyMapOpen = false;
         s.factoryOpen = false;
         s.fleet.open = false;
+        s.storyWindows.closeAll();
         s.buildMenuOpen = false;
         s.placingStructureType = null;
         s.shipMenuOpen = false;

@@ -104,7 +104,7 @@ public final class MusicPlayer implements AutoCloseable {
     }
 
     /** 16-bit little-endian bytes of the samples at the given volume. */
-    private static byte[] scaledPcm(short[] samples, int count, float gain) {
+    static byte[] scaledPcm(short[] samples, int count, float gain) {
         byte[] pcm = new byte[count * 2];
         for (int i = 0; i < count; i++) {
             int value = Math.round(samples[i] * gain);

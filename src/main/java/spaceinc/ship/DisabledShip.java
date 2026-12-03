@@ -5,6 +5,8 @@ import spaceinc.config.HostileRules;
 import spaceinc.game.GameState;
 import spaceinc.game.Peril;
 import spaceinc.items.ShipInventory;
+import spaceinc.story.StoryEvent;
+import spaceinc.story.StoryEvents;
 
 import org.joml.Vector3f;
 
@@ -25,6 +27,7 @@ public final class DisabledShip {
 
     public static void disable(GameState s) {
         SurvivalController.enter(s, Peril.DISABLED);
+        StoryEvents.raise(s, StoryEvent.SHIP_DISABLED);
         s.combat.lock.clear();
         s.ship.autopilot.disengage();
     }

@@ -6,6 +6,9 @@ import spaceinc.combat.hostiles.HostileSpawner;
 import spaceinc.config.FrontierRules;
 import spaceinc.config.HostileRules;
 import spaceinc.game.GameState;
+import spaceinc.story.StoryEffects;
+import spaceinc.story.StoryEvent;
+import spaceinc.story.StoryEvents;
 
 import org.joml.Vector3f;
 
@@ -92,11 +95,13 @@ public final class FrontierEvents {
             return;
         }
         FrontierRules.Tribute rules = FrontierRules.get().tribute();
-        int amount = (int) Math.max(rules.least(), Math.round(s.credits * rules.share()));
+        int asked = (int) Math.max(rules.least(), Math.round(s.credits * rules.share()));
+        int amount = (int) Math.round(asked * StoryEffects.tributeShare(s.story.reputation));
         TributeDemand demand = new TributeDemand(faction.key(), amount, rules.answerSeconds());
         s.combat.threat.demands.put(s.currentSystemId, demand);
         s.setStatus(demand.text());
         CombatSounds.alarm(s);
+        StoryEvents.raise(s, StoryEvent.TRIBUTE_DEMANDED, faction.key());
     }
 
     /** The first faction flying this tier that takes tribute and has not been paid off here, or null. */
@@ -125,6 +130,7 @@ public final class FrontierEvents {
             s.playClock.seconds() + minutes * 60.0);
         String name = HostileRules.get().faction(demand.faction).name();
         s.setStatus(String.format("TRIBUTE PAID: %s LEAVE THIS SYSTEM ALONE FOR %.0f MIN", name, minutes));
+        StoryEvents.raise(s, StoryEvent.TRIBUTE_PAID, demand.faction);
         return true;
     }
 
@@ -134,6 +140,7 @@ public final class FrontierEvents {
         PendingRaid raid = new PendingRaid(0.0, EncounterBudget.budget(s), ThreatEvents.raidAngle(s), demand.faction);
         ThreatEvents.launch(s, raid);
         s.setStatus("TRIBUTE REFUSED: " + s.statusMsg);
+        StoryEvents.raise(s, StoryEvent.TRIBUTE_REFUSED, demand.faction);
     }
 
     /** A squad roams the system for a while, round the drones, fighting what comes near. */

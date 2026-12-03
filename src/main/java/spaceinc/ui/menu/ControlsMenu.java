@@ -36,7 +36,10 @@ public final class ControlsMenu {
             new Binding("O", "ORBIT THE TARGET"),
             new Binding("K", "KEEP AT RANGE"),
             new Binding("R", "USE A HULL REPAIR KIT"),
-            new Binding("P", "PAY A TRIBUTE DEMAND"))));
+            new Binding("P", "PAY A TRIBUTE DEMAND"))),
+        new Section("COMPANY", List.of(
+            new Binding("L", "COMMS LOG"),
+            new Binding("N", "FACTIONS"))));
 
     static final List<Section> RIGHT = List.of(
         new Section("WINDOWS", List.of(
@@ -59,7 +62,7 @@ public final class ControlsMenu {
             new Binding("SHIFT+WHEEL", "SCROLL SIDEWAYS"))));
 
     static final float PANEL_W = 780f;
-    static final float PANEL_H = 470f;
+    static final float PANEL_H = 530f;
     private static final float MARGIN = 24f;
     /** Where the columns start, down from the panel's top. */
     static final float COLUMNS_Y = 52f;

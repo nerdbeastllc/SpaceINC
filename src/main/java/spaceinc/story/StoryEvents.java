@@ -1,0 +1,71 @@
+package spaceinc.story;
+
+import spaceinc.game.GameState;
+import spaceinc.world.GalaxyMap;
+
+/**
+ * Where the game tells the story what happened. Reputation moves first, so a line about a
+ * change of standing follows the line about what changed it.
+ */
+public final class StoryEvents {
+    private StoryEvents() {}
+
+    public static void raise(GameState s, StoryEvent event) {
+        raise(s, event, null);
+    }
+
+    public static void raise(GameState s, StoryEvent event, String subject) {
+        Story story = s.story;
+        if (story.muted) return;
+        if (subject != null) story.reputation.meet(subject);
+        double now = s.playClock.seconds();
+        story.comms.react(event, subject, now);
+        for (String band : story.reputation.apply(event, subject)) story.comms.react(StoryEvent.STANDING_CHANGED, band, now);
+    }
+
+    /** Moves one faction's standing, as a kill or a sale does, and speaks about any change of band. */
+    public static void standing(GameState s, String faction, double by) {
+        if (s.story.muted) return;
+        String band = s.story.reputation.adjust(faction, by);
+        if (band != null) s.story.comms.react(StoryEvent.STANDING_CHANGED, band, s.playClock.seconds());
+    }
+
+    /** The ship has arrived in a system: the first time it is a first visit. */
+    public static void arrive(GameState s, GalaxyMap.SystemNode node) {
+        if (s.story.visited.add(node.id)) raise(s, StoryEvent.FIRST_VISIT, StoryEvent.place(node.isCoreFederation));
+    }
+
+    /** A game is being set up: until {@link #begin}, events change nothing and nobody speaks. */
+    public static void mute(GameState s) {
+        s.story.muted = true;
+    }
+
+    /** The game set up by {@link #mute} begins, with LEDGER greeting the player. */
+    public static void begin(GameState s, StoryEvent greeting) {
+        Story story = s.story;
+        story.muted = false;
+        story.watch.settle(s);
+        raise(s, greeting);
+    }
+
+    /** One frame: what changed is noticed, standing drifts, rumours come round and the comms card moves on. */
+    public static void update(GameState s, float dt, boolean paused) {
+        Story story = s.story;
+        if (story.muted) return;
+        story.watch.notice(s);
+        double now = s.playClock.seconds();
+        if (!paused) {
+            story.reputation.drift(dt);
+            rumours(s, now);
+        }
+        story.comms.update(paused ? 0.0 : dt, now);
+    }
+
+    private static void rumours(GameState s, double now) {
+        Story story = s.story;
+        if (story.nextRumourAt > 0.0 && now < story.nextRumourAt) return;
+        boolean due = story.nextRumourAt > 0.0;
+        story.nextRumourAt = now + story.rumourWait();
+        if (due && story.reputation.band("SCAVENGERS").atLeast(StandingBand.NEUTRAL)) raise(s, StoryEvent.RUMOUR);
+    }
+}

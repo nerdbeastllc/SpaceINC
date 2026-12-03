@@ -3,6 +3,8 @@ package spaceinc.drones;
 import spaceinc.config.ItemCatalog;
 import spaceinc.game.GameState;
 import spaceinc.items.ShipInventory;
+import spaceinc.story.StoryEvent;
+import spaceinc.story.StoryEvents;
 import spaceinc.structures.FactoryController;
 import spaceinc.structures.PlayerStructure;
 import spaceinc.world.StarSystem;
@@ -134,6 +136,7 @@ public final class BuilderDroneController {
         }
         if (!ps.needsParts()) {
             s.setStatus(ps.type.displayName + (building ? " CONSTRUCTION COMPLETE!" : " REPAIRED - BACK ONLINE"));
+            if (building) StoryEvents.raise(s, StoryEvent.STRUCTURE_COMPLETE);
             endJob(d);
         } else if (!carriesNeeded(d, ps)) {
             d.state = Drone.State.TRANSIT_TO_SUPPLY;

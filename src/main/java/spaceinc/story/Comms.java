@@ -1,0 +1,120 @@
+package spaceinc.story;
+
+import spaceinc.config.CommsRules;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+
+/**
+ * Picks what characters say when something happens and shows it one message at a time, each
+ * for at least the card time and for as long as its voice line plays.
+ */
+public final class Comms {
+    private final CommsRules rules;
+    private final CommsLog log;
+    private final Random random;
+    /** Once pools and intros already said. */
+    private final Set<String> said = new HashSet<>();
+    /** Play time each pool is quiet until. */
+    private final Map<String, Double> quietUntil = new HashMap<>();
+    /** The last line each pool said, so the next is a different one. */
+    private final Map<String, String> lastLine = new HashMap<>();
+    private final Deque<CommsMessage> waiting = new ArrayDeque<>();
+    private CommsMessage showing;
+    private double shownFor;
+    private VoiceOut voice = VoiceOut.SILENT;
+
+    public Comms(CommsRules rules, CommsLog log, Random random) {
+        this.rules = rules;
+        this.log = log;
+        this.random = random;
+    }
+
+    public void hearOn(VoiceOut voice) {
+        this.voice = voice;
+    }
+
+    /** Each speaker with a pool that fits says one line from it. */
+    public void react(StoryEvent event, String subject, double now) {
+        Set<String> spoke = new HashSet<>();
+        for (CommsRules.Pool pool : rules.pools(event)) {
+            if (spoke.contains(pool.speaker()) || !ready(pool, subject, now)) continue;
+            spoke.add(pool.speaker());
+            if (pool.once()) said.add(pool.id());
+            if (pool.cooldown() > 0.0) quietUntil.put(pool.id(), now + pool.cooldown());
+            say(pick(pool), now);
+        }
+    }
+
+    private boolean ready(CommsRules.Pool pool, String subject, double now) {
+        if (!pool.fits(subject) || (pool.once() && said.contains(pool.id()))) return false;
+        return quietUntil.getOrDefault(pool.id(), Double.NEGATIVE_INFINITY) <= now;
+    }
+
+    private CommsRules.Line pick(CommsRules.Pool pool) {
+        List<CommsRules.Line> lines = pool.lines();
+        CommsRules.Line line = lines.get(random.nextInt(lines.size()));
+        if (lines.size() > 1 && line.file().equals(lastLine.get(pool.id()))) {
+            line = lines.get((lines.indexOf(line) + 1) % lines.size());
+        }
+        lastLine.put(pool.id(), line.file());
+        return line;
+    }
+
+    /** Queues a line, after the speaker's introduction if they have not been heard before. */
+    void say(CommsRules.Line line, double now) {
+        CommsRules.Speaker speaker = rules.speakers().get(line.speaker());
+        if (speaker.intro() != null && said.add(speaker.intro().file())) queue(CommsMessage.of(speaker.intro(), now));
+        queue(CommsMessage.of(line, now));
+    }
+
+    private void queue(CommsMessage message) {
+        if (waiting.size() < rules.waiting()) waiting.addLast(message);
+    }
+
+    /** Moves the card on: the shown message goes once its time is up and its voice has finished. */
+    public void update(double dt, double now) {
+        if (showing != null) {
+            shownFor += dt;
+            if (shownFor < rules.cardSeconds() || voice.speaking()) return;
+            showing = null;
+        }
+        CommsMessage next = waiting.pollFirst();
+        if (next == null) return;
+        showing = new CommsMessage(next.speaker(), next.text(), next.resource(), now);
+        shownFor = 0.0;
+        log.add(showing);
+        voice.say(showing.resource());
+    }
+
+    /** The message on the comms card, or null. */
+    public CommsMessage showing() {
+        return showing;
+    }
+
+    /** Seconds the shown message has been up. */
+    public double shownFor() {
+        return shownFor;
+    }
+
+    /** Once pools and introductions already said, for saving. */
+    public Set<String> said() {
+        return Set.copyOf(said);
+    }
+
+    /** A fresh start, or a saved one: nothing waiting, nothing quiet, and these already said. */
+    public void restore(Set<String> alreadySaid) {
+        said.clear();
+        said.addAll(alreadySaid);
+        quietUntil.clear();
+        lastLine.clear();
+        waiting.clear();
+        showing = null;
+    }
+}

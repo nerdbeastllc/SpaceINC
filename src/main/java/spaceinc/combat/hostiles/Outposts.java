@@ -6,6 +6,8 @@ import spaceinc.config.FrontierRules;
 import spaceinc.config.HostileRules;
 import spaceinc.game.Difficulty;
 import spaceinc.game.GameState;
+import spaceinc.story.StoryEvent;
+import spaceinc.story.StoryEvents;
 import spaceinc.world.BodyClearance;
 
 import org.joml.Vector3f;
@@ -94,6 +96,7 @@ public final class Outposts {
         String blueprint = KillDrops.blueprint(s.combat.random);
         String found = blueprint == null ? "" : KillDrops.give(s, List.of(blueprint));
         s.setStatus(outpost.name() + " DESTROYED +" + rules.loot().bounty() + " CR BOUNTY" + found);
+        StoryEvents.raise(s, StoryEvent.OUTPOST_DESTROYED, outpost.faction.key());
     }
 
     /** What to save: the damage of every standing outpost, by system id. */

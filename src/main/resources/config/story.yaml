@@ -1,0 +1,263 @@
+# The story systems: characters who speak on comms, and how the factions see the company.
+# Names, factions and lines follow docs/universe-bible.md; the lines are recorded as in
+# docs/voice-script.md, each as audio/voice/<speaker>/<file>.mp3.
+
+comms:
+  cardSeconds: 7            # least time a comms card stays up; a voice line keeps it up longer
+  logSize: 100              # messages kept in the comms log
+  waiting: 3                # most messages waiting for the card; later ones are dropped
+  bigSaleCredits: 10000     # a single sale worth this much is a big sale
+  rumourMinutes: [18, 35]   # Rattle passes on a rumour this often while scavengers are not hostile
+  # Who speaks. faction is whose standing their lines belong to; intro is said the first time
+  # they speak, before anything else they say.
+  speakers:
+    LEDGER:      { name: "LEDGER", title: "SPACEINC COMPANY AI", color: [0.45, 0.94, 0.68] }
+    OKAFOR:      { name: "OFFICER OKAFOR", title: "BUREAU OF FRONTIER AFFAIRS", faction: FEDERATION, color: [0.38, 0.90, 1.00],
+                   intro: { file: vo_okafor_first_contact_01, text: "This is Officer Dalia Okafor, Bureau of Frontier Affairs. Welcome to the registry, SpaceINC. Do try to stay in it." } }
+    COMPTROLLER: { name: "THE COMPTROLLER", title: "CRIMSON SYNDICATE", faction: SYNDICATE, color: [1.00, 0.36, 0.42] }
+    RATTLE:      { name: "RATTLE", title: "DRIFTBORN SCAVENGER", faction: SCAVENGERS, color: [1.00, 0.62, 0.30] }
+  # What is said when something happens. Each pool is one speaker's lines; a speaker says one
+  # line from the first of their pools that fits. A pool with a subject fits only events about it
+  # (a faction, CORE or FRONTIER, or FACTION_BAND for a change of standing); a once pool is said
+  # once a game; a pool with a cooldown is quiet for that long after it speaks.
+  events:
+    NEW_GAME:
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_new_game_01, text: "Good morning. According to my records, it is FC 263 and you are not authorised personnel. I'll assume one of those is wrong." }
+    LOAD_GAME:
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_load_game_01, text: "Welcome back. Nothing has exploded since you left. That I know of." }
+          - { file: vo_ledger_load_game_02, text: "Systems online. The company is still solvent, which surprised me too." }
+          - { file: vo_ledger_load_game_03, text: "You're back. I kept the books. They didn't keep themselves, despite my requests." }
+    DRONE_DESTROYED:
+      - speaker: LEDGER
+        cooldownMinutes: 4
+        lines:
+          - { file: vo_ledger_drone_destroyed_01, text: "Drone lost. I've filed it under unplanned depreciation." }
+          - { file: vo_ledger_drone_destroyed_02, text: "We've lost a drone. On the bright side, it no longer needs maintenance." }
+          - { file: vo_ledger_drone_destroyed_03, text: "Drone destroyed. I'll add it to the list of things that seemed like a good idea." }
+          - { file: vo_ledger_drone_destroyed_04, text: "That drone has left the company. Not voluntarily." }
+          - { file: vo_ledger_drone_destroyed_05, text: "Another drone gone. At this rate we're in the debris business." }
+          - { file: vo_ledger_drone_destroyed_06, text: "Drone down. I'd recommend we stop parking them next to people with guns." }
+    STRUCTURE_COMPLETE:
+      - speaker: LEDGER
+        once: true
+        lines:
+          - { file: vo_ledger_first_structure_01, text: "Construction complete. Our first structure. I'd frame the invoice, but we can't afford a frame." }
+      - speaker: LEDGER
+        cooldownMinutes: 6
+        lines:
+          - { file: vo_ledger_structure_complete_01, text: "Construction complete. Another permanent address for our assets." }
+          - { file: vo_ledger_structure_complete_02, text: "The structure is finished and, for now, still in one piece." }
+          - { file: vo_ledger_structure_complete_03, text: "Build complete. The builder drones have asked for a raise. I said no." }
+    SCAVENGERS_SIGHTED:
+      - speaker: LEDGER
+        cooldownMinutes: 10
+        lines:
+          - { file: vo_ledger_scavenger_sighted_01, text: "Scavengers near our drones. They're just looking. For now." }
+          - { file: vo_ledger_scavenger_sighted_02, text: "We have sightseers. The kind that steal the sights." }
+    FIRST_CONTACT:
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_first_contact_01, text: "Scavenger skiffs on approach. They usually run if you look at them firmly." }
+    ENCOUNTER_ENDED:
+      - speaker: RATTLE
+        once: true
+        subject: SCAVENGERS
+        lines:
+          - { file: vo_rattle_first_contact_01, text: "No hard feelings, eh? Business is business. Here, you've got Halcyon gear on that ship, you know that?" }
+    RAID_INCOMING:
+      - speaker: LEDGER
+        cooldownMinutes: 3
+        lines:
+          - { file: vo_ledger_raid_incoming_01, text: "Hostile contacts inbound. I suggest we be somewhere else, or be ready." }
+          - { file: vo_ledger_raid_incoming_02, text: "Raiders on approach. They've come for our things." }
+          - { file: vo_ledger_raid_incoming_03, text: "Incoming hostiles. This would be a good time to check the shields." }
+          - { file: vo_ledger_raid_incoming_04, text: "We have company. The uninvited kind." }
+          - { file: vo_ledger_raid_incoming_05, text: "Raid incoming. I've prepared a list of what we stand to lose. It's long." }
+    OUTPOST_DESTROYED:
+      - speaker: COMPTROLLER
+        subject: SYNDICATE
+        lines:
+          - { file: vo_comptroller_outpost_destroyed_01, text: "You've damaged company property. It will appear on your next statement." }
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_outpost_destroyed_01, text: "The outpost is gone. The neighbourhood just got quieter." }
+          - { file: vo_ledger_outpost_destroyed_02, text: "Target destroyed. Their operation is now our salvage." }
+          - { file: vo_ledger_outpost_destroyed_03, text: "Outpost down. I expect they'll take that personally." }
+    DISTRESS_CALL:
+      - speaker: LEDGER
+        cooldownMinutes: 5
+        lines:
+          - { file: vo_ledger_distress_call_01, text: "Distress call on the open band. Someone out there is having a worse day than us." }
+          - { file: vo_ledger_distress_call_02, text: "Distress signal detected. Answering it would be good for our reputation. And possibly theirs." }
+          - { file: vo_ledger_distress_call_03, text: "Distress beacon on the scope. I'm obliged to tell you. I'm not obliged to say it's safe." }
+    SHIP_DISABLED:
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_ship_disabled_01, text: "Hull critical. Systems failing. I'd like to register a complaint." }
+          - { file: vo_ledger_ship_disabled_02, text: "We're dead in the water. Metaphorically. Space has no water. Or help." }
+          - { file: vo_ledger_ship_disabled_03, text: "Ship disabled. I'll keep the lights on as long as I can." }
+    VOID_ADAPTING:
+      - speaker: LEDGER
+        cooldownMinutes: 10
+        lines:
+          - { file: vo_ledger_void_adapting_01, text: "The Void has changed its fleet. It's running a cost-benefit analysis on us. We're losing." }
+          - { file: vo_ledger_void_adapting_02, text: "They've adapted. Whatever is running those ships, it's learning." }
+    TRIBUTE_DEMANDED:
+      - speaker: COMPTROLLER
+        lines:
+          - { file: vo_comptroller_tribute_demand_01, text: "Good day. Our records show an outstanding balance for safe passage in this system. Payment terms are on the invoice." }
+          - { file: vo_comptroller_tribute_demand_02, text: "A courtesy reminder from the Crimson Syndicate. Your protection fee is now due." }
+          - { file: vo_comptroller_tribute_demand_03, text: "Your statement of account is attached. We recommend prompt payment. Our collections process is... thorough." }
+          - { file: vo_comptroller_tribute_demand_04, text: "Congratulations. You've been enrolled in our premium protection plan. There is no opt-out." }
+    TRIBUTE_PAID:
+      - speaker: COMPTROLLER
+        lines:
+          - { file: vo_comptroller_tribute_paid_01, text: "Payment received. Thank you for your business." }
+          - { file: vo_comptroller_tribute_paid_02, text: "Your account is in good standing. Enjoy your safety." }
+          - { file: vo_comptroller_tribute_paid_03, text: "Paid in full. It is always a pleasure." }
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_tribute_paid_01, text: "Payment sent. I've categorised it as a business expense." }
+          - { file: vo_ledger_tribute_paid_02, text: "Tribute paid. We are now a valued customer of organised crime." }
+    TRIBUTE_REFUSED:
+      - speaker: COMPTROLLER
+        lines:
+          - { file: vo_comptroller_tribute_refused_01, text: "Your account is overdue. A collections team has been dispatched." }
+          - { file: vo_comptroller_tribute_refused_02, text: "We note your refusal. Late fees will be collected in person." }
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_tribute_refused_01, text: "We've declined their invoice. I expect they'll send a collections team." }
+          - { file: vo_ledger_tribute_refused_02, text: "Invoice rejected. Bold. I'll start a separate ledger for repairs." }
+    FIRST_VISIT:
+      - speaker: LEDGER
+        once: true
+        subject: FRONTIER
+        lines:
+          - { file: vo_ledger_first_frontier_01, text: "We're in the frontier now. No gates, no patrols, no refunds." }
+      - speaker: LEDGER
+        subject: FRONTIER
+        lines:
+          - { file: vo_ledger_first_visit_frontier_01, text: "Frontier space. The ore is richer out here. So are the ways to die." }
+          - { file: vo_ledger_first_visit_frontier_02, text: "New frontier system. I'd say make yourself at home, but nobody here does." }
+      - speaker: LEDGER
+        subject: CORE
+        lines:
+          - { file: vo_ledger_first_visit_01, text: "New system logged. Nobody's charged us for it yet." }
+          - { file: vo_ledger_first_visit_02, text: "Arrival confirmed. Charts updated. Expectations lowered." }
+          - { file: vo_ledger_first_visit_03, text: "We are the first SpaceINC vessel to visit this system. Also the only one." }
+    BIG_SALE:
+      - speaker: LEDGER
+        cooldownMinutes: 5
+        lines:
+          - { file: vo_ledger_big_sale_01, text: "Sale complete. For a moment there, we were almost profitable." }
+          - { file: vo_ledger_big_sale_02, text: "Payment received. The books look slightly less tragic." }
+          - { file: vo_ledger_big_sale_03, text: "A good trade. Let's not get used to it." }
+          - { file: vo_ledger_big_sale_04, text: "Credits in. I've resisted the urge to spend them on myself." }
+    PATROL_RESPONDING:
+      - speaker: OKAFOR
+        cooldownMinutes: 4
+        lines:
+          - { file: vo_okafor_patrol_response_01, text: "Okafor here. A patrol is on its way to you. Hold on, and keep your paperwork handy." }
+          - { file: vo_okafor_patrol_response_02, text: "Bureau of Frontier Affairs. Patrol dispatched. Please try to be alive when they get there." }
+          - { file: vo_okafor_patrol_response_03, text: "We've got your raid report. Patrol inbound. I'll do the forms while you do the shooting." }
+    PATROL_CONTRACT:
+      - speaker: OKAFOR
+        lines:
+          - { file: vo_okafor_patrol_contract_01, text: "Your patrol contract has been processed. A reference number will follow. Eventually." }
+          - { file: vo_okafor_patrol_contract_02, text: "Contract approved. Patrols will answer you faster in this system. Thank you for funding public safety." }
+    BOUNTY_PAID:
+      - speaker: OKAFOR
+        cooldownMinutes: 8
+        lines:
+          - { file: vo_okafor_bounty_01, text: "Bounty approved. The Bureau thanks you, in writing, in triplicate." }
+          - { file: vo_okafor_bounty_02, text: "Your bounty's been paid. Nice work out there. Off the record, of course." }
+    HOSTILE_KILLED:
+      - speaker: RATTLE
+        subject: SCAVENGERS
+        cooldownMinutes: 6
+        lines:
+          - { file: vo_rattle_scavenger_killed_01, text: "Oi! That was my cousin's skiff!" }
+          - { file: vo_rattle_scavenger_killed_02, text: "Easy with the guns! We were only looking!" }
+          - { file: vo_rattle_scavenger_killed_03, text: "Fine, fine, we're going! Bloody corporates." }
+    RUMOUR:
+      - speaker: RATTLE
+        lines:
+          - { file: vo_rattle_rumour_01, text: "You hear it too, out near the big gas giants? The singing? No? Never mind." }
+          - { file: vo_rattle_rumour_02, text: "My gran said the gates were never ours. Said we just borrowed the holes. Mad old bat. Probably." }
+          - { file: vo_rattle_rumour_03, text: "Halcyon wrecks out at the white dwarf. Nobody salvages them. Nobody comes back the same." }
+    STANDING_CHANGED:
+      - speaker: OKAFOR
+        subject: FEDERATION_FRIENDLY
+        lines:
+          - { file: vo_okafor_standing_friendly_01, text: "Your standing with the Bureau is up. Honestly, it's nice to deal with someone who answers distress calls." }
+      - speaker: OKAFOR
+        subject: FEDERATION_ALLIED
+        lines:
+          - { file: vo_okafor_standing_allied_01, text: "SpaceINC is now a trusted Federation partner. Don't tell anyone, but you're my favourite file." }
+      - speaker: OKAFOR
+        subject: FEDERATION_UNFRIENDLY
+        lines:
+          - { file: vo_okafor_standing_unfriendly_01, text: "I've had complaints about your company. Several. Please give me fewer forms to file." }
+      - speaker: COMPTROLLER
+        subject: SYNDICATE_FRIENDLY
+        lines:
+          - { file: vo_comptroller_standing_friendly_01, text: "A reliable customer. We value those. Our rates will reflect it." }
+      - speaker: COMPTROLLER
+        subject: SYNDICATE_HOSTILE
+        lines:
+          - { file: vo_comptroller_standing_hostile_01, text: "Your account has been closed. Permanently." }
+      - speaker: RATTLE
+        subject: SCAVENGERS_FRIENDLY
+        lines:
+          - { file: vo_rattle_standing_friendly_01, text: "Alright, alright, you're good people. We'll leave your drones alone. Mostly." }
+          - { file: vo_rattle_standing_friendly_02, text: "Word's gone round the Drift. You're alright. Don't let it go to your head." }
+      - speaker: RATTLE
+        subject: SCAVENGERS_HOSTILE
+        lines:
+          - { file: vo_rattle_standing_hostile_01, text: "You've made enemies in the Drift, friend. We don't forget." }
+
+reputation:
+  # Standing runs from -100 to 100. These are the lowest standings of the bands above HOSTILE.
+  bands: { UNFRIENDLY: -60, NEUTRAL: -20, FRIENDLY: 20, ALLIED: 60 }
+  driftPerHour: 6           # standing eases back toward neutral by this much an hour of play
+  factions:
+    FEDERATION:    { name: "SOLAR FEDERATION", met: true,
+                     about: "Runs the core and its gates. Fair, slow, and fond of forms." }
+    SCAVENGERS:    { name: "BELT SCAVENGERS",
+                     about: "The Driftborn. Salvagers who take what is not nailed down, then the nails." }
+    SYNDICATE:     { name: "CRIMSON SYNDICATE",
+                     about: "Protection, sold by invoice. The Comptroller always collects." }
+    VOID:          { name: "VOID COLLECTIVE", fixed: true, start: -100,
+                     about: "Machine fleets on the far frontier. They do not negotiate." }
+    KESSLER_VANCE: { name: "KESSLER-VANCE",
+                     about: "Heavy industry out of Procyon, and your biggest competitor." }
+    ORBIS:         { name: "ORBIS MUTUAL",
+                     about: "Insures, lends and repossesses from Sirius." }
+    HOLDOUTS:      { name: "THE HOLDOUTS",
+                     about: "Colonists who stayed on the frontier after the Severance." }
+  # How events move standing. subject narrows a rule to events about one faction (or CORE).
+  changes:
+    - { event: HOSTILE_KILLED, subject: SCAVENGERS, standing: { FEDERATION: 1, SCAVENGERS: -3 } }
+    - { event: HOSTILE_KILLED, subject: SYNDICATE,  standing: { FEDERATION: 1, SYNDICATE: -3 } }
+    - { event: HOSTILE_KILLED, subject: VOID,       standing: { FEDERATION: 2, HOLDOUTS: 2 } }
+    - { event: DISTRESS_HELD,                       standing: { FEDERATION: 4 } }
+    - { event: TRIBUTE_PAID,                        standing: { SYNDICATE: 8, FEDERATION: -2 } }
+    - { event: TRIBUTE_REFUSED,                     standing: { SYNDICATE: -10, HOLDOUTS: 3 } }
+    - { event: OUTPOST_DESTROYED, subject: SCAVENGERS, standing: { SCAVENGERS: -15, FEDERATION: 5 } }
+    - { event: OUTPOST_DESTROYED, subject: SYNDICATE,  standing: { SYNDICATE: -15, FEDERATION: 5 } }
+    - { event: OUTPOST_DESTROYED, subject: VOID,       standing: { FEDERATION: 6, HOLDOUTS: 6 } }
+    - { event: BIG_SALE, subject: CORE,             standing: { FEDERATION: 1 } }
+  # What standing does.
+  effects:
+    corePriceShare: 0.05          # core sale prices move by up to this share, with Federation standing
+    patrolFaster: { FRIENDLY: 0.8, ALLIED: 0.6 }   # Federation patrols answer in this share of the time
+    tributeShare: { FRIENDLY: 0.75, ALLIED: 0.5 }  # Syndicate tribute is this share of the usual
+    # A faction at or above a band leaves the company alone: it sends no sightings, harassment or
+    # raids, at that chance each time it would be picked.
+    leavesAlone:
+      SCAVENGERS: { from: FRIENDLY, chance: 1.0 }
+      SYNDICATE:  { from: ALLIED, chance: 0.5 }

@@ -14,6 +14,8 @@ import spaceinc.render.fx.MiningEffects;
 import spaceinc.save.Autosave;
 import spaceinc.save.AutosaveFiles;
 import spaceinc.ship.Ship;
+import spaceinc.story.Story;
+import spaceinc.story.StoryEvents;
 import spaceinc.structures.FactoryGraph;
 import spaceinc.structures.PlayerStructure;
 import spaceinc.structures.RefineryGraph;
@@ -23,6 +25,7 @@ import spaceinc.ui.automation.RefineryView;
 import spaceinc.ui.fleet.FleetState;
 import spaceinc.ui.menu.LegalState;
 import spaceinc.ui.objectlist.ObjectListState;
+import spaceinc.ui.story.StoryWindowState;
 import spaceinc.world.GalaxyMap;
 import spaceinc.world.StarSystem;
 
@@ -90,6 +93,7 @@ public class GameState {
     public final ObjectListState objectList = new ObjectListState();
     public final FleetState fleet = new FleetState();
     public final LegalState legal = new LegalState();
+    public final StoryWindowState storyWindows = new StoryWindowState();
     /** True while the main menu is up and no game is being played. */
     public boolean atTitle = false;
     /** The save the main menu's CONTINUE button loads, or null if there is none. */
@@ -209,6 +213,8 @@ public class GameState {
     public final PlayClock playClock = new PlayClock();
     /** Weapons, targets, missiles in flight and wrecks. */
     public final CombatWorld combat = new CombatWorld();
+    /** Comms, reputation and the systems visited. */
+    public final Story story = new Story();
     public String currentSystemId = "SOL";
     public Peril peril = Peril.NONE;
     /** A one-way jump the player has asked for once and must ask for again. */
@@ -310,5 +316,6 @@ public class GameState {
         setStatus("JUMPED TO " + node.name + " SYSTEM");
         String news = combat.threat.takeArrivalNews();
         if (news != null) setStatus(news);
+        StoryEvents.arrive(this, node);
     }
 }

@@ -9,6 +9,8 @@ import spaceinc.drones.Drone;
 import spaceinc.drones.DroneController;
 import spaceinc.game.GameState;
 import spaceinc.game.TargetInfo;
+import spaceinc.story.StoryEvent;
+import spaceinc.story.StoryEvents;
 
 import org.joml.Vector3f;
 
@@ -73,6 +75,7 @@ public final class DroneDamage {
         s.ship.autopilot.release(d);
         s.cameraFocus.release(d);
         s.setStatus(TargetInfo.droneName(d) + " DESTROYED");
+        StoryEvents.raise(s, StoryEvent.DRONE_DESTROYED);
     }
 
     /**
