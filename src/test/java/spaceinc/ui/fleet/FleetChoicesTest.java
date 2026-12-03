@@ -72,14 +72,26 @@ class FleetChoicesTest {
     }
 
     @Test
-    void minersAreOfferedEveryBodyWithOre() {
+    void minersAreOfferedSalvageThenEveryBodyWithOre() {
         game.fleet.toggleSelected(miner.id);
 
         List<String> offered = labels(FleetState.Page.TARGETS);
 
-        assertEquals(game.starSystem.stars.get(0).name, offered.get(0));
+        assertEquals("SALVAGE WRECKS", offered.get(0));
+        assertEquals(game.starSystem.stars.get(0).name, offered.get(1));
         assertTrue(offered.containsAll(List.of("MARS", "EARTH", "LUNA")));
         assertFalse(offered.contains(AutomationKit.market(game).name));
+    }
+
+    @Test
+    void salvageWrecksSetsTheMinersSalvaging() {
+        game.fleet.toggleSelected(miner.id);
+
+        FleetChoices.Choice salvage = choice(FleetState.Page.TARGETS, "SALVAGE WRECKS");
+        salvage.order().run();
+
+        assertEquals("NEAREST WRECK, THEN THE NEXT - NONE YET", salvage.detail());
+        assertTrue(miner.salvaging);
     }
 
     @Test

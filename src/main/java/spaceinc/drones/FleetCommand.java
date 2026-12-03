@@ -70,7 +70,10 @@ public final class FleetCommand {
 
     public static void assignMiningTarget(GameState s, TargetInfo target) {
         if (!hasDeposits(target)) return;
-        int count = giveEach(miners(s), d -> d.assignMiningTarget(target));
+        int count = giveEach(miners(s), d -> {
+            d.salvaging = false;
+            d.assignMiningTarget(target);
+        });
         if (count > 0) s.setStatus("ASSIGNED " + count + " MINING DRONE(S) TO " + target.name);
     }
 
@@ -99,6 +102,7 @@ public final class FleetCommand {
     }
 
     private static void stop(Drone d) {
+        d.salvaging = false;
         if (d.type.canCombat) {
             d.order = DroneOrder.STOP;
             d.attackTarget = null;
@@ -115,7 +119,7 @@ public final class FleetCommand {
     public static void fight(GameState s, DroneOrder order) {
         CombatTarget target = s.combat.lock.target();
         if (order == DroneOrder.ATTACK_TARGET && target == null) {
-            s.setStatus("LOCK A TARGET FIRST [T]");
+            s.setStatus("LOCK A TARGET FIRST");
             return;
         }
         int count = giveEach(fighters(s), d -> {
@@ -159,6 +163,7 @@ public final class FleetCommand {
     }
 
     private static void startRecall(GameState s, Drone d) {
+        d.salvaging = false;
         d.state = Drone.State.RECALLING;
         s.fleet.deselect(d.id);
     }

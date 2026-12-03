@@ -69,11 +69,20 @@ public final class CombatFx {
         static final ShotLook TRACER = new ShotLook(new Vector4f(3.0f, 2.4f, 0.9f, 1f), 0.07f, 0.07f);
         public static final ShotLook RAIL = new ShotLook(new Vector4f(1.6f, 2.6f, 3.6f, 1f), 0.12f, 0.3f);
 
+        /** The red every hostile's shots glow, whatever the weapon. */
+        static final Vector4f HOSTILE_RED = new Vector4f(3.6f, 0.28f, 0.2f, 1f);
+
         /** Fast-tracking weapons are the pulse laser and the autocannon; slow ones the beam and railgun. */
         public static ShotLook of(WeaponSpec weapon) {
             boolean quick = weapon.tracking() >= 0.7;
             if (weapon.type() == DamageType.ENERGY) return quick ? PULSE : BEAM;
             return quick ? TRACER : RAIL;
+        }
+
+        /** A hostile's shot: shaped like the weapon's own, but red. */
+        public static ShotLook hostile(WeaponSpec weapon) {
+            ShotLook look = of(weapon);
+            return new ShotLook(HOSTILE_RED, look.width(), look.life());
         }
     }
 
@@ -83,6 +92,8 @@ public final class CombatFx {
     private static final Vector4f SMOKE = new Vector4f(0.32f, 0.3f, 0.3f, 0.7f);
     private static final Vector4f FLASH = new Vector4f(4f, 3.2f, 2f, 1f);
     private static final Vector4f DEBRIS = new Vector4f(0.5f, 0.45f, 0.42f, 1f);
+    /** A hostile's engine trail: a red glow fading behind it. */
+    static final MoteLook HOSTILE_TRAIL = new MoteLook(new Vector4f(2.8f, 0.22f, 0.14f, 1f), FxBatch.Shape.GLOW, 0.32f, 0.55f);
 
     /** A sound to play, and where it comes from. */
     public record Cue(SoundCue sound, Vector3f at) {}
@@ -131,16 +142,39 @@ public final class CombatFx {
 
     /** A shot from an instant-hit weapon, landing on the target or flying past it. */
     public void shot(WeaponSpec weapon, Vector3f from, Vector3f to, boolean onShield) {
-        streaks.add(new Streak(from, to, ShotLook.of(weapon)));
-        burst(from, 1, ShotLook.of(weapon).color(), 0.12f);
+        shot(ShotLook.of(weapon), weapon, from, to, onShield);
+    }
+
+    /** A hostile's shot, in red, landing on its prey. */
+    public void hostileShot(WeaponSpec weapon, Vector3f from, Vector3f to, boolean onShield) {
+        shot(ShotLook.hostile(weapon), weapon, from, to, onShield);
+    }
+
+    private void shot(ShotLook look, WeaponSpec weapon, Vector3f from, Vector3f to, boolean onShield) {
+        streaks.add(new Streak(from, to, look));
+        burst(from, 1, look.color(), 0.12f);
         cue(SoundCue.ofWeapon(weapon), from);
         impact(to, onShield);
     }
 
     /** A shot that missed: its line ends beside the target, with nothing to show where it went. */
     public void miss(WeaponSpec weapon, Vector3f from, Vector3f to) {
-        streaks.add(new Streak(from, to, ShotLook.of(weapon)));
+        miss(ShotLook.of(weapon), weapon, from, to);
+    }
+
+    /** A hostile's shot that missed, in red. */
+    public void hostileMiss(WeaponSpec weapon, Vector3f from, Vector3f to) {
+        miss(ShotLook.hostile(weapon), weapon, from, to);
+    }
+
+    private void miss(ShotLook look, WeaponSpec weapon, Vector3f from, Vector3f to) {
+        streaks.add(new Streak(from, to, look));
         cue(SoundCue.ofWeapon(weapon), from);
+    }
+
+    /** A puff of a hostile's red engine trail, left where its engines are. */
+    public void hostileTrail(Vector3f at) {
+        add(new Mote(at, new Vector3f(), HOSTILE_TRAIL, random.nextFloat()));
     }
 
     /** Sparks where a hit lands: blue on a shield, orange on a hull. */

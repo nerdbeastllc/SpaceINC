@@ -13,6 +13,7 @@ public final class PauseMenu {
         SAVE("SAVE"),
         LOAD("LOAD"),
         SETTINGS("SETTINGS"),
+        CONTROLS("CONTROLS"),
         ABOUT("ABOUT"),
         MAIN_MENU("MAIN MENU"),
         QUIT("QUIT");
@@ -25,7 +26,7 @@ public final class PauseMenu {
     }
 
     private static final float WIDTH = 320f;
-    private static final float HEIGHT = 384f;
+    private static final float HEIGHT = 428f;
     private static final float BUTTON_WIDTH = 240f;
 
     private PauseMenu() {}
@@ -66,6 +67,7 @@ public final class PauseMenu {
             case SAVE -> SaveMenu.open(s);
             case LOAD -> LoadMenu.open(s);
             case SETTINGS -> SettingsMenu.open(s);
+            case CONTROLS -> ControlsMenu.open(s);
             case ABOUT -> s.legal.open(LegalState.Mode.ABOUT);
             case MAIN_MENU -> TitleMenu.leaveGame(s);
             case QUIT -> { }

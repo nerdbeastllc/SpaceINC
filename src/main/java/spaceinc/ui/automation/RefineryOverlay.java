@@ -94,7 +94,7 @@ public final class RefineryOverlay {
             "UNLIMITED REFINERIES   COST: " + rules.feePerOre()
                 + " CR / CYCLE (FREE AT PLAYER STRUCTURES)   OUTPUT PER ORE BY ELEMENT RARITY", HudOverlay.GOLD);
         c.hud.drawText(c.mx + 14, c.my + c.mh - 24, 1.2f,
-            "DRAG NODES TO MOVE   DRAG SPACE OR WHEEL: SCROLL (SHIFT: SIDEWAYS)   "
+            "DRAG NODES TO MOVE   "
                 + "CLICK PORT -> PORT TO WIRE   CLICK ORE TO CHOOSE",
             HudOverlay.MUTED);
     }

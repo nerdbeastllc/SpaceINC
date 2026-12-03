@@ -43,6 +43,10 @@ final class HostileSteering {
     private HostileSteering() {}
 
     static void update(GameState s, Hostile h, List<Hostile> wing, float dt) {
+        if (h.doing == Hostile.Doing.INBOUND) {
+            HostileInbound.fly(s, h, dt);
+            return;
+        }
         Vector3f wanted = wantedVelocity(s, h);
         wanted.add(separation(h, wing));
         float speed = h.hull.build().speed();

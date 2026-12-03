@@ -2,6 +2,7 @@ package spaceinc.ui.fleet;
 
 import spaceinc.drones.BuilderDroneController;
 import spaceinc.drones.FleetCommand;
+import spaceinc.drones.SalvageOrder;
 import spaceinc.drones.logistics.LogisticsDroneController;
 import spaceinc.drones.logistics.SupplySite;
 import spaceinc.drones.logistics.SupplySites;
@@ -37,6 +38,7 @@ final class FleetChoices {
     private static List<Choice> targets(GameState s) {
         List<Choice> choices = new ArrayList<>();
         addLockedTarget(choices, s);
+        if (!FleetCommand.miners(s).isEmpty()) addSalvage(choices, s);
         if (!FleetCommand.builders(s).isEmpty()) addStructures(choices, s);
         if (!FleetCommand.haulers(s).isEmpty()) addFactories(choices, s);
         if (!FleetCommand.miners(s).isEmpty()) addBodies(choices, s);
@@ -48,6 +50,14 @@ final class FleetChoices {
         if (FleetCommand.miners(s).isEmpty() || !FleetCommand.hasDeposits(locked)) return;
         choices.add(new Choice("LOCKED: " + locked.name, oreNames(locked),
             () -> FleetCommand.assignMiningTarget(s, locked)));
+    }
+
+    /** Salvaging every wreck in turn, nearest first, for as long as there are any. */
+    private static void addSalvage(List<Choice> choices, GameState s) {
+        int wrecks = s.combat.wrecks.inSystem(s.currentSystemId).size();
+        String detail = wrecks == 0 ? "NEAREST WRECK, THEN THE NEXT - NONE YET"
+            : "NEAREST WRECK, THEN THE NEXT - " + wrecks + " HERE";
+        choices.add(new Choice("SALVAGE WRECKS", detail, () -> SalvageOrder.give(s)));
     }
 
     private static void addStructures(List<Choice> choices, GameState s) {

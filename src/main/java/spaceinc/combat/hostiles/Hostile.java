@@ -24,6 +24,8 @@ public final class Hostile implements CombatTarget {
 
     /** What it is doing, as its card shows it. */
     public enum Doing {
+        /** Warping in from a jump gate or deep space toward what it came for. */
+        INBOUND("INBOUND"),
         PATROL("PATROLLING"), CHASE("CLOSING IN"), ATTACK("ATTACKING"), REGROUP("REGROUPING"), FLEE("FLEEING"),
         LEAVE("LEAVING");
 
@@ -56,6 +58,10 @@ public final class Hostile implements CombatTarget {
     public Vector3f home;
     public Doing doing = Doing.PATROL;
     public Prey prey;
+    /** Where an inbound hostile is warping to when it has no prey to steer for; null once it has arrived. */
+    public Vector3f inboundTo;
+    /** Seconds until it next leaves a puff of its engine trail. */
+    float trailIn;
     /** Seconds until it next decides what to do. */
     double thinkIn;
     /** Seconds it has been in the system, for sightings that leave after a while. */

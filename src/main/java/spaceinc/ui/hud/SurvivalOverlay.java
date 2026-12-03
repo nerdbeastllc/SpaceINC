@@ -60,7 +60,7 @@ final class SurvivalOverlay {
         double level = s.ship.tanks.level(ShipTanks.Tank.XENON);
         int spare = ShipTanks.spareUnits(ShipTanks.Tank.XENON, s.ship.inventory);
         drawCentred(hud, s, top + 50, new Line(1.8f,
-            String.format("XENON %d%% IN TANK + %d SPARE UNITS   [X] DISABLE", Math.round(level * 100.0), spare)));
+            String.format("XENON %d%% IN TANK + %d SPARE UNITS", Math.round(level * 100.0), spare)));
     }
 
     private static void drawOxygenWarning(HudOverlay hud, GameState s) {

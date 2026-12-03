@@ -92,7 +92,7 @@ class CombatDroneControllerTest {
         FleetCommand.fight(s, DroneOrder.ATTACK_TARGET);
 
         assertEquals(DroneOrder.GUARD_SHIP, fighter.order);
-        assertEquals("LOCK A TARGET FIRST [T]", s.statusMsg);
+        assertEquals("LOCK A TARGET FIRST", s.statusMsg);
     }
 
     @Test

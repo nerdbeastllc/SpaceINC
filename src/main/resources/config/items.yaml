@@ -85,12 +85,15 @@ hostiles:
     SYNDICATE:  { name: "CRIMSON SYNDICATE", prefix: "SYNDICATE", tiers: [2, 4], tint: [0.95, 0.14, 0.22], hulls: [RAIDER, GUNBOAT, BOMBER], tribute: true }
     VOID:       { name: "VOID COLLECTIVE",   prefix: "VOID",      tiers: [4, 5], tint: [0.62, 0.30, 0.96], hulls: [INTERCEPTOR, GUNBOAT, CARRIER] }
   calmMinutes: 40             # nothing hostile in the core until then
-  sightingMinutes: 20         # after the calm, lone skiffs pass by for this long without attacking
-  sightingEvery: 6            # minutes between sightings
+  sightingMinutes: 20         # after the calm, lone skiffs come in after the drones for this long
+  sightingEvery: 6            # minutes between them
   firstContactMinutes: 90     # first contact comes by then, even to a ship with no weapon fitted
   frontierFirstMinutes: 1.5   # a frontier system's first encounter comes this long after arrival
   graceMinutes: 10            # no encounters in a system for this long after a tow out of it
-  encounterMinutes: [14, 11, 9, 7, 6]   # minutes between encounters, by tier
+  # Once the waves have started, each comes a random wait after the last one ended: from the
+  # shortest to the longest of these, in minutes, by tier.
+  encounterLeastMinutes: [3, 3, 2.5, 2, 2]
+  encounterMinutes: [10, 9, 8, 7, 6]
   # When the ship's hull is gone it is towed to a station.
   disabled: { creditsShare: 0.25, hullAfterTow: 0.25, wreckMinutes: 60 }
   hulls:
@@ -111,7 +114,7 @@ hostiles:
   # raiders is the most ships bigger than the faction's cheapest. brain is FSM (hunt the nearest),
   # UTILITY (weigh targets, pull back to recharge shields) or SQUAD (as UTILITY, firing together).
   profiles:
-    - { reaction: 1.5, accuracy: 0.55, damageShare: 0.5,  fleeAt: 0.5,  holdRange: 0.0, attacksShip: WHEN_SHOT,     squad: [1, 4], raiders: 0, brain: FSM }
+    - { reaction: 1.5, accuracy: 0.55, damageShare: 0.5,  fleeAt: 0.5,  holdRange: 0.0, attacksShip: ALWAYS,        squad: [1, 4], raiders: 0, brain: FSM }
     - { reaction: 1.1, accuracy: 0.65, damageShare: 0.7,  fleeAt: 0.35, holdRange: 0.7, attacksShip: WHEN_CARRYING, squad: [1, 6], raiders: 1, brain: FSM }
     - { reaction: 0.8, accuracy: 0.75, damageShare: 0.85, fleeAt: 0.25, holdRange: 0.9, attacksShip: ALWAYS,        squad: [2, 8], raiders: 2, brain: UTILITY }
     - { reaction: 0.5, accuracy: 0.85, damageShare: 1.0,  fleeAt: 0.2,  holdRange: 0.9, attacksShip: ALWAYS,        squad: [3, 10], raiders: 3, brain: SQUAD }
@@ -224,12 +227,11 @@ logistics:
 #   base x (0.6 + 0.4 x ramp) x (1 + heat/100) x wealth x difficulty, at most cap,
 # where ramp grows from 0 to 1 over rampHours of play after the calm, heat (0 to 100) is how busy the
 # player has been in the system, and wealth = 1 + weight x log10(1 + net worth / per), at most max.
-# The budget buys the squad at each hull's cost. Events come every encounterMinutes (hostiles block)
-# divided by (1 + heat/100), varied by jitter, and never sooner than gapMinutes after a fight.
+# The budget buys the squad at each hull's cost. Events come a random wait apart, from
+# encounterLeastMinutes to encounterMinutes (hostiles block), timed from the end of the last fight.
 threat:
   rampHours: 6
   raidWarningSeconds: 90      # a raid is announced, with its bearing, this long before it comes
-  jitter: 0.3
   wealth: { weight: 0.25, per: 1000000, max: 1.5 }
   heat:
     perOreUnit: 0.02          # each unit of ore drones mine in the system
@@ -247,14 +249,13 @@ threat:
     CARRIER:     { cost: 120, heat: 15 }
     WARLORD:     { cost: 300, heat: 25 }
     DRONE:       { cost: 5,   heat: 1 }
-  # By tier from 1 to 5: budget base and cap, the least minutes after a fight before the next
-  # event, and how likely each event is.
+  # By tier from 1 to 5: budget base and cap, and how likely each event is.
   tiers:
-    - { base: 20,  cap: 40,  gapMinutes: 6,   events: { SIGHTING: 30, HARASSMENT: 70 } }
-    - { base: 45,  cap: 90,  gapMinutes: 4,   events: { SIGHTING: 15, HARASSMENT: 40, RAID: 35, TRIBUTE: 10 } }
-    - { base: 90,  cap: 180, gapMinutes: 3,   events: { HARASSMENT: 25, RAID: 45, AMBUSH: 10, TRIBUTE: 10, PATROL: 10 } }
-    - { base: 160, cap: 320, gapMinutes: 2.5, events: { RAID: 55, AMBUSH: 20, TRIBUTE: 10, PATROL: 15 } }
-    - { base: 260, cap: 520, gapMinutes: 2,   events: { RAID: 60, AMBUSH: 25, PATROL: 15 } }
+    - { base: 20,  cap: 40,  events: { SIGHTING: 30, HARASSMENT: 70 } }
+    - { base: 45,  cap: 90,  events: { SIGHTING: 15, HARASSMENT: 40, RAID: 35, TRIBUTE: 10 } }
+    - { base: 90,  cap: 180, events: { HARASSMENT: 25, RAID: 45, AMBUSH: 10, TRIBUTE: 10, PATROL: 10 } }
+    - { base: 160, cap: 320, events: { RAID: 55, AMBUSH: 20, TRIBUTE: 10, PATROL: 15 } }
+    - { base: 260, cap: 520, events: { RAID: 60, AMBUSH: 25, PATROL: 15 } }
   # Federation patrols answer raiders in the core. A contract bought at a core station halves
   # the wait in that system.
   patrol:

@@ -41,6 +41,7 @@ class PauseMenuTest {
         "SAVE, true, SAVE, CLOSED, false",
         "LOAD, true, LOAD, CLOSED, false",
         "SETTINGS, true, SETTINGS, CLOSED, false",
+        "CONTROLS, true, CONTROLS, CLOSED, false",
         "ABOUT, true, , ABOUT, false",
         "QUIT, true, , CLOSED, true",
     })

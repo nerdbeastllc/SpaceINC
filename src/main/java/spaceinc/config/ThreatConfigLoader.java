@@ -28,14 +28,12 @@ final class ThreatConfigLoader {
     }
 
     private static ThreatRules.Pacing readPacing(YamlSection def) {
-        double jitter = def.optionalNumber("jitter", 0.0);
-        if (jitter < 0.0 || jitter >= 1.0) throw def.error("jitter", "must be from 0 up to 1");
         YamlSection w = def.block("wealth");
         ThreatRules.Wealth wealth = new ThreatRules.Wealth(w.positiveNumber("weight"), w.positiveNumber("per"),
             w.positiveNumber("max"));
         if (wealth.max() < 1.0) throw w.error("max", "must be at least 1");
         return new ThreatRules.Pacing(def.positiveNumber("rampHours"), def.positiveNumber("raidWarningSeconds"),
-            jitter, wealth);
+            wealth);
     }
 
     private static ThreatRules.HeatRules readHeat(YamlSection def) {
@@ -87,7 +85,7 @@ final class ThreatConfigLoader {
         }
         if (events.isEmpty()) throw def.error("events", "must list at least one event");
         ThreatRules.TierThreat tier = new ThreatRules.TierThreat(def.positiveNumber("base"), def.positiveNumber("cap"),
-            def.positiveNumber("gapMinutes"), Map.copyOf(events));
+            Map.copyOf(events));
         if (tier.cap() < tier.base()) throw def.error("cap", "must not be below base");
         return tier;
     }

@@ -227,6 +227,7 @@ public final class SaveManager {
             .setState(d.state.name())
             .setTargetX(d.lastTargetPos.x).setTargetY(d.lastTargetPos.y).setTargetZ(d.lastTargetPos.z)
             .setTargetRadius(d.targetRadius)
+            .setSalvaging(d.salvaging)
             .setDepositMode(d.depositMode.name())
             .setDepositX(d.depositStationPos.x).setDepositY(d.depositStationPos.y).setDepositZ(d.depositStationPos.z);
         if (d.targetName != null) b.setTargetName(d.targetName);
@@ -373,6 +374,7 @@ public final class SaveManager {
         if (!ds.getTargetName().isEmpty()) d.targetName = ds.getTargetName();
         d.lastTargetPos.set(ds.getTargetX(), ds.getTargetY(), ds.getTargetZ());
         if (ds.getTargetRadius() > 0f) d.targetRadius = ds.getTargetRadius();
+        d.salvaging = ds.getSalvaging();
         applyDroneDepositProto(ds, d);
         applyDroneCargoProto(ds, d);
         applyDroneBuildProto(ds, d);

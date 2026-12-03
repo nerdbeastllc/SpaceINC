@@ -16,7 +16,6 @@ class ThreatConfigLoaderTest {
         threat:
           rampHours: 6
           raidWarningSeconds: 90
-          jitter: 0.3
           wealth: { weight: 0.25, per: 1000000, max: 1.5 }
           heat:
             perOreUnit: 0.02
@@ -35,11 +34,11 @@ class ThreatConfigLoaderTest {
             WARLORD:     { cost: 300, heat: 25 }
             DRONE:       { cost: 5,   heat: 1 }
           tiers:
-            - { base: 20,  cap: 40,  gapMinutes: 6,   events: { SIGHTING: 30, HARASSMENT: 70 } }
-            - { base: 45,  cap: 90,  gapMinutes: 4,   events: { SIGHTING: 15, HARASSMENT: 40, RAID: 35, TRIBUTE: 10 } }
-            - { base: 90,  cap: 180, gapMinutes: 3,   events: { HARASSMENT: 25, RAID: 45, AMBUSH: 10, TRIBUTE: 10, PATROL: 10 } }
-            - { base: 160, cap: 320, gapMinutes: 2.5, events: { RAID: 55, AMBUSH: 20, TRIBUTE: 10, PATROL: 15 } }
-            - { base: 260, cap: 520, gapMinutes: 2,   events: { RAID: 60, AMBUSH: 25, PATROL: 15 } }
+            - { base: 20,  cap: 40,  events: { SIGHTING: 30, HARASSMENT: 70 } }
+            - { base: 45,  cap: 90,  events: { SIGHTING: 15, HARASSMENT: 40, RAID: 35, TRIBUTE: 10 } }
+            - { base: 90,  cap: 180, events: { HARASSMENT: 25, RAID: 45, AMBUSH: 10, TRIBUTE: 10, PATROL: 10 } }
+            - { base: 160, cap: 320, events: { RAID: 55, AMBUSH: 20, TRIBUTE: 10, PATROL: 15 } }
+            - { base: 260, cap: 520, events: { RAID: 60, AMBUSH: 25, PATROL: 15 } }
           patrol:
             responseSeconds: 90
             ships: 2
@@ -88,7 +87,7 @@ class ThreatConfigLoaderTest {
     @Test
     void everyTierIsNeeded() {
         String withoutTierFive = EconomyYaml.change(BLOCK,
-            "    - { base: 260, cap: 520, gapMinutes: 2,   events: { RAID: 60, AMBUSH: 25, PATROL: 15 } }\n", "");
+            "    - { base: 260, cap: 520, events: { RAID: 60, AMBUSH: 25, PATROL: 15 } }\n", "");
 
         assertThrows(IllegalStateException.class, () -> read(withoutTierFive));
     }

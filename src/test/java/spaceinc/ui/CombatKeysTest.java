@@ -66,7 +66,7 @@ class CombatKeysTest {
         CombatKeys.press(s, GLFW_KEY_O);
 
         assertFalse(s.ship.autopilot.isActive());
-        assertEquals("LOCK A TARGET FIRST [T]", s.statusMsg);
+        assertEquals("LOCK A TARGET FIRST", s.statusMsg);
     }
 
     @Test

@@ -15,6 +15,8 @@ uniform vec3 uCameraPos;
 uniform float uThrust;
 // A faction colour laid over the hull and engines; w is how strongly (0 leaves them as they are).
 uniform vec4 uTint;
+// A colour for the glowing engines and lights alone, over the tint; w is how strongly (0 leaves them).
+uniform vec4 uGlow;
 
 void main() {
     vec3 N = normalize(vWorldNormal);
@@ -22,7 +24,8 @@ void main() {
 
     if (vMatZone > 0.75) {
         // Emissive ion thruster & wingtip accents (HDR > 1.0 for bloom)
-        vec3 engineCol = mix(vec3(0.25, 0.85, 2.2), uTint.rgb * 2.2, uTint.w) * (0.55 + uThrust * 1.35);
+        vec3 glowCol = mix(mix(vec3(0.25, 0.85, 2.2), uTint.rgb * 2.2, uTint.w), uGlow.rgb, uGlow.w);
+        vec3 engineCol = glowCol * (0.55 + uThrust * 1.35);
         FragColor = vec4(engineCol, 1.0);
         return;
     }

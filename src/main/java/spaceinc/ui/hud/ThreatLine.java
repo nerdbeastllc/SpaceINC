@@ -14,7 +14,7 @@ import spaceinc.world.GalaxyMap;
  */
 public final class ThreatLine {
     static final float X = 30f;
-    static final float Y = 108f;
+    static final float Y = 90f;
     private static final HudOverlay.Rgba DANGER = new HudOverlay.Rgba(1.00f, 0.36f, 0.28f, 1.0f);
 
     private ThreatLine() {}

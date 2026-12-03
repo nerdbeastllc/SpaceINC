@@ -35,6 +35,8 @@ final class CombatScene {
     static final Vector4f PLAYER_WRECK_TINT = new Vector4f(0.3f, 0.8f, 1.0f, 0.5f);
     /** No tint at all. Not {@code new Vector4f()}, which is (0, 0, 0, 1): fully black. */
     static final Vector4f NO_TINT = new Vector4f(0f, 0f, 0f, 0f);
+    /** Every hostile's engines and lights glow red, whatever its faction's colour. */
+    static final Vector4f HOSTILE_GLOW = new Vector4f(2.4f, 0.16f, 0.1f, 1f);
 
     private CombatScene() {}
 
@@ -84,12 +86,14 @@ final class CombatScene {
 
     private static void drawHostiles(GameState s, Shader shader, Meshes meshes) {
         shader.setFloat("uThrust", 0.9f);
+        shader.setVec4("uGlow", HOSTILE_GLOW);
         for (Hostile h : s.combat.hostiles.all()) {
             shader.setVec4("uTint", tint(h.faction));
             shader.setMat4("uModel", hostileModel(h));
             meshes.forHull(h.hull).draw();
         }
         shader.setVec4("uTint", NO_TINT);
+        shader.setVec4("uGlow", NO_TINT);
     }
 
     /** The system's outpost, a great slow-turning hull in its faction's colours. */
@@ -98,10 +102,12 @@ final class CombatScene {
         if (outpost == null || outpost.isDestroyed()) return;
         shader.setFloat("uThrust", 0.1f);
         shader.setVec4("uTint", tint(outpost.faction));
+        shader.setVec4("uGlow", HOSTILE_GLOW);
         shader.setMat4("uModel", new Matrix4f().translate(outpost.position())
             .rotateY(s.currentElapsed * OUTPOST_TURN).scale(OUTPOST_SCALE));
         meshes.derelict().draw();
         shader.setVec4("uTint", NO_TINT);
+        shader.setVec4("uGlow", NO_TINT);
     }
 
     /** A faction's colour as a tint, or scavenger rust if it has none. */

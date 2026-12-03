@@ -66,7 +66,7 @@ final class CombatTargetPanel {
     static String distanceLine(GameState s, CombatTarget target) {
         float km = s.ship.position.distance(target.position());
         String fire = s.combat.weaponsFree ? "WEAPONS FREE" : "WEAPONS HOLD";
-        return String.format("%.1f KM   %s [G]   ORBIT [O]  RANGE [K]", km, fire);
+        return String.format("%.1f KM   %s", km, fire);
     }
 
     /** A weapon's name and its chance to hit, or that the target is out of its reach. */

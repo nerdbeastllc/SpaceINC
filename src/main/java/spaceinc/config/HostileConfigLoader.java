@@ -31,13 +31,25 @@ final class HostileConfigLoader {
         if (calm.firstContactMinutes() < calm.calmMinutes()) {
             throw def.error("firstContactMinutes", "must not come before calmMinutes ends");
         }
-        List<Double> encounters = new ArrayList<>();
-        for (float minutes : def.numbers("encounterMinutes", TIERS)) {
-            if (minutes <= 0f) throw def.error("encounterMinutes", "must list " + TIERS + " numbers above 0");
-            encounters.add((double) minutes);
+        List<Double> longest = minutesByTier(def, "encounterMinutes");
+        List<Double> shortest = def.has("encounterLeastMinutes") ? minutesByTier(def, "encounterLeastMinutes") : longest;
+        for (int i = 0; i < TIERS; i++) {
+            if (shortest.get(i) > longest.get(i)) {
+                throw def.error("encounterLeastMinutes", "must not be longer than encounterMinutes in any tier");
+            }
         }
         return new HostileRules.Timing(calm, def.positiveNumber("frontierFirstMinutes"),
-            def.positiveNumber("graceMinutes"), List.copyOf(encounters));
+            def.positiveNumber("graceMinutes"), longest, shortest);
+    }
+
+    /** One number above 0 for each tier. */
+    private static List<Double> minutesByTier(YamlSection def, String key) {
+        List<Double> minutes = new ArrayList<>();
+        for (float value : def.numbers(key, TIERS)) {
+            if (value <= 0f) throw def.error(key, "must list " + TIERS + " numbers above 0");
+            minutes.add((double) value);
+        }
+        return List.copyOf(minutes);
     }
 
     private static HostileRules.Disabled readDisabled(YamlSection def) {

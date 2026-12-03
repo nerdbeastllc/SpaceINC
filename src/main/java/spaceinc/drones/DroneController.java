@@ -97,6 +97,7 @@ public final class DroneController {
         if (d.type.canHaul && LogisticsDroneController.step(s, d, dt)) return false;
         if (needsTargetLink(d)) ensureTargetLinked(s, d);
         if (d.state == Drone.State.WAITING_FOR_PLAYER) d.state = Drone.State.RETURN_TO_SHIP;
+        if (d.state == Drone.State.FOLLOW_SHIP && SalvageOrder.next(s, d)) return false;
         if (d.state == Drone.State.FOLLOW_SHIP) { follow(s, d, dt); resumeWhenRoom(s, d); return false; }
         if (d.state == Drone.State.TRANSIT_TO_TARGET) { updateTransitToTarget(d, dt); return false; }
         if (d.state == Drone.State.ORBIT_MINING) { updateOrbitMining(s, d, dt); return false; }

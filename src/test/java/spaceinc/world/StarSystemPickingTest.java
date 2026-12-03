@@ -96,7 +96,7 @@ class StarSystemPickingTest {
         TargetInfo hit = pickAt(gate.position);
 
         assertEquals("FEDERATION GATE -> " + gate.targetSystemName, hit.name);
-        assertEquals("STARGATE CONDUIT [PRESS J]", hit.category);
+        assertEquals("STARGATE CONDUIT", hit.category);
         assertEquals("FEDERATION", hit.faction);
         assertEquals(gate.targetSystemId, hit.jumpTargetSystemId);
         assertSame(gate.position, hit.getPosition());
@@ -110,7 +110,7 @@ class StarSystemPickingTest {
         TargetInfo hit = pickAt(faraway);
 
         assertEquals("FRONTIER GATE -> VEGA", hit.name);
-        assertEquals("LONG-RANGE JUMP GATE [PRESS J]", hit.category);
+        assertEquals("LONG-RANGE JUMP GATE", hit.category);
         assertEquals("FRONTIER LINK", hit.faction);
     }
 

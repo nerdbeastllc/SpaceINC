@@ -46,7 +46,6 @@ public final class TankGauges {
         hud.drawRect(b.x() + b.width() - t, b.y(), t, b.height(), edge);
         drawCentredIn(hud, b, 16f, 1.8f, "WARP", on ? PURPLE : HudOverlay.WHITE);
         drawCentredIn(hud, b, 42f, 1.5f, on ? "ON" : ready ? "OFF" : "NO XE", on ? PURPLE : HudOverlay.MUTED);
-        drawCentredIn(hud, b, 68f, 1.3f, "[X]", HudOverlay.MUTED);
     }
 
     private static void drawCentredIn(HudOverlay hud, WindowRect box, float down, float scale, String text,

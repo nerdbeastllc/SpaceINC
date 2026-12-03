@@ -78,7 +78,7 @@ public final class CombatKeys {
     private static void holdRange(GameState s, Autopilot.RangeMode mode) {
         CombatTarget target = s.combat.lock.target();
         if (target == null) {
-            s.setStatus("LOCK A TARGET FIRST [T]");
+            s.setStatus("LOCK A TARGET FIRST");
             return;
         }
         float distance = rangeFor(s.combat.weapons, mode);

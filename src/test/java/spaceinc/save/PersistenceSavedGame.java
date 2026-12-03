@@ -130,6 +130,7 @@ public final class PersistenceSavedGame {
         d.depositStationPos.set(7f, 8f, 9f);
         d.cargoHold.put(MineralRegistry.requireOre("HEMATITE"), 3);
         d.cargoHold.put(MineralRegistry.requireOre("QUARTZ"), 2);
+        d.salvaging = true;
         s.deployedDrones.add(d);
     }
 

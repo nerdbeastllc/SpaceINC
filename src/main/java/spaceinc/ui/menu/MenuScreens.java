@@ -4,7 +4,7 @@ import spaceinc.game.GameState;
 import spaceinc.ui.hud.HudOverlay;
 
 /**
- * Hands drawing and clicks to the save, load or settings screen, whichever the main menu
+ * Hands drawing and clicks to the save, load, settings or controls screen, whichever the main menu
  * or the pause menu has opened.
  */
 public final class MenuScreens {
@@ -20,6 +20,8 @@ public final class MenuScreens {
             SettingsMenu.draw(hud, s);
         } else if (ScaleConfirm.MODE.equals(s.menuSubMode)) {
             ScaleConfirm.draw(hud, s);
+        } else if (ControlsMenu.MODE.equals(s.menuSubMode)) {
+            ControlsMenu.draw(hud, s);
         } else {
             return false;
         }
@@ -36,6 +38,8 @@ public final class MenuScreens {
             SettingsMenu.click(s, x, y);
         } else if (ScaleConfirm.MODE.equals(s.menuSubMode)) {
             ScaleConfirm.click(s, x, y);
+        } else if (ControlsMenu.MODE.equals(s.menuSubMode)) {
+            ControlsMenu.click(s, x, y);
         } else {
             return false;
         }

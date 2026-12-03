@@ -35,6 +35,11 @@ public class TargetInfo {
     public java.util.function.BooleanSupplier takeUnit;
     private final Supplier<Vector3f> positionSupplier;
 
+    /** True for a wreck: a target with salvage that runs out. */
+    public boolean isWreck() {
+        return takeUnit != null;
+    }
+
     public TargetInfo(String name, String category, List<MineralRegistry.OreDeposit> deposits,
                       String faction, float radius, Supplier<Vector3f> positionSupplier) {
         this(name, category, deposits, faction, radius, null, null, positionSupplier);

@@ -62,7 +62,7 @@ class FleetOverlayTest {
         hud.show(game);
 
         assertTrue(hud.says("FLEET COMMAND"));
-        assertTrue(hud.says("NO DRONES DEPLOYED - DEPLOY THEM FROM YOUR CARGO HOLD [I]"));
+        assertTrue(hud.says("NO DRONES DEPLOYED - DEPLOY THEM FROM YOUR CARGO HOLD"));
         assertTrue(hud.says("NO DRONES HERE TAKE ORDERS"));
         assertEquals(HudOverlay.MUTED, colorOf("STOP"));
     }
@@ -86,7 +86,7 @@ class FleetOverlayTest {
         Drone first = ScreenScenes.drone(game, "MINING");
         ScreenScenes.drone(game, "MINING");
         hud.show(game);
-        long otherTicks = hud.texts().stream().filter("[X]"::equals).count(); // the warp button's hint
+        long otherTicks = hud.texts().stream().filter("[X]"::equals).count();
         game.fleet.toggleSelected(first.id);
 
         hud.show(game);
@@ -158,7 +158,7 @@ class FleetOverlayTest {
         game.fleet.show(FleetState.Page.TARGETS);
 
         hud.show(game);
-        FleetChoices.Choice first = FleetChoices.of(game).get(0);
+        FleetChoices.Choice first = FleetChoices.of(game).get(1);
 
         assertTrue(hud.says("CHOOSE A TARGET"));
         assertTrue(hud.says("FOR AN ASTEROID, CLICK IT IN SPACE AND IT IS LISTED FIRST"));

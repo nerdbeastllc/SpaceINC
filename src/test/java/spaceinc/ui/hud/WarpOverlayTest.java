@@ -47,7 +47,6 @@ class WarpOverlayTest {
 
         assertTrue(hud.says("WARP"));
         assertTrue(hud.says("OFF"));
-        assertTrue(hud.says("[X]"));
         assertFalse(hud.says("WARP DRIVE ENABLED"));
     }
 
@@ -68,7 +67,6 @@ class WarpOverlayTest {
         hud.show(game);
 
         assertTrue(hud.says("WARP DRIVE ENABLED"));
-        assertTrue(hud.says("[X] DISABLE"));
         assertTrue(hud.says("ON"));
     }
 

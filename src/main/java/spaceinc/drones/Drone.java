@@ -81,6 +81,8 @@ public class Drone {
     public float miningProgress = 0f;
     /** For a target that runs out, such as a wreck: takes one unit, or says there is none left. */
     public java.util.function.BooleanSupplier takeTargetUnit = null;
+    /** Set while told to salvage wrecks one after another; see {@link SalvageOrder}. */
+    public boolean salvaging;
 
     public String buildStructureId = null;
     public String supplyStationId = null;

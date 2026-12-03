@@ -78,6 +78,7 @@ public final class HostileFleet {
             h.hitpoints.regenerate(dt, h.capacity().shield() * tactics.shieldRegen(), CombatRules.get().shieldRegenDelay());
             HostileBrain.update(s, h, dt);
             HostileSteering.update(s, h, hostiles, dt);
+            HostileTrail.emit(s, h, dt);
             HostileGuns.update(s, h, dt);
         }
         Iterator<Hostile> it = hostiles.iterator();

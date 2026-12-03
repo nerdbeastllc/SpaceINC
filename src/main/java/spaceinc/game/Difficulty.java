@@ -8,7 +8,7 @@ public enum Difficulty {
     PEACEFUL(0.0, 1.0),
     RELAXED(0.5, 1.5),
     STANDARD(1.0, 1.0),
-    /** Bigger squads, a shorter calm, and skiffs in the core that attack the ship. */
+    /** Bigger squads and a shorter calm. */
     BRUTAL(1.6, 0.5);
 
     /** What an encounter's budget is multiplied by. */

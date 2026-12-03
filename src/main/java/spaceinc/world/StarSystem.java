@@ -484,7 +484,7 @@ public class StarSystem {
             if (t < best.bestT) {
                 best.bestT = t;
                 String gName = (g.isFrontier ? "FRONTIER GATE -> " : "FEDERATION GATE -> ") + g.targetSystemName;
-                String gCat = g.isFrontier ? "LONG-RANGE JUMP GATE [PRESS J]" : "STARGATE CONDUIT [PRESS J]";
+                String gCat = g.isFrontier ? "LONG-RANGE JUMP GATE" : "STARGATE CONDUIT";
                 best.info = new TargetInfo(gName, gCat, Collections.emptyList(),
                     g.isFrontier ? "FRONTIER LINK" : "FEDERATION", g.radius, g.targetSystemId, () -> g.position);
             }

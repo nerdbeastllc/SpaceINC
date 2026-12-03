@@ -36,12 +36,12 @@ final class HostileGuns {
         Vector3f muzzle = new Vector3f(h.position);
         double chance = DamageModel.hitChance(weapon, from, h.prey, h.profile.aim().accuracy());
         if (random.nextDouble() >= chance) {
-            s.combat.fx.miss(weapon, muzzle, missPoint(h.prey, random));
+            s.combat.fx.hostileMiss(weapon, muzzle, missPoint(h.prey, random));
             return;
         }
         double damage = weapon.damage() * h.profile.aim().damageShare() * DamageModel.blastFactor(weapon, h.prey);
         boolean onShield = h.prey.takeHit(s, h, new Prey.Strike(weapon, damage));
-        s.combat.fx.shot(weapon, muzzle, h.prey.position(), onShield);
+        s.combat.fx.hostileShot(weapon, muzzle, h.prey.position(), onShield);
     }
 
     private static Vector3f missPoint(Prey prey, Random random) {

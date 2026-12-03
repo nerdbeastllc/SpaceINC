@@ -48,14 +48,14 @@ final class OutpostGuns {
         double accuracy = FrontierRules.get().outpost().accuracy();
         Vector3f muzzle = new Vector3f(from.position());
         if (s.combat.random.nextDouble() >= DamageModel.hitChance(weapon, from, prey, accuracy)) {
-            s.combat.fx.miss(weapon, muzzle, new Vector3f(prey.position()).add(prey.radius() * 2f + 1f, 0f, 0f));
+            s.combat.fx.hostileMiss(weapon, muzzle, new Vector3f(prey.position()).add(prey.radius() * 2f + 1f, 0f, 0f));
             return;
         }
         Prey.Strike strike = new Prey.Strike(weapon, weapon.damage() * DamageModel.blastFactor(weapon, prey));
         boolean onShield = prey instanceof DronePrey drone
             ? DroneDamage.takeHit(s, drone.drone(), strike)
             : prey.takeHit(s, null, strike);
-        s.combat.fx.shot(weapon, muzzle, prey.position(), onShield);
+        s.combat.fx.hostileShot(weapon, muzzle, prey.position(), onShield);
     }
 
     /** The warlord comes out, once, when the ship is within the guard distance. @return it, or null */

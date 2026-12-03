@@ -73,7 +73,7 @@ public final class FleetOverlay {
         List<FleetRoster.Row> rows = FleetRoster.rows(s);
         if (rows.isEmpty()) {
             hud.drawText(at.x() + 14, at.listTop() + 8, TEXT,
-                "NO DRONES DEPLOYED - DEPLOY THEM FROM YOUR CARGO HOLD [I]", HudOverlay.MUTED);
+                "NO DRONES DEPLOYED - DEPLOY THEM FROM YOUR CARGO HOLD", HudOverlay.MUTED);
             return;
         }
         int first = FleetController.clampScroll(s, rows.size());

@@ -49,16 +49,13 @@ public class HostileBrainTest {
     }
 
     @Test
-    void aTierOneScavengerLeavesTheShipAloneUntilShot() {
+    void aTierOneScavengerWithNoDroneToHuntGoesForTheShip() {
         Hostile h = hostile(s, 1, Hostile.Mode.RAID, nearShip(10f));
 
         HostileBrain.think(s, h);
-        assertNull(h.prey);
-        assertEquals(Hostile.Doing.PATROL, h.doing);
 
-        h.hitpoints.takeHit(10.0, CombatRules.Multipliers.EVEN, h.capacity());
-        HostileBrain.think(s, h);
         assertInstanceOf(ShipPrey.class, h.prey);
+        assertEquals(Hostile.Doing.ATTACK, h.doing);
     }
 
     @Test
@@ -122,7 +119,8 @@ public class HostileBrainTest {
 
     @Test
     void aRaiderWithNothingToHuntGivesUp() {
-        Hostile h = hostile(s, 1, Hostile.Mode.RAID, nearShip(10f));
+        s.ship.inventory.items.removeIf(SurvivalController::isForfeit);
+        Hostile h = hostile(s, 2, Hostile.Mode.RAID, nearShip(10f));
         HostileBrain.think(s, h);
         h.age = HostileBrain.PATROL_SECONDS;
 

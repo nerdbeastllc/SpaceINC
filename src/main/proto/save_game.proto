@@ -286,6 +286,8 @@ message DeployedDroneState {
   float hull_damage = 30;
   // A combat drone's order; empty in older saves, which guard the ship.
   string combat_order = 31;
+  // A mining drone told to salvage wrecks one after another.
+  bool salvaging = 32;
 }
 
 message ShipState {

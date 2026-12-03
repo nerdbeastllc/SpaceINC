@@ -13,6 +13,7 @@ import spaceinc.structures.StructureType;
 import spaceinc.testsupport.ScreenScenes;
 import spaceinc.testsupport.TestUi;
 import spaceinc.ui.BuildUiController;
+import spaceinc.ui.menu.ControlsMenu;
 import spaceinc.ui.menu.LegalState;
 import spaceinc.ui.menu.PauseMenu;
 import spaceinc.ui.menu.SettingsMenu;
@@ -26,10 +27,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.awt.image.BufferedImage;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -171,61 +170,58 @@ class HudOverlayTest {
         hud.show(game);
 
         assertTrue(hud.says("SPEED:   5.0 M/S   MODE: " + game.ship.autopilot.modeLabel()));
-        assertTrue(hud.says("CAM FOCUS [TAB]: PLAYER CORVETTE"));
+        assertTrue(hud.says("CAM FOCUS: PLAYER CORVETTE"));
         assertTrue(hud.says("FPS: 60"));
     }
 
-    /** The "[KEY] NAME" hints of the top panel, as pairs of key and name. */
-    private List<String[]> keyHints() {
-        List<String[]> hints = new ArrayList<>();
-        Pattern hint = Pattern.compile("\\[(\\w+)] (\\w+)");
-        for (String text : hud.show(game).texts()) {
-            Matcher found = hint.matcher(text);
-            while (found.find() && !text.startsWith("CAM FOCUS")) {
-                hints.add(new String[] { found.group(1), found.group(2) });
-            }
-        }
-        return hints;
+    /** The keys the controls screen gives for an action. */
+    private static String keysFor(String action) {
+        return ControlsMenu.sections().stream().flatMap(section -> section.bindings().stream())
+            .filter(binding -> binding.action().equals(action)).map(ControlsMenu.Binding::keys)
+            .findFirst().orElseThrow(() -> new AssertionError("no control for " + action));
     }
 
-    private boolean opened(String name) {
-        return switch (name) {
-            case "INVENTORY" -> game.inventoryOpen;
-            case "GALAXY" -> game.galaxyMapOpen;
-            case "FLEET" -> game.fleet.open;
-            case "BUILD" -> game.buildMenuOpen;
-            case "FITTING" -> game.fittingOpen;
-            case "MENU" -> game.pauseMenuOpen;
+    private boolean opened(String action) {
+        return switch (action) {
+            case "CARGO HOLD" -> game.inventoryOpen;
+            case "GALAXY MAP" -> game.galaxyMapOpen;
+            case "FLEET COMMAND" -> game.fleet.open;
+            case "BUILD MENU" -> game.buildMenuOpen;
+            case "SHIP FITTING" -> game.fittingOpen;
+            case "MENU, OR CLOSE A WINDOW" -> game.pauseMenuOpen;
             default -> false;
         };
     }
 
     @Test
-    void everyKeyOfferedOnScreenDoesWhatItSays() {
-        List<String[]> hints = keyHints();
-        assertEquals(6, hints.size());
+    void theMainScreenCarriesNoKeyHints() {
+        Pattern hint = Pattern.compile("\\[[A-Z0-9]{1,5}]|PRESS |: THRUST|: AFTERBURNER");
 
-        for (String[] hint : hints) {
-            newGame();
-            int key = hint[0].equals("ESC") ? GLFW_KEY_ESCAPE : GLFW_KEY_A + (hint[0].charAt(0) - 'A');
+        for (String text : hud.show(game).texts()) assertFalse(hint.matcher(text).find(), text);
+    }
 
-            new TestUi(game).key(key);
+    @ParameterizedTest
+    @CsvSource({ "CARGO HOLD", "SHIP FITTING", "FLEET COMMAND", "BUILD MENU", "GALAXY MAP", "'MENU, OR CLOSE A WINDOW'" })
+    void eachWindowKeyOnTheControlsScreenDoesWhatItSays(String action) {
+        String keys = keysFor(action);
+        int key = keys.equals("ESC") ? GLFW_KEY_ESCAPE : GLFW_KEY_A + (keys.charAt(0) - 'A');
 
-            assertTrue(opened(hint[1]), "[" + hint[0] + "] " + hint[1]);
-        }
+        new TestUi(game).key(key);
+
+        assertTrue(opened(action), keys + " " + action);
     }
 
     @ParameterizedTest
     @ValueSource(ints = { GLFW_KEY_W, GLFW_KEY_UP, GLFW_KEY_S, GLFW_KEY_A, GLFW_KEY_RIGHT })
-    void theThrustHelpMatchesTheKeys(int key) {
-        assertTrue(hud.show(game).says("WASD / ARROWS : THRUST"));
+    void theThrustControlMatchesTheKeys(int key) {
+        assertEquals("W A S D / ARROWS", keysFor("THRUST"));
 
         assertTrue(Simulation.moveInput(game.camera, Set.of(key)::contains).length() > 0.9f);
     }
 
     @Test
-    void eitherShiftKeyEngagesTheAfterburnerAsTheHelpSays() {
-        assertTrue(hud.show(game).says("SHIFT         : AFTERBURNER"));
+    void eitherShiftKeyEngagesTheAfterburnerAsTheControlsSay() {
+        assertEquals("SHIFT", keysFor("AFTERBURNER"));
 
         Simulation.frame(game, Set.of(GLFW_KEY_W, GLFW_KEY_RIGHT_SHIFT)::contains, 0.05f);
 
@@ -252,6 +248,21 @@ class HudOverlayTest {
         hud.show(game);
 
         for (PauseMenu.Item item : PauseMenu.Item.values()) assertTrue(hud.says(item.label), item.label);
+    }
+
+    @Test
+    void theControlsScreenListsEveryControl() {
+        game.pauseMenuOpen = true;
+        game.menuSubMode = ControlsMenu.MODE;
+
+        hud.show(game);
+
+        for (ControlsMenu.Section section : ControlsMenu.sections()) {
+            assertTrue(hud.says(section.title()), section.title());
+            for (ControlsMenu.Binding binding : section.bindings()) {
+                assertTrue(hud.says(binding.keys()) && hud.says(binding.action()), binding.toString());
+            }
+        }
     }
 
     @Test
@@ -292,7 +303,7 @@ class HudOverlayTest {
 
         BufferedImage picture = hud.picture(game);
 
-        // The controls help sits in the bottom right corner whatever the size.
-        assertTrue(ScreenPixels.lit(picture, new WindowRect(636f, 598f, 340f, 90f)) > 200);
+        // The speed panel sits at the bottom whatever the size.
+        assertTrue(ScreenPixels.lit(picture, new WindowRect(18f, 608f, 410f, 74f)) > 200);
     }
 }

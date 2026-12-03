@@ -45,7 +45,7 @@ public final class StructureCard {
         if (ps.hitpoints.hullDamage() <= 0.0) return;
         int builders = FleetCommand.builders(s).size();
         if (builders > 0) button(hud, at, REPAIR_W, "REPAIR WITH BUILDERS (" + builders + ")", HudOverlay.GREEN);
-        else if (FleetCommand.hasBuilders(s)) hud.drawText(at.x, at.y + 10f, 1.2f, "SELECT BUILDERS [C] TO REPAIR", HudOverlay.MUTED);
+        else if (FleetCommand.hasBuilders(s)) hud.drawText(at.x, at.y + 10f, 1.2f, "SELECT BUILDERS IN FLEET COMMAND TO REPAIR", HudOverlay.MUTED);
         else hud.drawText(at.x, at.y + 10f, 1.2f, "DEPLOY BUILDER DRONES TO REPAIR", HudOverlay.MUTED);
     }
 

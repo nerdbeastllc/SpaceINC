@@ -25,7 +25,7 @@ public final class BuildOverlay {
         hud.drawRect(mx, my, MODAL_W, MODAL_H, new HudOverlay.Rgba(0.03f, 0.05f, 0.09f, 0.96f));
         hud.drawRect(mx, my, MODAL_W, 30f, new HudOverlay.Rgba(0.08f, 0.14f, 0.22f, 0.98f));
         hud.drawRect(mx, my, MODAL_W, 2f, HudOverlay.CYAN);
-        hud.drawText(mx + 14f, my + 8f, 1.55f, "ORBITAL CONSTRUCTION // SELECT PROTO STRUCTURE [B]", HudOverlay.CYAN);
+        hud.drawText(mx + 14f, my + 8f, 1.55f, "ORBITAL CONSTRUCTION // SELECT PROTO STRUCTURE", HudOverlay.CYAN);
         hud.drawRect(mx + MODAL_W - 26f, my + 5f, 20f, 20f, new HudOverlay.Rgba(0.32f, 0.08f, 0.10f, 0.92f));
         hud.drawText(mx + MODAL_W - 20f, my + 9f, 1.45f, "X", HudOverlay.WHITE);
 

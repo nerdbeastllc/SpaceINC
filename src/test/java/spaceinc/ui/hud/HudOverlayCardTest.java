@@ -1,5 +1,6 @@
 package spaceinc.ui.hud;
 
+import spaceinc.combat.Wreck;
 import spaceinc.drones.Drone;
 import spaceinc.game.GameState;
 import spaceinc.game.TargetInfo;
@@ -19,6 +20,7 @@ import spaceinc.items.MineralRegistry;
 import spaceinc.items.ModSpec;
 import spaceinc.items.ShipInventory;
 
+import org.joml.Vector3f;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -71,7 +73,7 @@ class HudOverlayCardTest {
     }
 
     @ParameterizedTest
-    @CsvSource({ "true, AT THE GATE: PRESS [J] TO JUMP", "false, 'FLY TO THE GATE (GO TO), THEN PRESS [J]'" })
+    @CsvSource({ "true, AT THE GATE: READY TO JUMP", "false, 'FLY TO THE GATE (GO TO) TO JUMP'" })
     void aGateSaysWhetherTheShipIsNearEnoughToUseIt(boolean there, String advice) {
         game.selectedTarget = gate();
         if (there) game.ship.position.set(game.selectedTarget.getPosition());
@@ -224,7 +226,7 @@ class HudOverlayCardTest {
 
         hud.show(game);
 
-        assertTrue(hud.says("NO BUILDER DRONES SELECTED - PRESS [C]"));
+        assertTrue(hud.says("NO BUILDER DRONES SELECTED IN FLEET COMMAND"));
         assertFalse(hud.says("ASSIGN BUILDERS"));
     }
 
@@ -364,6 +366,20 @@ class HudOverlayCardTest {
 
         assertEquals(moon.name, miner.targetName);
         assertEquals(160f + moon.deposits.size() * 20f, cardHeight());
+        assertFalse(hud.says(SalvageAllButton.LABEL));
+    }
+
+    @Test
+    void aWrecksCardPutsTheMinersToSalvagingEveryWreck() {
+        Drone miner = ScreenScenes.drone(game, "MINING");
+        Wreck near = game.combat.wrecks.leave(new Wreck.Site("SOL", new Vector3f(miner.position).add(20f, 0f, 0f), "DRONE HULK"), 5, 0.0);
+        Wreck far = game.combat.wrecks.leave(new Wreck.Site("SOL", new Vector3f(miner.position).add(900f, 0f, 0f), "DRONE HULK"), 5, 0.0);
+        game.selectedTarget = far.toTarget();
+
+        hud.click(ui, SalvageAllButton.LABEL);
+
+        assertTrue(miner.salvaging);
+        assertEquals(near.name, miner.targetName);
     }
 
     @Test
@@ -374,7 +390,7 @@ class HudOverlayCardTest {
 
         hud.show(game);
 
-        assertTrue(hud.says("NO MINING DRONES SELECTED - PRESS [C]"));
+        assertTrue(hud.says("NO MINING DRONES SELECTED IN FLEET COMMAND"));
         assertFalse(hud.says("ASSIGN DRONES"));
     }
 

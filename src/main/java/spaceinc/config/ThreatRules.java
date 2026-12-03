@@ -20,9 +20,8 @@ public record ThreatRules(Pacing pacing, HeatRules heat, Map<String, HullThreat>
     /**
      * @param rampHours          hours of play after the calm over which pressure grows to its full size
      * @param raidWarningSeconds how long a raid is announced before it comes
-     * @param jitter             share by which the time between events is varied at random
      */
-    public record Pacing(double rampHours, double raidWarningSeconds, double jitter, Wealth wealth) {}
+    public record Pacing(double rampHours, double raidWarningSeconds, Wealth wealth) {}
 
     /** wealthFactor = 1 + weight * log10(1 + netWorth / per), at most max. */
     public record Wealth(double weight, double per, double max) {}
@@ -46,10 +45,9 @@ public record ThreatRules(Pacing pacing, HeatRules heat, Map<String, HullThreat>
     /**
      * @param base       an encounter's budget early on in a quiet system
      * @param cap        the most an encounter's budget can be
-     * @param gapMinutes the least time between the end of a fight and the next event
      * @param events     how likely each kind of event is
      */
-    public record TierThreat(double base, double cap, double gapMinutes, Map<ThreatEvent, Double> events) {}
+    public record TierThreat(double base, double cap, Map<ThreatEvent, Double> events) {}
 
     /** How fast and with how many ships the Federation answers raiders in its core. */
     public record Response(double seconds, int ships, float speed) {}
@@ -61,15 +59,15 @@ public record ThreatRules(Pacing pacing, HeatRules heat, Map<String, HullThreat>
 
     /** For a config without a "threat" block. */
     static final ThreatRules DEFAULT = new ThreatRules(
-        new Pacing(6.0, 90.0, 0.3, new Wealth(0.25, 1_000_000.0, 1.5)),
+        new Pacing(6.0, 90.0, new Wealth(0.25, 1_000_000.0, 1.5)),
         new HeatRules(new Gains(0.02, 0.5, 0.1), 10.0, defaultFloors(), 40.0),
         defaultHulls(),
         List.of(
-            new TierThreat(20, 40, 6, events(30, 70)),
-            new TierThreat(45, 90, 4, events(15, 40, 35, 0, 10)),
-            new TierThreat(90, 180, 3, events(0, 25, 45, 10, 10, 10)),
-            new TierThreat(160, 320, 2.5, events(0, 0, 55, 20, 10, 15)),
-            new TierThreat(260, 520, 2, events(0, 0, 60, 25, 0, 15))),
+            new TierThreat(20, 40, events(30, 70)),
+            new TierThreat(45, 90, events(15, 40, 35, 0, 10)),
+            new TierThreat(90, 180, events(0, 25, 45, 10, 10, 10)),
+            new TierThreat(160, 320, events(0, 0, 55, 20, 10, 15)),
+            new TierThreat(260, 520, events(0, 0, 60, 25, 0, 15))),
         new Patrol(new Response(90.0, 2, 34f), new DroneCombatRules.Gun("MOD_AUTOCANNON", 0.8, 0.6),
             new Contract(20_000, 2.0)));
 

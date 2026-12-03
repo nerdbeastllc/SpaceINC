@@ -71,15 +71,17 @@ class ThreatDirectorTest {
     }
 
     @Test
-    void afterTheCalmALoneSkiffIsSightedNearTheDrones() {
+    void afterTheCalmALoneSkiffComesInAfterTheDrones() {
         drone();
         at(calm.calmMinutes() + 1.0);
 
         threat.update(s, STEP);
 
         assertEquals(1, s.combat.hostiles.all().size());
-        assertEquals(Hostile.Mode.SIGHTING, s.combat.hostiles.all().get(0).mode);
-        assertTrue(s.statusMsg.startsWith("SCAVENGER SIGHTED NEAR"), s.statusMsg);
+        Hostile skiff = s.combat.hostiles.all().get(0);
+        assertEquals(Hostile.Mode.RAID, skiff.mode);
+        assertEquals(Hostile.Doing.INBOUND, skiff.doing);
+        assertTrue(s.statusMsg.startsWith("SCAVENGER INBOUND"), s.statusMsg);
         assertFalse(threat.firstContactDone);
     }
 
@@ -140,20 +142,32 @@ class ThreatDirectorTest {
         at(100.1);
         threat.update(s, STEP);
         assertFalse(s.combat.hostiles.isEmpty());
-        double base = HostileRules.get().timing().encounterMinutes(1) * 60.0;
-        double jitter = ThreatRules.get().pacing().jitter();
         double wait = threat.nextEncounterAt - 100.1 * 60.0;
-        assertTrue(wait >= base * (1.0 - jitter) - 1e-6 && wait <= base * (1.0 + jitter) + 1e-6, "waits " + wait);
+        assertTrue(wait >= 3.0 * 60.0 - 1e-6 && wait <= 10.0 * 60.0 + 1e-6, "waits " + wait);
     }
 
     @Test
-    void aHotSystemHasEventsMoreOften() {
+    void wavesInTheCoreComeThreeToTenMinutesApartAtRandom() {
+        double least = Double.MAX_VALUE;
+        double most = 0.0;
+        for (int i = 0; i < 500; i++) {
+            double wait = ThreatDirector.interval(s);
+            least = Math.min(least, wait);
+            most = Math.max(most, wait);
+        }
+
+        assertTrue(least >= 3.0 * 60.0 && least < 4.0 * 60.0, "shortest " + least);
+        assertTrue(most <= 10.0 * 60.0 && most > 9.0 * 60.0, "longest " + most);
+    }
+
+    @Test
+    void heatDoesNotShortenTheWaitBetweenWaves() {
         s.combat.random.setSeed(3);
         double cold = ThreatDirector.interval(s);
         s.combat.heat.add("SOL", 100.0);
         s.combat.random.setSeed(3);
 
-        assertEquals(cold / 2.0, ThreatDirector.interval(s), 1e-6);
+        assertEquals(cold, ThreatDirector.interval(s), 1e-6);
     }
 
     @Test
@@ -169,7 +183,7 @@ class ThreatDirectorTest {
     }
 
     @Test
-    void theNextEventWaitsAGapAfterAFight() {
+    void theNextWaveIsTimedFromTheEndOfAFight() {
         eventDue();
         threat.raid(s);
         threat.update(s, STEP);
@@ -177,8 +191,8 @@ class ThreatDirectorTest {
 
         threat.update(s, STEP);
 
-        double gap = ThreatRules.get().tier(1).gapMinutes() * 60.0;
-        assertEquals(100.0 * 60.0 + gap, threat.nextEncounterAt, 1e-6);
+        double wait = threat.nextEncounterAt - 100.0 * 60.0;
+        assertTrue(wait >= 3.0 * 60.0 - 1e-6 && wait <= 10.0 * 60.0 + 1e-6, "waits " + wait);
     }
 
     @Test

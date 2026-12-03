@@ -144,9 +144,10 @@ public final class FrontierEvents {
         Vector3f home = new Vector3f(ThreatEvents.target(s));
         HostileSpawner.Party party = new HostileSpawner.Party(faction, ThreatEvents.squad(s, budget, faction),
             Hostile.Mode.ROAM, 0.0);
-        List<Hostile> came = HostileSpawner.arriveAt(s, party, HostileSpawner.arrivalPoint(s, home));
+        HostileSpawner.Approach approach = HostileSpawner.approach(s, home);
+        List<Hostile> came = HostileSpawner.inbound(s, party, approach, home);
         for (Hostile h : came) h.home = new Vector3f(home);
-        s.setStatus(faction.name() + " PATROL: " + came.size() + " SHIPS SWEEPING THE SYSTEM. KEEP CLEAR");
+        s.setStatus(faction.name() + " PATROL: " + came.size() + " SHIPS INBOUND " + approach.text() + ". KEEP CLEAR");
         return came;
     }
 }

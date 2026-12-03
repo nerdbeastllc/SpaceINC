@@ -31,6 +31,7 @@ public final class HostileBrain {
     /** Thinks if it is time to, then counts down to the next time. */
     static void update(GameState s, Hostile h, double dt) {
         h.age += dt;
+        if (h.doing == Hostile.Doing.INBOUND) return;
         h.thinkIn -= dt;
         if (h.thinkIn > 0.0) return;
         h.thinkIn = h.profile.reactionSeconds();

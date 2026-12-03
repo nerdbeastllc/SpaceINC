@@ -51,8 +51,8 @@ public final class CombatController {
     static String lockedMessage(CombatWorld w) {
         String name = w.lock.target().name();
         if (w.weapons.fitted().isEmpty()) return "LOCKED: " + name + " - NO WEAPONS FITTED";
-        if (w.weaponsFree) return "LOCKED: " + name + " - YOUR WEAPONS ARE FIRING  [G] TO HOLD";
-        return "LOCKED: " + name + " - WEAPONS ON HOLD  [G] TO FIRE";
+        if (w.weaponsFree) return "LOCKED: " + name + " - YOUR WEAPONS ARE FIRING";
+        return "LOCKED: " + name + " - WEAPONS ON HOLD";
     }
 
     /** The ship's guns, with the configured accuracy. */

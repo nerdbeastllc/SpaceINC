@@ -62,22 +62,28 @@ public final class ThreatEvents {
         return here.get(s.combat.random.nextInt(here.size()));
     }
 
-    /** A lone skiff looks the drones over and leaves. */
+    /** A lone skiff comes in after the drones. */
     static void sighting(GameState s) {
         Drone drone = HostileBrain.nearestDrone(s, s.ship.position);
         if (drone == null) return;
-        HostileSpawner.arrive(s, List.of(HostileSpawner.SKIFF), Hostile.Mode.SIGHTING, drone.position);
+        HostileSpawner.Party party = new HostileSpawner.Party(HostileRules.get().firstFaction(),
+            List.of(HostileSpawner.SKIFF), Hostile.Mode.RAID, 0.0);
+        HostileSpawner.Approach approach = HostileSpawner.approach(s, drone.position);
+        HostileSpawner.inbound(s, party, approach, drone.position);
         String near = drone.targetName != null ? drone.targetName : TargetInfo.droneName(drone);
-        s.setStatus("SCAVENGER SIGHTED NEAR " + near + ". THEY PREY ON UNGUARDED DRONES");
+        s.setStatus("SCAVENGER INBOUND " + approach.text() + " FOR YOUR DRONE AT " + near);
     }
 
-    /** A small squad slips in after the drones, with no warning. */
+    /** A small squad comes in after the drones. */
     static void harass(GameState s) {
         HostileRules.Faction faction = faction(s);
         if (faction == null) return;
         double budget = EncounterBudget.budget(s) * EncounterBudget.HARASSMENT_SHARE;
         HostileSpawner.Party party = new HostileSpawner.Party(faction, squad(s, budget, faction), Hostile.Mode.RAID, budget);
-        HostileSpawner.arriveAt(s, party, HostileSpawner.arrivalPoint(s, target(s)));
+        Vector3f target = target(s);
+        HostileSpawner.Approach approach = HostileSpawner.approach(s, target);
+        int came = HostileSpawner.inbound(s, party, approach, target).size();
+        s.setStatus(faction.name() + ": " + came + (came == 1 ? " SHIP" : " SHIPS") + " INBOUND " + approach.text());
     }
 
     /** Announces a raid on this system, with a bearing to come from. */
@@ -95,12 +101,11 @@ public final class ThreatEvents {
     /** The raid's squad arrives from its bearing. */
     static void launch(GameState s, PendingRaid raid) {
         Vector3f target = raidTarget(s);
-        Vector3f from = new Vector3f((float) Math.cos(raid.angle), 0f, (float) Math.sin(raid.angle))
-            .mul(HostileSpawner.ARRIVAL_DISTANCE).add(target);
+        HostileSpawner.Approach approach = new HostileSpawner.Approach(HostileSpawner.deepSpace(target, raid.angle), null);
         HostileRules.Faction faction = HostileRules.get().faction(raid.faction);
         HostileSpawner.Party party = new HostileSpawner.Party(faction, squad(s, raid.budget, faction), Hostile.Mode.RAID, raid.budget);
-        int came = HostileSpawner.arriveAt(s, party, from).size();
-        s.setStatus(faction.name() + " RAID: " + came + (came == 1 ? " SHIP" : " SHIPS") + " ARRIVING");
+        int came = HostileSpawner.inbound(s, party, approach, target).size();
+        s.setStatus(faction.name() + " RAID: " + came + (came == 1 ? " SHIP" : " SHIPS") + " INBOUND " + approach.text());
     }
 
     /** The bearing a raid comes from: that of the system's outpost, if there is one, else at random. */

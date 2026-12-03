@@ -110,7 +110,7 @@ class HudOverlayCargoTest {
     void withNothingSelectedTheFooterExplainsTheMouse() {
         ScreenScenes.put(hold, "EL_H", 1);
 
-        assertTrue(hud.show(game).says("DRAG: MOVE   SHIFT+DRAG: HALF   CTRL+CLICK: SPLIT"));
+        assertTrue(hud.show(game).says("SELECT AN ITEM TO SEE IT HERE"));
     }
 
     @Test

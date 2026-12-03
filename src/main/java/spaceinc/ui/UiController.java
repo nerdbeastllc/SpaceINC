@@ -24,6 +24,7 @@ import spaceinc.ui.hud.HudOverlay;
 import spaceinc.ui.hud.InfoPanelButtons;
 import spaceinc.ui.hud.MaterialsPanel;
 import spaceinc.ui.hud.PatrolContractButton;
+import spaceinc.ui.hud.SalvageAllButton;
 import spaceinc.ui.hud.StructureCard;
 import spaceinc.ui.hud.SurvivalUiController;
 import spaceinc.ui.inventory.FittingUiController;
@@ -258,6 +259,7 @@ public class UiController {
         if (sel.drone != null) return DroneCard.click(s, new HudOverlay.Pos(cardX, 18f), cx, cy);
         if (FleetCommand.miners(s).isEmpty()) return false;
         float btnY = 18f + 124f + sel.deposits.size() * 20f;
+        if (SalvageAllButton.click(s, sel, cardX, btnY, cx, cy)) return true;
         if (!InventoryUiController.hitRect(cx, cy, cardX + 14f, btnY, 204f, 26f)) return false;
         FleetCommand.assignMiningTarget(s, sel);
         return true;

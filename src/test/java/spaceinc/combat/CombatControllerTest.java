@@ -66,7 +66,7 @@ class CombatControllerTest {
 
         for (int i = 0; i < 30; i++) CombatController.update(s, 0.05f);
 
-        assertEquals("LOCKED: " + TrainingHulk.NAME + " - YOUR WEAPONS ARE FIRING  [G] TO HOLD", s.statusMsg);
+        assertEquals("LOCKED: " + TrainingHulk.NAME + " - YOUR WEAPONS ARE FIRING", s.statusMsg);
     }
 
     @Test
@@ -76,7 +76,7 @@ class CombatControllerTest {
         s.combat.weaponsFree = false;
         s.combat.lock.lock(hulk);
 
-        assertEquals("LOCKED: " + TrainingHulk.NAME + " - WEAPONS ON HOLD  [G] TO FIRE",
+        assertEquals("LOCKED: " + TrainingHulk.NAME + " - WEAPONS ON HOLD",
             CombatController.lockedMessage(s.combat));
     }
 

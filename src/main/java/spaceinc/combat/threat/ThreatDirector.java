@@ -9,6 +9,8 @@ import spaceinc.config.ThreatRules;
 import spaceinc.game.Difficulty;
 import spaceinc.game.GameState;
 
+import org.joml.Vector3f;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -70,16 +72,13 @@ public final class ThreatDirector {
     }
 
     /**
-     * Notes whether a fight is on. When one ends, the next event waits at least the tier's gap.
+     * Notes whether a fight is on. When one ends, the next wave is timed afresh from then.
      *
      * @return true while hostiles are here, when nothing new may start
      */
     private boolean watchFight(GameState s) {
         boolean here = !s.combat.hostiles.isEmpty();
-        if (fighting && !here) {
-            double gap = ThreatRules.get().tier(HostileSpawner.tier(s)).gapMinutes() * 60.0;
-            nextEncounterAt = Math.max(nextEncounterAt, s.playClock.seconds() + gap);
-        }
+        if (fighting && !here) nextEncounterAt = Math.max(nextEncounterAt, s.playClock.seconds() + interval(s));
         fighting = here;
         return here;
     }
@@ -184,12 +183,13 @@ public final class ThreatDirector {
         nextEncounterAt = s.playClock.seconds() + interval(s);
     }
 
-    /** Seconds until the next event: the tier's time, shortened by heat, varied at random. */
+    /** Seconds until the next event: anywhere between the tier's shortest and longest wait, at random. */
     static double interval(GameState s) {
-        double minutes = HostileRules.get().timing().encounterMinutes(HostileSpawner.tier(s));
-        double heat = s.combat.heat.of(s.currentSystemId);
-        double jitter = ThreatRules.get().pacing().jitter() * (s.combat.random.nextDouble() * 2.0 - 1.0);
-        return minutes * 60.0 / (1.0 + heat / SystemHeat.MAX) * (1.0 + jitter);
+        HostileRules.Timing timing = HostileRules.get().timing();
+        int tier = HostileSpawner.tier(s);
+        double least = timing.encounterLeastMinutes(tier);
+        double most = timing.encounterMinutes(tier);
+        return (least + (most - least) * s.combat.random.nextDouble()) * 60.0;
     }
 
     /** What the HUD says about the danger here. */
@@ -219,9 +219,12 @@ public final class ThreatDirector {
     void firstContact(GameState s) {
         firstContactDone = true;
         nextEncounterAt = s.playClock.seconds() + interval(s);
-        HostileSpawner.arrive(s, List.of(HostileSpawner.SKIFF, HostileSpawner.SKIFF), Hostile.Mode.RAID,
-            ThreatEvents.target(s));
-        s.setStatus("FIRST CONTACT: 2 SCAVENGER SKIFFS INBOUND. [T] LOCK  [O] ORBIT  [G] WEAPONS");
+        Vector3f target = ThreatEvents.target(s);
+        HostileSpawner.Party party = new HostileSpawner.Party(HostileRules.get().firstFaction(),
+            List.of(HostileSpawner.SKIFF, HostileSpawner.SKIFF), Hostile.Mode.RAID, 0.0);
+        HostileSpawner.Approach approach = HostileSpawner.approach(s, target);
+        HostileSpawner.inbound(s, party, approach, target);
+        s.setStatus("FIRST CONTACT: 2 SCAVENGER SKIFFS INBOUND " + approach.text());
     }
 
     /** For testing: a raid of the full budget arrives at once. */

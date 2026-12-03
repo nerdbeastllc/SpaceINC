@@ -256,19 +256,18 @@ public class HudOverlay {
     }
 
     private void drawTopLeftPanel(GameState s) {
-        drawRect(18, 18, 560, 108, new Rgba(0.03f, 0.05f, 0.09f, 0.76f));
+        drawRect(18, 18, 560, 90, new Rgba(0.03f, 0.05f, 0.09f, 0.76f));
         String zone = s.starSystem.isCoreFederation ? "FEDERATION CORE (LOW PURITY)" : "FRONTIER (HIGH PURITY)";
         Rgba zoneCol = s.starSystem.isCoreFederation ? CYAN : new Rgba(1.0f, 0.58f, 0.28f, 1.0f);
         drawText(30, 28, 1.8f, "SYSTEM: " + s.starSystem.systemName + " // " + zone, zoneCol);
 
         drawText(30, 50, 1.5f, "STAR: " + s.starSystem.starType.displayName, GOLD);
-        drawText(30, 70, 1.45f, String.format("CREDITS: %d CR   [I] INVENTORY   [M] GALAXY MAP", s.credits), GREEN);
-        drawText(30, 90, 1.35f, "[C] FLEET  [B] BUILD  [F] FITTING  [ESC] MENU", MUTED);
+        drawText(30, 70, 1.45f, String.format("CREDITS: %d CR", s.credits), GREEN);
         ThreatLine.draw(this, s);
 
         if (s.statusMsg != null && !s.statusMsg.isEmpty()) {
-            drawRect(18, 132, 560, 28, new Rgba(0.16f, 0.09f, 0.04f, 0.92f));
-            drawText(30, 140, 1.35f, s.statusMsg, GOLD);
+            drawRect(18, 114, 560, 28, new Rgba(0.16f, 0.09f, 0.04f, 0.92f));
+            drawText(30, 122, 1.35f, s.statusMsg, GOLD);
         }
     }
 
@@ -333,13 +332,13 @@ public class HudOverlay {
         drawOreDepositsList(origin.x, origin.y, sel, miners);
         if (miners == 0 && FleetCommand.hasMiners(s)) {
             drawText(origin.x + 14, origin.y + 128 + sel.deposits.size() * 20, 1.25f,
-                "NO MINING DRONES SELECTED - PRESS [C]", MUTED);
+                "NO MINING DRONES SELECTED IN FLEET COMMAND", MUTED);
         }
     }
 
     private void drawGateTargetAction(Pos origin, GameState s) {
         boolean atGate = JumpController.isAtSelectedGate(s);
-        String action = atGate ? "AT THE GATE: PRESS [J] TO JUMP" : "FLY TO THE GATE (GO TO), THEN PRESS [J]";
+        String action = atGate ? "AT THE GATE: READY TO JUMP" : "FLY TO THE GATE (GO TO) TO JUMP";
         drawText(origin.x + 14, origin.y + 82, 1.5f, action, atGate ? GREEN : GOLD);
     }
 
@@ -380,7 +379,7 @@ public class HudOverlay {
             if (builders > 0) {
                 drawStationBtn(cx + 14, cy + 120, 186, "ASSIGN BUILDERS (" + builders + ")", GREEN);
             } else if (FleetCommand.hasBuilders(s)) {
-                drawText(cx + 14, cy + 130, 1.25f, "NO BUILDER DRONES SELECTED - PRESS [C]", MUTED);
+                drawText(cx + 14, cy + 130, 1.25f, "NO BUILDER DRONES SELECTED IN FLEET COMMAND", MUTED);
             }
             MaterialsPanel.drawButton(this, s);
             return;
@@ -425,6 +424,7 @@ public class HudOverlay {
             drawRect(cx + 14, rowY + 26, 204, 26, new Rgba(0.10f, 0.24f, 0.34f, 0.95f));
             drawRect(cx + 14, rowY + 26, 204, 1.5f, CYAN);
             drawText(cx + 24, rowY + 33, 1.35f, "ASSIGN DRONES (" + miningDrones + ")", WHITE);
+            SalvageAllButton.draw(this, sel, cx, rowY + 26);
         }
     }
 
@@ -519,7 +519,7 @@ public class HudOverlay {
         float wx = spec.pos.x, wy = spec.pos.y, footY = wy + h - 54;
         drawRect(wx + 12, footY, w - 24, 42, new Rgba(0.05f, 0.08f, 0.13f, 0.90f));
         if (inv.selectedItem == null) {
-            drawText(wx + 20, footY + 14, 1.2f, "DRAG: MOVE   SHIFT+DRAG: HALF   CTRL+CLICK: SPLIT", MUTED);
+            drawText(wx + 20, footY + 14, 1.2f, "SELECT AN ITEM TO SEE IT HERE", MUTED);
             return;
         }
         ShipInventory.CargoItem sel = inv.selectedItem;
@@ -617,7 +617,7 @@ public class HudOverlay {
         drawRect(mx, my, mw, mh, new Rgba(0.02f, 0.04f, 0.08f, 0.94f));
         drawRect(mx, my, mw, 2, CYAN);
         drawText(mx + 20, my + 16, 1.9f, "MILKY WAY SECTOR MAP // 16 SYSTEMS (12 STAR CLASSES)", CYAN);
-        drawText(mx + 20, my + 42, 1.3f, "CLICK A STAR TO JUMP WITH THE XENON DRIVE   R-DRAG: PAN   SCROLL: ZOOM   [M] CLOSE", MUTED);
+        drawText(mx + 20, my + 42, 1.3f, "CLICK A STAR TO JUMP WITH THE XENON DRIVE", MUTED);
 
         float mapCx = mx + mw * 0.5f + s.mapPanX;
         float mapCy = my + mh * 0.54f + s.mapPanY;
@@ -659,21 +659,12 @@ public class HudOverlay {
     }
 
     private void drawBottomHud(GameState s, int fps) {
-        int h = s.winHeight, w = s.winWidth;
+        int h = s.winHeight;
         drawRect(18, h - 92, 410, 74, new Rgba(0.03f, 0.05f, 0.09f, 0.72f));
         drawText(30, h - 80, 1.6f, String.format("SPEED: %5.1f M/S   MODE: %s",
             s.ship.velocity.length(), s.ship.autopilot.modeLabel()), WHITE);
-        drawText(30, h - 58, 1.6f, "CAM FOCUS [TAB]: " + s.cameraFocus.name(), GREEN);
+        drawText(30, h - 58, 1.6f, "CAM FOCUS: " + s.cameraFocus.name(), GREEN);
         drawText(30, h - 38, 1.4f, "FPS: " + fps, MUTED);
-
-        drawRect(w - 378, h - 148, 360, 130, new Rgba(0.03f, 0.05f, 0.09f, 0.72f));
-        drawText(w - 364, h - 136, 1.4f, "T / G / O / K : LOCK FIRE ORBIT RANGE", MUTED);
-        drawText(w - 364, h - 118, 1.4f, "WASD / ARROWS : THRUST", MUTED);
-        drawText(w - 364, h - 100, 1.4f, "SHIFT         : AFTERBURNER", MUTED);
-        drawText(w - 364, h - 82, 1.4f, "X             : WARP DRIVE", MUTED);
-        drawText(w - 364, h - 64, 1.4f, "LEFT CLICK    : TARGET OBJECT", MUTED);
-        drawText(w - 364, h - 46, 1.4f, "R-DRAG / Q-E  : ORBIT CAMERA", MUTED);
-        drawText(w - 364, h - 28, 1.4f, "SCROLL        : ZOOM", MUTED);
     }
 
     private static final class ScrollSpec {

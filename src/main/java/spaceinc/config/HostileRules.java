@@ -97,10 +97,20 @@ public record HostileRules(Map<String, Faction> factions, Timing timing, Disable
     }
 
     /** When hostiles come. Every time is in minutes of unpaused play. */
-    public record Timing(Calm calm, double frontierFirstMinutes, double graceMinutes, List<Double> encounterMinutes) {
-        /** Minutes between encounters in a system of this tier. */
+    public record Timing(Calm calm, double frontierFirstMinutes, double graceMinutes, List<Double> encounterMinutes,
+                         List<Double> encounterLeastMinutes) {
+        /** The longest wait between encounters in a system of this tier, in minutes. */
         public double encounterMinutes(int tier) {
-            return encounterMinutes.get(Math.max(0, Math.min(encounterMinutes.size() - 1, tier - 1)));
+            return encounterMinutes.get(byTier(encounterMinutes, tier));
+        }
+
+        /** The shortest wait between encounters in a system of this tier, in minutes. */
+        public double encounterLeastMinutes(int tier) {
+            return encounterLeastMinutes.get(byTier(encounterLeastMinutes, tier));
+        }
+
+        private static int byTier(List<Double> minutes, int tier) {
+            return Math.max(0, Math.min(minutes.size() - 1, tier - 1));
         }
     }
 
@@ -146,7 +156,8 @@ public record HostileRules(Map<String, Faction> factions, Timing timing, Disable
     /** The rules a config without a "hostiles" block plays by: one skiff hull, the same in every tier. */
     static final HostileRules DEFAULT = new HostileRules(
         Map.of("HOSTILES", onlyFaction("BELT SCAVENGERS", List.of("SKIFF"))),
-        new Timing(new Calm(40.0, 20.0, 6.0, 90.0), 1.5, 10.0, List.of(14.0, 11.0, 9.0, 7.0, 6.0)),
+        new Timing(new Calm(40.0, 20.0, 6.0, 90.0), 1.5, 10.0, List.of(10.0, 9.0, 8.0, 7.0, 6.0),
+            List.of(3.0, 3.0, 2.5, 2.0, 2.0)),
         new Disabled(0.25, 0.25, 60.0),
         Map.of("SKIFF", new HullSpec("SKIFF", "SCAVENGER SKIFF",
             new Build(2.0f, new Hitpoints.Capacity(0.0, 300.0), 26f), List.of("MOD_AUTOCANNON"), new Loot(15, 400),

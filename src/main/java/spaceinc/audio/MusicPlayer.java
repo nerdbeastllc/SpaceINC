@@ -13,11 +13,14 @@ import javax.sound.sampled.SourceDataLine;
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
+import java.util.Set;
 import java.util.function.IntSupplier;
 
 /**
- * Plays the soundtrack tracks in order, over and over, on a background thread.
+ * Plays the soundtrack in a random order, a fresh one each pass, on a background thread.
  * Without a usable audio device the game carries on silently.
  */
 public final class MusicPlayer implements AutoCloseable {
@@ -52,11 +55,13 @@ public final class MusicPlayer implements AutoCloseable {
 
     private void playLoop() {
         try {
-            boolean anyPlayed = true;
-            // Stop if a whole pass produces no sound, rather than spinning on bad files.
-            while (running && anyPlayed) {
-                anyPlayed = false;
-                for (String track : tracks) anyPlayed |= playTrack(track);
+            TrackShuffle order = new TrackShuffle(tracks, new Random());
+            // Stop once every track has failed since the last that played, rather than spinning on bad files.
+            Set<String> failed = new HashSet<>();
+            while (running && failed.size() < tracks.size()) {
+                String track = order.next();
+                if (playTrack(track)) failed.clear();
+                else failed.add(track);
             }
         } catch (LineUnavailableException e) {
             System.err.println("Music disabled, no audio output: " + e.getMessage());
