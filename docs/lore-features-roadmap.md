@@ -92,8 +92,8 @@ fine for system messages, but characters need a voice of their own.
 
 ## Phase 2: The induction (a guided tutorial) and the objective engine
 
-**Status:** built on `feature/lore-phase1-comms-reputation` (2026-12-03), awaiting QA. The steps and
-lines live in `config/induction.yaml`: 39 steps in 10 modules, 124 recorded lines. After the first QA
+**Status:** built on `feature/lore`, the one branch for every lore phase (2026-12-03), awaiting QA. The steps and
+lines live in `config/tours/induction.yaml`: 39 steps in 10 modules, 124 recorded lines. After the first QA
 pass the tour was re-scripted to assume the player knows nothing: every line names the exact key or
 button, says where it is on screen, and gives every other way to do the same thing, and 109 lines were
 re-recorded. The second QA pass added a step that sets the drone's drop-off to the Trade Exchange, moved
@@ -346,7 +346,7 @@ Vega listening post, the Syndicate invoices and the Rigel reveal.
 
 ## Phase 1 in detail
 
-**Status:** built on `feature/lore-phase1-comms-reputation` (2026-12-03), awaiting QA. What was
+**Status:** built on `feature/lore`, the one branch for every lore phase (2026-12-03), awaiting QA. What was
 built differs from the plan below in these ways:
 
 - **Voiced from the start.** Every comms line plays its recording from `audio/voice/` at the
