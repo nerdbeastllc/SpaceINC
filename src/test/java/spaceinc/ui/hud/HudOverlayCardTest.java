@@ -426,6 +426,18 @@ class HudOverlayCardTest {
     }
 
     @Test
+    void goToADisabledDroneFliesCloseEnoughToTowIt() {
+        Drone wreck = ScreenScenes.drone(game, "MINING");
+        wreck.state = Drone.State.DISABLED;
+        game.selectedTarget = TargetInfo.forDrone(wreck);
+
+        hud.click(ui, "GO TO");
+
+        assertTrue(game.ship.autopilot.isActive());
+        assertTrue(game.statusMsg.contains("TO TAKE IT IN TOW"), game.statusMsg);
+    }
+
+    @Test
     void withNothingTargetedThereIsNoPanel() {
         hud.show(game);
 

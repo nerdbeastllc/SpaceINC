@@ -23,6 +23,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.awt.image.BufferedImage;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -190,6 +191,37 @@ class FittingOverlayTest {
         assertEquals(979f, code.x());
         assertEquals(691f, code.y());
         assertFalse(hud.texts().contains("FIT"));
+    }
+
+    /** Where a label was drawn among everything drawn: later is on top. */
+    private int drawnAt(String text) {
+        List<String> texts = hud.texts();
+        assertTrue(texts.contains(text), text);
+        return texts.lastIndexOf(text);
+    }
+
+    @Test
+    void aCargoItemDraggedOntoTheFittingWindowIsDrawnOnTopOfIt() {
+        game.inventoryOpen = true;
+        game.draggingItem = ScreenScenes.put(game.ship.inventory, "EL_H", 7);
+        game.dragMouseX = game.fittingX + 60f;
+        game.dragMouseY = game.fittingY + 80f;
+
+        hud.show(game);
+
+        assertTrue(drawnAt("7") > drawnAt("PLAYER CORVETTE // SHIP FITTING"));
+    }
+
+    @Test
+    void aDraggedModIsDrawnOnTopOfTheOtherWindows() {
+        ModSpec fitted = fit(ModSlotType.WEAPON, 0);
+        game.draggingFitCategory = ModSlotType.WEAPON;
+        game.draggingFitSlot = 0;
+        game.fleet.open = true;
+
+        hud.show(game);
+
+        assertTrue(drawnAt(fitted.item().shortCode) > drawnAt("FLEET COMMAND"));
     }
 
     @Test

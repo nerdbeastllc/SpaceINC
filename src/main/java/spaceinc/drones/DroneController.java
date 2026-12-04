@@ -79,6 +79,7 @@ public final class DroneController {
         Iterator<Drone> it = s.deployedDrones.iterator();
         while (it.hasNext()) {
             Drone d = it.next();
+            DroneBoosts.apply(s, d);
             if (!d.systemId.equals(s.currentSystemId)) {
                 if (d.state == Drone.State.RETURN_TO_SHIP && d.depositMode == Drone.DepositMode.PLAYER_SHIP) {
                     d.state = Drone.State.WAITING_FOR_PLAYER;
@@ -224,9 +225,11 @@ public final class DroneController {
         );
         moveToward(d, goal, dt, DRONE_SPEED * 1.2f);
 
+        // An ore scanner fills the bigger hold just as fast: each unit takes less time.
+        float secondsPerUnit = (float) (MINE_SECONDS_PER_UNIT / DroneBoosts.yieldFactor(s));
         d.miningProgress += dt;
-        if (d.miningProgress >= MINE_SECONDS_PER_UNIT) {
-            d.miningProgress -= MINE_SECONDS_PER_UNIT;
+        if (d.miningProgress >= secondsPerUnit) {
+            d.miningProgress -= secondsPerUnit;
             extractOreUnit(s, d);
             if (d.getTotalCargoCount() >= d.cargoCapacity) d.state = Drone.State.RETURN_TO_SHIP;
         }
@@ -368,7 +371,7 @@ public final class DroneController {
         Vector3f delta = new Vector3f(goal).sub(d.position);
         float dist = delta.length();
         if (dist < 0.05f) return;
-        float step = Math.min(dist, speed * dt);
+        float step = Math.min(dist, speed * d.speedFactor * dt);
         delta.mul(step / dist);
         d.position.add(delta);
         d.yaw = (float) Math.atan2(delta.x, delta.z);

@@ -78,7 +78,10 @@ public class Drone {
 
     public final Map<MineralRegistry.OreType, Integer> cargoHold = new TreeMap<>();
     public final Map<MineralRegistry.OreType, Integer> ratioCredits = new HashMap<>();
-    public int cargoCapacity = 8;
+    /** Units of ore the drone carries a trip; the ship's ore scanner raises it (see {@link DroneBoosts}). */
+    public int cargoCapacity = DroneBoosts.BASE_CARGO;
+    /** How much faster than usual the drone flies; the ship's telemetry link raises it. */
+    public float speedFactor = 1f;
     public float miningProgress = 0f;
     /** For a target that runs out, such as a wreck: takes one unit, or says there is none left. */
     public java.util.function.BooleanSupplier takeTargetUnit = null;

@@ -237,6 +237,7 @@ public class HudOverlay {
         FactionsWindow.draw(this, s);
         drawMarketModal(s);
         drawSplitDialog(s);
+        drawDraggedItems(s);
         drawPauseMenu(s);
         drawBottomHud(s, fps);
         SurvivalOverlay.draw(this, s);
@@ -455,18 +456,23 @@ public class HudOverlay {
             InventorySortButton.draw(this, InventorySortButton.onHangarWindow(s));
             LogisticsPickupButton.draw(this, s);
         }
-        drawContextPopupsAndDraggedItem(s);
+        drawContextPopups(s);
     }
 
-    private void drawContextPopupsAndDraggedItem(GameState s) {
+    private void drawContextPopups(GameState s) {
         if (s.shipMenuOpen) drawContextPopup(s.shipMenuX, s.shipMenuY, "INVENTORY", CYAN);
         if (s.droneMenuTarget != null) {
             String lbl = (s.droneMenuTarget.count > 1) ? ("DEPLOY X" + s.droneMenuTarget.count) : "DEPLOY";
             drawContextPopup(s.droneMenuX, s.droneMenuY, lbl, GOLD);
         }
+    }
+
+    /** What the player is dragging follows the cursor above every window. */
+    private void drawDraggedItems(GameState s) {
         if (s.draggingItem != null) {
             drawCargoTile(new Pos(s.dragMouseX - 32f, s.dragMouseY - 32f), 64f, s.draggingItem, true);
         }
+        FittingOverlay.drawDraggedMod(this, s);
     }
 
     private void drawContextPopup(float px, float py, String label, Rgba accent) {

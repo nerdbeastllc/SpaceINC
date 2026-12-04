@@ -25,7 +25,6 @@ public final class FittingOverlay {
         drawFrame(hud, wx, wy, w, h);
         drawSlotGroups(hud, s, wx, wy);
         drawStatsPanel(hud, s, wx, wy, w, h);
-        drawDraggedMod(hud, s);
         hud.drawRect(wx + w - 14f, wy + h - 14f, 10f, 10f, HudOverlay.CYAN);
     }
 
@@ -126,8 +125,9 @@ public final class FittingOverlay {
         hud.drawText(px + 34f, sy + 68f, 1.25f, "UNFIT", HudOverlay.WHITE);
     }
 
-    private static void drawDraggedMod(HudOverlay hud, GameState s) {
-        if (s.draggingFitCategory == null || s.draggingFitSlot < 0) return;
+    /** A mod being dragged out of its slot, at the cursor; drawn after every window, so it is on top. */
+    public static void drawDraggedMod(HudOverlay hud, GameState s) {
+        if (!s.fittingOpen || s.draggingFitCategory == null || s.draggingFitSlot < 0) return;
         ModSpec mod = s.ship.fitting.get(s.draggingFitCategory, s.draggingFitSlot);
         if (mod == null) return;
         HudOverlay.Rgba accent = s.draggingFitCategory.accent();

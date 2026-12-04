@@ -228,7 +228,7 @@ public final class LogisticsDroneController {
         float dist = delta.length();
         if (dist > 0.05f) {
             d.yaw = (float) Math.atan2(delta.x, delta.z);
-            d.position.add(delta.mul(Math.min(dist, DRONE_SPEED * dt) / dist));
+            d.position.add(delta.mul(Math.min(dist, DRONE_SPEED * d.speedFactor * dt) / dist));
         }
         return dist;
     }

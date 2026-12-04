@@ -90,6 +90,19 @@ final class GoalChecks {
             .map(d -> d.targetName).distinct().count();
     }
 
+    /** How full the hold is, in percent: by mass or by volume, whichever is fuller. */
+    static double holdPercent(GameState s) {
+        ShipInventory hold = s.ship.inventory;
+        double mass = hold.maxMassKg > 0 ? hold.getUsedMassKg() / hold.maxMassKg : 0.0;
+        double volume = hold.maxVolumeM3 > 0 ? hold.getUsedVolumeM3() / hold.maxVolumeM3 : 0.0;
+        return Math.max(mass, volume) * 100.0;
+    }
+
+    /** True if there are wrecks in this system to salvage. */
+    static boolean wrecksHere(GameState s) {
+        return !s.combat.wrecks.inSystem(s.currentSystemId).isEmpty();
+    }
+
     /** Drones of the kind out in this system: BUILDER, or by default a mining drone. */
     static int deployedHere(GameState s, String target) {
         return (int) s.deployedDrones.stream()

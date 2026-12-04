@@ -107,6 +107,7 @@ public final class DroneDamage {
         if (d.position.distance(s.ship.position) > reach) return;
         d.state = Drone.State.IN_TOW;
         d.drift.zero();
+        s.ship.autopilot.release(d);
         s.setStatus(TargetInfo.droneName(d) + " IN TOW - REPAIR IT AT A STATION");
     }
 

@@ -7,16 +7,18 @@
 #
 # Goals: SHIP_MOVED (amount in km), AFTERBURNER_USED, SHIP_STOPPED, CAMERA_TURNED, CAMERA_ZOOMED,
 # CAMERA_FOCUS (target AWAY or SHIP), TARGET_SELECTED (target ASTEROID, STATION, TRADE_EXCHANGE,
-# FACTORY or HULK), AUTOPILOT (target FLYING or ORBITING), WINDOW_OPEN and WINDOW_CLOSED (target
+# FACTORY, HULK or GATE), AUTOPILOT (target FLYING or ORBITING), WINDOW_OPEN and WINDOW_CLOSED (target
 # INVENTORY, FLEET, HANGAR, REFINERY, FACTORY, MATERIALS, GALAXY_MAP, BUILD_MENU, FITTING, COMMS_LOG,
 # MARKET_BUY or MARKET_SELL), CARGO_SELECTED (target an item kind such as DRONE), DRONE_DEPLOYED
-# (a mining drone, or target BUILDER), DRONES_ASSIGNED, DRONE_DROPOFF (target STATION or SHIP),
+# (a mining drone, or target BUILDER; amount in this system), DRONES_ASSIGNED, DRONE_DROPOFF (target STATION or SHIP),
 # CARGO_GAINED (target an item id or a prefix such as ORE_, amount in units), IN_TRADE_RANGE (any
 # station, or target FACTORY), WARP_ENGAGED, WARP_OFF, REFINERY_WIRED, WEAPON_FITTED, SHIELD_FITTED,
 # WEAPONS (target HOLD or FREE), TARGET_LOCKED (any, or target HULK), IN_WEAPON_RANGE, ENGAGED,
 # HULK_DESTROYED, SALVAGING, BLUEPRINT_OWNED, ASSEMBLER_SET, FACTORY_MADE (amount in jobs), CREDITS
 # (amount), FACTORY_FOUND, PROTO_PLACED, BUILDER_OWNED, BUILDER_AFFORDABLE (amount in credits),
-# BUILDERS_ASSIGNED, MINUTES_PASSED (amount), EVENT (target a story event).
+# BUILDERS_ASSIGNED, MINUTES_PASSED (amount), EVENT (target a story event), ITEM_OWNED (target an
+# item id), DRONES_OWNED (target a drone type, amount), DRONES_SELECTED (exactly amount ticked),
+# MINERS_SPLIT (amount of different targets), HOLD_FULL (amount in percent), WRECKS_HERE.
 # A step may set its own nudgeSeconds, for one that takes a while however well it goes, and an
 # onlyIf goal: if neither it nor the step's goal is met when the step begins, the tour ends there
 # and leaves the rest to its homework.

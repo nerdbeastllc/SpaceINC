@@ -1,9 +1,11 @@
 package spaceinc.story;
 
 import spaceinc.config.InductionRules;
+import spaceinc.combat.Wreck;
 import spaceinc.config.ItemCatalog;
 import spaceinc.drones.Drone;
 import spaceinc.game.GameState;
+import spaceinc.game.TargetInfo;
 import spaceinc.items.ModSlotType;
 import spaceinc.items.ModSpec;
 import spaceinc.testsupport.AutomationKit;
@@ -78,5 +80,34 @@ class TipGoalsTest {
         s.deployedDrones.add(away);
         assertFalse(met(GoalKind.MINERS_SPLIT, null, 2));
         assertFalse(met(GoalKind.DRONE_DEPLOYED, null, 2));
+    }
+
+    @Test
+    void theHoldIsMeasuredByMassOrVolumeWhicheverIsFuller() {
+        TestGames.give(s.ship.inventory, "EL_CU", 10);
+        s.ship.inventory.maxVolumeM3 = 1e9;
+        s.ship.inventory.maxMassKg = s.ship.inventory.getUsedMassKg() / 0.905;
+        assertTrue(met(GoalKind.HOLD_FULL, null, 90));
+        assertFalse(met(GoalKind.HOLD_FULL, null, 95));
+        s.ship.inventory.maxMassKg = 1e9;
+        s.ship.inventory.maxVolumeM3 = s.ship.inventory.getUsedVolumeM3();
+        assertTrue(met(GoalKind.HOLD_FULL, null, 95));
+    }
+
+    @Test
+    void wrecksAreSeenOnlyInThisSystem() {
+        assertFalse(met(GoalKind.WRECKS_HERE, null, 1));
+        s.combat.wrecks.leave(new Wreck.Site("ELSEWHERE", new Vector3f(), "DRONE HULK"), 3, 0.0);
+        assertFalse(met(GoalKind.WRECKS_HERE, null, 1));
+        s.combat.wrecks.leave(new Wreck.Site(s.currentSystemId, new Vector3f(), "DRONE HULK"), 3, 0.0);
+        assertTrue(met(GoalKind.WRECKS_HERE, null, 1));
+    }
+
+    @Test
+    void aJumpGateCanBeTheSelectedTarget() {
+        assertFalse(met(GoalKind.TARGET_SELECTED, "GATE", 1));
+        s.selectedTarget = new TargetInfo("GATE", "JUMP GATE", List.of(), null, 1f, "ALPHA", Vector3f::new);
+        assertTrue(met(GoalKind.TARGET_SELECTED, "GATE", 1));
+        assertFalse(met(GoalKind.TARGET_SELECTED, "STATION", 1));
     }
 }

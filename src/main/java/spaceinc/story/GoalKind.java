@@ -157,6 +157,18 @@ public enum GoalKind {
             return target == null ? "must name an item id" : null;
         }
     },
+    /** The hold is at least the amount full, in percent, by mass or by volume. */
+    HOLD_FULL {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return GoalChecks.holdPercent(s) >= goal.amount();
+        }
+    },
+    /** There are wrecks in this system to salvage. */
+    WRECKS_HERE {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return GoalChecks.wrecksHere(s);
+        }
+    },
     /** A mining drone has been given an asteroid to mine. */
     DRONES_ASSIGNED {
         @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
@@ -368,7 +380,8 @@ public enum GoalKind {
         "STATION", t -> t.marketStation != null,
         "TRADE_EXCHANGE", t -> t.marketStation != null && !t.marketStation.isFactory,
         FACTORY, t -> t.marketStation != null && t.marketStation.isFactory,
-        HULK, t -> t.combatTarget instanceof TrainingHulk);
+        HULK, t -> t.combatTarget instanceof TrainingHulk,
+        "GATE", t -> t.jumpTargetSystemId != null);
 
     private static final Map<String, Predicate<GameState>> WINDOWS = Map.ofEntries(
         Map.entry("INVENTORY", s -> s.inventoryOpen),

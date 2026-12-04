@@ -6,6 +6,7 @@ import spaceinc.config.DroneCombatRules;
 import spaceinc.drones.logistics.LogisticsDroneController;
 import spaceinc.game.GameState;
 import spaceinc.game.TargetInfo;
+import spaceinc.ship.Autopilot;
 import spaceinc.world.StarSystem;
 
 import java.util.List;
@@ -17,6 +18,9 @@ import java.util.function.Consumer;
  * the cargo hold, or knocked out takes no orders.
  */
 public final class FleetCommand {
+    /** How far inside the tow range the ship stops when it flies to a disabled drone. */
+    private static final float TOW_APPROACH = 0.5f;
+
     private FleetCommand() {}
 
     public static boolean isCommandable(GameState s, Drone d) {
@@ -139,6 +143,10 @@ public final class FleetCommand {
 
     public static void recall(GameState s, Drone drone) {
         if (drone == null || !drone.systemId.equals(s.currentSystemId)) return;
+        if (drone.state == Drone.State.DISABLED) {
+            flyToTow(s, drone);
+            return;
+        }
         if (drone.isKnockedOut()) {
             s.setStatus(knockedOutMessage(drone));
             return;
@@ -153,6 +161,16 @@ public final class FleetCommand {
                 .filter(d -> d.systemId.equals(s.currentSystemId) && !d.isKnockedOut()).toList(),
             d -> startRecall(s, d));
         if (count > 0) s.setStatus("RECALLING " + count + " DRONE(S) TO SHIP");
+    }
+
+    /**
+     * Flies the ship close enough to a disabled drone to take it in tow; the autopilot lets go
+     * once the drone is in tow.
+     */
+    public static void flyToTow(GameState s, Drone d) {
+        float close = (float) DroneCombatRules.get().ranges().recoverDistance() * TOW_APPROACH;
+        s.ship.autopilot.engageAtRange(TargetInfo.forDrone(d), close, Autopilot.RangeMode.KEEP_AT_RANGE);
+        s.setStatus("AUTOPILOT: FLYING TO " + TargetInfo.droneName(d) + " TO TAKE IT IN TOW");
     }
 
     /** Why a knocked out drone cannot come back aboard yet. */

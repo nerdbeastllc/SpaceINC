@@ -216,7 +216,7 @@ public final class BuilderDroneController {
         float dist = delta.length();
         if (dist > 0.05f) {
             d.yaw = (float) Math.atan2(delta.x, delta.z);
-            float step = Math.min(dist, DRONE_SPEED * dt);
+            float step = Math.min(dist, DRONE_SPEED * d.speedFactor * dt);
             d.position.add(delta.normalize().mul(step));
         }
         return dist;

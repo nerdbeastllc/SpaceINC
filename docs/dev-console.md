@@ -20,7 +20,7 @@ Command names are not case sensitive. Commands marked **cheat** need `cheatMode`
 | `grantItem <item id> [count]` | cheat | Puts items in the cargo hold, one if no count is given. Reports an unknown id or a full hold |
 | `findItem <text>` | | Lists item ids whose id or name contains the text, up to 8 |
 | `startTour <id>` | cheat | Starts a tour from its first step: `induction`, `combat_training`, `fabrication` or `two_miners`. Any tour already running is skipped |
-| `tip <id>` | cheat | LEDGER says a tip now, whatever the game is doing: `recycler` or `second_miner` (the ids in `config/tips.yaml`) |
+| `tip <id>` | cheat | LEDGER says a tip now, whatever the game is doing: `recycler`, `second_miner`, `ore_scanner`, `salvaging`, `dropoff`, `cargo_expander` or `jump_gates` (the ids in `config/tips.yaml`) |
 | `resetTips` | cheat | Forgets which tips have been said, so each can come again when it is due |
 | `clear` | | Empties the console |
 

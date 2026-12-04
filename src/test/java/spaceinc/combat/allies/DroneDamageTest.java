@@ -10,6 +10,7 @@ import spaceinc.drones.Drone;
 import spaceinc.drones.DroneType;
 import spaceinc.drones.FleetCommand;
 import spaceinc.game.GameState;
+import spaceinc.game.Simulation;
 import spaceinc.game.TargetInfo;
 import spaceinc.items.MineralRegistry;
 import spaceinc.testsupport.TestGames;
@@ -116,17 +117,36 @@ public class DroneDamageTest {
     }
 
     @Test
-    void aKnockedOutDroneTakesNoOrdersAndCannotBeRecalled() {
+    void aKnockedOutDroneTakesNoOrdersAndRecallingItFliesTheShipOverToTowIt() {
         GameState s = TestGames.sol();
         Drone d = deploy(s, "DRONE_MINING", away(s, 30f));
         DroneDamage.knockOut(s, d);
+        d.drift.zero();
 
         assertFalse(FleetCommand.isCommandable(s, d));
-        FleetCommand.recall(s, d);
         FleetCommand.recallAll(s);
-
         assertEquals(Drone.State.DISABLED, d.state);
-        assertTrue(s.statusMsg.contains("DISABLED"), s.statusMsg);
+
+        FleetCommand.recall(s, d);
+        assertTrue(s.ship.autopilot.isActive());
+        assertTrue(s.statusMsg.contains("TO TAKE IT IN TOW"), s.statusMsg);
+        for (int i = 0; i < 1200 && d.state == Drone.State.DISABLED; i++) Simulation.frame(s, key -> false, 0.05f);
+
+        assertEquals(Drone.State.IN_TOW, d.state);
+        assertFalse(s.ship.autopilot.isActive(), "the autopilot lets go once the drone is in tow");
+    }
+
+    @Test
+    void aDroneInTowStillCannotBeRecalled() {
+        GameState s = TestGames.sol();
+        Drone d = deploy(s, "DRONE_MINING", away(s, 30f));
+        DroneDamage.knockOut(s, d);
+        d.state = Drone.State.IN_TOW;
+
+        FleetCommand.recall(s, d);
+
+        assertEquals(Drone.State.IN_TOW, d.state);
+        assertTrue(s.statusMsg.contains("NEEDS REPAIR"), s.statusMsg);
     }
 
     @Test

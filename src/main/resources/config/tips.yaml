@@ -7,8 +7,9 @@
 #
 # when: every goal must be met for the tip to be due. unless: once this goal is met, the tip is
 # not needed. Goals are those of the tours (config/tours/*.yaml), including ITEM_OWNED (target an
-# item id: in the hold, a hangar or fitted) and DRONES_OWNED (target a drone type such as MINING,
-# amount: out in space, in the hold or in a hangar).
+# item id: in the hold, a hangar or fitted), DRONES_OWNED (target a drone type such as MINING,
+# amount: out in space, in the hold or in a hangar), HOLD_FULL (amount in percent, by mass or
+# volume), WRECKS_HERE (wrecks in this system) and TARGET_SELECTED with target GATE.
 
 tips:
   speaker: LEDGER
@@ -25,3 +26,30 @@ tips:
         - { goal: DRONES_OWNED, target: MINING, amount: 1 }
       unless: { goal: DRONES_OWNED, target: MINING, amount: 2 }
       line: { file: vo_ledger_tip_second_miner_01, text: "We can afford a second mining drone. Two drones bring in twice the ore, which is how growth works, according to the brochure. Any trade exchange sells them, on its Buy page. It goes into the station's hangar. Move it to the cargo hold, and deploy it like the first one." }
+    - id: ore_scanner
+      when:
+        - { goal: DRONE_DEPLOYED, amount: 2 }
+        - { goal: CREDITS, amount: 2800 }
+      unless: { goal: ITEM_OWNED, target: MOD_ORE_SCANNER }
+      line: { file: vo_ledger_tip_ore_scanner_01, text: "With two drones mining, a deep-core ore scanner would pay for itself. It guides the drones to richer veins, for a quarter more ore every trip. Any trade exchange sells one, on its Buy page. It fits in a utility slot." }
+    - id: salvaging
+      when:
+        - { goal: WRECKS_HERE }
+        - { goal: DRONE_DEPLOYED }
+      unless: { goal: SALVAGING }
+      line: { file: vo_ledger_tip_salvaging_01, text: "There are wrecks out there, and mining drones can salvage them. Left click a wreck, and click Salvage all wrecks on its card. Or press C for fleet command, click Set target, then Salvage wrecks. Waste not." }
+    - id: dropoff
+      when:
+        - { goal: DRONE_DROPOFF, target: SHIP }
+        - { goal: HOLD_FULL, amount: 95 }
+      unless: { goal: DRONE_DROPOFF, target: STATION }
+      line: { file: vo_ledger_tip_dropoff_01, text: "Our hold is full, and the drones are still bringing ore to us. They can deliver to a station's hangar instead. Click Drone dropoff on a station's card. Or press C for fleet command, click Set dropoff, and choose the station." }
+    - id: cargo_expander
+      when:
+        - { goal: HOLD_FULL, amount: 90 }
+      unless: { goal: ITEM_OWNED, target: MOD_CARGO_EXPANDER }
+      line: { file: vo_ledger_tip_cargo_expander_01, text: "The hold's nearly full. A modular cargo pod adds four thousand kilos of space, and any trade exchange sells one, on its Buy page. It fits in a utility slot. Or sell what we're carrying. That also works." }
+    - id: jump_gates
+      when:
+        - { goal: TARGET_SELECTED, target: GATE }
+      line: { file: vo_ledger_tip_jump_gates_01, text: "That's a jump gate. Click Go to on its card, and when we're close, press J. We'll come out at the matching gate in the next system. Gates are free. The xenon drive isn't." }

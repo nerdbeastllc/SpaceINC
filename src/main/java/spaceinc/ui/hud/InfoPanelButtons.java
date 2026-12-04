@@ -1,5 +1,7 @@
 package spaceinc.ui.hud;
 
+import spaceinc.drones.Drone;
+import spaceinc.drones.FleetCommand;
 import spaceinc.game.GameState;
 import spaceinc.game.TargetInfo;
 import spaceinc.ui.inventory.InventoryUiController;
@@ -61,6 +63,10 @@ public final class InfoPanelButtons {
     }
 
     private static void goTo(GameState s, TargetInfo target) {
+        if (target.drone != null && target.drone.state == Drone.State.DISABLED) {
+            FleetCommand.flyToTow(s, target.drone);
+            return;
+        }
         s.ship.autopilot.engage(target);
         s.setStatus("AUTOPILOT: HEADING TO " + target.name);
     }
