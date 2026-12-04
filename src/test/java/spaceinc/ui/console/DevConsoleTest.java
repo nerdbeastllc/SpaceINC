@@ -111,6 +111,19 @@ class DevConsoleTest {
     }
 
     @Test
+    void aTipCanBeSaidNowAndTheTipsForgotten() {
+        run("cheatMode");
+        run("tip second_miner");
+        assertEquals("SAID second_miner", last());
+        assertTrue(s.story.tips.said(s, "second_miner"));
+        run("tip nope");
+        assertTrue(last().startsWith("NO TIP"));
+        assertTrue(run("tip").getLast().contains("recycler"));
+        run("resetTips");
+        assertFalse(s.story.tips.said(s, "second_miner"));
+    }
+
+    @Test
     void upAndDownRecallEarlierCommands() {
         run("help");
         run("clear");

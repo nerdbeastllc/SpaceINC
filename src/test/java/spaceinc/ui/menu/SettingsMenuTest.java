@@ -111,4 +111,14 @@ class SettingsMenuTest {
         assertTrue(game.statusMsg.startsWith("COULD NOT SAVE SETTINGS: "), game.statusMsg);
         assertEquals(25, game.settings.getMusicVolume());
     }
+
+    @Test
+    void ledgerTipsCanBeTurnedOffAndBackOnAndAreSaved() {
+        assertTrue(game.settings.ledgerTips());
+        player.click(SettingsMenu.tipsButton(game));
+        assertFalse(game.settings.ledgerTips());
+        assertFalse(PlayerSettings.load(PlayerSettings.FILE).ledgerTips());
+        player.click(SettingsMenu.tipsButton(game));
+        assertTrue(PlayerSettings.load(PlayerSettings.FILE).ledgerTips());
+    }
 }

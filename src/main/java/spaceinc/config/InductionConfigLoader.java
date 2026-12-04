@@ -74,7 +74,7 @@ final class InductionConfigLoader {
         return new InductionRules.Step(def.text("id"), goal(def), def.text("objective"), wait, onlyIf, lines);
     }
 
-    private static InductionRules.Goal goal(YamlSection def) {
+    static InductionRules.Goal goal(YamlSection def) {
         GoalKind kind = kind(def);
         String target = def.has("target") ? def.text("target") : null;
         String problem = kind.problemWith(target);

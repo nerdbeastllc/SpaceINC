@@ -115,14 +115,46 @@ public enum GoalKind {
             return target == null ? "must name a kind of item, such as DRONE" : null;
         }
     },
-    /** A drone is out in space: a BUILDER, or with no target a mining drone. */
+    /** At least the amount of drones (1 if none given) are out in this system: BUILDERs, or with no target mining drones. */
     DRONE_DEPLOYED {
         @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
-            return s.deployedDrones.stream().anyMatch(d -> GoalChecks.isKind(goal.target(), d));
+            return GoalChecks.deployedHere(s, goal.target()) >= goal.amount();
         }
 
         @Override public String problemWith(String target) {
             return target == null ? null : oneOf(target, Set.of("BUILDER"));
+        }
+    },
+    /** The company owns at least the amount of drones of the target type, such as MINING: out, in the hold or in a hangar. */
+    DRONES_OWNED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return GoalChecks.dronesOwned(s, goal.target()) >= goal.amount();
+        }
+
+        @Override public String problemWith(String target) {
+            return target == null ? "must name a drone type, such as MINING" : null;
+        }
+    },
+    /** Exactly the amount of drones are ticked in fleet command. */
+    DRONES_SELECTED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return GoalChecks.dronesSelected(s) == (int) goal.amount();
+        }
+    },
+    /** The mining drones in this system are mining at least the amount of different targets. */
+    MINERS_SPLIT {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return GoalChecks.minerTargets(s) >= goal.amount();
+        }
+    },
+    /** The target item is in the hold, a station's hangar, or fitted to the ship. */
+    ITEM_OWNED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return GoalChecks.ownsItem(s, goal.target());
+        }
+
+        @Override public String problemWith(String target) {
+            return target == null ? "must name an item id" : null;
         }
     },
     /** A mining drone has been given an asteroid to mine. */

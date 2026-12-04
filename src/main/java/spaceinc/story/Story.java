@@ -3,6 +3,7 @@ package spaceinc.story;
 import spaceinc.config.CommsRules;
 import spaceinc.config.InductionRules;
 import spaceinc.config.StoryRules;
+import spaceinc.config.TipRules;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -23,6 +24,9 @@ public final class Story {
     final Set<String> found = new LinkedHashSet<>();
     final StoryWatch watch = new StoryWatch();
     final IdleDrones idleDrones = new IdleDrones();
+    final SupplyWatch supplies = new SupplyWatch();
+    /** LEDGER's tips, said once a game each. */
+    public final Tips tips = new Tips(TipRules.get());
     final Random random;
     /** Play time of the next rumour; 0 until one is planned. */
     double nextRumourAt;

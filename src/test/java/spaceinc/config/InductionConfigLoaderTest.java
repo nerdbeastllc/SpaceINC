@@ -123,12 +123,14 @@ class InductionConfigLoaderTest {
     @Test
     void theGamesToursComeInOrderAndEachUsesItsOwnRecordings() {
         List<InductionRules> tours = InductionRules.tours();
-        assertEquals(List.of("induction", "combat_training", "fabrication"), tours.stream().map(InductionRules::id).toList());
-        assertEquals(List.of(39, 11, 15), tours.stream().map(t -> t.steps().size()).toList());
+        assertEquals(List.of("induction", "combat_training", "fabrication", "two_miners"),
+            tours.stream().map(InductionRules::id).toList());
+        assertEquals(List.of(39, 11, 15, 3), tours.stream().map(t -> t.steps().size()).toList());
         assertEquals("induction", tours.get(1).offer().after());
         assertEquals("combat_training", tours.get(2).offer().after());
+        assertEquals("induction", tours.get(3).offer().after());
         Map<String, String> prefixes = Map.of("induction", "vo_ledger_induction_", "combat_training", "vo_ledger_combat_",
-            "fabrication", "vo_ledger_fab_");
+            "fabrication", "vo_ledger_fab_", "two_miners", "vo_ledger_two_miners_");
         for (InductionRules tour : tours) {
             List<String> files = tour.allLines().stream().map(CommsRules.Line::file).toList();
             assertEquals(files.size(), new HashSet<>(files).size(), tour.id());

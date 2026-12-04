@@ -79,6 +79,29 @@ class SurvivalOverlayTest {
     }
 
     @Test
+    void runningLowOnHydrogenWarnsWithTheFlyingTimeLeftUnderTheOxygenWarning() {
+        carryOxygen(0);
+        TestGames.give(game.ship.inventory, "EL_H", 1);
+        game.ship.tanks.setLevel(ShipTanks.Tank.HYDROGEN, 0.5);
+
+        hud.show(game);
+
+        assertTrue(hud.says("WARNING: LOW HYDROGEN"));
+        assertTrue(hud.label("WARNING: LOW HYDROGEN").y() > hud.label("WARNING: LOW OXYGEN").y());
+        int seconds = (int) Math.ceil(1.5 * ItemCatalog.get().survival.burn().hydrogenSeconds());
+        String left = String.format("1 SPARE UNIT IN CARGO - ABOUT %d:%02d OF FLYING LEFT", seconds / 60, seconds % 60);
+        assertTrue(hud.says(left), hud.texts().toString());
+    }
+
+    @Test
+    void withEnoughHydrogenThereIsNoHydrogenWarning() {
+        carryOxygen(0);
+        TestGames.give(game.ship.inventory, "EL_H", ItemCatalog.get().survival.warnings().lowHydrogenUnits());
+
+        assertFalse(hud.show(game).says("LOW HYDROGEN"));
+    }
+
+    @Test
     void withEnoughSpareOxygenThereIsNoWarning() {
         carryOxygen(ItemCatalog.get().survival.lowOxygenUnits());
 

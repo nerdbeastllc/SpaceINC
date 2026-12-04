@@ -1,0 +1,27 @@
+# LEDGER's tips: advice said once a game, when the player could do something useful they may
+# not know about. A tip is said only when the game is calm: the induction is over, no tour is
+# on offer or under way, nothing hostile is in the system, the ship is not warping, and no menu
+# or map is open. Tips are at least gapMinutes of play apart; when two are due at once, the one
+# listed first is said first. The player can turn tips off in the settings. See
+# docs/ledger-tips-plan.md. The spoken lines are audio/voice/ledger/<file>.mp3.
+#
+# when: every goal must be met for the tip to be due. unless: once this goal is met, the tip is
+# not needed. Goals are those of the tours (config/tours/*.yaml), including ITEM_OWNED (target an
+# item id: in the hold, a hangar or fitted) and DRONES_OWNED (target a drone type such as MINING,
+# amount: out in space, in the hold or in a hangar).
+
+tips:
+  speaker: LEDGER
+  gapMinutes: 4
+  list:
+    - id: recycler
+      when:
+        - { goal: CREDITS, amount: 50000 }
+      unless: { goal: ITEM_OWNED, target: MOD_ATMOSPHERIC_RECYCLER }
+      line: { file: vo_ledger_tip_recycler_01, text: "We've reached fifty thousand credits. That's enough for an atmospheric recycler. It cleans the cabin air, so we breathe half as much oxygen, and every unit lasts twice as long. Any trade exchange sells one, on its Buy page. Fit it in a utility slot, and I'll stop doing the maths on how long you've got." }
+    - id: second_miner
+      when:
+        - { goal: CREDITS, amount: 128000 }
+        - { goal: DRONES_OWNED, target: MINING, amount: 1 }
+      unless: { goal: DRONES_OWNED, target: MINING, amount: 2 }
+      line: { file: vo_ledger_tip_second_miner_01, text: "We can afford a second mining drone. Two drones bring in twice the ore, which is how growth works, according to the brochure. Any trade exchange sells them, on its Buy page. It goes into the station's hangar. Move it to the cargo hold, and deploy it like the first one." }

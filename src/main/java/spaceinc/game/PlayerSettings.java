@@ -32,6 +32,7 @@ public final class PlayerSettings {
     private static final String MAXIMIZED = "maximized";
     private static final String ACCEPTED_AGREEMENT = "acceptedAgreement";
     private static final String DIFFICULTY = "difficulty";
+    private static final String LEDGER_TIPS = "ledgerTips";
 
     private final Path file;
     /** Percent, 0 to 100. Volatile because the music thread reads it. */
@@ -48,6 +49,8 @@ public final class PlayerSettings {
     private int acceptedAgreement;
     /** How hard the hostiles push. */
     private Difficulty difficulty = Difficulty.STANDARD;
+    /** Whether LEDGER gives tips: advice said once a game. Alerts about danger come either way. */
+    private boolean ledgerTips = true;
 
     private PlayerSettings(Path file) {
         this.file = file;
@@ -66,15 +69,20 @@ public final class PlayerSettings {
     }
 
     private void read(Map<?, ?> values) {
-        if (values.get(MUSIC_VOLUME) instanceof Number volume) setMusicVolume(volume.intValue());
-        if (values.get(SFX_VOLUME) instanceof Number volume) setSfxVolume(volume.intValue());
-        if (values.get(SYSTEM_SCALE) instanceof Number scale) setSystemScale(scale.intValue());
-        if (values.get(ACCEPTED_AGREEMENT) instanceof Number version) setAcceptedAgreement(version.intValue());
+        readNumbers(values);
         if (values.get(DIFFICULTY) instanceof String name) readDifficulty(name);
+        if (values.get(LEDGER_TIPS) instanceof Boolean tips) ledgerTips = tips;
         readGameWindow(values.get(GAME_WINDOW));
         if (!(values.get(WINDOWS) instanceof Map<?, ?> layouts)) return;
         layouts.forEach((name, layout) ->
             readRect(layout).ifPresent(rect -> windows.put(String.valueOf(name), rect)));
+    }
+
+    private void readNumbers(Map<?, ?> values) {
+        if (values.get(MUSIC_VOLUME) instanceof Number volume) setMusicVolume(volume.intValue());
+        if (values.get(SFX_VOLUME) instanceof Number volume) setSfxVolume(volume.intValue());
+        if (values.get(SYSTEM_SCALE) instanceof Number scale) setSystemScale(scale.intValue());
+        if (values.get(ACCEPTED_AGREEMENT) instanceof Number version) setAcceptedAgreement(version.intValue());
     }
 
     /** An unknown difficulty, as from a newer or hand-edited file, is left at the default. */
@@ -91,34 +99,43 @@ public final class PlayerSettings {
     }
 
     private static Optional<WindowRect> readRect(Object layout) {
-        if (layout instanceof Map<?, ?> m
-                && m.get("x") instanceof Number x && m.get("y") instanceof Number y
-                && m.get("width") instanceof Number width && m.get("height") instanceof Number height) {
-            return Optional.of(new WindowRect(x.floatValue(), y.floatValue(), width.floatValue(), height.floatValue()));
-        }
-        return Optional.empty();
+        if (!(layout instanceof Map<?, ?> m)) return Optional.empty();
+        Float x = number(m, "x"), y = number(m, "y"), width = number(m, "width"), height = number(m, "height");
+        if (x == null || y == null || width == null || height == null) return Optional.empty();
+        return Optional.of(new WindowRect(x, y, width, height));
+    }
+
+    /** The value under the key as a number, or null if it is not one. */
+    private static Float number(Map<?, ?> m, String key) {
+        return m.get(key) instanceof Number n ? n.floatValue() : null;
     }
 
     public void save() throws IOException {
         StringBuilder text = new StringBuilder("# SpaceINC player settings, written by the game.\n");
         text.append(MUSIC_VOLUME).append(": ").append(musicVolume).append('\n');
-        if (sfxVolume != DEFAULT_SFX_VOLUME) text.append(SFX_VOLUME).append(": ").append(sfxVolume).append('\n');
-        if (systemScale != SystemScale.DEFAULT_PERCENT) {
-            text.append(SYSTEM_SCALE).append(": ").append(systemScale).append('\n');
-        }
-        if (difficulty != Difficulty.STANDARD) text.append(DIFFICULTY).append(": ").append(difficulty).append('\n');
-        if (acceptedAgreement > 0) {
-            text.append(ACCEPTED_AGREEMENT).append(": ").append(acceptedAgreement).append('\n');
-        }
+        appendChanged(text, SFX_VOLUME, sfxVolume, DEFAULT_SFX_VOLUME);
+        appendChanged(text, SYSTEM_SCALE, systemScale, SystemScale.DEFAULT_PERCENT);
+        appendChanged(text, DIFFICULTY, difficulty, Difficulty.STANDARD);
+        appendChanged(text, LEDGER_TIPS, ledgerTips, true);
+        appendChanged(text, ACCEPTED_AGREEMENT, acceptedAgreement, 0);
+        appendWindows(text);
+        // The player's data folder does not exist until something is first written there.
+        if (file.getParent() != null) Files.createDirectories(file.getParent());
+        Files.writeString(file, text);
+    }
+
+    /** A setting is written only when it is not its default. */
+    private static void appendChanged(StringBuilder text, String key, Object value, Object fallback) {
+        if (!value.equals(fallback)) text.append(key).append(": ").append(value).append('\n');
+    }
+
+    private void appendWindows(StringBuilder text) {
         if (gameWindow != null) {
             text.append(GAME_WINDOW).append(": {").append(describe(gameWindow.bounds()))
                 .append(", ").append(MAXIMIZED).append(": ").append(gameWindow.maximized()).append("}\n");
         }
         if (!windows.isEmpty()) text.append(WINDOWS).append(":\n");
         windows.forEach((name, r) -> text.append("  ").append(name).append(": {").append(describe(r)).append("}\n"));
-        // The player's data folder does not exist until something is first written there.
-        if (file.getParent() != null) Files.createDirectories(file.getParent());
-        Files.writeString(file, text);
     }
 
     private static String describe(WindowRect r) {
@@ -132,6 +149,14 @@ public final class PlayerSettings {
 
     public void setAcceptedAgreement(int version) {
         acceptedAgreement = version;
+    }
+
+    public boolean ledgerTips() {
+        return ledgerTips;
+    }
+
+    public void setLedgerTips(boolean on) {
+        ledgerTips = on;
     }
 
     public Difficulty difficulty() {

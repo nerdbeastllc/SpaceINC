@@ -1,0 +1,56 @@
+# LEDGER's lesson on running two drones: offered once the induction is over and two mining
+# drones are out in the same system. Fleet orders go to the drones ticked in fleet command, or
+# to every drone when none is ticked, so a player who never ticks one sends every drone to the
+# same asteroid. The spoken lines are audio/voice/ledger/<file>.mp3 (docs/voice-script.md).
+# For the goals a step can use, see fabrication.yaml.
+
+tour:
+  id: two_miners
+  speaker: LEDGER
+  nudgeSeconds: 60
+  pauseSeconds: 2
+  panel:
+    name: "TWO DRONES"
+    title: "LEDGER: RUNNING TWO DRONES"
+    pitch: "SENDING EACH MINING DRONE TO ITS OWN ASTEROID"
+    take: "SHOW ME"
+  offerWhen:
+    after: induction
+    anyOf:
+      - allOf:
+          - { goal: DRONE_DEPLOYED, amount: 2 }
+  homework:
+    objective: "KEEP YOUR MINING DRONES ON DIFFERENT ASTEROIDS"
+    goal: MINERS_SPLIT
+    amount: 2
+  lines:
+    offer: { file: vo_ledger_two_miners_offer_01, text: "Two mining drones, both in this system. Right now, every order we give goes to both of them, so they'll mine the same rock and queue politely. I can show you how to give each one its own asteroid. Click the green button on the panel at the top left that says Show me. Or click No thanks." }
+    skip: { file: vo_ledger_two_miners_skip_01, text: "Lesson skipped. They'll share a rock. It builds team spirit." }
+    resume: { file: vo_ledger_two_miners_resume_01, text: "Back to the two drones. They've been waiting. Drones are good at that." }
+    graduate: { file: vo_ledger_two_miners_graduate_01, text: "That's it. Two drones, two asteroids, twice the ore. Tick boxes in fleet command whenever you want to order some drones and not the others. Untick them all, and orders go to everyone again. Read the panel at the top left, then click the green Close button." }
+    already:
+      - { file: vo_ledger_two_miners_already_01, text: "Already done. I'll update your file. Favourably." }
+      - { file: vo_ledger_two_miners_already_02, text: "Done already. Efficiency like that gets noticed. By me, mostly." }
+  steps:
+    - id: FLEET_OPEN
+      goal: WINDOW_OPEN
+      target: FLEET
+      objective: "PRESS C TO OPEN FLEET COMMAND"
+      start: { file: vo_ledger_two_miners_fleet_open_01, text: "Press C to open fleet command. Both drones are on the list, one row each." }
+      nudge: { file: vo_ledger_two_miners_fleet_open_nudge_01, text: "C, for command. The window with all our drones in it." }
+      done: { file: vo_ledger_two_miners_fleet_open_done_01, text: "There they are. Two drones, one list." }
+    - id: TICK_ONE
+      goal: DRONES_SELECTED
+      amount: 1
+      objective: "TICK THE BOX OF ONE MINING DRONE, AND ONLY ONE"
+      start: { file: vo_ledger_two_miners_tick_one_01, text: "Tick the box at the left of one drone's row. With a box ticked, orders go to that drone alone. With no boxes ticked, they go to everyone." }
+      nudge: { file: vo_ledger_two_miners_tick_one_nudge_01, text: "One box. The square at the left of a row. Just the one." }
+      done: { file: vo_ledger_two_miners_tick_one_done_01, text: "One drone ticked. It's listening. The other one isn't." }
+    - id: SPLIT
+      goal: MINERS_SPLIT
+      amount: 2
+      nudgeSeconds: 150
+      objective: "SEND THE TICKED DRONE TO AN ASTEROID, THEN TICK ONLY THE OTHER AND SEND IT TO A DIFFERENT ONE"
+      start: { file: vo_ledger_two_miners_split_01, text: "Now left click an asteroid, and click Assign drones on its card. Only the ticked drone goes. Then untick it, tick the other drone, pick a different asteroid, and click Assign drones again." }
+      nudge: { file: vo_ledger_two_miners_split_nudge_01, text: "Asteroid, then Assign drones. Then swap the ticks, pick another asteroid, and assign again. Two drones, two rocks." }
+      done: { file: vo_ledger_two_miners_split_done_01, text: "Two drones, two asteroids. That's twice the ore, and half the queuing." }

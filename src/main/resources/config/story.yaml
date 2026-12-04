@@ -61,6 +61,50 @@ comms:
         lines:
           - { file: vo_ledger_drone_idle_logistics_01, text: "A logistics drone has gone idle. Nothing to haul, or nowhere to haul it." }
           - { file: vo_ledger_drone_idle_logistics_02, text: "Our logistics drone is idle. Someone should give it a delivery. Ideally you." }
+    # Hostile ships enter the system; the subject is how they came.
+    HOSTILES_INBOUND:
+      - speaker: LEDGER
+        subject: SQUAD
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_ledger_hostiles_squad_01, text: "Hostile ships entering the system. They're heading for our drones." }
+          - { file: vo_ledger_hostiles_squad_02, text: "Contacts inbound. Several, armed, and not here to trade." }
+      - speaker: LEDGER
+        subject: RAID
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_ledger_hostiles_raid_01, text: "The raiders are here. Everything we own is now a target." }
+          - { file: vo_ledger_hostiles_raid_02, text: "Raid arriving. I'd defend the drones, or start drafting the insurance claim." }
+      - speaker: LEDGER
+        subject: AMBUSH
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_ledger_hostiles_ambush_01, text: "Contacts, right on top of us. They were waiting." }
+          - { file: vo_ledger_hostiles_ambush_02, text: "Ambush. They knew we'd come this way. I didn't." }
+      - speaker: LEDGER
+        subject: PATROL
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_ledger_hostiles_patrol_01, text: "A hostile patrol has entered the system. Keep clear, and they may ignore us." }
+          - { file: vo_ledger_hostiles_patrol_02, text: "Armed patrol in the system. They're not after us yet. Let's keep it that way." }
+    # The hold's oxygen falls under the low mark; said once each time it does.
+    OXYGEN_LOW:
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_oxygen_low_01, text: "Oxygen's running low. Any trade exchange sells it, and I'd recommend breathing." }
+          - { file: vo_ledger_oxygen_low_02, text: "Our oxygen reserves are low. Restock soon, or start holding your breath." }
+    # The hold's oxygen falls under the critical mark.
+    OXYGEN_CRITICAL:
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_oxygen_critical_01, text: "Oxygen critical. Get to a station now. I can't file a claim on your behalf." }
+          - { file: vo_ledger_oxygen_critical_02, text: "We're nearly out of air. This is not a drill. I'd know; I schedule the drills." }
+    # The hold's hydrogen falls under the low mark.
+    HYDROGEN_LOW:
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_hydrogen_low_01, text: "Hydrogen's running low. Without it the engines stop, and so do we." }
+          - { file: vo_ledger_hydrogen_low_02, text: "Fuel reserves are low. Buy hydrogen at a trade exchange before we're drifting." }
     STRUCTURE_COMPLETE:
       - speaker: LEDGER
         once: true

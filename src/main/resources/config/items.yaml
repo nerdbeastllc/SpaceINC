@@ -29,6 +29,8 @@ survival:
   hydrogenTankSeconds: 850    # time in motion: Sun to Pluto and back at cruise speed
   afterburnerRate: 3.0        # hydrogen used with the afterburner, times the normal use
   lowOxygenUnits: 7          # warn when the cargo holds fewer oxygen units than this
+  criticalOxygenUnits: 3     # warn again, louder, under this many
+  lowHydrogenUnits: 3        # warn when the cargo holds fewer hydrogen units than this; a unit is about 14 minutes of flight
   gateRange: 30               # km from a jump gate's surface within which it can be used
   # The warp drive burns xenon from the xenon tank while the ship moves under it.
   warp:

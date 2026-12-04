@@ -21,13 +21,18 @@ final class SurvivalConfigLoader {
             if (!items.contains(item)) throw fuel.error(tank.name(), "names unknown item " + item);
             fuelItems.put(tank, item);
         }
-        return new SurvivalRules(fuelItems, readBurn(def), def.wholeNumber("lowOxygenUnits", 0),
+        return new SurvivalRules(fuelItems, readBurn(def), readWarnings(def),
             (float) def.positiveNumber("gateRange"), readRescue(def.block("rescue")), readWarp(def.block("warp")));
     }
 
     private static SurvivalRules.Warp readWarp(YamlSection def) {
         return new SurvivalRules.Warp((float) def.positiveNumber("speed"),
             (float) def.positiveNumber("acceleration"), def.positiveNumber("xenonTankSeconds"));
+    }
+
+    private static SurvivalRules.Warnings readWarnings(YamlSection def) {
+        return new SurvivalRules.Warnings(def.wholeNumber("lowOxygenUnits", 0),
+            def.wholeNumber("criticalOxygenUnits", 0), def.wholeNumber("lowHydrogenUnits", 0));
     }
 
     private static SurvivalRules.Burn readBurn(YamlSection def) {

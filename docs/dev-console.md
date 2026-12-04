@@ -19,7 +19,9 @@ Command names are not case sensitive. Commands marked **cheat** need `cheatMode`
 | `grantCredits <amount>` | cheat | Adds credits. Commas and underscores are allowed (`1,000,000`). A negative amount takes credits away, never below zero |
 | `grantItem <item id> [count]` | cheat | Puts items in the cargo hold, one if no count is given. Reports an unknown id or a full hold |
 | `findItem <text>` | | Lists item ids whose id or name contains the text, up to 8 |
-| `startTour <id>` | cheat | Starts a tour from its first step: `induction`, `combat_training` or `fabrication`. Any tour already running is skipped |
+| `startTour <id>` | cheat | Starts a tour from its first step: `induction`, `combat_training`, `fabrication` or `two_miners`. Any tour already running is skipped |
+| `tip <id>` | cheat | LEDGER says a tip now, whatever the game is doing: `recycler` or `second_miner` (the ids in `config/tips.yaml`) |
+| `resetTips` | cheat | Forgets which tips have been said, so each can come again when it is due |
 | `clear` | | Empties the console |
 
 ## Examples
@@ -30,6 +32,14 @@ Testing the fabrication tour:
 cheatMode
 grantCredits 200000
 startTour fabrication
+```
+
+Testing the recycler tip as it comes in play (the induction must be over, and no tour on offer):
+
+```
+cheatMode
+resetTips
+grantCredits 50000
 ```
 
 Finding and granting an item:

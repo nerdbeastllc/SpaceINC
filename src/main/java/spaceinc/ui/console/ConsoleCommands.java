@@ -1,6 +1,7 @@
 package spaceinc.ui.console;
 
 import spaceinc.config.ItemCatalog;
+import spaceinc.config.TipRules;
 import spaceinc.game.GameState;
 import spaceinc.items.ShipInventory;
 
@@ -26,7 +27,9 @@ final class ConsoleCommands {
         new Command("grantCredits", "grantCredits <amount>", true, ConsoleCommands::grantCredits),
         new Command("grantItem", "grantItem <item id> [count]  - into the cargo hold", true, ConsoleCommands::grantItem),
         new Command("findItem", "findItem <text>  - item ids by id or name", false, ConsoleCommands::findItem),
-        new Command("startTour", "startTour <induction | combat_training | fabrication>", true, ConsoleCommands::startTour),
+        new Command("startTour", "startTour <tour id>", true, ConsoleCommands::startTour),
+        new Command("tip", "tip <tip id>  - LEDGER says a tip now", true, ConsoleCommands::tip),
+        new Command("resetTips", "resetTips  - forget which tips were said", true, ConsoleCommands::resetTips),
         new Command("clear", "clear", false, ConsoleCommands::clear));
 
     private ConsoleCommands() {}
@@ -92,6 +95,18 @@ final class ConsoleCommands {
         String id = args.getFirst().toLowerCase(Locale.ROOT);
         if (!s.story.tours.start(s, id)) return List.of("NO TOUR " + id);
         return List.of("STARTED " + id);
+    }
+
+    private static List<String> tip(GameState s, DevConsole console, List<String> args) {
+        if (args.isEmpty()) return List.of("USAGE: tip <" + String.join(" | ", TipRules.get().tips().stream().map(TipRules.Tip::id).toList()) + ">");
+        String id = args.getFirst().toLowerCase(Locale.ROOT);
+        if (!s.story.tips.sayNow(s, id)) return List.of("NO TIP " + id);
+        return List.of("SAID " + id);
+    }
+
+    private static List<String> resetTips(GameState s, DevConsole console, List<String> args) {
+        s.story.tips.forgetAll(s);
+        return List.of("TIPS FORGOTTEN: EACH CAN COME AGAIN");
     }
 
     private static List<String> clear(GameState s, DevConsole console, List<String> args) {

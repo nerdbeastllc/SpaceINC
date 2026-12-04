@@ -10,12 +10,26 @@ import java.util.Set;
  *
  * @param fuelItems       the element that refills each tank
  * @param burn            how fast the tanks drain
- * @param lowOxygenUnits  the player is warned when the cargo holds fewer units than this
+ * @param warnings        how little oxygen and hydrogen in the hold the player is warned at
  * @param gateRange       km from a jump gate's surface within which it can be used
  * @param warp            the warp drive
  */
-public record SurvivalRules(Map<ShipTanks.Tank, String> fuelItems, Burn burn, int lowOxygenUnits, float gateRange,
+public record SurvivalRules(Map<ShipTanks.Tank, String> fuelItems, Burn burn, Warnings warnings, float gateRange,
                      Rescue rescue, Warp warp) {
+
+    /** The player is warned when the cargo holds fewer oxygen units than this. */
+    public int lowOxygenUnits() {
+        return warnings.lowOxygenUnits();
+    }
+
+    /**
+     * Each is a number of units in the cargo hold; the player is warned when there are fewer.
+     *
+     * @param lowOxygenUnits      oxygen running low
+     * @param criticalOxygenUnits oxygen nearly gone
+     * @param lowHydrogenUnits    hydrogen running low
+     */
+    public record Warnings(int lowOxygenUnits, int criticalOxygenUnits, int lowHydrogenUnits) {}
 
     /**
      * @param oxygenSeconds   playing time one tank of oxygen lasts

@@ -14,8 +14,10 @@ public final class SettingsMenu {
     public static final String MODE = "SETTINGS";
 
     private static final float PANEL_W = 400f;
-    static final float PANEL_H = 420f;
+    static final float PANEL_H = 470f;
     private static final float DIFFICULTY_Y = 254f;
+    /** Where the LEDGER tips switch is, down from the panel's top. */
+    private static final float TIPS_Y = 372f;
     /** Where the music and sound effect volume sliders are, down from the panel's top. */
     static final float MUSIC_SLIDER_Y = 90f;
     static final float SFX_SLIDER_Y = 330f;
@@ -59,6 +61,8 @@ public final class SettingsMenu {
         SystemScaleMenu.draw(hud, s, x, y);
         hud.drawText(x + MARGIN, y + DIFFICULTY_Y + 9, 1.4f, "DIFFICULTY", HudOverlay.MUTED);
         MenuButton.draw(hud, difficultyButton(s), s.settings.difficulty().name(), MenuButton.Style.NORMAL);
+        hud.drawText(x + MARGIN, y + TIPS_Y + 9, 1.4f, "LEDGER TIPS", HudOverlay.MUTED);
+        MenuButton.draw(hud, tipsButton(s), s.settings.ledgerTips() ? "ON" : "OFF", MenuButton.Style.NORMAL);
 
         float backY = y + PANEL_H - 48;
         hud.drawRect(x + 18, backY, PANEL_W - 36, 34, new HudOverlay.Rgba(0.16f, 0.10f, 0.12f, 0.95f));
@@ -68,6 +72,11 @@ public final class SettingsMenu {
     /** Steps through the difficulty settings; a change takes effect at once. */
     static WindowRect difficultyButton(GameState s) {
         return new WindowRect(left(s) + PANEL_W - MARGIN - 160f, top(s) + DIFFICULTY_Y, 160f, 30f);
+    }
+
+    /** Turns LEDGER's tips on or off; alerts about danger come either way. */
+    static WindowRect tipsButton(GameState s) {
+        return new WindowRect(left(s) + PANEL_W - MARGIN - 160f, top(s) + TIPS_Y, 160f, 30f);
     }
 
     /** A volume's label, its percent, and its slider at this height. */
@@ -100,6 +109,9 @@ public final class SettingsMenu {
             return;
         } else if (difficultyButton(s).contains(mouseX, mouseY)) {
             s.settings.setDifficulty(s.settings.difficulty().next());
+            saveSettings(s);
+        } else if (tipsButton(s).contains(mouseX, mouseY)) {
+            s.settings.setLedgerTips(!s.settings.ledgerTips());
             saveSettings(s);
         } else if (InventoryUiController.hitRect(mouseX, mouseY, x + 18, y + PANEL_H - 48, PANEL_W - 36, 34)) {
             s.menuSubMode = null;

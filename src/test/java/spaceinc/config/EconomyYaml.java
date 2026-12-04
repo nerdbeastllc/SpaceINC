@@ -27,6 +27,8 @@ public final class EconomyYaml {
           hydrogenTankSeconds: 100
           afterburnerRate: 2.5
           lowOxygenUnits: 4
+          criticalOxygenUnits: 2
+          lowHydrogenUnits: 3
           gateRange: 12
           warp: { speed: 300, acceleration: 200, xenonTankSeconds: 4 }
           rescue: { creditsShare: 0.25, forfeits: [ORE, ELEMENT] }

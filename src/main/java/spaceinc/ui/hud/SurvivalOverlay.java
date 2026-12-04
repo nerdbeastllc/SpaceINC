@@ -13,7 +13,7 @@ import spaceinc.ui.menu.SaveList;
 import spaceinc.world.GalaxyMap;
 
 /**
- * Draws what must not be missed: the low oxygen warning, the state of the jump drive on
+ * Draws what must not be missed: the low oxygen and hydrogen warnings, the state of the jump drive on
  * the galaxy map, and the rescue and game over screens.
  */
 final class SurvivalOverlay {
@@ -22,6 +22,9 @@ final class SurvivalOverlay {
     private static final HudOverlay.Rgba BUTTON = new HudOverlay.Rgba(0.10f, 0.22f, 0.32f, 0.98f);
     private static final float BANNER_WIDTH = 720f;
     private static final float BANNER_TOP = 176f;
+    /** From the top of one banner to the top of the next under it. */
+    private static final float BANNER_STEP = 88f;
+    private static final HudOverlay.Rgba HYDROGEN_PANEL = new HudOverlay.Rgba(0.62f, 0.36f, 0.02f, 0.94f);
 
     /** A line of white text centred on the screen. */
     private record Line(float scale, String text) {}
@@ -38,22 +41,16 @@ final class SurvivalOverlay {
             drawStranded(hud, s);
         } else if (!s.pauseMenuOpen) {
             if (s.galaxyMapOpen) drawDriveState(hud, s);
-            boolean oxygenLow = isOxygenLow(s);
-            if (s.ship.isWarping()) drawWarpWarning(hud, s, oxygenLow);
-            drawOxygenWarning(hud, s);
+            float top = drawOxygenWarning(hud, s, BANNER_TOP);
+            top = drawHydrogenWarning(hud, s, top);
+            if (s.ship.isWarping()) drawWarpWarning(hud, s, top);
         }
     }
 
-    private static boolean isOxygenLow(GameState s) {
-        return ShipTanks.spareUnits(ShipTanks.Tank.OXYGEN, s.ship.inventory)
-            < ItemCatalog.get().survival.lowOxygenUnits();
-    }
-
-    /** A purple border and banner while the warp drive is on; below the oxygen banner if both show. */
-    private static void drawWarpWarning(HudOverlay hud, GameState s, boolean oxygenBannerShown) {
+    /** A purple border and banner while the warp drive is on, under any supply warnings. */
+    private static void drawWarpWarning(HudOverlay hud, GameState s, float top) {
         float pulse = 0.75f + 0.25f * (float) Math.sin(s.currentElapsed * 4.0);
         drawScreenBorder(hud, s, new HudOverlay.Rgba(0.62f, 0.22f, 1.0f, pulse));
-        float top = oxygenBannerShown ? BANNER_TOP + 88f : BANNER_TOP;
         float x = (s.winWidth - BANNER_WIDTH) * 0.5f;
         hud.drawRect(x, top, BANNER_WIDTH, 76, new HudOverlay.Rgba(0.40f * pulse, 0.10f * pulse, 0.70f * pulse, 0.94f));
         drawCentred(hud, s, top + 10, new Line(4.0f, "WARP DRIVE ENABLED"));
@@ -63,18 +60,41 @@ final class SurvivalOverlay {
             String.format("XENON %d%% IN TANK + %d SPARE UNITS", Math.round(level * 100.0), spare)));
     }
 
-    private static void drawOxygenWarning(HudOverlay hud, GameState s) {
+    /** A red border and banner at this height when the oxygen runs low. @return where the next banner goes */
+    private static float drawOxygenWarning(HudOverlay hud, GameState s, float top) {
         SurvivalRules rules = ItemCatalog.get().survival;
         int spare = ShipTanks.spareUnits(ShipTanks.Tank.OXYGEN, s.ship.inventory);
-        if (spare >= rules.lowOxygenUnits()) return;
+        if (spare >= rules.lowOxygenUnits()) return top;
 
         // Pulses between half and full strength about once a second.
         float pulse = 0.75f + 0.25f * (float) Math.sin(s.currentElapsed * 6.0);
         drawScreenBorder(hud, s, new HudOverlay.Rgba(1.0f, 0.12f, 0.08f, pulse));
         float x = (s.winWidth - BANNER_WIDTH) * 0.5f;
-        hud.drawRect(x, BANNER_TOP, BANNER_WIDTH, 76, new HudOverlay.Rgba(0.75f * pulse, 0.04f, 0.03f, 0.94f));
-        drawCentred(hud, s, BANNER_TOP + 10, new Line(4.0f, "WARNING: LOW OXYGEN"));
-        drawCentred(hud, s, BANNER_TOP + 50, new Line(1.8f, oxygenDetail(s, spare)));
+        hud.drawRect(x, top, BANNER_WIDTH, 76, new HudOverlay.Rgba(0.75f * pulse, 0.04f, 0.03f, 0.94f));
+        drawCentred(hud, s, top + 10, new Line(4.0f, "WARNING: LOW OXYGEN"));
+        drawCentred(hud, s, top + 50, new Line(1.8f, oxygenDetail(s, spare)));
+        return top + BANNER_STEP;
+    }
+
+    /** An amber banner at this height when the hydrogen runs low. @return where the next banner goes */
+    private static float drawHydrogenWarning(HudOverlay hud, GameState s, float top) {
+        SurvivalRules rules = ItemCatalog.get().survival;
+        int spare = ShipTanks.spareUnits(ShipTanks.Tank.HYDROGEN, s.ship.inventory);
+        if (spare >= rules.warnings().lowHydrogenUnits()) return top;
+
+        float x = (s.winWidth - BANNER_WIDTH) * 0.5f;
+        hud.drawRect(x, top, BANNER_WIDTH, 76, HYDROGEN_PANEL);
+        drawCentred(hud, s, top + 10, new Line(4.0f, "WARNING: LOW HYDROGEN"));
+        drawCentred(hud, s, top + 50, new Line(1.8f, hydrogenDetail(s, spare)));
+        return top + BANNER_STEP;
+    }
+
+    /** The spare units and the flying time left at the normal burn, without the afterburner. */
+    static String hydrogenDetail(GameState s, int spare) {
+        double level = s.ship.tanks.level(ShipTanks.Tank.HYDROGEN);
+        int left = (int) Math.ceil((level + spare) * ItemCatalog.get().survival.burn().hydrogenSeconds());
+        String units = (spare == 0) ? "NO SPARE UNITS" : spare + " SPARE UNIT" + (spare == 1 ? "" : "S");
+        return String.format("%s IN CARGO - ABOUT %d:%02d OF FLYING LEFT", units, left / 60, left % 60);
     }
 
     private static String oxygenDetail(GameState s, int spare) {

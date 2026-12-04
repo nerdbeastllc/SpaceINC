@@ -42,6 +42,11 @@ public final class Tours {
         return homework;
     }
 
+    /** True while any tour is on offer or under way. */
+    boolean anyActive() {
+        return all.stream().anyMatch(Induction::isActive);
+    }
+
     void heard(StoryEvent event) {
         all.forEach(t -> t.heard(event));
     }
@@ -54,7 +59,7 @@ public final class Tours {
     /** One frame: tours move on, and the next one is offered when it is due and nothing else is showing. */
     void update(GameState s, double dt) {
         all.forEach(t -> t.update(s, dt));
-        if (all.stream().anyMatch(Induction::isActive)) return;
+        if (anyActive()) return;
         for (Induction tour : all) {
             if (tour.isDue(s, this::isOver)) {
                 tour.offer(s);

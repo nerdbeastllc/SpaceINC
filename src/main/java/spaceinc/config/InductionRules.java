@@ -22,7 +22,7 @@ public record InductionRules(String id, Panel panel, Offer offer, double nudgeSe
                              int reserveUnits, Homework homework, Lines lines, List<Step> steps) {
     /** The tours, in the order they are offered. */
     public static final List<String> FILES = List.of("/config/tours/induction.yaml", "/config/tours/combat_training.yaml",
-        "/config/tours/fabrication.yaml");
+        "/config/tours/fabrication.yaml", "/config/tours/two_miners.yaml");
     private static final List<InductionRules> TOURS = FILES.stream().map(InductionConfigLoader::load).toList();
 
     /** The induction, the first tour. */

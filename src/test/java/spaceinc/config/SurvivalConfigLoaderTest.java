@@ -35,6 +35,7 @@ class SurvivalConfigLoaderTest {
         SurvivalRules rules = read(EconomyYaml.REQUIRED);
 
         assertEquals(4, rules.lowOxygenUnits());
+        assertEquals(new SurvivalRules.Warnings(4, 2, 3), rules.warnings());
         assertEquals(12.0f, rules.gateRange());
         assertEquals(new SurvivalRules.Rescue(0.25, Set.of("ORE", "ELEMENT")), rules.rescue());
     }
@@ -56,6 +57,7 @@ class SurvivalConfigLoaderTest {
         hydrogenTankSeconds: 100  | hydrogenTankSeconds: -1  | hydrogenTankSeconds must be a number above 0
         afterburnerRate: 2.5      | afterburnerRate: fast    | afterburnerRate must be a number above 0
         lowOxygenUnits: 4         | lowOxygenUnits: -1       | lowOxygenUnits must be a whole number of at least 0
+        lowHydrogenUnits: 3       | lowHydrogenUnits: few    | lowHydrogenUnits must be a whole number of at least 0
         gateRange: 12             | gateRange: 0             | gateRange must be a number above 0
         creditsShare: 0.25        | creditsShare: -0.1       | rescue.creditsShare must be from 0 to 1
         creditsShare: 0.25        | creditsShare: 1.1        | rescue.creditsShare must be from 0 to 1

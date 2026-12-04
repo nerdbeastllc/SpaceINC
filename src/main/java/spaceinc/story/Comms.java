@@ -108,6 +108,21 @@ public final class Comms {
         return shownFor;
     }
 
+    /** True if a once-a-game line under this key, such as a tip, has been said. */
+    boolean hasSaid(String key) {
+        return said.contains(key);
+    }
+
+    /** Remembers that a once-a-game line under this key has been said, so it is saved and never said again. */
+    void markSaid(String key) {
+        said.add(key);
+    }
+
+    /** Forgets every once-a-game line whose key starts with the prefix, so it can be said again. */
+    void forget(String prefix) {
+        said.removeIf(key -> key.startsWith(prefix));
+    }
+
     /** Once pools and introductions already said, for saving. */
     public Set<String> said() {
         return Set.copyOf(said);

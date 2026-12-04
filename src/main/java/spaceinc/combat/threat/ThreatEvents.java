@@ -88,6 +88,7 @@ public final class ThreatEvents {
         HostileSpawner.Approach approach = HostileSpawner.approach(s, target);
         int came = HostileSpawner.inbound(s, party, approach, target).size();
         s.setStatus(faction.name() + ": " + came + (came == 1 ? " SHIP" : " SHIPS") + " INBOUND " + approach.text());
+        if (came > 0) StoryEvents.raise(s, StoryEvent.HOSTILES_INBOUND, StoryEvent.SQUAD);
     }
 
     /** Announces a raid on this system, with a bearing to come from. */
@@ -111,6 +112,7 @@ public final class ThreatEvents {
         HostileSpawner.Party party = new HostileSpawner.Party(faction, squad(s, raid.budget, faction), Hostile.Mode.RAID, raid.budget);
         int came = HostileSpawner.inbound(s, party, approach, target).size();
         s.setStatus(faction.name() + " RAID: " + came + (came == 1 ? " SHIP" : " SHIPS") + " INBOUND " + approach.text());
+        if (came > 0) StoryEvents.raise(s, StoryEvent.HOSTILES_INBOUND, StoryEvent.RAID);
     }
 
     /** The bearing a raid comes from: that of the system's outpost, if there is one, else at random. */

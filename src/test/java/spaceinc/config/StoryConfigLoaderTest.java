@@ -76,12 +76,13 @@ class StoryConfigLoaderTest {
     }
 
     @Test
-    void theGamesStoryAndInductionUseEveryRecordedLineOnce() throws IOException, URISyntaxException {
+    void theGamesStoryToursAndTipsUseEveryRecordedLineOnce() throws IOException, URISyntaxException {
         CommsRules comms = StoryRules.get().comms();
         List<String> used = new java.util.ArrayList<>();
         comms.events().values().forEach(pools -> pools.forEach(p -> p.lines().forEach(l -> used.add(l.file()))));
         comms.speakers().values().stream().filter(sp -> sp.intro() != null).forEach(sp -> used.add(sp.intro().file()));
         InductionRules.tours().forEach(t -> t.allLines().forEach(l -> used.add(l.file())));
+        TipRules.get().tips().forEach(tip -> used.add(tip.line().file()));
 
         Set<String> recorded = new HashSet<>();
         Path voices = Path.of(StoryConfigLoaderTest.class.getResource(CommsRules.VOICE_FOLDER).toURI());

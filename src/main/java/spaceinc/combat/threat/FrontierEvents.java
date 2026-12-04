@@ -75,6 +75,7 @@ public final class FrontierEvents {
         HostileSpawner.Party party = new HostileSpawner.Party(faction, hulls, Hostile.Mode.RAID, budget);
         List<Hostile> came = HostileSpawner.arriveAt(s, party, at);
         s.setStatus(String.format("AMBUSH: %d %s SHIPS DROPPED IN %.0f KM AWAY", came.size(), faction.name(), km));
+        if (!came.isEmpty()) StoryEvents.raise(s, StoryEvent.HOSTILES_INBOUND, StoryEvent.AMBUSH);
         return came;
     }
 
@@ -155,6 +156,7 @@ public final class FrontierEvents {
         List<Hostile> came = HostileSpawner.inbound(s, party, approach, home);
         for (Hostile h : came) h.home = new Vector3f(home);
         s.setStatus(faction.name() + " PATROL: " + came.size() + " SHIPS INBOUND " + approach.text() + ". KEEP CLEAR");
+        if (!came.isEmpty()) StoryEvents.raise(s, StoryEvent.HOSTILES_INBOUND, StoryEvent.PATROL);
         return came;
     }
 }

@@ -41,11 +41,25 @@ public enum StoryEvent {
     /** Something was bought at a station market, into its hangar. */
     ITEM_BOUGHT,
     /** Cargo was moved from the ship into a station hangar or a structure's storage. */
-    HANGAR_STORED;
+    HANGAR_STORED,
+    /** Hostile ships enter the system; the subject is how they came: SQUAD, RAID, AMBUSH or PATROL. */
+    HOSTILES_INBOUND,
+    /** The oxygen in the hold falls under the low mark. */
+    OXYGEN_LOW,
+    /** The oxygen in the hold falls under the critical mark. */
+    OXYGEN_CRITICAL,
+    /** The hydrogen in the hold falls under the low mark. */
+    HYDROGEN_LOW;
 
     /** Subjects for where something happened. */
     public static final String CORE = "CORE";
     public static final String FRONTIER = "FRONTIER";
+
+    /** Subjects for how hostiles came: after the drones, as an announced raid, close round the ship, or roaming. */
+    public static final String SQUAD = "SQUAD";
+    public static final String RAID = "RAID";
+    public static final String AMBUSH = "AMBUSH";
+    public static final String PATROL = "PATROL";
 
     public static String place(boolean core) {
         return core ? CORE : FRONTIER;

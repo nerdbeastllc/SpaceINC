@@ -5,18 +5,25 @@ import spaceinc.combat.weapons.WeaponMount;
 import spaceinc.config.ItemCatalog;
 import spaceinc.drones.Drone;
 import spaceinc.drones.DroneType;
+import spaceinc.drones.FleetCommand;
 import spaceinc.game.GameState;
+import spaceinc.items.ModSlotType;
+import spaceinc.items.ModSpec;
 import spaceinc.items.ShipInventory;
 import spaceinc.structures.FactoryNodeKind;
 import spaceinc.ui.inventory.StorageWindow;
 import spaceinc.world.StarSystem;
 
+import java.util.Objects;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /** What the combat and fabrication goals read from the game, kept apart so each goal stays one line. */
 final class GoalChecks {
     /** The builder drone's item id. */
     static final String BUILDER = "DRONE_BUILDER";
+    /** The start of every drone's item id, before its type's key. */
+    static final String DRONE_ITEM = "DRONE_";
 
     private GoalChecks() {}
 
@@ -40,9 +47,53 @@ final class GoalChecks {
 
     /** True if a blueprint is in the hold or in any station's hangar. */
     static boolean ownsBlueprint(GameState s) {
+        return stored(s).anyMatch(item -> item.count > 0 && ItemCatalog.get().blueprints.containsKey(item.id));
+    }
+
+    /** Everything in the hold and in every station's hangar. */
+    private static Stream<ShipInventory.CargoItem> stored(GameState s) {
         Stream<ShipInventory> holds = Stream.concat(Stream.of(s.ship.inventory), s.stationHangars.values().stream());
-        return holds.flatMap(h -> h.items.stream())
-            .anyMatch(item -> item.count > 0 && ItemCatalog.get().blueprints.containsKey(item.id));
+        return holds.flatMap(h -> h.items.stream());
+    }
+
+    /** Units of an item in the hold and every station's hangar. */
+    static int storedUnits(GameState s, String id) {
+        return stored(s).filter(item -> item.id.equals(id)).mapToInt(item -> item.count).sum();
+    }
+
+    /** True if the item is in the hold, a station's hangar, or fitted to the ship. */
+    static boolean ownsItem(GameState s, String id) {
+        return storedUnits(s, id) > 0 || fitted(s).anyMatch(mod -> mod.item().id.equals(id));
+    }
+
+    private static Stream<ModSpec> fitted(GameState s) {
+        return Stream.of(ModSlotType.values())
+            .flatMap(type -> IntStream.range(0, s.ship.fitting.slotCount(type)).mapToObj(i -> s.ship.fitting.get(type, i)))
+            .filter(Objects::nonNull);
+    }
+
+    /** Drones of a type the company owns, by its key such as MINING: out in space, in the hold or in a hangar. */
+    static int dronesOwned(GameState s, String type) {
+        long out = s.deployedDrones.stream().filter(d -> d.type.key.equals(type)).count();
+        return (int) out + storedUnits(s, DRONE_ITEM + type);
+    }
+
+    /** Drones ticked in fleet command that can take orders here. */
+    static int dronesSelected(GameState s) {
+        return FleetCommand.selected(s).size();
+    }
+
+    /** How many different things the mining drones here are mining. */
+    static int minerTargets(GameState s) {
+        return (int) s.deployedDrones.stream()
+            .filter(d -> d.type.canMine && d.systemId.equals(s.currentSystemId) && d.targetName != null)
+            .map(d -> d.targetName).distinct().count();
+    }
+
+    /** Drones of the kind out in this system: BUILDER, or by default a mining drone. */
+    static int deployedHere(GameState s, String target) {
+        return (int) s.deployedDrones.stream()
+            .filter(d -> d.systemId.equals(s.currentSystemId) && isKind(target, d)).count();
     }
 
     /** True if an assembler at any factory has a blueprint chosen. */
