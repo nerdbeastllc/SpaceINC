@@ -589,12 +589,13 @@ public class UiController {
     }
 
     public void handleCharInput(int codepoint) {
-        SaveMenu.type(s, codepoint);
+        if (!s.console.takesChar(codepoint)) SaveMenu.type(s, codepoint);
     }
 
     public void handleKeyPress(int key, int mods) {
         if (s.legal.isOpen()) { LegalController.key(s, key); return; }
         if (s.atTitle) { handleTitleKey(key); return; }
+        if (s.console.takesKey(s, key)) return;
         if (s.peril != Peril.NONE) return;
         if (key == GLFW_KEY_ESCAPE) { handleEscape(); return; }
         if (s.pauseMenuOpen) { SaveMenu.key(s, key); return; }

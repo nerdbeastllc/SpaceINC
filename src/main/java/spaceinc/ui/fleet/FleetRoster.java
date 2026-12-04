@@ -67,7 +67,7 @@ public final class FleetRoster {
 
     /** True for a drone with nothing to do. */
     static boolean isIdle(Drone d) {
-        return d.state == Drone.State.FOLLOW_SHIP && !d.hasJob() && d.cargoHold.isEmpty();
+        return d.isIdle();
     }
 
     private static String dropoff(GameState s, Drone d) {

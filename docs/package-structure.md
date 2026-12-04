@@ -169,6 +169,12 @@ The object list panel.
 
 `ObjectListController`, `ObjectListLayout`, `ObjectListOverlay`, `ObjectListState`, `ObjectListTab`
 
+### `spaceinc.ui.console`
+
+The developer console for play testing: the ~ key opens it, and `cheatMode` turns on cheats such as `grantCredits`, `grantItem` and `startTour`. Cheats are not saved.
+
+`ConsoleCommands`, `ConsoleOverlay`, `DevConsole`
+
 ### `spaceinc.ui.automation`
 
 The factory and refinery node-and-wire editor windows.

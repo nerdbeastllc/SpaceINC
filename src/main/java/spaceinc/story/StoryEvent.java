@@ -9,6 +9,8 @@ public enum StoryEvent {
     NEW_GAME,
     LOAD_GAME,
     DRONE_DESTROYED,
+    /** A drone that was working has nothing to do; the subject is its kind, such as MINING. */
+    DRONE_IDLE,
     STRUCTURE_COMPLETE,
     SCAVENGERS_SIGHTED,
     FIRST_CONTACT,

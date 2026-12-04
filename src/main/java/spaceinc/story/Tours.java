@@ -63,6 +63,19 @@ public final class Tours {
         }
     }
 
+    /**
+     * Starts a tour at its first step, for play testing: any other tour on offer or under way is
+     * put away as skipped, without a word. False if there is no tour with this id.
+     */
+    public boolean start(GameState s, String id) {
+        Induction tour = get(id);
+        if (tour == null) return false;
+        all.stream().filter(t -> t != tour && t.isActive())
+            .forEach(t -> t.restore(new Induction.Saved(Induction.Status.SKIPPED, 0, false)));
+        tour.take(s);
+        return true;
+    }
+
     private boolean isOver(String id) {
         Induction tour = get(id);
         return tour != null && tour.isOver();

@@ -169,6 +169,16 @@ public class Drone {
         return state == State.DISABLED || state == State.IN_TOW;
     }
 
+    /** True for a drone beside the ship with nothing to do and nothing aboard: the fleet window's IDLE. */
+    public boolean isIdle() {
+        return state == State.FOLLOW_SHIP && !hasJob() && cargoHold.isEmpty();
+    }
+
+    /** True for a drone that works only when given a job: a miner, builder or hauler, not a guard or a medic. */
+    public boolean worksToOrder() {
+        return type.canMine || type.canBuild || type.canHaul;
+    }
+
     /** True while the drone has something it was told to work on. */
     public boolean hasJob() {
         return targetName != null || buildStructureId != null || logisticsSiteId != null;

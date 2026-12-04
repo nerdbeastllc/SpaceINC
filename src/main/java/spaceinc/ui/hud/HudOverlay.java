@@ -31,6 +31,7 @@ import spaceinc.ui.menu.TitleOverlay;
 import spaceinc.ui.objectlist.ObjectListOverlay;
 import spaceinc.ui.story.CommsCard;
 import spaceinc.ui.story.ObjectivePanel;
+import spaceinc.ui.console.ConsoleOverlay;
 import spaceinc.ui.story.CommsLogWindow;
 import spaceinc.ui.story.FactionsWindow;
 
@@ -239,6 +240,7 @@ public class HudOverlay {
         drawPauseMenu(s);
         drawBottomHud(s, fps);
         SurvivalOverlay.draw(this, s);
+        ConsoleOverlay.draw(this, s);
     }
 
     private void flushToScreen(int width, int height) {

@@ -8,6 +8,7 @@ import spaceinc.audio.VoicePlayer;
 import spaceinc.audio.Soundtrack;
 import spaceinc.config.SoundRules;
 import spaceinc.game.GameState;
+import spaceinc.ui.console.DevConsole;
 import spaceinc.game.Simulation;
 import spaceinc.render.AsteroidField;
 import spaceinc.render.SceneRenderer;
@@ -121,7 +122,9 @@ public class Main {
         glfwSetCursorPosCallback(window, (w, xpos, ypos) -> ui.handleMouseMove((float) xpos, (float) ypos));
         glfwSetCharCallback(window, (w, codepoint) -> ui.handleCharInput(codepoint));
         glfwSetKeyCallback(window, (w, key, scancode, action, mods) -> {
-            if (action == GLFW_PRESS) ui.handleKeyPress(key, mods);
+            // Held keys repeat in the console, so backspace can clear a line.
+            boolean repeat = action == GLFW_REPEAT && state.console.isOpen() && !DevConsole.isToggleKey(key);
+            if (action == GLFW_PRESS || repeat) ui.handleKeyPress(key, mods);
         });
     }
 
@@ -188,6 +191,7 @@ public class Main {
     }
 
     private boolean isKeyDown(int key) {
-        return glfwGetKey(window, key) == GLFW_PRESS;
+        // While the console is open, typing in it does not fly the ship.
+        return !state.console.isOpen() && glfwGetKey(window, key) == GLFW_PRESS;
     }
 }

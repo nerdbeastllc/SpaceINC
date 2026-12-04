@@ -22,6 +22,7 @@ public final class Story {
     /** Fabrication yards the ship has found, by station id. */
     final Set<String> found = new LinkedHashSet<>();
     final StoryWatch watch = new StoryWatch();
+    final IdleDrones idleDrones = new IdleDrones();
     final Random random;
     /** Play time of the next rumour; 0 until one is planned. */
     double nextRumourAt;

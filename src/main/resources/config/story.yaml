@@ -41,6 +41,26 @@ comms:
           - { file: vo_ledger_drone_destroyed_04, text: "That drone has left the company. Not voluntarily." }
           - { file: vo_ledger_drone_destroyed_05, text: "Another drone gone. At this rate we're in the debris business." }
           - { file: vo_ledger_drone_destroyed_06, text: "Drone down. I'd recommend we stop parking them next to people with guns." }
+    # A drone that was working has gone idle; the subject is its kind.
+    DRONE_IDLE:
+      - speaker: LEDGER
+        subject: MINING
+        cooldownMinutes: 1
+        lines:
+          - { file: vo_ledger_drone_idle_mining_01, text: "A mining drone has gone idle. It's waiting for a new rock, and billing us for the wait." }
+          - { file: vo_ledger_drone_idle_mining_02, text: "One of our mining drones has nothing to mine. Lock an asteroid and give it something to do." }
+      - speaker: LEDGER
+        subject: BUILDER
+        cooldownMinutes: 1
+        lines:
+          - { file: vo_ledger_drone_idle_builder_01, text: "A builder drone is idle. Either the job's done, or it's run out of parts." }
+          - { file: vo_ledger_drone_idle_builder_02, text: "Builder drone standing by. It would like a structure, or at least a reason." }
+      - speaker: LEDGER
+        subject: LOGISTICS
+        cooldownMinutes: 1
+        lines:
+          - { file: vo_ledger_drone_idle_logistics_01, text: "A logistics drone has gone idle. Nothing to haul, or nowhere to haul it." }
+          - { file: vo_ledger_drone_idle_logistics_02, text: "Our logistics drone is idle. Someone should give it a delivery. Ideally you." }
     STRUCTURE_COMPLETE:
       - speaker: LEDGER
         once: true

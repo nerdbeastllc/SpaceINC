@@ -25,6 +25,7 @@ import spaceinc.ui.automation.RefineryView;
 import spaceinc.ui.fleet.FleetState;
 import spaceinc.ui.menu.LegalState;
 import spaceinc.ui.objectlist.ObjectListState;
+import spaceinc.ui.console.DevConsole;
 import spaceinc.ui.story.StoryWindowState;
 import spaceinc.world.GalaxyMap;
 import spaceinc.world.StarSystem;
@@ -93,6 +94,8 @@ public class GameState {
     public final ObjectListState objectList = new ObjectListState();
     public final FleetState fleet = new FleetState();
     public final LegalState legal = new LegalState();
+    /** The developer console the ~ key opens; cheats last only until the game closes. */
+    public final DevConsole console = new DevConsole();
     public final StoryWindowState storyWindows = new StoryWindowState();
     /** True while the main menu is up and no game is being played. */
     public boolean atTitle = false;

@@ -174,6 +174,19 @@ class UiControllerTest {
     }
 
     @Test
+    void theTildeKeyOpensTheConsoleWhichTakesTheKeysUntilEscapeClosesIt() {
+        ui.key(GLFW_KEY_GRAVE_ACCENT);
+        assertTrue(game.console.isOpen());
+        ui.ui.handleCharInput('h');
+        ui.key(GLFW_KEY_TAB);
+        assertEquals("h", game.console.input());
+
+        ui.key(GLFW_KEY_ESCAPE);
+        assertFalse(game.console.isOpen());
+        assertFalse(game.pauseMenuOpen);
+    }
+
+    @Test
     void escapeOpensAndClosesThePauseMenu() {
         ui.key(GLFW_KEY_ESCAPE);
         assertTrue(game.pauseMenuOpen);

@@ -49,6 +49,7 @@ public final class StoryEvents {
         Story story = s.story;
         story.muted = false;
         story.watch.settle(s);
+        story.idleDrones.settle();
         raise(s, greeting);
         if (greeting == StoryEvent.NEW_GAME) story.induction.offer(s);
         else story.tours.resume(s);
@@ -59,6 +60,7 @@ public final class StoryEvents {
         Story story = s.story;
         if (story.muted) return;
         story.watch.notice(s);
+        story.idleDrones.notice(s);
         double now = s.playClock.seconds();
         if (!paused) {
             story.reputation.drift(dt);
