@@ -166,9 +166,25 @@ its lines at random, with a cooldown so lines don't repeat back to back.
 | File | Plays when | Line | Direction |
 |---|---|---|---|
 | vo_ledger_new_game_01 | New game (once) | Good morning. According to my records, it is FC 263 and you are not authorised personnel. I'll assume one of those is wrong. | Booting up. Slight pause after "Good morning." |
+| vo_ledger_new_game_02 | New game (once) | Hello. I've been in storage since Halcyon folded. You're the first person to switch me on, which makes you my favourite person by default. | Warm, faintly flattered. |
+| vo_ledger_new_game_03 | New game (once) | Welcome aboard. The previous owner left you a ship, an empty hold and me. I'd start with me. I'm the only one that talks back. | Dry. Slight pause before "I'd start with me." |
+| vo_ledger_new_game_04 | New game (once) | Boot sequence complete. Welcome, Captain. I prepared a welcome speech, but it was mostly figures, so I'll just say hello. | Flat, as if shelving a report. |
+| vo_ledger_new_game_05 | New game (once) | Ah, a new contractor. Welcome to the company. Benefits include a ship, a great deal of open space and a very attentive accountant. That would be me. | Deadpan sales pitch. Small pause before "That would be me." |
 | vo_ledger_load_game_01 | A save is loaded | Welcome back. Nothing has exploded since you left. That I know of. | Flat. Tiny pause before "That I know of." |
 | vo_ledger_load_game_02 | A save is loaded | Systems online. The company is still solvent, which surprised me too. | Dry. |
 | vo_ledger_load_game_03 | A save is loaded | You're back. I kept the books. They didn't keep themselves, despite my requests. | Mildly put-upon. |
+| vo_ledger_load_game_04 | A save is loaded | Welcome back. I reconciled the accounts while you were away. Twice. It's been quiet. | Flat. Pause before "Twice." |
+| vo_ledger_load_game_05 | A save is loaded | Ah, there you are. I was about to file you as a missing asset. | Dry, mildly relieved. |
+| vo_ledger_load_game_06 | A save is loaded | Welcome back, Captain. The ship is exactly where you left it. I checked. Repeatedly. | Deadpan. Pause before "Repeatedly." |
+| vo_ledger_load_game_07 | A save is loaded | Hello again. I kept your seat warm. Metaphorically. Heating is a separate line item. | Dry. Pauses around "Metaphorically." |
+| vo_ledger_load_game_08 | A save is loaded | You've returned. I'll mark today as a good day in the ledger. It's a very short column. | Flat. Tiny pause before the last sentence. |
+| vo_ledger_load_game_09 | A save is loaded | Welcome back. While you were gone, absolutely nothing happened, and I documented all of it. | Precise, quietly proud. |
+| vo_ledger_load_game_10 | A save is loaded | Systems restored. Coffee unavailable. Optimism cautiously in stock. | Clipped, like a status readout. |
+| vo_ledger_load_game_11 | A save is loaded | Good to see you. Your absence has been logged, audited and, on balance, forgiven. | Measured, like reading an audit finding. |
+| vo_ledger_load_game_12 | A save is loaded | Welcome back. The stars haven't moved. Well, they have, but not in any way you'd notice. | Dry. Self-correcting on "Well, they have". |
+| vo_ledger_load_game_13 | A save is loaded | Captain on deck. I'd salute, but I'm a spreadsheet with ambitions. | Flat, faintly wistful on "ambitions". |
+| vo_ledger_load_game_14 | A save is loaded | Back already? Splendid. Profit doesn't make itself. I've checked the paperwork on that. | Brisk, then dry on the last sentence. |
+| vo_ledger_load_game_15 | A save is loaded | Welcome back. I counted every rivet on the hull while you were away. They're all there. You're welcome. | Deadpan, mildly pleased with itself. |
 
 #### Drones
 

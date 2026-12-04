@@ -35,7 +35,7 @@ class StoryEventsTest {
         StoryEvents.begin(s, StoryEvent.NEW_GAME);
 
         assertEquals(List.of("LEDGER", "LEDGER"), heard());
-        assertTrue(s.story.log.newestFirst().get(1).text().startsWith("Good morning."));
+        assertTrue(s.story.log.newestFirst().get(1).resource().contains("vo_ledger_new_game_"));
         assertEquals(Induction.Status.OFFERED, s.story.induction.status());
     }
 

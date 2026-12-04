@@ -25,12 +25,28 @@ comms:
       - speaker: LEDGER
         lines:
           - { file: vo_ledger_new_game_01, text: "Good morning. According to my records, it is FC 263 and you are not authorised personnel. I'll assume one of those is wrong." }
+          - { file: vo_ledger_new_game_02, text: "Hello. I've been in storage since Halcyon folded. You're the first person to switch me on, which makes you my favourite person by default." }
+          - { file: vo_ledger_new_game_03, text: "Welcome aboard. The previous owner left you a ship, an empty hold and me. I'd start with me. I'm the only one that talks back." }
+          - { file: vo_ledger_new_game_04, text: "Boot sequence complete. Welcome, Captain. I prepared a welcome speech, but it was mostly figures, so I'll just say hello." }
+          - { file: vo_ledger_new_game_05, text: "Ah, a new contractor. Welcome to the company. Benefits include a ship, a great deal of open space and a very attentive accountant. That would be me." }
     LOAD_GAME:
       - speaker: LEDGER
         lines:
           - { file: vo_ledger_load_game_01, text: "Welcome back. Nothing has exploded since you left. That I know of." }
           - { file: vo_ledger_load_game_02, text: "Systems online. The company is still solvent, which surprised me too." }
           - { file: vo_ledger_load_game_03, text: "You're back. I kept the books. They didn't keep themselves, despite my requests." }
+          - { file: vo_ledger_load_game_04, text: "Welcome back. I reconciled the accounts while you were away. Twice. It's been quiet." }
+          - { file: vo_ledger_load_game_05, text: "Ah, there you are. I was about to file you as a missing asset." }
+          - { file: vo_ledger_load_game_06, text: "Welcome back, Captain. The ship is exactly where you left it. I checked. Repeatedly." }
+          - { file: vo_ledger_load_game_07, text: "Hello again. I kept your seat warm. Metaphorically. Heating is a separate line item." }
+          - { file: vo_ledger_load_game_08, text: "You've returned. I'll mark today as a good day in the ledger. It's a very short column." }
+          - { file: vo_ledger_load_game_09, text: "Welcome back. While you were gone, absolutely nothing happened, and I documented all of it." }
+          - { file: vo_ledger_load_game_10, text: "Systems restored. Coffee unavailable. Optimism cautiously in stock." }
+          - { file: vo_ledger_load_game_11, text: "Good to see you. Your absence has been logged, audited and, on balance, forgiven." }
+          - { file: vo_ledger_load_game_12, text: "Welcome back. The stars haven't moved. Well, they have, but not in any way you'd notice." }
+          - { file: vo_ledger_load_game_13, text: "Captain on deck. I'd salute, but I'm a spreadsheet with ambitions." }
+          - { file: vo_ledger_load_game_14, text: "Back already? Splendid. Profit doesn't make itself. I've checked the paperwork on that." }
+          - { file: vo_ledger_load_game_15, text: "Welcome back. I counted every rivet on the hull while you were away. They're all there. You're welcome." }
     DRONE_DESTROYED:
       - speaker: LEDGER
         cooldownMinutes: 4
