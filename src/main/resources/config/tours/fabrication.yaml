@@ -1,0 +1,166 @@
+# LEDGER's fabrication course: the third tour, offered once combat training is over and the
+# player can use it: 250,000 CR (the cheapest blueprint) with the Sol fabrication yard found,
+# or a proto structure placed. It covers blueprints, the factory, the build menu and builder
+# drones; a player who cannot yet afford a builder drone finishes at that step, and the
+# homework covers the rest. The spoken lines are audio/voice/ledger/<file>.mp3
+# (docs/voice-script.md section 4.7).
+#
+# Goals: SHIP_MOVED (amount in km), AFTERBURNER_USED, SHIP_STOPPED, CAMERA_TURNED, CAMERA_ZOOMED,
+# CAMERA_FOCUS (target AWAY or SHIP), TARGET_SELECTED (target ASTEROID, STATION, TRADE_EXCHANGE,
+# FACTORY or HULK), AUTOPILOT (target FLYING or ORBITING), WINDOW_OPEN and WINDOW_CLOSED (target
+# INVENTORY, FLEET, HANGAR, REFINERY, FACTORY, MATERIALS, GALAXY_MAP, BUILD_MENU, FITTING, COMMS_LOG,
+# MARKET_BUY or MARKET_SELL), CARGO_SELECTED (target an item kind such as DRONE), DRONE_DEPLOYED
+# (a mining drone, or target BUILDER), DRONES_ASSIGNED, DRONE_DROPOFF (target STATION or SHIP),
+# CARGO_GAINED (target an item id or a prefix such as ORE_, amount in units), IN_TRADE_RANGE (any
+# station, or target FACTORY), WARP_ENGAGED, WARP_OFF, REFINERY_WIRED, WEAPON_FITTED, SHIELD_FITTED,
+# WEAPONS (target HOLD or FREE), TARGET_LOCKED (any, or target HULK), IN_WEAPON_RANGE, ENGAGED,
+# HULK_DESTROYED, SALVAGING, BLUEPRINT_OWNED, ASSEMBLER_SET, FACTORY_MADE (amount in jobs), CREDITS
+# (amount), FACTORY_FOUND, PROTO_PLACED, BUILDER_OWNED, BUILDER_AFFORDABLE (amount in credits),
+# BUILDERS_ASSIGNED, MINUTES_PASSED (amount), EVENT (target a story event).
+# A step may set its own nudgeSeconds, for one that takes a while however well it goes, and an
+# onlyIf goal: if neither it nor the step's goal is met when the step begins, the tour ends there
+# and leaves the rest to its homework.
+
+tour:
+  id: fabrication
+  speaker: LEDGER
+  nudgeSeconds: 60        # how long a step waits before LEDGER nudges, once
+  pauseSeconds: 2         # the pause between one step and the next
+  panel:
+    name: "FABRICATION"
+    title: "LEDGER: FABRICATION AND CONSTRUCTION"
+    pitch: "BLUEPRINTS, THE FACTORY, AND BUILDING YOUR FIRST STRUCTURE"
+    take: "TAKE THE COURSE"
+  offerWhen:
+    after: combat_training
+    anyOf:
+      - allOf:
+          - { goal: CREDITS, amount: 250000 }
+          - { goal: FACTORY_FOUND }
+      - allOf:
+          - { goal: PROTO_PLACED }
+  homework:
+    objective: "FINISH YOUR STRUCTURE: A BUILDER DRONE ON IT, AND EVERY PART IN YOUR HOLD OR A HANGAR"
+    goal: EVENT
+    target: STRUCTURE_COMPLETE
+  lines:
+    offer: { file: vo_ledger_fab_offer_01, text: "We've reached what Halcyon used to call vertical integration. It means making things ourselves, instead of paying someone else to. The Sol fabrication yard sells blueprints and runs factories, and I can show you how. To begin, click the green button on the panel at the top left that says, Take the course. Or click No thanks. The yard will still be there. It's bolted to Mars." }
+    skip: { file: vo_ledger_fab_skip_01, text: "Fabrication course skipped. I'll assume you've read the manual. There isn't one, so that's impressive." }
+    resume: { file: vo_ledger_fab_resume_01, text: "Resuming the fabrication course. The factory hasn't moved. Factories rarely do." }
+    graduate: { file: vo_ledger_fab_graduate_01, text: "Fabrication course complete. That's the whole chain. Ore to the refinery, materials to the factory, parts to the builders, and a structure in orbit. Most structures need parts from more than one blueprint, so in time you'll want more blueprints, and more factories. Your next goal is on the panel at the top left. Read it, then click the green Close button. Then go and build something. I'll handle the paperwork." }
+    already:
+      - { file: vo_ledger_fab_already_01, text: "Already done. Halcyon would have promoted you, and then made you redundant." }
+      - { file: vo_ledger_fab_already_02, text: "Done before I asked. I'll stop asking. No, I won't." }
+  steps:
+    # The yard
+    - id: FIND_YARD
+      goal: TARGET_SELECTED
+      target: FACTORY
+      nudgeSeconds: 90
+      objective: "IN SOL: SYSTEM OBJECTS, STATIONS TAB, LEFT CLICK SOL FABRICATION YARD"
+      start: { file: vo_ledger_fab_find_yard_01, text: "Fabrication, module one: the yard. The Sol fabrication yard is in the Sol system, in orbit around Mars. Open the System objects list at the right of the screen, click the Stations tab, and left click Sol fabrication yard. Or left click the station itself in space. Its card opens at the top right." }
+      nudge: { file: vo_ledger_fab_find_yard_nudge_01, text: "The Sol fabrication yard. It's in the Stations tab of the System objects list. It's the one that isn't a trade exchange." }
+      done: { file: vo_ledger_fab_find_yard_done_01, text: "That's the yard. Where a trade exchange has a Refinery button, the yard has a Factory button. That's the difference." }
+    - id: GO_YARD
+      goal: IN_TRADE_RANGE
+      target: FACTORY
+      nudgeSeconds: 120
+      objective: "CLICK GO TO ON THE YARD'S CARD AND WAIT UNTIL THE SHIP ARRIVES"
+      start: { file: vo_ledger_fab_go_yard_01, text: "Click Go to on the yard's card, and the autopilot takes us there. If it's a long way, press X on the way to warp, and X again to drop out. When we arrive, the ship circles the station." }
+      nudge: { file: vo_ledger_fab_go_yard_nudge_01, text: "Go to, on the yard's card, top right. Then sit back. The autopilot is our most reliable member of staff." }
+      done: { file: vo_ledger_fab_go_yard_done_01, text: "Arrived. We can trade with the yard now." }
+    # Blueprints
+    - id: BP_MARKET
+      goal: WINDOW_OPEN
+      target: MARKET_BUY
+      objective: "CLICK BUY ON THE YARD'S CARD TO SEE ITS BLUEPRINTS"
+      start: { file: vo_ledger_fab_bp_market_01, text: "Module two: blueprints. Click Buy on the yard's card. The yard doesn't sell ore or air. It sells blueprints. A blueprint tells a factory how to make one thing, and you can use it as often as you like. They aren't cheap. Knowledge never is." }
+      nudge: { file: vo_ledger_fab_bp_market_nudge_01, text: "Buy, on the yard's card. Window shopping counts, for this step." }
+      done: { file: vo_ledger_fab_bp_market_done_01, text: "The blueprint list. Each one names what it makes. The prices are large, and correct. I checked." }
+    - id: BUY_BP
+      goal: BLUEPRINT_OWNED
+      nudgeSeconds: 120
+      objective: "CLICK BUY 1 ON A BLUEPRINT'S ROW. WIRE HARNESS (250,000 CR) IS THE CHEAPEST"
+      start: { file: vo_ledger_fab_buy_bp_01, text: "Pick a blueprint, and click Buy one on its row. The Wire harness blueprint is the cheapest, at two hundred and fifty thousand credits. It turns copper and carbon into wire harnesses, and nearly every structure needs those. Like everything bought at a station, it goes into the station's hangar." }
+      nudge: { file: vo_ledger_fab_buy_bp_nudge_01, text: "Click Buy one on a blueprint's row. The Wire harness is the cheapest. If we can't afford one yet, it'll still be here when we can." }
+      done: { file: vo_ledger_fab_buy_bp_done_01, text: "A blueprint. Our first piece of intellectual property. Halcyon's lawyers would be thrilled, if they still had jobs." }
+    - id: HANGAR
+      goal: WINDOW_OPEN
+      target: HANGAR
+      objective: "CLICK INVENTORY ON THE YARD'S CARD TO OPEN ITS HANGAR AND FIND YOUR BLUEPRINT"
+      start: { file: vo_ledger_fab_hangar_01, text: "Click Inventory on the yard's card, and the station's hangar opens. The blueprint is in there. Leave it there. The factory only uses what's in this station's hangar, so the materials will have to go in there too." }
+      nudge: { file: vo_ledger_fab_hangar_nudge_01, text: "Inventory, on the yard's card. The hangar. Where the blueprint went." }
+      done: { file: vo_ledger_fab_hangar_done_01, text: "There it is. Close the hangar with its red X when you're ready." }
+    # The factory
+    - id: OPEN_FACTORY
+      goal: WINDOW_OPEN
+      target: FACTORY
+      objective: "CLICK FACTORY ON THE YARD'S CARD TO OPEN THE FACTORY"
+      start: { file: vo_ledger_fab_open_factory_01, text: "Module three: the factory. Click the cyan Factory button on the yard's card. The window shows the factory floor. Two inputs on the left, an assembler in the middle, and an output on the right, already wired together, and already switched on." }
+      nudge: { file: vo_ledger_fab_open_factory_nudge_01, text: "Factory. The cyan button on the yard's card." }
+      done: { file: vo_ledger_fab_open_factory_done_01, text: "The factory floor. The inputs take materials from the hangar. The assembler makes things. The output puts them back in the hangar." }
+    - id: SET_BP
+      goal: ASSEMBLER_SET
+      objective: "CLICK SELECT BLUEPRINT ON THE ASSEMBLER, THEN CLICK YOUR BLUEPRINT IN THE LIST"
+      start: { file: vo_ledger_fab_set_bp_01, text: "Click the box at the top of the assembler, the one that says Select blueprint. A list drops down, with every blueprint in the hangar or in our hold. Click ours. The assembler now shows what one job makes, and, beside its ports on the left, what each job needs." }
+      nudge: { file: vo_ledger_fab_set_bp_nudge_01, text: "The assembler, in the middle. Click Select blueprint at its top, then click the blueprint. It's a menu. You've used menus." }
+      done: { file: vo_ledger_fab_set_bp_done_01, text: "Set. Read the labels on the left of the assembler. That's the shopping list for one job." }
+    # Materials
+    - id: FIRST_JOB
+      goal: FACTORY_MADE
+      amount: 1
+      nudgeSeconds: 300
+      objective: "PUT THE BLUEPRINT'S MATERIALS IN THIS STATION'S HANGAR. THE ASSEMBLER STARTS BY ITSELF"
+      start: { file: vo_ledger_fab_first_job_01, text: "Module four: materials. The assembler starts a job by itself as soon as everything it needs is in this station's hangar. For a wire harness, that's six copper and three carbon. The refinery makes them from ore, or a trade exchange sells them. Bring them here in the cargo hold, open the yard's hangar, and drag them across. The gold bar under the assembler fills as it works, and the finished parts go into the hangar." }
+      nudge: { file: vo_ledger_fab_first_job_nudge_01, text: "The assembler is waiting for materials. They have to be in this station's hangar, not in our hold. Open the hangar, and drag them across from the cargo hold. And check the inputs on the left say Any mat, or the right material." }
+      done: { file: vo_ledger_fab_first_job_done_01, text: "First job done. The parts are in the hangar. That's a factory. It never stops, unless it runs out of something. Like me." }
+    - id: CLOSE_FACTORY
+      goal: WINDOW_CLOSED
+      target: FACTORY
+      objective: "CLOSE THE FACTORY WITH THE RED X AT ITS TOP RIGHT. IT KEEPS RUNNING WHILE IT'S CLOSED"
+      start: { file: vo_ledger_fab_close_factory_01, text: "Close the factory with the red X at its top right. It keeps running while it's closed, for as long as there are materials in the hangar." }
+      nudge: { file: vo_ledger_fab_close_factory_nudge_01, text: "The red X, at the top right of the factory window." }
+      done: { file: vo_ledger_fab_close_factory_done_01, text: "Closed, and still working. The best kind of employee." }
+    # Construction
+    - id: BUILD_MENU
+      goal: WINDOW_OPEN
+      target: BUILD_MENU
+      objective: "PRESS B TO OPEN THE BUILD MENU"
+      start: { file: vo_ledger_fab_build_menu_01, text: "Module five: construction. Parts are for building. Press B to open the build menu. It lists every structure we can put in orbit, and the parts each one needs." }
+      nudge: { file: vo_ledger_fab_build_menu_nudge_01, text: "B, for build. We're making the parts. Now we need somewhere to put them." }
+      done: { file: vo_ledger_fab_build_menu_done_01, text: "The catalogue. Each row has a Place button." }
+    - id: PLACE
+      goal: PROTO_PLACED
+      objective: "CLICK A STRUCTURE'S ROW, THEN LEFT CLICK IN SPACE TO PLACE IT. RIGHT CLICK OR ESC CANCELS"
+      start: { file: vo_ledger_fab_place_01, text: "Click the row of the structure you want. The storage depot needs the fewest parts. Then left click a clear spot in space, away from stations and asteroids, to place it. Placing it is free. A frame appears, called a proto structure, waiting for its parts. Right click, or press Escape, if you change your mind." }
+      nudge: { file: vo_ledger_fab_place_nudge_01, text: "Click a row in the build menu, then click in space. Placing costs nothing. Building is where the costs come in." }
+      done: { file: vo_ledger_fab_place_done_01, text: "Placed. A proto structure. A promise, made of scaffolding." }
+    - id: MATERIALS
+      goal: WINDOW_OPEN
+      target: MATERIALS
+      objective: "LEFT CLICK THE PROTO STRUCTURE, THEN CLICK MATERIALS ON ITS CARD"
+      start: { file: vo_ledger_fab_materials_01, text: "Left click the proto structure. Its card shows how many parts it has, out of how many it needs, and which part it needs next. Click Materials on the card for the full list. Every part, delivered and still to come." }
+      nudge: { file: vo_ledger_fab_materials_nudge_01, text: "The proto structure. Left click it, then click Materials on its card." }
+      done: { file: vo_ledger_fab_materials_done_01, text: "The shopping list. Every part on it comes from a factory. Ours, if you have the blueprints." }
+    # Builders
+    - id: GET_BUILDER
+      goal: BUILDER_OWNED
+      nudgeSeconds: 180
+      onlyIf: { goal: BUILDER_AFFORDABLE, amount: 128000 }
+      objective: "BUY A BUILDER DRONE (128,000 CR) AT A TRADE EXCHANGE AND DRAG IT FROM THE HANGAR INTO YOUR CARGO HOLD"
+      start: { file: vo_ledger_fab_get_builder_01, text: "Module six: builders. Only builder drones can fit parts to a structure. Buy one at a trade exchange, for a hundred and twenty eight thousand credits. It goes into the station's hangar, so click Inventory on the station's card to open the hangar, press I to open the cargo hold, and drag the drone across." }
+      nudge: { file: vo_ledger_fab_get_builder_nudge_01, text: "A builder drone, from a trade exchange. Then drag it from the hangar into the cargo hold. Exactly like the air, in the induction." }
+      done: { file: vo_ledger_fab_get_builder_done_01, text: "A builder drone. Our first employee who actually builds things. The rest of us supervise." }
+    - id: DEPLOY_BUILDER
+      goal: DRONE_DEPLOYED
+      target: BUILDER
+      objective: "PRESS I, RIGHT CLICK THE BUILDER DRONE, THEN CLICK DEPLOY"
+      start: { file: vo_ledger_fab_deploy_builder_01, text: "Press I to open the cargo hold. Right click the builder drone, and click Deploy. Or click it once, and click Deploy at the bottom of the window. It flies out and follows the ship." }
+      nudge: { file: vo_ledger_fab_deploy_builder_nudge_01, text: "Cargo hold, I. Right click the builder drone, then click Deploy." }
+      done: { file: vo_ledger_fab_deploy_builder_done_01, text: "Deployed. It follows us until it's given a job." }
+    - id: ASSIGN
+      goal: BUILDERS_ASSIGNED
+      objective: "LEFT CLICK THE PROTO STRUCTURE, THEN CLICK ASSIGN BUILDERS ON ITS CARD - OR PRESS C"
+      start: { file: vo_ledger_fab_assign_01, text: "Left click the proto structure, and click Assign builders on its card. Or press C for fleet command, and choose the structure's build order. The builders fetch parts from our cargo hold first, then from any station hangar in this system, and fit them one at a time." }
+      nudge: { file: vo_ledger_fab_assign_nudge_01, text: "Assign builders, on the proto structure's card. Or press C, then its build order. They can't start until they're told. Neither could Halcyon." }
+      done: { file: vo_ledger_fab_assign_done_01, text: "Builders assigned. They'll build as fast as the parts arrive." }

@@ -23,6 +23,8 @@ public class FactoryGraph {
     public final List<Wire> wires = new ArrayList<>();
     public int nextNodeId = 1;
     public boolean running = true;
+    /** Jobs finished since the game began; not saved. */
+    public int jobsDone = 0;
     /** Jobs' worth of each input logistics drones fill this factory to; 0 uses the game-wide default. */
     public int bufferJobs = 0;
 

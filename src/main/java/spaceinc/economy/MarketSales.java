@@ -29,6 +29,7 @@ public final class MarketSales {
         if (core) earned = (int) Math.round(earned * StoryEffects.corePriceFactor(s.story.reputation));
         hangar.removeUnits(item, quantity);
         s.credits += earned;
+        StoryEvents.raise(s, StoryEvent.ITEM_SOLD);
         if (earned >= CommsRules.get().bigSaleCredits()) StoryEvents.raise(s, StoryEvent.BIG_SALE, StoryEvent.place(core));
         String kept = (quantity < wanted) ? ". KEPT YOUR LAST MINING DRONE" : "";
         s.setStatus("SOLD " + quantity + "X " + item.name + " FOR " + earned + " CR" + kept);

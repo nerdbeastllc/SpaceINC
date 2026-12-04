@@ -5,6 +5,8 @@ import spaceinc.drones.FleetCommand;
 import spaceinc.game.GameState;
 import spaceinc.game.TargetInfo;
 import spaceinc.items.ShipInventory;
+import spaceinc.story.StoryEvent;
+import spaceinc.story.StoryEvents;
 import spaceinc.ui.UiWindow;
 import spaceinc.ui.WindowRect;
 
@@ -407,6 +409,12 @@ public class InventoryUiController {
         }
         if (s.splitSourceItem == null) srcInv.removeUnits(s.draggingItem, s.draggingItem.count);
         s.setStatus("TRANSFERRED " + copy.count + "X " + copy.name);
+        notedIfStored(destInv);
+    }
+
+    /** Cargo moved off the ship is news to the story. */
+    private void notedIfStored(ShipInventory to) {
+        if (to != s.ship.inventory) StoryEvents.raise(s, StoryEvent.HANGAR_STORED);
     }
 
     private void restoreSplitIfNeeded() {
@@ -421,6 +429,7 @@ public class InventoryUiController {
         if (to.addOrStack(item.spec, qty)) {
             from.removeUnits(item, qty);
             s.setStatus("TRANSFERRED " + qty + "X " + item.name);
+            notedIfStored(to);
         } else {
             s.setStatus("DESTINATION CARGO CAPACITY EXCEEDED");
         }

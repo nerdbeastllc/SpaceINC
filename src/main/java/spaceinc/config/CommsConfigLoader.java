@@ -52,7 +52,8 @@ final class CommsConfigLoader {
         return new CommsRules.Pool(speaker, subject, def.flag("once"), cooldown, List.copyOf(lines));
     }
 
-    private static CommsRules.Line line(String speaker, YamlSection def) {
+    /** One line, as { file, text }, checking its recording is there. */
+    static CommsRules.Line line(String speaker, YamlSection def) {
         CommsRules.Line line = new CommsRules.Line(speaker, def.text("file"), def.text("text"));
         if (CommsConfigLoader.class.getResource(line.resource()) == null) {
             throw def.error("file", "is " + line.file() + ", which is not at " + line.resource());

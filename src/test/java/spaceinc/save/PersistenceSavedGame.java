@@ -24,6 +24,10 @@ import spaceinc.structures.FactoryNode;
 import spaceinc.structures.PlayerStructure;
 import spaceinc.structures.RefineryGraph;
 import spaceinc.structures.RefineryNodeKind;
+import spaceinc.story.Induction;
+import spaceinc.story.Story;
+import spaceinc.story.StoryEvent;
+import spaceinc.story.StoryEvents;
 import spaceinc.structures.StructureType;
 import spaceinc.testsupport.TestGames;
 
@@ -54,9 +58,26 @@ public final class PersistenceSavedGame {
         addFactory(s);
         addStructures(s);
         addCombat(s);
+        addStory(s);
         s.marketDemand.sell("STATION_A", "ORE_HEMATITE", 40);
         s.marketDemand.sell("STATION_B", "EL_FE", 25);
         return s;
+    }
+
+    /**
+     * A pool already said, LEDGER's greeting in the comms log, the induction over with its reserve
+     * used, combat training part-way through, and the Sol fabrication yard found.
+     */
+    private static void addStory(GameState s) {
+        s.story.comms.restore(java.util.Set.of("FIRST_CONTACT"));
+        StoryEvents.begin(s, StoryEvent.NEW_GAME);
+        s.story.comms.update(1.0, 12.5);
+        Story.Saved now = s.story.saved();
+        java.util.Map<String, Induction.Saved> tours = java.util.Map.of(
+            "induction", new Induction.Saved(Induction.Status.HOMEWORK, 38, true),
+            "combat_training", new Induction.Saved(Induction.Status.RUNNING, 1, false));
+        s.story.restore(new Story.Saved(now.log(), now.said(), now.standing(), now.met(),
+            new Story.Places(now.visited(), java.util.Set.of("SOL_FACTORY")), tours));
     }
 
     private static void addShip(GameState s) {

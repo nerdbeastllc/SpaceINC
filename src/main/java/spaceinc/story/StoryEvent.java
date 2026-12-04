@@ -33,7 +33,13 @@ public enum StoryEvent {
     BOUNTY_PAID,
     HOSTILE_KILLED,
     RUMOUR,
-    STANDING_CHANGED;
+    STANDING_CHANGED,
+    /** Cargo was sold at a station market. */
+    ITEM_SOLD,
+    /** Something was bought at a station market, into its hangar. */
+    ITEM_BOUGHT,
+    /** Cargo was moved from the ship into a station hangar or a structure's storage. */
+    HANGAR_STORED;
 
     /** Subjects for where something happened. */
     public static final String CORE = "CORE";

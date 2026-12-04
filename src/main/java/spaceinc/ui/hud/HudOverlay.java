@@ -30,6 +30,7 @@ import spaceinc.ui.menu.LegalOverlay;
 import spaceinc.ui.menu.TitleOverlay;
 import spaceinc.ui.objectlist.ObjectListOverlay;
 import spaceinc.ui.story.CommsCard;
+import spaceinc.ui.story.ObjectivePanel;
 import spaceinc.ui.story.CommsLogWindow;
 import spaceinc.ui.story.FactionsWindow;
 
@@ -218,6 +219,7 @@ public class HudOverlay {
         ObjectListOverlay.draw(this, s);
         MaterialsPanel.draw(this, s);
         CommsCard.draw(this, s);
+        ObjectivePanel.draw(this, s);
         drawGalaxyMap(s);
         if (s.galaxyMapOpen && !s.pauseMenuOpen) {
             flush();

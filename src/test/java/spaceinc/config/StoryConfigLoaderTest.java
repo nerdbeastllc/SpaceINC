@@ -18,12 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StoryConfigLoaderTest {
-    /**
-     * The induction tutorial's lines are recorded ahead of phase 2, which plays them from its
-     * own config; until then this check leaves them out.
-     */
-    private static final String NOT_YET_WIRED = "vo_ledger_induction_";
-
     private static final String STORY = """
         comms:
           cardSeconds: 7
@@ -82,18 +76,18 @@ class StoryConfigLoaderTest {
     }
 
     @Test
-    void theGamesStoryUsesEveryRecordedLineOnce() throws IOException, URISyntaxException {
+    void theGamesStoryAndInductionUseEveryRecordedLineOnce() throws IOException, URISyntaxException {
         CommsRules comms = StoryRules.get().comms();
         List<String> used = new java.util.ArrayList<>();
         comms.events().values().forEach(pools -> pools.forEach(p -> p.lines().forEach(l -> used.add(l.file()))));
         comms.speakers().values().stream().filter(sp -> sp.intro() != null).forEach(sp -> used.add(sp.intro().file()));
+        InductionRules.tours().forEach(t -> t.allLines().forEach(l -> used.add(l.file())));
 
         Set<String> recorded = new HashSet<>();
         Path voices = Path.of(StoryConfigLoaderTest.class.getResource(CommsRules.VOICE_FOLDER).toURI());
         try (Stream<Path> files = Files.walk(voices)) {
             files.filter(f -> f.toString().endsWith(".mp3"))
                 .map(f -> f.getFileName().toString().replace(".mp3", ""))
-                .filter(line -> !line.startsWith(NOT_YET_WIRED))
                 .forEach(recorded::add);
         }
 

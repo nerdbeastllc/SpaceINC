@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -230,6 +231,18 @@ class RefineryControllerTest {
         step(LONG);
 
         assertEquals(1, stocked(HEMATITE));
+    }
+
+    @Test
+    void aRefineryIsWiredOnlyWithAnInputBeforeItAndAnOutputAfter() {
+        assertTrue(RefineryController.isWired(graph));
+
+        graph.wires.removeLast();
+        assertFalse(RefineryController.isWired(graph));
+
+        graph.wires.clear();
+        graph.addWire(2, 3);
+        assertFalse(RefineryController.isWired(graph));
     }
 
     @Test

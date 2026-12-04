@@ -78,7 +78,7 @@ public final class FactoryController {
                 continue;
             }
             if (!node.activeJob) tryStartJob(g, node, bp, hangar);
-            if (node.activeJob) advanceJob(node, bp, hangar, dt);
+            if (node.activeJob && advanceJob(node, bp, hangar, dt)) g.jobsDone++;
         }
     }
 
@@ -102,15 +102,17 @@ public final class FactoryController {
         asm.progress = 0f;
     }
 
-    private static void advanceJob(FactoryNode asm, BlueprintSpec bp, ShipInventory hangar, float dt) {
+    /** @return true if the job finished and its output went into the hangar */
+    private static boolean advanceJob(FactoryNode asm, BlueprintSpec bp, ShipInventory hangar, float dt) {
         asm.progress += dt / Math.max(0.5f, bp.buildTimeSec());
-        if (asm.progress < 1.0f) return;
+        if (asm.progress < 1.0f) return false;
         if (hangar.addOrStack(bp.outputItem(), bp.outputCount())) {
             asm.activeJob = false;
             asm.progress = 0f;
-        } else {
-            asm.progress = 1.0f;
+            return true;
         }
+        asm.progress = 1.0f;
+        return false;
     }
 
     private static boolean hasOutputConnection(FactoryGraph g, int asmId) {

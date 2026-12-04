@@ -13,6 +13,8 @@ import spaceinc.save.SaveManager;
 import spaceinc.ship.JumpController;
 import spaceinc.ship.StationRepair;
 import spaceinc.ship.WarpDrive;
+import spaceinc.story.StoryEvent;
+import spaceinc.story.StoryEvents;
 import spaceinc.structures.PlayerStructure;
 import spaceinc.ui.automation.FactoryUiController;
 import spaceinc.ui.automation.RefineryScroll;
@@ -39,6 +41,7 @@ import spaceinc.ui.menu.SettingsMenu;
 import spaceinc.ui.menu.TitleMenu;
 import spaceinc.ui.objectlist.ObjectListController;
 import spaceinc.ui.story.CommsLogWindow;
+import spaceinc.ui.story.ObjectivePanel;
 import spaceinc.ui.story.StoryKeys;
 import spaceinc.world.GalaxyMap;
 import spaceinc.world.StarSystem;
@@ -235,6 +238,7 @@ public class UiController {
         // The galaxy map is drawn over the panels, and under every window.
         if (s.galaxyMapOpen && GalaxyMap.panel(s.winWidth, s.winHeight).contains(cx, cy)) return false;
         if (WarpDrive.click(s, cx, cy)) return true;
+        if (ObjectivePanel.click(s, cx, cy)) return true;
         if (MaterialsPanel.click(s, cx, cy)) return true;
         if (ObjectListController.press(s, cx, cy)) return true;
         return tryInfoPanelClick(cx, cy);
@@ -421,6 +425,7 @@ public class UiController {
         if (hangar.addOrStack(ml.item, qty)) {
             s.credits -= cost;
             s.setStatus("BOUGHT " + qty + "X " + ml.item.name + " INTO STATION HANGAR");
+            StoryEvents.raise(s, StoryEvent.ITEM_BOUGHT);
         } else {
             s.setStatus("STATION HANGAR FULL");
         }

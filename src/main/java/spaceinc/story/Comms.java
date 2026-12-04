@@ -74,6 +74,11 @@ public final class Comms {
         queue(CommsMessage.of(line, now));
     }
 
+    /** Queues a line that must be heard, such as a step of the induction, even when others are waiting. */
+    public void insist(CommsRules.Line line, double now) {
+        waiting.addLast(CommsMessage.of(line, now));
+    }
+
     private void queue(CommsMessage message) {
         if (waiting.size() < rules.waiting()) waiting.addLast(message);
     }

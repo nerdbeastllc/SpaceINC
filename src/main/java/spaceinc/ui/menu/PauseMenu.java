@@ -14,6 +14,7 @@ public final class PauseMenu {
         LOAD("LOAD"),
         SETTINGS("SETTINGS"),
         CONTROLS("CONTROLS"),
+        INDUCTION("REPLAY INDUCTION"),
         ABOUT("ABOUT"),
         MAIN_MENU("MAIN MENU"),
         QUIT("QUIT");
@@ -26,8 +27,11 @@ public final class PauseMenu {
     }
 
     private static final float WIDTH = 320f;
-    private static final float HEIGHT = 428f;
+    private static final float HEIGHT = 434f;
     private static final float BUTTON_WIDTH = 240f;
+    private static final float BUTTON_HEIGHT = 34f;
+    /** From one button's top to the next one's, so all nine fit a 400-pixel-high window. */
+    private static final float BUTTON_STEP = 40f;
 
     private PauseMenu() {}
 
@@ -37,8 +41,8 @@ public final class PauseMenu {
 
     public static WindowRect button(GameState s, Item item) {
         WindowRect panel = panel(s);
-        return new WindowRect(panel.x() + (WIDTH - BUTTON_WIDTH) * 0.5f, panel.y() + 58f + item.ordinal() * 44f,
-            BUTTON_WIDTH, 36f);
+        return new WindowRect(panel.x() + (WIDTH - BUTTON_WIDTH) * 0.5f, panel.y() + 58f + item.ordinal() * BUTTON_STEP,
+            BUTTON_WIDTH, BUTTON_HEIGHT);
     }
 
     public static void draw(HudOverlay hud, GameState s) {
@@ -68,10 +72,17 @@ public final class PauseMenu {
             case LOAD -> LoadMenu.open(s);
             case SETTINGS -> SettingsMenu.open(s);
             case CONTROLS -> ControlsMenu.open(s);
+            case INDUCTION -> replayInduction(s);
             case ABOUT -> s.legal.open(LegalState.Mode.ABOUT);
             case MAIN_MENU -> TitleMenu.leaveGame(s);
             case QUIT -> { }
         }
         return item != Item.QUIT;
+    }
+
+    /** Starts LEDGER's induction again from the first step, back in the game. */
+    private static void replayInduction(GameState s) {
+        s.pauseMenuOpen = false;
+        s.story.induction.take(s);
     }
 }

@@ -50,6 +50,22 @@ message StoryState {
   repeated string met = 4;
   // Systems the ship has been to.
   repeated string visited = 5;
+  // LEDGER's induction tour. Missing in older saves, which never start it.
+  InductionState induction = 6;
+  // LEDGER's later tours, such as combat training, by id. Missing ones were never offered.
+  map<string, InductionState> tours = 7;
+  // Fabrication yards the ship has found, by station id.
+  repeated string found = 8;
+}
+
+// How far one of LEDGER's tours has got.
+message InductionState {
+  // The tour's status, such as "RUNNING"; empty means it was never offered.
+  string status = 1;
+  // The step it is on, from 0.
+  int32 step = 2;
+  // True once the oxygen reserve has been handed out.
+  bool reserve_used = 3;
 }
 
 // One message in the comms log.

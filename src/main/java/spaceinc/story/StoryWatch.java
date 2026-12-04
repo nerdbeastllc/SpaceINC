@@ -4,10 +4,13 @@ import spaceinc.combat.hostiles.Hostile;
 import spaceinc.config.DefenceRules;
 import spaceinc.config.HostileRules;
 import spaceinc.game.GameState;
+import spaceinc.ui.inventory.StorageWindow;
+import spaceinc.world.StarSystem;
 
 /**
  * Notices changes that have no single place in the code to raise an event from: first
- * contact, the end of a fight, and the Void adapting to the player's escapes.
+ * contact, the end of a fight, the Void adapting to the player's escapes, and the ship
+ * finding a fabrication yard.
  */
 final class StoryWatch {
     private boolean firstContact;
@@ -32,6 +35,19 @@ final class StoryWatch {
         int extra = voidExtra(s);
         if (extra > voidExtra) StoryEvents.raise(s, StoryEvent.VOID_ADAPTING, adaptiveFaction());
         voidExtra = extra;
+        noticeFactories(s);
+    }
+
+    /** A fabrication yard is found once it is selected, or the ship comes close enough to trade with it. */
+    private static void noticeFactories(GameState s) {
+        for (StarSystem.MarketStation st : s.starSystem.marketStations) {
+            if (st.isFactory && isFound(s, st)) s.story.found.add(st.id);
+        }
+    }
+
+    private static boolean isFound(GameState s, StarSystem.MarketStation st) {
+        boolean selected = s.selectedTarget != null && s.selectedTarget.marketStation == st;
+        return selected || s.ship.position.distance(st.position) <= StorageWindow.TRANSFER_RANGE;
     }
 
     private void noticeFightEnding(GameState s) {

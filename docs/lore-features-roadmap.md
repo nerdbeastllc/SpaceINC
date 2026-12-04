@@ -92,6 +92,39 @@ fine for system messages, but characters need a voice of their own.
 
 ## Phase 2: The induction (a guided tutorial) and the objective engine
 
+**Status:** built on `feature/lore-phase1-comms-reputation` (2026-12-03), awaiting QA. The steps and
+lines live in `config/induction.yaml`: 39 steps in 10 modules, 124 recorded lines. After the first QA
+pass the tour was re-scripted to assume the player knows nothing: every line names the exact key or
+button, says where it is on screen, and gives every other way to do the same thing, and 109 lines were
+re-recorded. The second QA pass added a step that sets the drone's drop-off to the Trade Exchange, moved
+LEDGER's comms card right of the tank gauges and the warp button so it never covers them, and made the
+end of the tour say INDUCTION COMPLETE with a green CLOSE button (it had looked like a skip). The engine is `story.Induction` with the goal checks in `story.GoalKind`; a slow step (the
+autopilot trip, the first ore, the refinery wiring) can set its own `nudgeSeconds`. The HUD panel is
+`ui.story.ObjectivePanel` (under the system panel, top left; two lines at most, so the cargo window
+opens clear of it), and the pause menu has REPLAY INDUCTION. Skipping a running tour takes a second
+click. Progress is saved in `StoryState.induction`; older saves never start the tour. Three story
+events were added for steps that cannot be read off the game: `ITEM_SOLD`, `ITEM_BOUGHT` and
+`HANGAR_STORED`.
+
+**Two more tours (2026-12-04).** The induction now lives in `config/tours/induction.yaml`, next to
+two later tours that `story.Tours` offers in order, one at a time; skipping a tour counts as finishing
+it, so nobody is locked out of the next.
+
+- **Combat training** (`config/tours/combat_training.yaml`, 11 steps, 39 recorded lines) is offered
+  once the induction is over, at the first scavenger sighting or ten minutes later. It buys and fits an
+  autocannon, puts the weapons on hold (G), locks the training hulk, closes in, fires, orbits (O),
+  destroys it and salvages the wreck. Homework: fit a shield generator.
+- **The fabrication course** (`config/tours/fabrication.yaml`, 15 steps, 51 recorded lines) is offered
+  once combat training is over, and then when the player has 250,000 CR and has found the Sol
+  fabrication yard, or has placed a proto structure. It covers buying a blueprint, setting up the
+  factory, the first job, the build menu, placing a proto structure and builder drones. A player who
+  cannot yet afford a builder drone (128,000 CR) finishes at that step (`onlyIf`), and the homework
+  (finish the structure) covers the rest.
+
+A tour's YAML sets its panel titles, its offer conditions (`offerWhen`: the tour it follows, then any
+one of several sets of goals) and its homework goal. Saves keep each tour under its id
+(`StoryState.tours`) and the fabrication yards found (`StoryState.found`).
+
 LEDGER walks a new player through the game, one skill at a time, and moves on only when the player
 has actually done each thing. The tutorial is built as the first user of a general **objective
 engine**, which contracts (phase 3) and story missions reuse.

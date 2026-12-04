@@ -31,11 +31,19 @@ class StoryEventsTest {
     }
 
     @Test
-    void ledgerGreetsANewGame() {
+    void ledgerGreetsANewGameAndOffersTheInduction() {
         StoryEvents.begin(s, StoryEvent.NEW_GAME);
 
-        assertEquals(List.of("LEDGER"), heard());
-        assertTrue(s.story.log.newestFirst().get(0).text().startsWith("Good morning."));
+        assertEquals(List.of("LEDGER", "LEDGER"), heard());
+        assertTrue(s.story.log.newestFirst().get(1).text().startsWith("Good morning."));
+        assertEquals(Induction.Status.OFFERED, s.story.induction.status());
+    }
+
+    @Test
+    void aLoadedGameNeverOffersTheInduction() {
+        StoryEvents.begin(s, StoryEvent.LOAD_GAME);
+
+        assertEquals(Induction.Status.NONE, s.story.induction.status());
     }
 
     @Test

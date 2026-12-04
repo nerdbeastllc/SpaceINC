@@ -6,6 +6,8 @@ public final class StoryWindowState {
     /** Messages scrolled past at the top of the comms log. */
     public int logScroll;
     public boolean factionsOpen;
+    /** The induction's SKIP was clicked once: a second click skips. */
+    public boolean skipArmed;
 
     /** True if either window is open. */
     public boolean anyOpen() {

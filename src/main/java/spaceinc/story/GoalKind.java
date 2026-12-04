@@ -1,0 +1,382 @@
+package spaceinc.story;
+
+import spaceinc.combat.TrainingHulk;
+import spaceinc.config.InductionRules;
+import spaceinc.drones.Drone;
+import spaceinc.game.GameState;
+import spaceinc.game.TargetInfo;
+import spaceinc.items.ModSlotType;
+import spaceinc.items.ShipInventory;
+import spaceinc.structures.RefineryController;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.function.Predicate;
+
+/**
+ * The kinds of thing a step can ask the player to do. Each reads the game as it is now,
+ * against how it was when the step began; none needs a hook in the code it watches, except
+ * EVENT, which waits for a story event raised where something happens.
+ */
+public enum GoalKind {
+    /** The ship has flown at least the amount, in km, from where it was. */
+    SHIP_MOVED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.ship.position.distance(start.shipAt()) >= goal.amount();
+        }
+    },
+    /** The afterburner is firing. */
+    AFTERBURNER_USED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.ship.isAfterburning();
+        }
+    },
+    /** The ship has all but stopped. */
+    SHIP_STOPPED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.ship.velocity.length() < STOPPED;
+        }
+    },
+    /** The camera has turned noticeably. */
+    CAMERA_TURNED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return Math.abs(s.camera.getYaw() - start.yaw()) > TURN;
+        }
+    },
+    /** The camera has zoomed in or out noticeably. */
+    CAMERA_ZOOMED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return Math.abs(s.camera.getZoom() - start.zoom()) > start.zoom() * ZOOM;
+        }
+    },
+    /** The camera follows the target: AWAY from the ship, or the SHIP again. */
+    CAMERA_FOCUS {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.cameraFocus.isOnShip() == "SHIP".equals(goal.target());
+        }
+
+        @Override public String problemWith(String target) {
+            return oneOf(target, Set.of("AWAY", "SHIP"));
+        }
+    },
+    /** Something of the target kind is the selected target. */
+    TARGET_SELECTED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            TargetInfo t = s.selectedTarget;
+            return t != null && TARGETS.get(goal.target()).test(t);
+        }
+
+        @Override public String problemWith(String target) {
+            return oneOf(target, TARGETS.keySet());
+        }
+    },
+    /** The autopilot is FLYING somewhere, or ORBITING where it went. */
+    AUTOPILOT {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return "ORBITING".equals(goal.target()) ? s.ship.autopilot.isInOrbit() : s.ship.autopilot.isActive();
+        }
+
+        @Override public String problemWith(String target) {
+            return oneOf(target, Set.of("FLYING", "ORBITING"));
+        }
+    },
+    /** The target window is open. */
+    WINDOW_OPEN {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return WINDOWS.get(goal.target()).test(s);
+        }
+
+        @Override public String problemWith(String target) {
+            return oneOf(target, WINDOWS.keySet());
+        }
+    },
+    /** The target window is closed. */
+    WINDOW_CLOSED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return !WINDOWS.get(goal.target()).test(s);
+        }
+
+        @Override public String problemWith(String target) {
+            return oneOf(target, WINDOWS.keySet());
+        }
+    },
+    /** An item of the target kind, such as DRONE, is selected in the cargo hold. */
+    CARGO_SELECTED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            ShipInventory.CargoItem item = s.ship.inventory.selectedItem;
+            return item != null && goal.target().equals(item.kind);
+        }
+
+        @Override public String problemWith(String target) {
+            return target == null ? "must name a kind of item, such as DRONE" : null;
+        }
+    },
+    /** A drone is out in space: a BUILDER, or with no target a mining drone. */
+    DRONE_DEPLOYED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.deployedDrones.stream().anyMatch(d -> GoalChecks.isKind(goal.target(), d));
+        }
+
+        @Override public String problemWith(String target) {
+            return target == null ? null : oneOf(target, Set.of("BUILDER"));
+        }
+    },
+    /** A mining drone has been given an asteroid to mine. */
+    DRONES_ASSIGNED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.deployedDrones.stream().anyMatch(d -> MINING.contains(d.state));
+        }
+    },
+    /** A mining drone delivers its ore to the target: a STATION's hangar, or the SHIP. */
+    DRONE_DROPOFF {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            Drone.DepositMode mode = "STATION".equals(goal.target())
+                ? Drone.DepositMode.STATION : Drone.DepositMode.PLAYER_SHIP;
+            return s.deployedDrones.stream().anyMatch(d -> d.type.canMine && d.depositMode == mode);
+        }
+
+        @Override public String problemWith(String target) {
+            return oneOf(target, Set.of("STATION", "SHIP"));
+        }
+    },
+    /** The hold has gained at least the amount of the target: an item id, or ids starting with a prefix ending in _. */
+    CARGO_GAINED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return cargo(s, goal.target()) - start.count() >= goal.amount();
+        }
+
+        @Override int count(GameState s, InductionRules.Goal goal) {
+            return cargo(s, goal.target());
+        }
+
+        @Override public String problemWith(String target) {
+            return target == null ? "must name an item, or a prefix such as ORE_" : null;
+        }
+    },
+    /** The ship is close enough to a station to trade and move cargo: any, or with target FACTORY a fabrication yard. */
+    IN_TRADE_RANGE {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return GoalChecks.inTradeRange(s, FACTORY.equals(goal.target()));
+        }
+
+        @Override public String problemWith(String target) {
+            return target == null ? null : oneOf(target, Set.of(FACTORY));
+        }
+    },
+    /** The warp drive is on. */
+    WARP_ENGAGED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.ship.isWarping();
+        }
+    },
+    /** The warp drive is off. */
+    WARP_OFF {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return !s.ship.isWarping();
+        }
+    },
+    /** The refinery open at a station has an input, a refinery and an output wired together. */
+    REFINERY_WIRED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.activeStation != null && RefineryController.isWired(s.getRefineryFor(s.activeStation));
+        }
+    },
+    /** A weapon is fitted to the ship. */
+    WEAPON_FITTED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.ship.fitting.fittedCount(ModSlotType.WEAPON) > 0;
+        }
+    },
+    /** The ship has a shield. */
+    SHIELD_FITTED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.ship.maxShieldHp() > 0f;
+        }
+    },
+    /** The weapons are on HOLD, or FREE to fire. */
+    WEAPONS {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.combat.weaponsFree == "FREE".equals(goal.target());
+        }
+
+        @Override public String problemWith(String target) {
+            return oneOf(target, Set.of("HOLD", "FREE"));
+        }
+    },
+    /** A target is locked: any, or with target HULK the training hulk. */
+    TARGET_LOCKED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            boolean hulk = s.combat.lock.target() instanceof TrainingHulk;
+            return s.combat.lock.isLocked() && (goal.target() == null || hulk);
+        }
+
+        @Override public String problemWith(String target) {
+            return target == null ? null : oneOf(target, Set.of(HULK));
+        }
+    },
+    /** A fitted weapon can reach the target being fought. */
+    IN_WEAPON_RANGE {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return GoalChecks.inWeaponRange(s);
+        }
+    },
+    /** The ship circles the target it is fighting, or holds its distance from it. */
+    ENGAGED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.ship.autopilot.isEngaging();
+        }
+    },
+    /** The training hulk is destroyed, and has not yet been replaced. */
+    HULK_DESTROYED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.combat.hulk.isDestroyed();
+        }
+    },
+    /** A mining drone is salvaging wrecks. */
+    SALVAGING {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return GoalChecks.salvaging(s);
+        }
+    },
+    /** A blueprint is in the hold or a station's hangar. */
+    BLUEPRINT_OWNED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return GoalChecks.ownsBlueprint(s);
+        }
+    },
+    /** An assembler has a blueprint chosen. */
+    ASSEMBLER_SET {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return GoalChecks.assemblerSet(s);
+        }
+    },
+    /** Factories have finished at least the amount of jobs since the step began. */
+    FACTORY_MADE {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return GoalChecks.jobsDone(s) - start.count() >= goal.amount();
+        }
+
+        @Override int count(GameState s, InductionRules.Goal goal) {
+            return GoalChecks.jobsDone(s);
+        }
+    },
+    /** The company has at least the amount in credits. */
+    CREDITS {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.credits >= goal.amount();
+        }
+    },
+    /** The ship has found a fabrication yard: selected it, or come close enough to trade with it. */
+    FACTORY_FOUND {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return GoalChecks.factoryFound(s);
+        }
+    },
+    /** A proto structure has been placed and is waiting to be built. */
+    PROTO_PLACED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.playerStructures.stream().anyMatch(ps -> ps.proto);
+        }
+    },
+    /** A builder drone is in the hold or out in space. */
+    BUILDER_OWNED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return GoalChecks.ownsBuilder(s);
+        }
+    },
+    /** A builder drone is owned, or the company has at least the amount in credits to buy one. */
+    BUILDER_AFFORDABLE {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return GoalChecks.ownsBuilder(s) || s.credits >= goal.amount();
+        }
+    },
+    /** A builder drone has a structure to build. */
+    BUILDERS_ASSIGNED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return GoalChecks.buildersAssigned(s);
+        }
+    },
+    /** At least the amount of minutes of play have passed since the step began. */
+    MINUTES_PASSED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.playClock.seconds() - start.at() >= goal.amount() * 60.0;
+        }
+    },
+    /** The target story event has been raised since the step began. */
+    EVENT {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return start.heard().contains(StoryEvent.valueOf(goal.target()));
+        }
+
+        @Override public String problemWith(String target) {
+            return oneOf(target, Arrays.stream(StoryEvent.values()).map(Enum::name).toList());
+        }
+    };
+
+    /** Radians the camera must turn to count as turned. */
+    private static final float TURN = 0.2f;
+    /** The share of its zoom the camera must change by to count as zoomed. */
+    private static final float ZOOM = 0.1f;
+    /** Below this speed the ship counts as stopped. */
+    private static final float STOPPED = 0.5f;
+
+    private static final String FACTORY = "FACTORY";
+    private static final String HULK = "HULK";
+
+    private static final Set<Drone.State> MINING = EnumSet.of(Drone.State.TRANSIT_TO_TARGET, Drone.State.ORBIT_MINING,
+        Drone.State.RETURN_TO_SHIP, Drone.State.WAITING_FOR_PLAYER);
+
+    private static final Map<String, Predicate<TargetInfo>> TARGETS = Map.of(
+        "ASTEROID", t -> t.marketStation == null && t.combatTarget == null && t.category != null
+            && t.category.contains("ASTEROID"),
+        "STATION", t -> t.marketStation != null,
+        "TRADE_EXCHANGE", t -> t.marketStation != null && !t.marketStation.isFactory,
+        FACTORY, t -> t.marketStation != null && t.marketStation.isFactory,
+        HULK, t -> t.combatTarget instanceof TrainingHulk);
+
+    private static final Map<String, Predicate<GameState>> WINDOWS = Map.ofEntries(
+        Map.entry("INVENTORY", s -> s.inventoryOpen),
+        Map.entry("FLEET", s -> s.fleet.open),
+        Map.entry("HANGAR", s -> s.stationHangarOpen),
+        Map.entry("REFINERY", s -> s.refineryOpen),
+        Map.entry(FACTORY, s -> s.factoryOpen),
+        Map.entry("MATERIALS", s -> s.materialsStructureId != null),
+        Map.entry("GALAXY_MAP", s -> s.galaxyMapOpen),
+        Map.entry("BUILD_MENU", s -> s.buildMenuOpen),
+        Map.entry("FITTING", s -> s.fittingOpen),
+        Map.entry("COMMS_LOG", s -> s.storyWindows.logOpen),
+        Map.entry("MARKET_BUY", s -> "BUY".equals(s.marketMode)),
+        Map.entry("MARKET_SELL", s -> "SELL".equals(s.marketMode)));
+
+    /** True if the goal is met now. */
+    abstract boolean met(GameState s, InductionRules.Goal goal, StepStart start);
+
+    /** What the goal counts, for a step to measure what has changed since it began; most count nothing. */
+    int count(GameState s, InductionRules.Goal goal) {
+        return 0;
+    }
+
+    /** What is wrong with this target for the kind, or null if it is fine. */
+    public String problemWith(String target) {
+        return target == null ? null : "is not used by " + name();
+    }
+
+    private static String oneOf(String target, Collection<String> allowed) {
+        if (target != null && allowed.contains(target)) return null;
+        return "is " + target + ", which is not one of " + new TreeSet<>(allowed);
+    }
+
+    /** Units in the ship's hold of an item id, or of all ids with a prefix ending in _. */
+    static int cargo(GameState s, String target) {
+        boolean prefix = target.endsWith("_");
+        int units = 0;
+        for (ShipInventory.CargoItem item : s.ship.inventory.items) {
+            if (prefix ? item.id.startsWith(target) : item.id.equals(target)) units += item.count;
+        }
+        return units;
+    }
+}

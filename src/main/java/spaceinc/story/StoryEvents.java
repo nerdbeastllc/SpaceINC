@@ -17,6 +17,7 @@ public final class StoryEvents {
     public static void raise(GameState s, StoryEvent event, String subject) {
         Story story = s.story;
         if (story.muted) return;
+        story.tours.heard(event);
         if (subject != null) story.reputation.meet(subject);
         double now = s.playClock.seconds();
         story.comms.react(event, subject, now);
@@ -40,12 +41,17 @@ public final class StoryEvents {
         s.story.muted = true;
     }
 
-    /** The game set up by {@link #mute} begins, with LEDGER greeting the player. */
+    /**
+     * The game set up by {@link #mute} begins, with LEDGER greeting the player: a new game is
+     * offered the induction, and a loaded one carries on with the tour that was under way.
+     */
     public static void begin(GameState s, StoryEvent greeting) {
         Story story = s.story;
         story.muted = false;
         story.watch.settle(s);
         raise(s, greeting);
+        if (greeting == StoryEvent.NEW_GAME) story.induction.offer(s);
+        else story.tours.resume(s);
     }
 
     /** One frame: what changed is noticed, standing drifts, rumours come round and the comms card moves on. */
@@ -57,6 +63,7 @@ public final class StoryEvents {
         if (!paused) {
             story.reputation.drift(dt);
             rumours(s, now);
+            story.tours.update(s, dt);
         }
         story.comms.update(paused ? 0.0 : dt, now);
     }

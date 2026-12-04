@@ -63,6 +63,11 @@ public class IsometricCamera {
         targetDistance = clampZoom(Math.max(MIN_FRAMING_ZOOM, radius * 5f));
     }
 
+    /** How far round the camera has turned, in radians. */
+    public float getYaw() {
+        return yaw;
+    }
+
     /** The zoom the camera is at, or moving towards. */
     public float getZoom() {
         return targetDistance;

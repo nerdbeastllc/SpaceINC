@@ -1,0 +1,133 @@
+# LEDGER's combat training: the second tour, offered once the induction is over, at the first
+# scavenger sighting or ten minutes on, whichever comes first. It fits the one weapon a new
+# player can afford and practises on the training hulk beyond the Sol trade exchange, which
+# never fires back. The spoken lines are audio/voice/ledger/<file>.mp3 (docs/voice-script.md
+# section 4.6).
+#
+# Goals: SHIP_MOVED (amount in km), AFTERBURNER_USED, SHIP_STOPPED, CAMERA_TURNED, CAMERA_ZOOMED,
+# CAMERA_FOCUS (target AWAY or SHIP), TARGET_SELECTED (target ASTEROID, STATION, TRADE_EXCHANGE,
+# FACTORY or HULK), AUTOPILOT (target FLYING or ORBITING), WINDOW_OPEN and WINDOW_CLOSED (target
+# INVENTORY, FLEET, HANGAR, REFINERY, FACTORY, MATERIALS, GALAXY_MAP, BUILD_MENU, FITTING, COMMS_LOG,
+# MARKET_BUY or MARKET_SELL), CARGO_SELECTED (target an item kind such as DRONE), DRONE_DEPLOYED
+# (a mining drone, or target BUILDER), DRONES_ASSIGNED, DRONE_DROPOFF (target STATION or SHIP),
+# CARGO_GAINED (target an item id or a prefix such as ORE_, amount in units), IN_TRADE_RANGE (any
+# station, or target FACTORY), WARP_ENGAGED, WARP_OFF, REFINERY_WIRED, WEAPON_FITTED, SHIELD_FITTED,
+# WEAPONS (target HOLD or FREE), TARGET_LOCKED (any, or target HULK), IN_WEAPON_RANGE, ENGAGED,
+# HULK_DESTROYED, SALVAGING, BLUEPRINT_OWNED, ASSEMBLER_SET, FACTORY_MADE (amount in jobs), CREDITS
+# (amount), FACTORY_FOUND, PROTO_PLACED, BUILDER_OWNED, BUILDER_AFFORDABLE (amount in credits),
+# BUILDERS_ASSIGNED, MINUTES_PASSED (amount), EVENT (target a story event).
+# A step may set its own nudgeSeconds, for one that takes a while however well it goes, and an
+# onlyIf goal: if neither it nor the step's goal is met when the step begins, the tour ends there
+# and leaves the rest to its homework.
+
+tour:
+  id: combat_training
+  speaker: LEDGER
+  nudgeSeconds: 60        # how long a step waits before LEDGER nudges, once
+  pauseSeconds: 2         # the pause between one step and the next
+  panel:
+    name: "COMBAT TRAINING"
+    title: "LEDGER: COMBAT TRAINING"
+    pitch: "FIT A WEAPON, LOCK ON, FIRE AND SALVAGE, ON A TARGET THAT CAN'T SHOOT BACK"
+    take: "TAKE THE TRAINING"
+  offerWhen:
+    after: induction
+    anyOf:
+      - allOf:
+          - { goal: EVENT, target: SCAVENGERS_SIGHTED }
+      - allOf:
+          - { goal: MINUTES_PASSED, amount: 10 }
+  homework:
+    objective: "BUY A SHIELD GENERATOR (2,200 CR) AND FIT IT IN A SHIELD SLOT (F)"
+    goal: SHIELD_FITTED
+  lines:
+    offer: { file: vo_ledger_combat_offer_01, text: "Sooner or later, something out here will shoot at us. Halcyon wrote a combat training module for exactly that moment. It needs fifteen hundred credits for a gun, and a little patience. To begin, click the green button on the panel at the top left that says, Take the training. Or click No thanks, and learn under fire. It's quicker. It's also final." }
+    skip: { file: vo_ledger_combat_skip_01, text: "Combat training skipped. I've updated your file to say, learns by doing. I've also updated our insurance. Upwards." }
+    resume: { file: vo_ledger_combat_resume_01, text: "Resuming combat training. The hulk is still there. It's very patient." }
+    graduate: { file: vo_ledger_combat_graduate_01, text: "Combat training complete. The hulk was the easy part. Real hostiles shoot back. When they do, a red warning appears at the top left. Press R to use a repair kit, if we have one, or click Repair hull on a station's card. Hold Shift to outrun them, or press X to warp away. And if our hull reaches zero, we're towed to a station, for a quarter of our credits. Your next goal is on the panel at the top left. Read it, then click the green Close button." }
+    already:
+      - { file: vo_ledger_combat_already_01, text: "Already done. I'll put that down to natural talent." }
+      - { file: vo_ledger_combat_already_02, text: "You're ahead of the syllabus. The syllabus is relieved." }
+  steps:
+    # The armoury
+    - id: ARMOURY
+      goal: WINDOW_OPEN
+      target: FITTING
+      objective: "PRESS F TO OPEN SHIP FITTING - OR LEFT CLICK YOUR SHIP, THEN FITTING ON ITS CARD"
+      start: { file: vo_ledger_combat_armoury_01, text: "Combat training, module one: the armoury. Press the F key to open ship fitting. Or left click our ship, and click Fitting on its card. There are three weapon slots and two shield slots, and all of them are empty. Halcyon called this a non-aggressive posture. Everyone else calls it unarmed." }
+      nudge: { file: vo_ledger_combat_armoury_nudge_01, text: "F, for fitting. The window that shows exactly how unarmed we are." }
+      done: { file: vo_ledger_combat_armoury_done_01, text: "Three weapon slots. Three empty. Let's fix one. Close the window with the red X at its top right, or press F again." }
+    - id: MARKET
+      goal: WINDOW_OPEN
+      target: MARKET_BUY
+      nudgeSeconds: 90
+      objective: "GO TO A TRADE EXCHANGE: LEFT CLICK IT, CLICK GO TO ON ITS CARD, THEN BUY WHEN YOU ARRIVE"
+      start: { file: vo_ledger_combat_market_01, text: "Weapons are sold at trade exchanges. Open the System objects list at the right of the screen, click the Stations tab, and left click a trade exchange. Click Go to on its card at the top right, and the autopilot takes us there. When we arrive, click Buy on the same card." }
+      nudge: { file: vo_ledger_combat_market_nudge_01, text: "A trade exchange. Left click it, click Go to, and when we get there, click Buy. Shopping. The one thing Halcyon trained everybody to do." }
+      done: { file: vo_ledger_combat_market_done_01, text: "The market terminal. Every weapon here costs more than we'd like, so we'll start with the cheapest." }
+    - id: BUY_GUN
+      goal: EVENT
+      target: ITEM_BOUGHT
+      nudgeSeconds: 120
+      objective: "FIND THE AUTOCANNON (1,500 CR) IN THE LIST AND CLICK BUY 1 ON ITS ROW"
+      start: { file: vo_ledger_combat_buy_gun_01, text: "Scroll down the list until you find the Autocannon. It costs fifteen hundred credits, and it's the only weapon we can afford. Click Buy one, at the right of its row. It goes into this station's hangar, not into our hold. If we're short of credits, mine and sell some ore first. I'll wait. I'm good at waiting." }
+      nudge: { file: vo_ledger_combat_buy_gun_nudge_01, text: "The Autocannon. Fifteen hundred credits. Click Buy one, on the right of its row. If we can't afford it, mine and sell ore until we can." }
+      done: { file: vo_ledger_combat_buy_gun_done_01, text: "Purchased. Our first weapon. I've filed it under assets. Or liabilities, depending on your aim." }
+    - id: FIT_GUN
+      goal: WEAPON_FITTED
+      objective: "CLICK INVENTORY ON THE STATION CARD, PRESS F, THEN DRAG THE AUTOCANNON FROM THE HANGAR ONTO A WEAPON SLOT"
+      start: { file: vo_ledger_combat_fit_gun_01, text: "Now fit it. Click Inventory on the station's card to open its hangar, then press F to open ship fitting beside it. Hold the left mouse button down on the Autocannon in the hangar, drag it onto one of the three weapon slots, and let go. Or drag it into the cargo hold first, and from there onto the slot. Same result. More steps." }
+      nudge: { file: vo_ledger_combat_fit_gun_nudge_01, text: "Station hangar open, ship fitting open, then drag the Autocannon onto a weapon slot. Click, hold, move, let go. Like filing, but louder." }
+      done: { file: vo_ledger_combat_fit_gun_done_01, text: "Fitted. Our weapons fire by themselves at whatever we lock on to, once it's in range. Close both windows with their red X buttons." }
+    # The safety catch
+    - id: HOLD_FIRE
+      goal: WEAPONS
+      target: HOLD
+      objective: "PRESS G TO PUT YOUR WEAPONS ON HOLD, SO THEY DON'T FIRE YET"
+      start: { file: vo_ledger_combat_hold_fire_01, text: "Module two: the safety catch. Our weapons fire on their own as soon as a target is locked and in range. Press the G key, and they go on hold, and won't fire at anything. Press G again, and they're free to fire. Press G once now. We're about to point the gun at something, and I'd like it to stay pointed, not fired, until I say so." }
+      nudge: { file: vo_ledger_combat_hold_fire_nudge_01, text: "G. Once. Weapons on hold. It's the one key that makes Halcyon's insurers less nervous." }
+      done: { file: vo_ledger_combat_hold_fire_done_01, text: "Weapons on hold. The status line says so, and so will the target panel, once we have a target." }
+    # Targets
+    - id: LOCK
+      goal: TARGET_LOCKED
+      target: HULK
+      nudgeSeconds: 90
+      objective: "IN SOL: SYSTEM OBJECTS, SHIPS TAB, CLICK DERELICT DRONE HULK. IT LOCKS ON BY ITSELF"
+      start: { file: vo_ledger_combat_lock_01, text: "Module three: targets. Beyond the Sol trade exchange drifts a derelict drone hulk. It's Halcyon property, it doesn't shoot back, and nobody will miss it. Open the System objects list, click the Ships tab, and click Derelict drone hulk. Or left click it in space. Selecting a target also locks on to it, and the T key locks on to whatever is nearest. Watch the panel at the bottom left fill up as the lock takes hold." }
+      nudge: { file: vo_ledger_combat_lock_nudge_01, text: "The derelict drone hulk, in the Sol system. System objects list, Ships tab, then click it. Or press T. It won't fight back. It's the ideal colleague." }
+      done: { file: vo_ledger_combat_lock_done_01, text: "Locked. The panel at the bottom left shows the hulk's shield and hull, how far away it is, and whether each weapon can reach it." }
+    - id: CLOSE_IN
+      goal: IN_WEAPON_RANGE
+      objective: "CLICK GO TO ON THE HULK'S CARD, OR FLY WITH W, UNTIL THE TARGET PANEL NO LONGER SAYS OUT OF RANGE"
+      start: { file: vo_ledger_combat_close_in_01, text: "The Autocannon reaches thirty six kilometres. Click Go to on the hulk's card at the top right, and the autopilot flies us there. Or fly yourself, with W. Watch the target panel at the bottom left. When the Autocannon's line stops saying out of range, and shows a chance to hit instead, we're close enough." }
+      nudge: { file: vo_ledger_combat_close_in_nudge_01, text: "Closer. Click Go to on the hulk's card, or hold W. The target panel tells you when we're in range." }
+      done: { file: vo_ledger_combat_close_in_done_01, text: "In range. The gun would be firing now, if it weren't on hold. That's the hold working." }
+    # Firing
+    - id: OPEN_FIRE
+      goal: WEAPONS
+      target: FREE
+      objective: "PRESS G AGAIN TO FREE YOUR WEAPONS. THE AUTOCANNON FIRES BY ITSELF"
+      start: { file: vo_ledger_combat_open_fire_01, text: "Module four: firing. Press G again. Weapons free. The Autocannon fires on its own, as fast as it can, for as long as the target is locked and in range. You don't aim. You don't click. You watch the numbers go down. It's a lot like accounting." }
+      nudge: { file: vo_ledger_combat_open_fire_nudge_01, text: "G. Weapons free. You are the only thing standing between that hulk and its retirement." }
+      done: { file: vo_ledger_combat_open_fire_done_01, text: "Firing. Watch the hulk's shield go first, then its hull." }
+    - id: ORBIT
+      goal: ENGAGED
+      objective: "PRESS O TO CIRCLE THE TARGET JUST INSIDE YOUR RANGE - OR K TO HOLD STILL AT YOUR LONGEST RANGE"
+      start: { file: vo_ledger_combat_orbit_01, text: "A ship that sits still is easy to hit. Press the O key, and the autopilot circles the locked target, just inside our weapons' range. Press K instead, and it holds still at our longest range, which is safer against short range guns. Press O now. The hulk won't shoot back, but practise as if it might." }
+      nudge: { file: vo_ledger_combat_orbit_nudge_01, text: "O, for orbit. We circle. They miss. In theory. The hulk doesn't shoot, but humour me." }
+      done: { file: vo_ledger_combat_orbit_done_01, text: "Orbiting. Keep circling, and keep firing." }
+    - id: DESTROY
+      goal: HULK_DESTROYED
+      nudgeSeconds: 120
+      objective: "KEEP FIRING UNTIL THE HULK IS DESTROYED. ITS SHIELD AND HULL ARE IN THE PANEL AT THE BOTTOM LEFT"
+      start: { file: vo_ledger_combat_destroy_01, text: "Now we wait. The hulk's shield recharges, so a single Autocannon takes a while to get through. Keep the lock, keep weapons free, and stay in range. If the panel says out of range, press O again. If it says weapons on hold, press G." }
+      nudge: { file: vo_ledger_combat_destroy_nudge_01, text: "Still there? Check the target panel. Locked, in range, weapons free. If any of those is missing, that's the problem. If none is, it's just slow. So am I, some days." }
+      done: { file: vo_ledger_combat_destroy_done_01, text: "Target destroyed. A fresh hulk drifts in a minute and a half later, if you want to do it again. Halcyon had a lot of them." }
+    # Salvage
+    - id: SALVAGE
+      goal: SALVAGING
+      nudgeSeconds: 90
+      objective: "LEFT CLICK THE WRECK, THEN SALVAGE ALL WRECKS ON ITS CARD - OR PRESS C, THEN SALVAGE WRECKS"
+      start: { file: vo_ledger_combat_salvage_01, text: "Module five: the paperwork. Destroyed things leave wrecks, and wrecks hold salvage, which sells. Left click the wreck where the hulk was, and click Salvage all wrecks on its card, and our mining drones go and strip it. Or press C for fleet command, and choose Salvage wrecks. The mining drone has to be out in space. If it's in the hold, deploy it first, as you did in the induction." }
+      nudge: { file: vo_ledger_combat_salvage_nudge_01, text: "The wreck. Left click it, then Salvage all wrecks on its card. Or press C, then Salvage wrecks. Nothing goes to waste out here. Except, occasionally, contractors." }
+      done: { file: vo_ledger_combat_salvage_done_01, text: "Salvage under way. That's the whole combat cycle. Target, close in, fire, collect." }

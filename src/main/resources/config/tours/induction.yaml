@@ -1,0 +1,327 @@
+# LEDGER's induction: a guided tour of the game for a new player, offered at the start of a
+# new game. Each step moves on as soon as its goal is met; see docs/lore-features-roadmap.md,
+# phase 2. The spoken lines are recorded as audio/voice/ledger/<file>.mp3 (docs/voice-script.md
+# section 4.5). They walk the player through every action, naming the exact key or button and
+# any other way to do the same thing; the objective is the same instruction, short, on the HUD
+# panel (two lines at most, so the cargo window opens clear of it).
+#
+# Goals: SHIP_MOVED (amount in km), AFTERBURNER_USED, SHIP_STOPPED, CAMERA_TURNED, CAMERA_ZOOMED,
+# CAMERA_FOCUS (target AWAY or SHIP), TARGET_SELECTED (target ASTEROID, STATION, TRADE_EXCHANGE,
+# FACTORY or HULK), AUTOPILOT (target FLYING or ORBITING), WINDOW_OPEN and WINDOW_CLOSED (target
+# INVENTORY, FLEET, HANGAR, REFINERY, FACTORY, MATERIALS, GALAXY_MAP, BUILD_MENU, FITTING, COMMS_LOG,
+# MARKET_BUY or MARKET_SELL), CARGO_SELECTED (target an item kind such as DRONE), DRONE_DEPLOYED
+# (a mining drone, or target BUILDER), DRONES_ASSIGNED, DRONE_DROPOFF (target STATION or SHIP),
+# CARGO_GAINED (target an item id or a prefix such as ORE_, amount in units), IN_TRADE_RANGE (any
+# station, or target FACTORY), WARP_ENGAGED, WARP_OFF, REFINERY_WIRED, WEAPON_FITTED, SHIELD_FITTED,
+# WEAPONS (target HOLD or FREE), TARGET_LOCKED (any, or target HULK), IN_WEAPON_RANGE, ENGAGED,
+# HULK_DESTROYED, SALVAGING, BLUEPRINT_OWNED, ASSEMBLER_SET, FACTORY_MADE (amount in jobs), CREDITS
+# (amount), FACTORY_FOUND, PROTO_PLACED, BUILDER_OWNED, BUILDER_AFFORDABLE (amount in credits),
+# BUILDERS_ASSIGNED, MINUTES_PASSED (amount), EVENT (target a story event).
+# A step may set its own nudgeSeconds, for one that takes a while however well it goes, and an
+# onlyIf goal: if neither it nor the step's goal is met when the step begins, the tour ends there
+# and leaves the rest to its homework.
+
+tour:
+  id: induction
+  speaker: LEDGER
+  nudgeSeconds: 60        # how long a step waits before LEDGER nudges, once
+  pauseSeconds: 2         # the pause between one step and the next
+  reserveUnits: 10        # oxygen LEDGER puts in the hold, once, if air runs low during the tour
+  panel:
+    name: "INDUCTION"
+    title: "LEDGER: NEW CONTRACTOR INDUCTION"
+    pitch: "A SHORT GUIDED TOUR: FLYING, MINING, TRADING"
+    take: "TAKE THE INDUCTION"
+  homework:
+    objective: "SAVE UP FOR A BUILDER DRONE, THEN BUILD YOUR FIRST STRUCTURE (B)"
+    goal: EVENT
+    target: STRUCTURE_COMPLETE
+  lines:
+    offer: { file: vo_ledger_induction_offer_01, text: "Halcyon policy requires every new contractor to complete the induction. Halcyon no longer exists, so the policy is unenforceable. I'd still recommend it. To begin, click the green button on the panel at the top left that says, Take the induction. To decline, click No thanks. I won't take it personally. I'll just take it down in writing." }
+    skip: { file: vo_ledger_induction_skip_01, text: "Induction skipped. I've noted that you are either very experienced or very confident. We'll find out which." }
+    resume: { file: vo_ledger_induction_resume_01, text: "Resuming your induction where you left it. You were doing adequately." }
+    airReserve: { file: vo_ledger_induction_air_reserve_01, text: "Air is low. I've released Halcyon's induction reserve. It was meant for trainees. That's you." }
+    graduate: { file: vo_ledger_induction_graduate_01, text: "Induction complete. By Halcyon standards, you are now a certified contractor. By any other standard, you are a person with a ship and a drone. It's a start. Your next goal is on the panel at the top left. Read it, then click the green Close button. If you forget anything, press Escape. In that menu, Controls lists every key, and Replay induction does all of this again. I won't tell anyone." }
+    already:
+      - { file: vo_ledger_induction_already_01, text: "Already done. I'll mark it complete and pretend I asked." }
+      - { file: vo_ledger_induction_already_02, text: "You're ahead of the syllabus. Moving on." }
+  steps:
+    # Flight
+    - id: FLY
+      goal: SHIP_MOVED
+      amount: 2
+      objective: "HOLD THE W KEY TO FLY. A, S AND D (OR THE ARROW KEYS) FLY LEFT, BACK AND RIGHT"
+      start: { file: vo_ledger_induction_fly_01, text: "Module one: flight. Press the W key on your keyboard and keep holding it down. The ship flies away from the camera. The A key flies left, D flies right, and S turns her round to fly back towards you. The arrow keys do exactly the same, for contractors who prefer arrows. Keep holding W for a few seconds." }
+      nudge: { file: vo_ledger_induction_fly_nudge_01, text: "The ship is still parked. Put a finger on the W key, and keep it there. Parking is very safe. It is also very unprofitable." }
+      done: { file: vo_ledger_induction_fly_done_01, text: "Good. You've moved, and nothing hit us. Both of those go on the form." }
+    - id: AFTERBURNER
+      goal: AFTERBURNER_USED
+      objective: "KEEP HOLDING W, AND ALSO HOLD SHIFT (EITHER SHIFT KEY) TO FIRE THE AFTERBURNER"
+      start: { file: vo_ledger_induction_afterburner_01, text: "Now, the afterburner. Keep holding W, and at the same time hold down the Shift key. Either Shift key will do. The ship goes more than twice as fast, and burns hydrogen three times as fast. Speed is expensive. Most things are." }
+      nudge: { file: vo_ledger_induction_afterburner_nudge_01, text: "Two keys at once. W to fly, and Shift for the afterburner. Hold them both. I believe in you, within reason." }
+      done: { file: vo_ledger_induction_afterburner_done_01, text: "Afterburner confirmed. Use it sparingly. Hydrogen doesn't grow on trees. Nothing does, out here. There are no trees." }
+    - id: STOP
+      goal: SHIP_STOPPED
+      objective: "LET GO OF EVERY KEY. THE SHIP SLOWS DOWN BY ITSELF - THERE IS NO BRAKE"
+      start: { file: vo_ledger_induction_stop_01, text: "To stop, let go of every key. There is no brake. The ship slows down on its own, and stops in a couple of seconds. Halcyon removed the brakes to save money. Look at the bottom left of the screen. The speed figure drops to zero." }
+      nudge: { file: vo_ledger_induction_stop_nudge_01, text: "Take your hands off the keyboard. All of them. The ship can't stop while you're telling it to go." }
+      done: { file: vo_ledger_induction_stop_done_01, text: "Stopped. Your speed is always at the bottom left, next to the mode. The mode says manual. That means you." }
+    # Camera
+    - id: CAMERA_TURN
+      goal: CAMERA_TURNED
+      objective: "PRESS Q OR E TO TURN THE VIEW - OR HOLD THE RIGHT MOUSE BUTTON AND DRAG THE MOUSE"
+      start: { file: vo_ledger_induction_camera_turn_01, text: "Module two: the camera. Press the Q key to turn the view one way, and the E key to turn it the other way. Or hold down the right mouse button and drag the mouse, which also tilts the view up and down. Remember, W always flies away from the camera, so turning the view changes which way is forward." }
+      nudge: { file: vo_ledger_induction_camera_turn_nudge_01, text: "Have a look around. Tap Q, or tap E, or hold the right mouse button and drag. Space is mostly behind you. So is trouble." }
+      done: { file: vo_ledger_induction_camera_turn_done_01, text: "Excellent. Now you can see what's coming. Usually invoices." }
+    - id: CAMERA_ZOOM
+      goal: CAMERA_ZOOMED
+      objective: "ROLL THE MOUSE WHEEL TO ZOOM IN OR OUT - ZOOM OUT UNTIL YOU SEE THE ASTEROID BELT"
+      start: { file: vo_ledger_induction_camera_zoom_01, text: "Now roll the mouse wheel. Roll it one way to zoom out, and the other way to zoom in. On a trackpad, slide two fingers up or down. Zoom out far enough to see the asteroid belt, the ring of small grey rocks further out from the sun. That's where the money is. Allegedly." }
+      nudge: { file: vo_ledger_induction_camera_zoom_nudge_01, text: "The mouse wheel. The little wheel on top of your mouse. Roll it." }
+      done: { file: vo_ledger_induction_camera_zoom_done_01, text: "Better. A wider view, and a wider view of our problems." }
+    - id: FOCUS_AWAY
+      goal: CAMERA_FOCUS
+      target: AWAY
+      objective: "PRESS TAB TO POINT THE CAMERA AT THE SUN, THEN EACH PLANET - SHIFT AND TAB GOES BACK"
+      start: { file: vo_ledger_induction_focus_away_01, text: "The camera can follow other things. Press the Tab key, on the left of your keyboard, and the camera moves to the sun. Press Tab again, and it moves on to each planet in turn. Hold Shift and press Tab to go back the other way. The gold line near the top left tells you what it's looking at." }
+      nudge: { file: vo_ledger_induction_focus_away_nudge_01, text: "The Tab key. Left side of the keyboard, just above Caps Lock. Press it once." }
+      done: { file: vo_ledger_induction_focus_away_done_01, text: "Sightseeing. Halcyon used to charge for this." }
+    - id: FOCUS_HOME
+      goal: CAMERA_FOCUS
+      target: SHIP
+      objective: "BRING THE CAMERA BACK: CLICK LOOK AT SHIP AT THE TOP RIGHT, OR PRESS TAB UNTIL IT SHOWS YOUR SHIP"
+      start: { file: vo_ledger_induction_focus_home_01, text: "Now bring the camera back to us. Click the button that says Look at ship, at the top right of the screen. It only appears while the camera is looking somewhere else. Or keep pressing Tab until it comes round to your ship again." }
+      nudge: { file: vo_ledger_induction_focus_home_nudge_01, text: "We're over here. The ship. Click Look at ship at the top right, or press Tab until you find us." }
+      done: { file: vo_ledger_induction_focus_home_done_01, text: "Welcome back. Do try not to lose the ship. It's the only one we have." }
+    # Targets and the autopilot
+    - id: TARGET_ASTEROID
+      goal: TARGET_SELECTED
+      target: ASTEROID
+      objective: "LEFT CLICK ONE OF THE GREY ROCKS IN THE ASTEROID BELT - ITS CARD APPEARS AT THE TOP RIGHT"
+      start: { file: vo_ledger_induction_target_asteroid_01, text: "Module three: targets. Find the asteroid belt, the ring of grey rocks, and click one of them with the left mouse button. A card appears at the top right of the screen, showing what it's made of. The gold line will say target locked. Ignore that. It's only selected. Nobody is shooting anybody." }
+      nudge: { file: vo_ledger_induction_target_asteroid_nudge_01, text: "Any asteroid will do. They are not shy. If you can't see them, roll the mouse wheel to zoom out, then left click a rock." }
+      done: { file: vo_ledger_induction_target_asteroid_done_01, text: "Target acquired. Mostly rock, with commercial ambitions. The card lists its ores. Ore is what we sell." }
+    - id: GO_TO
+      goal: AUTOPILOT
+      target: FLYING
+      objective: "CLICK THE GREEN GO TO BUTTON AT THE TOP RIGHT CORNER OF THE ASTEROID'S CARD"
+      start: { file: vo_ledger_induction_go_to_01, text: "Flying all that way by hand is tedious, so let the autopilot do it. In the top right corner of the asteroid's card, click the green button that says Go to. The ship flies there by itself. If you touch W, A, S or D, the autopilot switches off, so keep your hands still. You may hold Shift for the afterburner, if you're in a hurry." }
+      nudge: { file: vo_ledger_induction_go_to_nudge_01, text: "The green Go to button, top right, on the asteroid's card. One click, and the ship does the rest. Like a chauffeur. A cheap one." }
+      done: { file: vo_ledger_induction_go_to_done_01, text: "Autopilot engaged. Sit back. This is the only restful part of the job." }
+    - id: ARRIVE
+      goal: AUTOPILOT
+      target: ORBITING
+      nudgeSeconds: 120
+      objective: "WAIT WHILE THE AUTOPILOT FLIES YOU THERE - THE MODE AT THE BOTTOM LEFT CHANGES TO ORBIT"
+      start: { file: vo_ledger_induction_arrive_01, text: "Now we wait. Watch the bottom left of the screen. When we arrive, the mode changes from autopilot to orbit, and we circle the asteroid by ourselves. Don't touch the movement keys, or you'll be flying again. If you did, just click Go to again." }
+      nudge: { file: vo_ledger_induction_arrive_nudge_01, text: "Still travelling. Space is large. That was in the brochure." }
+      done: { file: vo_ledger_induction_arrive_done_01, text: "In orbit. Our first business premises. It's a rock." }
+    # Life support
+    - id: CARGO_OPEN
+      goal: WINDOW_OPEN
+      target: INVENTORY
+      objective: "PRESS I TO OPEN THE CARGO HOLD - OR RIGHT CLICK YOUR SHIP AND CHOOSE INVENTORY"
+      start: { file: vo_ledger_induction_cargo_open_01, text: "Module four: the dull part that keeps you alive. Press the I key to open the cargo hold. Or right click on your ship, and choose Inventory from the little menu. Or left click your ship, and press Inventory on its card. Three ways to open one cupboard. Halcyon loved a cupboard." }
+      nudge: { file: vo_ledger_induction_cargo_open_nudge_01, text: "Press I. The letter I, for inventory. I'd like you to see the air you're breathing. While there is some." }
+      done: { file: vo_ledger_induction_cargo_open_done_01, text: "That's the cargo hold. The first square is hydrogen, which the engines burn. The second is oxygen, which you burn. Now look at the bottom left of the screen: three bars, for oxygen, hydrogen and xenon. When a tank runs dry, it refills itself from the hold. Oxygen runs down even while you sit still, and when it's gone, so are you. Stations sell more." }
+    # The mining drone
+    - id: DRONE_SELECT
+      goal: CARGO_SELECTED
+      target: DRONE
+      objective: "IN THE CARGO HOLD, LEFT CLICK THE MINING DRONE - THE FOURTH SQUARE IN THE TOP ROW"
+      start: { file: vo_ledger_induction_drone_select_01, text: "Module five: the workforce. In the cargo hold, left click the mining drone. It's the fourth square along the top row, the gold one. It works for nothing and complains to no one. I'm told that's rare." }
+      nudge: { file: vo_ledger_induction_drone_select_nudge_01, text: "The fourth square in the top row of the cargo hold. Left click it, once. It won't bite. It has no mouth." }
+      done: { file: vo_ledger_induction_drone_select_done_01, text: "Selected. Notice the card at the top right now describes the drone, not the asteroid. Clicking anything in the hold does that. We'll pick the asteroid again in a moment." }
+    - id: DRONE_DEPLOY
+      goal: DRONE_DEPLOYED
+      objective: "CLICK THE GOLD DEPLOY BUTTON AT THE BOTTOM RIGHT OF THE CARGO HOLD (OR RIGHT CLICK THE DRONE, THEN DEPLOY)"
+      start: { file: vo_ledger_induction_drone_deploy_01, text: "Now put it outside. Click the gold button marked Deploy, at the bottom right of the cargo hold window. Another way: right click the drone's square, and choose Deploy from the little menu. Either way, it launches beside the ship." }
+      nudge: { file: vo_ledger_induction_drone_deploy_nudge_01, text: "The drone is still in the hold. It is not mining from in there. I've checked. Click Deploy, at the bottom right of the cargo window." }
+      done: { file: vo_ledger_induction_drone_deploy_done_01, text: "Drone deployed. That is our entire workforce, in one unit." }
+    - id: CARGO_CLOSE
+      goal: WINDOW_CLOSED
+      target: INVENTORY
+      objective: "CLOSE THE CARGO HOLD: CLICK THE RED X AT ITS TOP RIGHT CORNER, OR PRESS I AGAIN"
+      start: { file: vo_ledger_induction_cargo_close_01, text: "Close the cargo hold now. Click the little red X in its top right corner, or press I again. Not Escape. Escape opens the main menu and pauses the game, which is restful, but unproductive." }
+      nudge: { file: vo_ledger_induction_cargo_close_nudge_01, text: "The little red X, top right of the cargo window. Or the I key again. Tidy desk, tidy mind." }
+      done: { file: vo_ledger_induction_cargo_close_done_01, text: "Closed. You can move any window by dragging its title bar, by the way. Personalise your workspace. It's the only perk." }
+    - id: RESELECT
+      goal: TARGET_SELECTED
+      target: ASTEROID
+      objective: "LEFT CLICK THE ASTEROID AGAIN SO ITS CARD COMES BACK AT THE TOP RIGHT"
+      start: { file: vo_ledger_induction_reselect_01, text: "Now left click the asteroid again, the big rock we're circling, so its card comes back at the top right." }
+      nudge: { file: vo_ledger_induction_reselect_nudge_01, text: "Left click the big rock right next to us. Its card should show its ores again." }
+      done: { file: vo_ledger_induction_reselect_done_01, text: "There it is. Right where we left it. Rocks are reliable like that." }
+    - id: ASSIGN
+      goal: DRONES_ASSIGNED
+      objective: "ON THE ASTEROID'S CARD CLICK ASSIGN DRONES (OR PRESS C, CLICK SET TARGET, THEN THE ASTEROID)"
+      start: { file: vo_ledger_induction_assign_01, text: "Drones need orders. Under the list of ores on the asteroid's card, click the button that says Assign drones. That sends every mining drone we have. There's a longer way too. Press C for fleet command, click Set target at the bottom, and choose the asteroid from the list. Same result. More paperwork." }
+      nudge: { file: vo_ledger_induction_assign_nudge_01, text: "The drone is waiting for instructions. It will wait forever. It is very loyal, and very literal. Click Assign drones, on the asteroid's card." }
+      done: { file: vo_ledger_induction_assign_done_01, text: "Assigned. It mines until its own little hold is full, then flies the ore back to us, wherever we are." }
+    - id: FLEET_OPEN
+      goal: WINDOW_OPEN
+      target: FLEET
+      objective: "PRESS C TO OPEN FLEET COMMAND AND CHECK ON YOUR DRONE"
+      start: { file: vo_ledger_induction_fleet_open_01, text: "Let's check on it. Press the C key to open fleet command. Each drone has a row, showing what it's doing, where, and how full it is. Tick a drone's box to give orders to that drone alone. With no boxes ticked, orders go to all of them. You can also left click a drone in space, and press Fleet command on its card." }
+      nudge: { file: vo_ledger_induction_fleet_open_nudge_01, text: "C, for command. Or left click the drone in space, and press Fleet command on its card." }
+      done: { file: vo_ledger_induction_fleet_open_done_01, text: "There's our drone. En route, then mining, then delivering. A whole career in three words." }
+    - id: FLEET_CLOSE
+      goal: WINDOW_CLOSED
+      target: FLEET
+      objective: "CLOSE FLEET COMMAND: CLICK THE RED X AT ITS TOP RIGHT, OR PRESS C AGAIN"
+      start: { file: vo_ledger_induction_fleet_close_01, text: "Close fleet command with the red X at its top right, or press C again." }
+      nudge: { file: vo_ledger_induction_fleet_close_nudge_01, text: "The X, top right of the fleet window. Or C. Management is mostly closing windows." }
+      done: { file: vo_ledger_induction_fleet_close_done_01, text: "Closed. The drone carries on without supervision. Unlike some." }
+    - id: ORE
+      goal: CARGO_GAINED
+      target: ORE_
+      amount: 1
+      nudgeSeconds: 120
+      objective: "WAIT FOR THE DRONE TO BRING ORE TO YOUR HOLD - THE GOLD LINE AT THE TOP LEFT SAYS WHEN"
+      start: { file: vo_ledger_induction_ore_01, text: "Now we wait for a delivery. When the drone drops off its ore, the gold line near the top left says so, and the ore appears in our cargo hold." }
+      nudge: { file: vo_ledger_induction_ore_nudge_01, text: "Mining is slow. I'd recommend patience, or a second drone. Patience is cheaper." }
+      done: { file: vo_ledger_induction_ore_done_01, text: "Ore delivered. Technically, we are now a mining company." }
+    # Selling and buying
+    - id: STATION_SELECT
+      goal: TARGET_SELECTED
+      target: TRADE_EXCHANGE
+      objective: "IN THE SYSTEM OBJECTS LIST ON THE RIGHT, CLICK THE STATIONS TAB, THEN THE TRADE EXCHANGE"
+      start: { file: vo_ledger_induction_station_select_01, text: "Module six: money. Ore is worth nothing out here. On the right of the screen is the list of system objects. Click the tab that says Stations, then click the Trade Exchange. You can also left click a station in space, if you can find one. They're the small lit structures that circle the planets." }
+      nudge: { file: vo_ledger_induction_station_select_nudge_01, text: "Right side of the screen, the system objects list. The Stations tab, then the Trade Exchange. Two clicks, and the money starts talking." }
+      done: { file: vo_ledger_induction_station_select_done_01, text: "That's the Trade Exchange. It buys, it sells, it refines, and it never, ever haggles." }
+    - id: STATION_GO
+      goal: IN_TRADE_RANGE
+      nudgeSeconds: 120
+      objective: "CLICK GO TO ON THE STATION'S CARD, THEN WAIT UNTIL THE CARD SAYS IN RANGE, IN GREEN"
+      start: { file: vo_ledger_induction_station_go_01, text: "Click Go to on the station's card, top right, just like before. To move cargo, we must be within twenty two kilometres. Until then the card says Approach, in orange. When we're close enough, it says In range, in green. The drone keeps mining, and brings the ore to us here." }
+      nudge: { file: vo_ledger_induction_station_go_nudge_01, text: "Go to, on the station's card. The autopilot knows the way. It's the only one of us who does." }
+      done: { file: vo_ledger_induction_station_go_done_01, text: "In range. The station will talk to us now. Mostly about money." }
+    - id: HANGAR_OPEN
+      goal: WINDOW_OPEN
+      target: HANGAR
+      objective: "CLICK INVENTORY ON THE STATION'S CARD - THE STATION'S HANGAR OPENS NEXT TO YOUR CARGO HOLD"
+      start: { file: vo_ledger_induction_hangar_open_01, text: "Stations rent out hangar space. Click Inventory on the station's card. Two windows open: our cargo hold, and the station's hangar beside it." }
+      nudge: { file: vo_ledger_induction_hangar_open_nudge_01, text: "Inventory, on the station's card. If the card has gone, click the Trade Exchange in the stations list again." }
+      done: { file: vo_ledger_induction_hangar_open_done_01, text: "Hangar open. Anything stored there is safe from pirates, debt collectors, and you." }
+    - id: HANGAR_STORE
+      goal: EVENT
+      target: HANGAR_STORED
+      objective: "DRAG THE HEMATITE ORE (HEM) FROM YOUR HOLD INTO THE HANGAR - OR CLICK IT, THEN -> TO STATION"
+      start: { file: vo_ledger_induction_hangar_store_01, text: "Now move the ore across. Put the mouse on the hematite ore in our hold, the square marked H, E, M. Hold the left button down, drag it over into the hangar window, and let go. Or click it once, then click the button that says To station, at the bottom right of the cargo window. Hold Shift while you drag to move only half the stack." }
+      nudge: { file: vo_ledger_induction_hangar_store_nudge_01, text: "Drag the ore from one window to the other. The hangar won't fill itself, though I have asked." }
+      done: { file: vo_ledger_induction_hangar_store_done_01, text: "Stored. We sell from the hangar, not from the ship. Halcyon called that a process." }
+    - id: STATION_AGAIN
+      goal: TARGET_SELECTED
+      target: TRADE_EXCHANGE
+      objective: "CLICK THE TRADE EXCHANGE IN THE STATIONS LIST AGAIN SO ITS CARD AND BUTTONS COME BACK"
+      start: { file: vo_ledger_induction_station_again_01, text: "Clicking cargo swaps the card at the top right for that item. So click the Trade Exchange in the stations list again, to get the station's buttons back. Yes, again. Consistency is a virtue." }
+      nudge: { file: vo_ledger_induction_station_again_nudge_01, text: "The stations list, on the right. The Trade Exchange. Click." }
+      done: { file: vo_ledger_induction_station_again_done_01, text: "The card's back. Buy, sell, inventory, refinery. Our entire retail experience." }
+    - id: SELL_OPEN
+      goal: WINDOW_OPEN
+      target: MARKET_SELL
+      objective: "CLICK SELL ON THE STATION'S CARD TO OPEN THE SELL TERMINAL"
+      start: { file: vo_ledger_induction_sell_open_01, text: "Click Sell on the station's card. The sell terminal opens in the middle of the screen. It lists everything in the station's hangar, with the price for each." }
+      nudge: { file: vo_ledger_induction_sell_open_nudge_01, text: "The Sell button, on the station's card. It's the one that makes us money, so I'm fond of it." }
+      done: { file: vo_ledger_induction_sell_open_done_01, text: "The sell terminal. Prices drop if you flood a market, so spread your custom around." }
+    - id: SELL
+      goal: EVENT
+      target: ITEM_SOLD
+      objective: "ON THE HEMATITE ORE ROW, CLICK SELL 1 TO SELL ONE UNIT, OR SELL ALL"
+      start: { file: vo_ledger_induction_sell_01, text: "On the hematite ore row, click Sell one, to sell a single unit, or Sell all, to sell the lot. The credits appear at the top left of the screen." }
+      nudge: { file: vo_ledger_induction_sell_nudge_01, text: "Sell one, or sell all. All you have to do is say yes to money." }
+      done: { file: vo_ledger_induction_sell_done_01, text: "Sold. Our first revenue. I've framed it." }
+    - id: BUY_OPEN
+      goal: WINDOW_OPEN
+      target: MARKET_BUY
+      objective: "CLICK BUY ON THE STATION'S CARD TO OPEN THE BUY TERMINAL"
+      start: { file: vo_ledger_induction_buy_open_01, text: "With that money, let's buy some air. Click Buy, on the station's card. If the card has gone, click the Trade Exchange in the stations list first." }
+      nudge: { file: vo_ledger_induction_buy_open_nudge_01, text: "Buy, on the station's card, right next to Sell. Spending is the easy part." }
+      done: { file: vo_ledger_induction_buy_open_done_01, text: "The buy terminal. Everything has a price. Oxygen's is very reasonable, considering the alternative." }
+    - id: BUY_AIR
+      goal: EVENT
+      target: ITEM_BOUGHT
+      objective: "FIND OXYGEN (ROLL THE MOUSE WHEEL OVER THE LIST TO SCROLL) AND CLICK BUY 1 OR BUY 5"
+      start: { file: vo_ledger_induction_buy_air_01, text: "Find oxygen in the list. Roll the mouse wheel over the list to scroll it. Then click Buy one, or Buy five, on the oxygen row. Click the buttons, not the name. Clicking the name only shows you a description. Oxygen costs twelve credits a unit. It is the one purchase I will never question." }
+      nudge: { file: vo_ledger_induction_buy_air_nudge_01, text: "We still need air. I'm not being dramatic. I'm being numerical. Buy one, or buy five, on the oxygen row." }
+      done: { file: vo_ledger_induction_buy_air_done_01, text: "Bought. It went into the station's hangar, not into our ship. Yes, really." }
+    - id: AIR_ABOARD
+      goal: CARGO_GAINED
+      target: EL_O
+      amount: 1
+      objective: "MOVE THE OXYGEN (O) FROM THE HANGAR INTO YOUR HOLD: DRAG IT ACROSS, OR CLICK IT, THEN <- TO SHIP"
+      start: { file: vo_ledger_induction_air_aboard_01, text: "Now bring the oxygen aboard. If the hangar window is closed, click Inventory on the station's card again. Then drag the oxygen, the square marked O, from the hangar into our cargo hold. Or click it once, and click To ship, at the bottom of the hangar window." }
+      nudge: { file: vo_ledger_induction_air_aboard_nudge_01, text: "The air is in the hangar. We are in the ship. Drag it across, please, before this becomes a metaphor." }
+      done: { file: vo_ledger_induction_air_aboard_done_01, text: "Air secured. You keep breathing, and I keep the receipts." }
+    - id: DROPOFF
+      goal: DRONE_DROPOFF
+      target: STATION
+      objective: "CLICK DRONE DROPOFF, THE GOLD BUTTON AT THE RIGHT END OF THE STATION'S CARD (OR C, THEN SET DROPOFF)"
+      start: { file: vo_ledger_induction_dropoff_01, text: "One more thing about our drone. Right now it brings its ore back to our cargo hold, so we have to fly the ore here ourselves. It can deliver straight to this station's hangar instead. On the Trade Exchange's card, click the gold button at the right end that says Drone dropoff. If the card has gone, click the Trade Exchange in the stations list first. Or press C for fleet command, click Set dropoff, and choose the Trade Exchange." }
+      nudge: { file: vo_ledger_induction_dropoff_nudge_01, text: "Drone dropoff. The gold button at the right end of the station's card. Let the drone do the commuting." }
+      done: { file: vo_ledger_induction_dropoff_done_01, text: "Done. The drone now delivers to the station's hangar, where we can sell the ore, or refine it, without lifting a finger. To send it back to our ship, click Drone dropoff on our own ship's card, or use Set dropoff in fleet command." }
+    # The refinery
+    - id: REFINERY_OPEN
+      goal: WINDOW_OPEN
+      target: REFINERY
+      objective: "CLICK THE GOLD REFINERY BUTTON ON THE TRADE EXCHANGE'S CARD"
+      start: { file: vo_ledger_induction_refinery_open_01, text: "Module seven: the refinery. A refinery turns raw ore into elements. Water ice gives oxygen and hydrogen, so you can make your own air instead of buying it. Click the gold Refinery button on the Trade Exchange's card. If the card has gone, click the station in the list first." }
+      nudge: { file: vo_ledger_induction_refinery_open_nudge_01, text: "Open the refinery. Buying air works, but making it is cheaper. The gold button, on the station's card." }
+      done: { file: vo_ledger_induction_refinery_open_done_01, text: "The refinery. It does absolutely nothing until it's wired up. Very like a new employee." }
+    - id: REFINERY_WIRE
+      goal: REFINERY_WIRED
+      nudgeSeconds: 120
+      objective: "WIRE INPUT TO REFINERY TO OUTPUT: CLICK THE DOT ON A BOX'S RIGHT EDGE, THEN THE NEXT BOX'S LEFT DOT"
+      start: { file: vo_ledger_induction_refinery_wire_01, text: "There are three boxes: input, refinery, and output. Join them with wires. Click the dot on the right edge of the input box, then the dot on the left edge of the refinery box. Then click the dot on the right edge of the refinery, and the dot on the left edge of the output box. Once it's wired, it takes ore from the hangar, refines it every twenty seconds for two credits a time, and puts the elements back in the hangar." }
+      nudge: { file: vo_ledger_induction_refinery_wire_nudge_01, text: "Right dot, then left dot. Input to refinery, then refinery to output. It's plumbing, with fewer leaks." }
+      done: { file: vo_ledger_induction_refinery_wire_done_01, text: "Wired. It refines whatever ore is in the hangar. Close it with the X, or the Escape key. Mine ice, refine it, breathe it. Very circular. Very economical." }
+    # The warp drive
+    - id: WARP_ON
+      goal: WARP_ENGAGED
+      objective: "PRESS X (OR CLICK THE SQUARE WARP BUTTON AT THE BOTTOM LEFT) TO SWITCH THE WARP DRIVE ON"
+      start: { file: vo_ledger_induction_warp_on_01, text: "Module eight: going fast. Close the refinery first, if it's still open. The warp drive makes the ship about twenty five times faster. Press the X key, or click the square button marked Warp, at the bottom left, beside the tank bars. Don't press W yet. The warp drive burns xenon, but only while you're moving, and a full tank lasts about three seconds." }
+      nudge: { file: vo_ledger_induction_warp_on_nudge_01, text: "The X key. Or the Warp button, bottom left. Just switch it on. We're not going anywhere. Yet." }
+      done: { file: vo_ledger_induction_warp_on_done_01, text: "Warp drive on. With it on, W and Go to cover in seconds what took minutes. Spare xenon costs two hundred and ten credits a unit. So, sparingly." }
+    - id: WARP_OFF
+      goal: WARP_OFF
+      objective: "PRESS X AGAIN (OR CLICK THE WARP BUTTON AGAIN) TO SWITCH THE WARP DRIVE OFF"
+      start: { file: vo_ledger_induction_warp_off_01, text: "Now press X again, or click the Warp button again, to switch it off. On a long autopilot trip, it switches itself off when you arrive. And keep some xenon in reserve. The jump drive, for travelling between star systems, needs a full tank." }
+      nudge: { file: vo_ledger_induction_warp_off_nudge_01, text: "X again. Off. Before you sneeze on the W key." }
+      done: { file: vo_ledger_induction_warp_off_done_01, text: "Warp off. Xenon preserved. Accounting thanks you." }
+    # The galaxy
+    - id: MAP_OPEN
+      goal: WINDOW_OPEN
+      target: GALAXY_MAP
+      objective: "PRESS M TO OPEN THE GALAXY MAP - LOOK, BUT DON'T CLICK A STAR: THAT JUMPS STRAIGHT AWAY"
+      start: { file: vo_ledger_induction_map_open_01, text: "Module nine: the galaxy. Press the M key to open the galaxy map. Sixteen star systems. Look all you like, but don't click a star, and don't press the number keys. Either one jumps us there immediately, and burns a full tank of xenon." }
+      nudge: { file: vo_ledger_induction_map_open_nudge_01, text: "M, for map. Looking is free. Clicking is not." }
+      done: { file: vo_ledger_induction_map_open_done_01, text: "The known galaxy. Hold the right mouse button and drag to move around it, and roll the wheel to zoom. Most of it is someone else's problem." }
+    - id: MAP_CLOSE
+      goal: WINDOW_CLOSED
+      target: GALAXY_MAP
+      objective: "CLOSE THE MAP: PRESS M AGAIN, OR PRESS ESC"
+      start: { file: vo_ledger_induction_map_close_01, text: "Close the map with M, or with Escape. Now, the cheap way to travel. Every system has jump gates at its far edge. Left click a gate in space, use Go to, and when you're close, press J. Gates cost nothing. Halcyon built them before it learned to charge." }
+      nudge: { file: vo_ledger_induction_map_close_nudge_01, text: "M again, or Escape. The map will still be there later. Maps are like that." }
+      done: { file: vo_ledger_induction_map_close_done_01, text: "Back home. Such as it is." }
+    # The company
+    - id: COMMS_LOG
+      goal: WINDOW_OPEN
+      target: COMMS_LOG
+      objective: "PRESS L TO OPEN THE COMMS LOG - EVERYTHING I'VE SAID IS THERE. L OR ESC CLOSES IT"
+      start: { file: vo_ledger_induction_comms_log_01, text: "Module ten: paperwork. If you missed something I said, press the L key. The comms log keeps every message. Roll the mouse wheel to scroll it, and press L again, or Escape, to close it. The N key, by the way, opens the factions window: who likes us, and who doesn't." }
+      nudge: { file: vo_ledger_induction_comms_log_nudge_01, text: "L, for log. I've said a great deal. It's all in there." }
+      done: { file: vo_ledger_induction_comms_log_done_01, text: "My collected works. Light reading, for the long hauls." }
+    - id: BUILD
+      goal: WINDOW_OPEN
+      target: BUILD_MENU
+      objective: "PRESS B TO OPEN THE BUILD MENU (CLOSE IT WITH ITS RED X, OR B AGAIN)"
+      start: { file: vo_ledger_induction_build_01, text: "Press B to open the build menu. These are the structures we can put in orbit: bases, storage depots, factories, defences. You click one, click in space to place it, and then builder drones assemble it from parts. Builder drones cost a hundred and twenty eight thousand credits. So, for now, it's a catalogue." }
+      nudge: { file: vo_ledger_induction_build_nudge_01, text: "B, for build. Or for budget, which is what's stopping us." }
+      done: { file: vo_ledger_induction_build_done_01, text: "Ambitions noted. Close it with the red X at its top right, or press B again." }
+    - id: FITTING
+      goal: WINDOW_OPEN
+      target: FITTING
+      objective: "PRESS F TO OPEN SHIP FITTING - OR LEFT CLICK YOUR SHIP, THEN FITTING ON ITS CARD"
+      start: { file: vo_ledger_induction_fitting_01, text: "Last module: defence. Press F, or left click our ship and press Fitting on its card. Weapons and shields are fitted by dragging them from the cargo hold onto a slot. We start with none. In a fight, T targets the nearest hostile, G opens fire, O circles the target, K keeps your distance, and R uses a repair kit." }
+      nudge: { file: vo_ledger_induction_fitting_nudge_01, text: "F, for fitting. Not for anything else. Halcyon was very clear about that." }
+      done: { file: vo_ledger_induction_fitting_done_01, text: "Empty slots. A peaceful ship, by budget rather than by choice. Close it with the red X, or press F again." }

@@ -118,6 +118,16 @@ public final class RefineryController {
         return false;
     }
 
+    /** True if some refinery in the layout has an input wired into it and an output wired out of it. */
+    public static boolean isWired(RefineryGraph graph) {
+        for (RefineryNode node : graph.nodes) {
+            if (node.kind != RefineryNodeKind.REFINERY) continue;
+            if (findConnectedUpstream(graph, node.id, RefineryNodeKind.INPUT) != null
+                && findConnectedDownstream(graph, node.id, RefineryNodeKind.OUTPUT) != null) return true;
+        }
+        return false;
+    }
+
     private static RefineryNode findConnectedUpstream(RefineryGraph graph, int toId, RefineryNodeKind kind) {
         for (RefineryGraph.Wire w : graph.wires) {
             if (w.toNodeId != toId) continue;

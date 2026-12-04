@@ -75,6 +75,11 @@ public final class Autopilot {
         return target != null;
     }
 
+    /** True while the ship holds its distance from a target it is fighting, circling it or keeping still. */
+    public boolean isEngaging() {
+        return target != null && target.combatTarget != null;
+    }
+
     /** True while the ship is circling its target. */
     public boolean isInOrbit() {
         return target != null && inOrbit;
