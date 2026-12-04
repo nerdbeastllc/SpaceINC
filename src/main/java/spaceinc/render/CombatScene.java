@@ -6,6 +6,7 @@ import spaceinc.combat.allies.PatrolShip;
 import spaceinc.combat.hostiles.Hostile;
 import spaceinc.combat.hostiles.HostileSpawner;
 import spaceinc.combat.hostiles.Outpost;
+import spaceinc.config.CompanyRules;
 import spaceinc.config.HostileRules;
 import spaceinc.game.GameState;
 import spaceinc.ship.PlayerWreck;
@@ -35,6 +36,8 @@ final class CombatScene {
     static final Vector4f PLAYER_WRECK_TINT = new Vector4f(0.3f, 0.8f, 1.0f, 0.5f);
     /** No tint at all. Not {@code new Vector4f()}, which is (0, 0, 0, 1): fully black. */
     static final Vector4f NO_TINT = new Vector4f(0f, 0f, 0f, 0f);
+    /** How strongly the company's livery colours its drones and structures. */
+    static final float LIVERY_TINT = 0.55f;
     /** Every hostile's engines and lights glow red, whatever its faction's colour. */
     static final Vector4f HOSTILE_GLOW = new Vector4f(2.4f, 0.16f, 0.1f, 1f);
 
@@ -111,6 +114,14 @@ final class CombatScene {
     }
 
     /** A faction's colour as a tint, or scavenger rust if it has none. */
+    /** The company's livery laid over its drones and structures, or no tint if none is chosen. */
+    static Vector4f livery(GameState s) {
+        CompanyRules.Colours colours = s.company.colours();
+        if (colours == null) return NO_TINT;
+        float[] c = colours.primary();
+        return new Vector4f(c[0], c[1], c[2], LIVERY_TINT);
+    }
+
     static Vector4f tint(HostileRules.Faction faction) {
         float[] c = faction.tint();
         if (c == null || c.length < 3) return SCAVENGER_TINT;

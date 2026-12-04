@@ -58,7 +58,9 @@ public enum PersistenceSavedPart {
     MARKET(s -> s.marketDemand.snapshot().stream()
         .sorted(Comparator.comparing(MarketDemand.Glut::stationId)).toList()),
     NEXT_IDS(s -> List.of(s.nextDroneId, s.nextStructureId)),
-    LOGISTICS_PICKUP_BLOCKED(s -> new java.util.TreeSet<>(s.logisticsPickupBlocked));
+    LOGISTICS_PICKUP_BLOCKED(s -> new java.util.TreeSet<>(s.logisticsPickupBlocked)),
+    COMPANY(s -> List.of(s.company.rank(), s.company.name(), s.company.livery(), s.company.contracts.completed(),
+        s.company.contracts.held().stream().map(c -> List.of(c.terms, c.progress(), c.deadline(), c.warned())).toList()));
 
     private final Function<GameState, Object> values;
 

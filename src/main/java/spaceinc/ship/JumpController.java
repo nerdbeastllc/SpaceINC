@@ -64,7 +64,7 @@ public final class JumpController {
             return false;
         }
         topUpTank(s);
-        s.ship.tanks.setLevel(ShipTanks.Tank.XENON, 0.0);
+        s.ship.tanks.setLevel(ShipTanks.Tank.XENON, 1.0 - s.company.jumpTankShare());
         s.jumpToSystem(destination);
         return true;
     }

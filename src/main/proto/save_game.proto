@@ -36,6 +36,8 @@ message SaveGame {
   // Comms and reputation. Missing in older saves, which load as a new game's story: nothing
   // said, every faction at its starting standing.
   StoryState story = 16;
+  // The company: rank, name, livery and contracts. Missing in older saves, which are ranked on load.
+  CompanyState company = 17;
 }
 
 // The story so far.
@@ -367,4 +369,37 @@ message CargoItemState {
   double unit_volume_m3 = 8;
   int32 grid_col = 9;
   int32 grid_row = 10;
+}
+
+// The player's company.
+message CompanyState {
+  // 1 for the first rank.
+  int32 rank = 1;
+  string name = 2;
+  // Index into the liveries in config/company.yaml, or -1 for none chosen.
+  int32 livery = 3;
+  bool livery_offered = 4;
+  int32 completed = 5;
+  int32 next_id = 6;
+  repeated ContractState contracts = 7;
+}
+
+// A contract the company holds.
+message ContractState {
+  int32 id = 1;
+  string template = 2;
+  string poster = 3;
+  string type = 4;
+  string size = 5;
+  string target = 6;
+  int32 amount = 7;
+  string station_id = 8;
+  string system_id = 9;
+  int32 pay = 10;
+  double standing = 11;
+  double minutes = 12;
+  string brief = 13;
+  int32 progress = 14;
+  double deadline = 15;
+  bool warned = 16;
 }

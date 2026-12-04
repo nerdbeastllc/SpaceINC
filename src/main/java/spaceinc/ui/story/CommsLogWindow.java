@@ -22,6 +22,7 @@ public final class CommsLogWindow {
         StoryWindowState w = s.storyWindows;
         w.logOpen = !w.logOpen;
         w.factionsOpen = false;
+        w.contractsOpen = false;
         w.logScroll = 0;
     }
 

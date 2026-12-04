@@ -192,6 +192,6 @@ public class Main {
 
     private boolean isKeyDown(int key) {
         // While the console is open, typing in it does not fly the ship.
-        return !state.console.isOpen() && glfwGetKey(window, key) == GLFW_PRESS;
+        return !state.console.isOpen() && !state.storyWindows.typing() && glfwGetKey(window, key) == GLFW_PRESS;
     }
 }

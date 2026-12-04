@@ -137,6 +137,7 @@ public final class BuilderDroneController {
         if (!ps.needsParts()) {
             s.setStatus(ps.type.displayName + (building ? " CONSTRUCTION COMPLETE!" : " REPAIRED - BACK ONLINE"));
             if (building) StoryEvents.raise(s, StoryEvent.STRUCTURE_COMPLETE);
+            if (building) s.company.contracts.built(s, ps);
             endJob(d);
         } else if (!carriesNeeded(d, ps)) {
             d.state = Drone.State.TRANSIT_TO_SUPPLY;

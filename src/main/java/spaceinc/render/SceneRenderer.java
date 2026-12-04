@@ -315,7 +315,9 @@ public class SceneRenderer {
             } else {
                 shipShader.use();
                 shipShader.setMat4("uModel", new Matrix4f().translate(ps.position).scale(scale));
+                shipShader.setVec4("uTint", CombatScene.livery(s));
                 stationMesh.draw();
+                shipShader.setVec4("uTint", CombatScene.NO_TINT);
                 if (ps.type == StructureType.SHIELD_ARRAY && ps.hitpoints.shield(ps.capacity()) > 0.0) {
                     renderShieldBubble(ps.position, ps.type.radius * 2.2f, ARRAY_SHIELD, s);
                 }
@@ -385,11 +387,13 @@ public class SceneRenderer {
         applyMultiStarUniforms(shipShader, s.starSystem);
         shipShader.setVec3("uCameraPos", s.camera.getEyePos());
         shipShader.setFloat("uThrust", 0.90f);
+        shipShader.setVec4("uTint", CombatScene.livery(s));
         for (Drone d : s.deployedDrones) {
             if (!d.systemId.equals(s.currentSystemId)) continue;
             shipShader.setMat4("uModel", new Matrix4f().translate(d.position).rotateY(d.yaw).scale(1.1f));
             droneMeshes.get(d.type.model).draw();
         }
+        shipShader.setVec4("uTint", CombatScene.NO_TINT);
         CombatScene.drawHulls(s, shipShader, combatMeshes);
     }
 

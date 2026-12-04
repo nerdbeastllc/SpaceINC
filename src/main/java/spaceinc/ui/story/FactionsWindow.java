@@ -24,6 +24,7 @@ public final class FactionsWindow {
         StoryWindowState w = s.storyWindows;
         w.factionsOpen = !w.factionsOpen;
         w.logOpen = false;
+        w.contractsOpen = false;
     }
 
     static float height() {

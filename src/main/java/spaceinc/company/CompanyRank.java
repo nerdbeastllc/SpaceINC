@@ -1,0 +1,112 @@
+package spaceinc.company;
+
+import spaceinc.combat.threat.NetWorth;
+import spaceinc.config.CompanyRules;
+import spaceinc.game.GameState;
+import spaceinc.story.StoryEvent;
+import spaceinc.story.StoryEvents;
+import spaceinc.structures.PlayerStructure;
+
+import java.util.List;
+
+/**
+ * The company's rank, from 1 up: earned by contracts completed, structures built and net worth,
+ * as config/company.yaml says, and never lost. A rank-up is announced with a banner and comms.
+ */
+public final class CompanyRank {
+    /** How often, in seconds of play, the needs are looked at. */
+    static final double CHECK_SECONDS = 2.0;
+    /** How long the rank-up banner stays up. */
+    public static final double BANNER_SECONDS = 8.0;
+    /** What a rank-up's subject starts with; the rank number follows, as RANK_2. */
+    public static final String SUBJECT = "RANK_";
+
+    private final List<CompanyRules.Rank> ranks;
+    private int rank = 1;
+    private double nextCheck;
+    private double bannerUntil = -1.0;
+
+    CompanyRank(List<CompanyRules.Rank> ranks) {
+        this.ranks = ranks;
+    }
+
+    public int rank() {
+        return rank;
+    }
+
+    /** The name of a rank, counting from 1. */
+    public String name(int number) {
+        return ranks.get(Math.max(1, Math.min(number, ranks.size())) - 1).name();
+    }
+
+    /** The ranks, lowest first. */
+    public List<CompanyRules.Rank> ranks() {
+        return ranks;
+    }
+
+    void restore(int saved) {
+        rank = Math.min(saved, ranks.size());
+        nextCheck = 0.0;
+        bannerUntil = -1.0;
+    }
+
+    /** True while the rank-up banner is up. */
+    public boolean bannerShowing(GameState s) {
+        return s.playClock.seconds() < bannerUntil;
+    }
+
+    /** The share of a xenon tank the jump drive uses: the last one set at or below the rank, else all of it. */
+    double jumpTankShare() {
+        double share = 1.0;
+        for (int i = 0; i < rank; i++) {
+            if (ranks.get(i).jumpTankShare() > 0.0) share = ranks.get(i).jumpTankShare();
+        }
+        return share;
+    }
+
+    /** Ranks a game by what it has, quietly: for a loaded or new game. */
+    void settle(GameState s, int contracts) {
+        rank = Math.max(rank, earned(s, contracts));
+        nextCheck = s.playClock.seconds() + CHECK_SECONDS;
+    }
+
+    /** Looks at the needs every couple of seconds, and ranks up if the next rank is earned. */
+    void update(GameState s, int contracts) {
+        double now = s.playClock.seconds();
+        if (now < nextCheck) return;
+        nextCheck = now + CHECK_SECONDS;
+        int earned = earned(s, contracts);
+        if (earned <= rank) return;
+        rank = earned;
+        bannerUntil = now + BANNER_SECONDS;
+        s.setStatus("COMPANY RANK " + rank + ": " + name(rank));
+        StoryEvents.raise(s, StoryEvent.RANK_UP, SUBJECT + rank);
+    }
+
+    /** The highest rank whose needs are met, climbing only while each rank in turn is earned. */
+    int earned(GameState s, int contracts) {
+        Progress now = Progress.of(s, contracts);
+        int reached = 1;
+        for (int i = 1; i < ranks.size() && met(ranks.get(i), now); i++) reached = i + 1;
+        return reached;
+    }
+
+    private static boolean met(CompanyRules.Rank rank, Progress now) {
+        return rank.needs().stream().anyMatch(now::meets);
+    }
+
+    /** What the company has done so far, as the ranks measure it. */
+    public record Progress(int contracts, int structures, double netWorth) {
+        public static Progress of(GameState s, int contracts) {
+            int built = 0;
+            for (PlayerStructure ps : s.playerStructures) {
+                if (!ps.proto) built++;
+            }
+            return new Progress(contracts, built, NetWorth.of(s));
+        }
+
+        public boolean meets(CompanyRules.Need need) {
+            return contracts >= need.contracts() && structures >= need.structures() && netWorth >= need.netWorth();
+        }
+    }
+}

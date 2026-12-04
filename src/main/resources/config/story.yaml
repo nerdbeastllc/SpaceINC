@@ -299,6 +299,66 @@ comms:
         subject: SCAVENGERS_HOSTILE
         lines:
           - { file: vo_rattle_standing_hostile_01, text: "You've made enemies in the Drift, friend. We don't forget." }
+    CONTRACT_ACCEPTED:
+      - speaker: LEDGER
+        cooldownMinutes: 3
+        lines:
+          - { file: vo_ledger_contract_accepted_01, text: "Contract accepted. I've opened a new column for it. It's very excited, for a column." }
+          - { file: vo_ledger_contract_accepted_02, text: "Signed and filed. We now owe someone something, which is how business works." }
+          - { file: vo_ledger_contract_accepted_03, text: "Contract logged. The clock is running. I'd hurry, but politely." }
+    CONTRACT_COMPLETED:
+      - speaker: OKAFOR
+        subject: FEDERATION_LARGE
+        lines:
+          - { file: vo_okafor_contract_complete_01, text: "Contract complete. The Bureau is impressed, which I'm told happens roughly once a fiscal year." }
+          - { file: vo_okafor_contract_complete_02, text: "Received in full and on time. I had to find a form for that. It was at the bottom of the pile." }
+          - { file: vo_okafor_contract_complete_03, text: "Excellent work. Your payment is approved. Please don't tell the other contractors how quickly." }
+      - speaker: LEDGER
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_ledger_contract_complete_01, text: "Contract complete. Payment received. I've counted it twice, for the pleasure." }
+          - { file: vo_ledger_contract_complete_02, text: "Done and paid. I'd celebrate, but I've already filed the receipt, and that was the celebration." }
+          - { file: vo_ledger_contract_complete_03, text: "Another contract closed. Our reputation improves. So does my mood, though nobody asked." }
+    CONTRACT_FAILED:
+      - speaker: OKAFOR
+        subject: FEDERATION
+        lines:
+          - { file: vo_okafor_contract_failed_01, text: "That contract has lapsed. I've marked it regrettable. There's a box for it." }
+          - { file: vo_okafor_contract_failed_02, text: "The Bureau notes the contract was not completed. I note it too. Less formally." }
+          - { file: vo_okafor_contract_failed_03, text: "Contract cancelled. It happens. Just, please, don't let it happen in my queue again." }
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_contract_failed_01, text: "Contract failed. I've moved it to the column we don't talk about." }
+          - { file: vo_ledger_contract_failed_02, text: "We missed that one. The penalty is small. My disappointment is itemised." }
+          - { file: vo_ledger_contract_failed_03, text: "Contract lost. I'll update the books, and sigh quietly in binary." }
+    CONTRACT_EXPIRING:
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_contract_expiring_01, text: "Ten minutes left on a contract. I mention it only because I'll be the one writing the apology." }
+          - { file: vo_ledger_contract_expiring_02, text: "A contract is running short on time. Unlike me, it can't be rebooted." }
+          - { file: vo_ledger_contract_expiring_03, text: "Gentle reminder: a deadline approaches. The less gentle reminder is in five minutes." }
+    RANK_UP:
+      - speaker: OKAFOR
+        subject: RANK_2
+        lines:
+          - { file: vo_okafor_rank_licensed_01, text: "Congratulations. The Bureau has issued your contractor's licence. Frame it. You'll need it at every desk." }
+      - speaker: OKAFOR
+        subject: RANK_3
+        lines:
+          - { file: vo_okafor_rank_charter_01, text: "Your charter is recognised. You're a proper company now. Do try to act like one, at least on paper." }
+      - speaker: LEDGER
+        subject: RANK_2
+        lines:
+          - { file: vo_ledger_rank_licensed_01, text: "We're a licensed contractor. The registry wants a company name and some colours. So, frankly, do I." }
+      - speaker: LEDGER
+        subject: RANK_3
+        lines:
+          - { file: vo_ledger_rank_charter_01, text: "Charter Company. Halcyon would be proud. Halcyon would also be insolvent, so let's not dwell." }
+    LIVERY_CHOSEN:
+      - speaker: LEDGER
+        once: true
+        lines:
+          - { file: vo_ledger_livery_chosen_01, text: "Noted. New name and colours on file. The drones look very smart. They won't admit it." }
 
 reputation:
   # Standing runs from -100 to 100. These are the lowest standings of the bands above HOSTILE.

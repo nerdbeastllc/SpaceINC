@@ -78,6 +78,12 @@ public final class ObjectivePanel {
         }
     }
 
+    /** Where the space under the panel starts: the panel's top when it is not shown. */
+    public static float bottom(GameState s) {
+        if (hidden(s)) return TOP;
+        return TOP + panel(lines(s.story.tours.shown()).size()).height() + 8f;
+    }
+
     private static boolean hidden(GameState s) {
         return s.story.tours.shown() == null || s.galaxyMapOpen;
     }

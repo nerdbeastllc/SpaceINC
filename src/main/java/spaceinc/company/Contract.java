@@ -1,0 +1,84 @@
+package spaceinc.company;
+
+import spaceinc.config.CompanyRules;
+import spaceinc.economy.MarketCatalog;
+import spaceinc.structures.StructureType;
+
+import java.util.Locale;
+
+/** A contract the company has accepted, and how far it has got. */
+public final class Contract {
+    public final ContractTerms terms;
+    /** Units delivered or kills made so far. */
+    int progress;
+    /** Play time by which it must be done. */
+    final double deadline;
+    /** True once LEDGER has said it is running out of time. */
+    boolean warned;
+
+    Contract(ContractTerms terms, double deadline, int progress, boolean warned) {
+        this.terms = terms;
+        this.deadline = deadline;
+        this.progress = progress;
+        this.warned = warned;
+    }
+
+    public int progress() {
+        return progress;
+    }
+
+    public double deadline() {
+        return deadline;
+    }
+
+    public boolean warned() {
+        return warned;
+    }
+
+    public boolean isDone() {
+        return progress >= terms.amount();
+    }
+
+    /** Units or kills still wanted. */
+    public int remaining() {
+        return Math.max(0, terms.amount() - progress);
+    }
+
+    /** One line for the HUD, as "DELIVER HULL PLATE TO PROCYON TRADE EXCHANGE · 120 / 400". */
+    public String objective() {
+        return goal(terms) + " · " + progress + " / " + terms.amount();
+    }
+
+    /** What a contract asks, in capitals, without its progress. */
+    public static String goal(ContractTerms t) {
+        return switch (t.type()) {
+            case DELIVERY -> "DELIVER " + itemName(t.target()) + " TO " + stationName(t.stationId());
+            case CONSTRUCTION -> "BUILD " + structureName(t.target()) + " IN " + t.systemId();
+            case BOUNTY -> "DESTROY " + t.target() + " SHIPS IN " + t.systemId();
+            case OUTPOST -> "DESTROY THE RAIDER OUTPOST IN " + t.systemId();
+        };
+    }
+
+    static String itemName(String id) {
+        MarketCatalog.MarketListing listing = MarketCatalog.findById(id);
+        return listing == null ? id : listing.item.name.toUpperCase(Locale.ROOT);
+    }
+
+    static String structureName(String type) {
+        return StructureType.valueOf(type).displayName;
+    }
+
+    /** A Trade Exchange's name from its id: "PROCYON_MARKET" is the PROCYON TRADE EXCHANGE. */
+    static String stationName(String stationId) {
+        return stationId.replaceFirst("_MARKET$", "") + " TRADE EXCHANGE";
+    }
+
+    /** A Trade Exchange's id in a system. */
+    static String stationOf(String systemId) {
+        return systemId + "_MARKET";
+    }
+
+    boolean isLarge() {
+        return terms.size() == CompanyRules.Size.LARGE;
+    }
+}

@@ -1,0 +1,41 @@
+package spaceinc.ui.company;
+
+import spaceinc.company.CompanyRank;
+import spaceinc.config.CompanyRules;
+import spaceinc.game.GameState;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** What the next rank needs, and how far the company has got: "NEXT: CHARTER COMPANY · CONTRACTS 3 / 10 · ...". */
+final class RankText {
+    private RankText() {}
+
+    static String next(GameState s) {
+        CompanyRank ranking = s.company.ranking;
+        int next = ranking.rank() + 1;
+        if (next > ranking.ranks().size()) return "THE HIGHEST RANK. THERE IS NOWHERE LEFT TO CLIMB.";
+        CompanyRules.Rank rank = ranking.ranks().get(next - 1);
+        if (!rank.earnable()) return "NEXT: " + rank.name() + " · NOT OPEN YET";
+        CompanyRank.Progress now = CompanyRank.Progress.of(s, s.company.contracts.completed());
+        List<String> ways = new ArrayList<>();
+        for (CompanyRules.Need need : rank.needs()) ways.add(need(need, now));
+        return "NEXT: " + rank.name() + " · " + String.join(" · OR ", ways);
+    }
+
+    static String need(CompanyRules.Need need, CompanyRank.Progress now) {
+        List<String> parts = new ArrayList<>();
+        if (need.contracts() > 0) parts.add("CONTRACTS " + Math.min(now.contracts(), need.contracts()) + " / " + need.contracts());
+        if (need.structures() > 0) parts.add("STRUCTURES " + Math.min(now.structures(), need.structures()) + " / " + need.structures());
+        if (need.netWorth() > 0) parts.add("NET WORTH " + money(Math.min(now.netWorth(), need.netWorth())) + " / " + money(need.netWorth()));
+        return String.join(", ", parts);
+    }
+
+    /** "850K CR", "1.2M CR". */
+    static String money(double credits) {
+        if (credits >= 1_000_000) return String.format(Locale.ROOT, "%.1fM CR", credits / 1_000_000);
+        if (credits >= 1_000) return String.format(Locale.ROOT, "%.0fK CR", credits / 1_000);
+        return String.format(Locale.ROOT, "%.0f CR", credits);
+    }
+}

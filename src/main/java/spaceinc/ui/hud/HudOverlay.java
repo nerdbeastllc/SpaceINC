@@ -29,6 +29,11 @@ import spaceinc.ui.inventory.MarketSellOverlay;
 import spaceinc.ui.menu.LegalOverlay;
 import spaceinc.ui.menu.TitleOverlay;
 import spaceinc.ui.objectlist.ObjectListOverlay;
+import spaceinc.ui.company.CompanyCard;
+import spaceinc.ui.company.ContractPanel;
+import spaceinc.ui.company.ContractsButton;
+import spaceinc.ui.company.ContractsWindow;
+import spaceinc.ui.company.RankBanner;
 import spaceinc.ui.story.CommsCard;
 import spaceinc.ui.story.ObjectivePanel;
 import spaceinc.ui.console.ConsoleOverlay;
@@ -221,6 +226,8 @@ public class HudOverlay {
         MaterialsPanel.draw(this, s);
         CommsCard.draw(this, s);
         ObjectivePanel.draw(this, s);
+        ContractPanel.draw(this, s);
+        RankBanner.draw(this, s);
         drawGalaxyMap(s);
         if (s.galaxyMapOpen && !s.pauseMenuOpen) {
             flush();
@@ -235,6 +242,8 @@ public class HudOverlay {
         FleetOverlay.draw(this, s);
         CommsLogWindow.draw(this, s);
         FactionsWindow.draw(this, s);
+        ContractsWindow.draw(this, s);
+        CompanyCard.draw(this, s);
         drawMarketModal(s);
         drawSplitDialog(s);
         drawDraggedItems(s);
@@ -321,7 +330,7 @@ public class HudOverlay {
         } else if (sel.marketStation != null) {
             drawStationTargetActions(origin.x, origin.y, dist, miningDrones, sel.marketStation.isFactory);
             StationRepair.draw(this, s);
-            PatrolContractButton.draw(this, s);
+            ContractsButton.draw(this, s);
         } else if (sel.drone != null) {
             DroneCard.draw(this, s, origin);
         } else if (sel.playerStructure != null) {

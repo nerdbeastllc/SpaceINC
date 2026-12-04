@@ -400,11 +400,154 @@ said-once lines, comms log capping, save round-trips, and each of the standing e
 
 Contracts, rank, portraits and any story missions.
 
+## Phase 3 in detail
+
+**Status:** built on `feature/lore` (2026-12-04), awaiting QA. Section 3.8 lists where the build differs
+from the design below. Decisions taken with the user: Delivery, Construction and
+Bounty contracts (Defence waits; Survey needs phase 4, Escort needs allies in phase 6); frontier boards
+post as **Independent brokers**; ranks 2 and 3 unlock **bigger contracts**, never take anything away;
+the **company name and livery** are chosen at rank 2.
+
+### 3.1 Contract boards
+
+- **Where:** every Trade Exchange gets a **CONTRACTS** button on its station card, beside REPAIR. It
+  opens the board window, which works from trading range like the market.
+- **Who posts:** core Trade Exchanges post as the **Federation**; frontier exchanges post as
+  **Independent** brokers. Independent contracts pay 30% more and move no standing. (The Act 2 story
+  pass can hand frontier boards to the Holdouts or Proxima without code changes: the poster is YAML.)
+- **What a board shows:** 3 to 5 contracts, refreshed one at a time every 20 minutes of play (a fresh
+  board is never all new at once). Each row: the poster, a one-line brief in the poster's voice, the
+  goal with amounts, the place, the pay, the standing, the time limit, and ACCEPT.
+- **Tracked contracts:** up to 3 accepted at once. They show on the objective panel, under any running
+  tour, one line each with progress: `DELIVER HULL PLATES TO PROCYON · 120 / 400 · 41 MIN`. A
+  **CONTRACTS** tab in the comms log window lists them in full, with ABANDON.
+- **The patrol contract** stays what it is, a paid service, not a job. It moves from the station card
+  onto the top of every Federation board as a **SERVICES** row (HIRE PATROLS), same price and effect.
+
+### 3.2 Contract types
+
+Contracts are made from **templates** in `config/contracts.yaml`. A template names its poster, type,
+size, the brief lines (several, picked at random), and the ranges the board draws from. Each type adds
+one goal to the phase 2 goal library, so a contract is a one-step chain and the story missions can use
+the same goals later.
+
+| Type | Goal | Done when | Example brief |
+|---|---|---|---|
+| **Delivery** | `DELIVERED {item, n, station}` | the player presses DELIVER on the contract at the named station; partial deliveries count | "Bureau requisition 7-B: 400 hull plates to Alpha Centauri. Forms attached. Many forms." |
+| **Construction** | `BUILT {structure, system}` | a structure of that type is completed in that system after the contract was accepted | "We need a storage depot at Procyon. Ours was repossessed. Long story." |
+| **Bounty** | `KILLED {faction, n, system}` or `OUTPOST_DOWN {faction, system}` | phase 1's `HOSTILE_KILLED` and `OUTPOST_DESTROYED` events, counted from acceptance | "Six scavenger skiffs keep stripping our relay. Make it five. Then none." |
+
+- **Pay:** Delivery pays the goods' market value times 1.4 plus a flat fee; Construction pays the
+  structure's parts value times 1.3; Bounty pays a flat amount by size and tier. All in YAML.
+- **Time limits:** 30 to 90 minutes of play by size. A contract that runs out **fails**: it costs a
+  little standing with its poster (Federation -2) and LEDGER notes it. **Abandoning** costs the same.
+  Delivered goods are not returned (the poster keeps what arrived and pays nothing).
+- **Completion:** pays the credits at once, moves standing (Federation +3 small, +6 large), counts
+  toward rank, and LEDGER (or Okafor, for large Federation jobs) says a line.
+- **Tiers:** a board only posts what its system can support: Construction asks only for structure
+  types the player could build; Bounty only appears where that faction raids (Scavengers in the core;
+  Syndicate and outposts in the frontier).
+
+### 3.3 Company rank
+
+Ranks and their rules live in `config/ranks.yaml`. Rank is **earned once and never lost**, and is
+computed on load for older saves from what they already have, so nobody starts a save below where
+they were.
+
+| Rank | Earned by (phase 3 placeholder rules) | Unlocks in phase 3 |
+|---|---|---|
+| **1. Sole Trader** | Start | Small contracts on every board |
+| **2. Licensed Contractor** | 1 contract completed and 1 structure built, **or** a net worth of 500,000 CR | Large contracts (about 3x the size and pay); the company name and livery |
+| **3. Charter Company** | 10 contracts completed and a net worth of 2,000,000 CR | Bounty contracts against outposts; frontier boards post large contracts; the jump drive needs only three quarters of a xenon tank |
+
+- **Net worth** is the measure the threat director already uses (`combat.threat.NetWorth`: credits plus
+  half the sale value of goods, drones, mods and structures). It moves to a shared package so rank and
+  threat read the same number.
+- **Older saves** have no contracts, so they reach rank 2 by net worth at most; rank 3 needs contracts.
+- The story pass replaces rank 3's rule with the Act 1 finale (Okafor's frontier charter), as the
+  bible says; ranks 4 to 6 are in `ranks.yaml` with no rule yet, shown as locked.
+- **A rank-up is a moment:** a banner across the top of the HUD (`RANK 2 · LICENSED CONTRACTOR`), a
+  line from Okafor (the Bureau issues the licence) and one from LEDGER, and a new card in the factions
+  window showing the rank, the next rank's requirements and progress toward them.
+
+### 3.4 Company name and livery
+
+At rank 2, after the rank-up lines, a card asks for a **company name** (up to 24 characters, default
+`HALCYON SALVAGE`) and a **livery**: one of 8 colour pairs (primary and trim). Both can be changed
+later from the factions window. The primary colour tints drone hulls and structure panels; the trim
+colours their lights and the HUD's company line. The name appears on the HUD, in contract briefs
+("Contractor: HALCYON SALVAGE") and in the factions window. Saved with the story state.
+
+### 3.5 Lines
+
+Board briefs are **text only** (there will be dozens, and they change freely). Spoken lines, about 26:
+
+- **LEDGER** (about 18): contract accepted (3), completed (3), failed or abandoned (3), ten minutes
+  left (3), board refreshed with a large contract (2), rank 2 and rank 3 (1 each), livery prompt (1),
+  livery chosen (1).
+- **Okafor** (about 8): large Federation contract completed (3), rank 2 licence (1), rank 3 charter
+  (1), a failed Federation contract (3).
+
+### 3.6 Build notes
+
+- `story.contracts`: `Contract` (an accepted contract and its progress), `ContractBoard` (one per
+  station, its offers and refresh clock), `Contracts` (all boards, the tracked list, completion and
+  failure), `ContractTemplates` and `ContractsConfigLoader`; `story.Rank` and `RanksConfigLoader`.
+- UI: `ui.story.ContractBoardWindow`, a CONTRACTS tab in `CommsLogWindow`, contract lines in
+  `ObjectivePanel`, the rank banner and the name-and-livery card; the patrol row on the board.
+- Saves: `StoryState` gains `contracts` (boards, tracked contracts, completed count), `rank`,
+  `company_name` and `livery`, all optional; older saves get neutral defaults and a computed rank.
+- New story events: `CONTRACT_ACCEPTED`, `CONTRACT_COMPLETED`, `CONTRACT_FAILED`, `RANK_UP`, so
+  reputation changes and lines stay in YAML like phase 1's.
+- **Tests:** each goal against a hand-built game; a board offering, refreshing and respecting rank;
+  delivery in parts; failing on time; abandoning; pay and standing; rank from net worth on load; rank
+  never dropping; save round trips; the livery colour reaching drones and structures.
+- **Build order:** (1) templates, boards and Delivery with the board window; (2) tracking, failure and
+  pay; (3) Construction and Bounty; (4) rank and the rank-up moment; (5) name and livery; (6) lines.
+
+### 3.7 Out of scope for phase 3
+
+Defence, Escort and Survey contracts; ranks 4 to 6 rules and unlocks; story missions; Holdout or
+Proxima boards; contract chains longer than one step.
+
+### 3.8 As built (2026-12-04)
+
+Where the build differs from 3.1 to 3.6:
+
+- **One config file:** templates, posters, ranks and liveries are all in `config/company.yaml`, read by
+  `config.CompanyConfigLoader` into `CompanyRules`. There is no `contracts.yaml` or `ranks.yaml`.
+- **Code lives in `spaceinc.company`:** `Company`, `CompanyRank`, `Contracts`, `ContractBoard`,
+  `ContractMaker`, `ContractPlaces`, `ContractStations`, `Contract` and `ContractTerms`, not in `story`.
+  Contracts check their own progress from story events (`Contracts.heard`) and from finished
+  structures (`Contracts.built`); they are not goals in the phase 2 goal library.
+- **One contracts window** (`ui.company.ContractsWindow`), opened with **H** or the **CONTRACTS** button
+  that replaced the patrol button on a Trade Exchange's card. It shows the company line and rank
+  progress, the board of the station it was opened at, and the contracts held with DELIVER and a
+  two-click ABANDON. There is no CONTRACTS tab in the comms log, and no rank card in the factions window.
+- **The patrol service** sits at the top of every Federation board, as designed; `PatrolContractButton`
+  is gone and its logic is `ui.company.PatrolHire`.
+- **Deliveries come from the ship's hold** only, and DELIVER shows only within trading range of the
+  contract's station.
+- **Boards are not saved.** A loaded game posts fresh boards; held contracts, the completed count, rank,
+  name and livery are saved in a new `CompanyState` (field 17 of `SaveGame`), not in `StoryState`.
+- **Default name `SPACEINC`**, not HALCYON SALVAGE. Names are upper case, with single spaces.
+- **Livery:** the primary colour tints finished structures and drones; the trim colour shows only on the
+  company card. The name and livery are changed from the COMPANY button in the contracts window.
+- **Rank 3's jump bonus** leaves a quarter of the xenon tank after a drive jump (the drive uses 75%).
+- **Net worth** stays in `combat.threat.NetWorth`, now public, rather than moving package.
+- **Lines:** 23 recorded, not 26. The "board refreshed with a large contract" and "livery prompt" lines
+  were dropped (the card opens by itself after the rank-up lines). Events added: `CONTRACT_ACCEPTED`,
+  `CONTRACT_COMPLETED`, `CONTRACT_FAILED`, `CONTRACT_EXPIRING`, `RANK_UP` and `LIVERY_CHOSEN`. The
+  lines are in `docs/voice-script.md` section 4.9.
+- **Tests:** `CompanyConfigLoaderTest`, `ContractMakerTest`, `ContractsTest`, `CompanyTest` and
+  `CompanySavesTest`, and the full-save round trip now carries a company. The livery reaching drones
+  and structures is not tested (it is in the renderer); check it in QA.
+
 ## Open questions
 
 1. **Comms card position:** top-left under the threat line, or bottom-left above the cargo bar?
 2. **Keys:** which keys for the comms log and the faction panel?
 3. **Reputation strength:** should standing ever lock you out of core stations (EVE-style), or only
    change prices and patrols?
-4. **Rank unlocks in phase 3:** is it acceptable to gate *new* things (such as frontier charter
-   benefits) behind rank, as long as existing features stay open?
+4. **Rank unlocks in phase 3:** answered 2026-12-04: yes, new things only (bigger contracts, bounties
+   against outposts, a cheaper jump drive); nothing a save already has is ever taken away.

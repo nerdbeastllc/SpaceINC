@@ -18,6 +18,7 @@ public final class StoryEvents {
         Story story = s.story;
         if (story.muted) return;
         story.tours.heard(event);
+        s.company.contracts.heard(s, event, subject);
         if (subject != null) story.reputation.meet(subject);
         double now = s.playClock.seconds();
         story.comms.react(event, subject, now);
@@ -52,6 +53,7 @@ public final class StoryEvents {
         story.idleDrones.settle();
         story.supplies.settle();
         story.tips.settle();
+        s.company.settle(s);
         raise(s, greeting);
         if (greeting == StoryEvent.NEW_GAME) story.induction.offer(s);
         else story.tours.resume(s);
@@ -70,6 +72,7 @@ public final class StoryEvents {
             rumours(s, now);
             story.tours.update(s, dt);
             story.tips.notice(s);
+            s.company.update(s);
         }
         story.comms.update(paused ? 0.0 : dt, now);
     }

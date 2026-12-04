@@ -25,7 +25,6 @@ import spaceinc.ui.hud.DroneCard;
 import spaceinc.ui.hud.HudOverlay;
 import spaceinc.ui.hud.InfoPanelButtons;
 import spaceinc.ui.hud.MaterialsPanel;
-import spaceinc.ui.hud.PatrolContractButton;
 import spaceinc.ui.hud.SalvageAllButton;
 import spaceinc.ui.hud.StructureCard;
 import spaceinc.ui.hud.SurvivalUiController;
@@ -40,6 +39,9 @@ import spaceinc.ui.menu.SaveMenu;
 import spaceinc.ui.menu.SettingsMenu;
 import spaceinc.ui.menu.TitleMenu;
 import spaceinc.ui.objectlist.ObjectListController;
+import spaceinc.ui.company.CompanyCard;
+import spaceinc.ui.company.ContractsButton;
+import spaceinc.ui.company.ContractsWindow;
 import spaceinc.ui.story.CommsLogWindow;
 import spaceinc.ui.story.ObjectivePanel;
 import spaceinc.ui.story.StoryKeys;
@@ -218,12 +220,18 @@ public class UiController {
 
     private boolean tryMenuOrMarketClick(float cx, float cy) {
         if (s.pauseMenuOpen) { handlePauseMenuClick(cx, cy); return true; }
+        if (tryCompanyClick(cx, cy)) return true;
         // The split dialog is drawn over the market and the cargo windows.
         if (s.splitDialogTarget != null) { invUi.handleSplitDialogClick(cx, cy); return true; }
         if (invUi.handleDroneMenuClick(cx, cy)) return true;
         if (handleShipContextMenuClick(cx, cy)) return true;
         if (s.marketMode == null || s.activeStation == null) return false;
         return handleMarketClick(cx, cy);
+    }
+
+    /** The company card, and the contracts window under it. */
+    private boolean tryCompanyClick(float cx, float cy) {
+        return CompanyCard.click(s, cx, cy) || ContractsWindow.click(s, cx, cy);
     }
 
     /** The build menu and the refinery and factory windows, which are under all other windows. */
@@ -254,7 +262,7 @@ public class UiController {
     private boolean tryInfoPanelClick(float cx, float cy) {
         if (InfoPanelButtons.click(s, cx, cy)) return true;
         if (handleTargetActionClick(cx, cy)) return true;
-        if (StationRepair.click(s, cx, cy) || PatrolContractButton.click(s, cx, cy)) return true;
+        if (StationRepair.click(s, cx, cy) || ContractsButton.click(s, cx, cy)) return true;
         if (BatteryPanel.click(s, cx, cy)) return true;
         return handleStationCardClick(cx, cy);
     }
@@ -589,18 +597,23 @@ public class UiController {
     }
 
     public void handleCharInput(int codepoint) {
-        if (!s.console.takesChar(codepoint)) SaveMenu.type(s, codepoint);
+        if (!s.console.takesChar(codepoint) && !CompanyCard.type(s, codepoint)) SaveMenu.type(s, codepoint);
     }
 
     public void handleKeyPress(int key, int mods) {
         if (s.legal.isOpen()) { LegalController.key(s, key); return; }
         if (s.atTitle) { handleTitleKey(key); return; }
-        if (s.console.takesKey(s, key)) return;
+        if (takesTypedKey(key)) return;
         if (s.peril != Peril.NONE) return;
         if (key == GLFW_KEY_ESCAPE) { handleEscape(); return; }
         if (s.pauseMenuOpen) { SaveMenu.key(s, key); return; }
         if (handleGlobalShortcutKey(key)) return;
         handleFocusKey(key, mods);
+    }
+
+    /** The developer console and the company card's name field take keys before the game does. */
+    private boolean takesTypedKey(int key) {
+        return s.console.takesKey(s, key) || CompanyCard.key(s, key);
     }
 
     /** On the main menu the only key goes back from a screen to the menu. */

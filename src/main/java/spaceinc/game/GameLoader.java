@@ -48,6 +48,7 @@ public final class GameLoader {
         boolean rescaled = SavedScale.rescale(st);
         StoryEvents.mute(s);
         s.story.restore(st.story);
+        s.company.restore(st.company);
         // Set before the system is loaded, so that its bodies are built where they were.
         s.starSystem.setOrbitSeconds(st.orbitSeconds);
         s.jumpToSystem(s.galaxyMap.findById(st.currentSystemId));

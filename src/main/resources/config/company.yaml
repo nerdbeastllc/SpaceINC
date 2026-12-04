@@ -1,0 +1,179 @@
+# The company: contracts posted on station boards, the company's rank, and its livery.
+# See docs/lore-features-roadmap.md, "Phase 3 in detail".
+
+contracts:
+  boardSize: [3, 5]        # a board offers between these many contracts
+  refreshMinutes: 20       # one offer on a board is replaced this often, in minutes of play
+  tracked: 3               # most contracts the company can hold at once
+  warnMinutes: 10          # LEDGER warns when a contract has this long left
+  failStanding: 2          # standing lost with the poster when a contract fails or is abandoned
+  # Who posts. core: true posts at Federation core stations, false at frontier ones.
+  # faction is whose standing a contract moves; standing is how much, by size.
+  posters:
+    FEDERATION:  { name: "SOLAR FEDERATION", core: true, faction: FEDERATION, payShare: 1.0, standing: { SMALL: 3, LARGE: 6 } }
+    INDEPENDENT: { name: "INDEPENDENT BROKERS", core: false, payShare: 1.3 }
+  # Each template makes contracts of one type and size. rank is the least company rank that sees it.
+  # DELIVERY: picks are items; amount is the goods' market value to ask for; pay is value x markup + fee.
+  # CONSTRUCTION: picks are structure types; pay is the parts' market value x markup + fee.
+  # BOUNTY: amount is the kills asked for, of a faction that raids the board's system; pay is perKill x kills + fee.
+  # OUTPOST: destroy the raider outpost in the board's system; pay is the fee.
+  # A brief may use {amount}, {item}, {station}, {structure}, {system}, {faction} and {company}.
+  templates:
+    - id: fed_delivery_small
+      poster: FEDERATION
+      type: DELIVERY
+      size: SMALL
+      rank: 1
+      minutes: [35, 50]
+      picks: [SUB_STRUCTURAL_BEAM, SUB_HULL_PLATE, SUB_WIRE_HARNESS, SUB_DECK_PLATING, EL_FE, EL_CU]
+      amount: [6000, 14000]
+      markup: 1.4
+      fee: 2000
+      briefs:
+        - "Bureau requisition 7-B: {amount} {item} to {station}. Forms attached. Several forms."
+        - "Federation works order. {amount} {item}, delivered to {station}. Payment on receipt, receipt on payment."
+        - "The {system} maintenance office has run out of {item}. Again. {amount} to {station}, please."
+    - id: fed_delivery_large
+      poster: FEDERATION
+      type: DELIVERY
+      size: LARGE
+      rank: 2
+      minutes: [60, 90]
+      picks: [SUB_HULL_PLATE, SUB_POWER_CONDUIT, SUB_THERMAL_RADIATOR, SUB_CAPACITOR_ARRAY, SUB_LIFE_SUPPORT]
+      amount: [30000, 60000]
+      markup: 1.4
+      fee: 8000
+      briefs:
+        - "Priority requisition, licensed contractors only: {amount} {item} to {station}. The Bureau is counting. Literally."
+        - "Shipyard resupply. {amount} {item} to {station}. Do not be late; the paperwork for late is worse."
+    - id: fed_construction_small
+      poster: FEDERATION
+      type: CONSTRUCTION
+      size: SMALL
+      rank: 1
+      minutes: [45, 70]
+      picks: [STORAGE_DEPOT]
+      markup: 1.3
+      fee: 5000
+      briefs:
+        - "We need a {structure} in {system}. Ours was repossessed. Long story. Bring builders."
+        - "Bureau grant for one {structure} in {system}. Build it, keep it, and we pay for the privilege."
+    - id: fed_construction_large
+      poster: FEDERATION
+      type: CONSTRUCTION
+      size: LARGE
+      rank: 2
+      minutes: [70, 90]
+      picks: [ORBITAL_FACTORY, WEAPON_BATTERY, SHIELD_ARRAY]
+      markup: 1.3
+      fee: 15000
+      briefs:
+        - "Infrastructure tender: one {structure} in {system}. Licensed contractors may apply. You are applying now."
+        - "The {system} security plan calls for a {structure}. The plan is eleven years late. Help us catch up."
+    - id: fed_bounty_small
+      poster: FEDERATION
+      type: BOUNTY
+      size: SMALL
+      rank: 1
+      minutes: [30, 45]
+      amount: [3, 5]
+      perKill: 3000
+      fee: 2000
+      briefs:
+        - "{amount} {faction} ships keep stripping our relays in {system}. Make it fewer. Ideally none."
+        - "Pest control, {system}: {amount} {faction} ships. The Bureau pays by the ship, not by the excuse."
+    - id: fed_bounty_large
+      poster: FEDERATION
+      type: BOUNTY
+      size: LARGE
+      rank: 2
+      minutes: [50, 75]
+      amount: [8, 12]
+      perKill: 3500
+      fee: 10000
+      briefs:
+        - "Sweep of {system}: {amount} {faction} ships. Patrols are stretched. You, apparently, are not."
+    - id: ind_delivery_small
+      poster: INDEPENDENT
+      type: DELIVERY
+      size: SMALL
+      rank: 1
+      minutes: [35, 50]
+      picks: [EL_O, EL_H, SUB_REPAIR_KIT, SUB_WIRE_HARNESS, SUB_STRUCTURAL_BEAM]
+      amount: [6000, 14000]
+      markup: 1.4
+      fee: 2000
+      briefs:
+        - "Need {amount} {item} at {station}. No questions. Fewer answers."
+        - "{station} is short on {item}. {amount} units. Cash on the nail."
+        - "Broker's note: {amount} {item} to {station}. The client is shy. The money isn't."
+    - id: ind_delivery_large
+      poster: INDEPENDENT
+      type: DELIVERY
+      size: LARGE
+      rank: 3
+      minutes: [60, 90]
+      picks: [SUB_POWER_CONDUIT, SUB_LIFE_SUPPORT, SUB_REPAIR_KIT, SUB_COMPUTER_CORE]
+      amount: [30000, 60000]
+      markup: 1.4
+      fee: 8000
+      briefs:
+        - "Big order. {amount} {item} to {station}. Charter outfits only; the small fry keep dying on the way."
+    - id: ind_construction_small
+      poster: INDEPENDENT
+      type: CONSTRUCTION
+      size: SMALL
+      rank: 1
+      minutes: [45, 70]
+      picks: [STORAGE_DEPOT, WEAPON_BATTERY]
+      markup: 1.3
+      fee: 5000
+      briefs:
+        - "Somebody out here needs a {structure} in {system}. Build it and they pay. Don't ask who."
+    - id: ind_bounty_small
+      poster: INDEPENDENT
+      type: BOUNTY
+      size: SMALL
+      rank: 1
+      minutes: [30, 45]
+      amount: [3, 5]
+      perKill: 3500
+      fee: 2000
+      briefs:
+        - "{amount} {faction} ships, {system}. They owe my client. Collect."
+        - "Bounty, {system}: {amount} {faction} hulls. Proof by wreck."
+    - id: ind_outpost
+      poster: INDEPENDENT
+      type: OUTPOST
+      size: LARGE
+      rank: 3
+      minutes: [60, 90]
+      fee: 90000
+      briefs:
+        - "The raider outpost in {system} is bad for business. Make it a wreck. Everyone wins except them."
+
+# The company's ranks, lowest first. A rank is earned once any of its needs is met, all of
+# that need's parts at once, and is never lost. A rank with no needs cannot be earned yet.
+# jumpTankShare is the share of a xenon tank the jump drive uses from that rank on.
+ranks:
+  - { name: "SOLE TRADER" }
+  - { name: "LICENSED CONTRACTOR", needs: [ { contracts: 1, structures: 1 }, { netWorth: 500000 } ] }
+  - { name: "CHARTER COMPANY", needs: [ { contracts: 10, netWorth: 2000000 } ], jumpTankShare: 0.75 }
+  - { name: "FRONTIER CONCERN" }
+  - { name: "FRONTIER POWER" }
+  - { name: "SOVEREIGN CHARTER" }
+
+# The company's livery, chosen at rank 2: hull colour, then trim, red, green and blue.
+company:
+  defaultName: "SPACEINC"
+  nameLength: 24
+  liveryRank: 2
+  liveries:
+    - { name: "HALCYON GOLD",   primary: [0.86, 0.68, 0.28], trim: [0.20, 0.22, 0.26] }
+    - { name: "FRONTIER RUST",  primary: [0.70, 0.34, 0.20], trim: [0.92, 0.82, 0.62] }
+    - { name: "DEEP BLUE",      primary: [0.18, 0.34, 0.66], trim: [0.86, 0.90, 0.96] }
+    - { name: "SIGNAL ORANGE",  primary: [0.94, 0.48, 0.12], trim: [0.12, 0.12, 0.14] }
+    - { name: "SURVEY GREEN",   primary: [0.26, 0.56, 0.36], trim: [0.90, 0.86, 0.42] }
+    - { name: "BUREAU WHITE",   primary: [0.88, 0.90, 0.92], trim: [0.20, 0.52, 0.86] }
+    - { name: "NIGHT SHIFT",    primary: [0.22, 0.22, 0.28], trim: [0.42, 0.94, 0.68] }
+    - { name: "LEDGER TEAL",    primary: [0.20, 0.62, 0.62], trim: [0.96, 0.62, 0.30] }

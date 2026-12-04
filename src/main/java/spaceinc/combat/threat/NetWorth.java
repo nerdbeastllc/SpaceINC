@@ -13,17 +13,17 @@ import spaceinc.structures.PlayerStructure;
 import java.util.Map;
 
 /**
- * What the player is worth, as hostiles judge it: credits, and half the sale value of their
+ * What the player is worth, as hostiles and the company's rank judge it: credits, and half the sale value of their
  * cargo, hangars, drones, fitted mods and finished structures. Richer players draw bigger
  * encounters, but only slowly, on a log scale.
  */
-final class NetWorth {
+public final class NetWorth {
     /** Goods count at this share of their sale value. */
     static final double GOODS_SHARE = 0.5;
 
     private NetWorth() {}
 
-    static double of(GameState s) {
+    public static double of(GameState s) {
         return s.credits + GOODS_SHARE * goods(s);
     }
 

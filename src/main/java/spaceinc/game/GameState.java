@@ -14,6 +14,7 @@ import spaceinc.render.fx.MiningEffects;
 import spaceinc.save.Autosave;
 import spaceinc.save.AutosaveFiles;
 import spaceinc.ship.Ship;
+import spaceinc.company.Company;
 import spaceinc.story.Story;
 import spaceinc.story.StoryEvents;
 import spaceinc.structures.FactoryGraph;
@@ -218,6 +219,8 @@ public class GameState {
     public final CombatWorld combat = new CombatWorld();
     /** Comms, reputation and the systems visited. */
     public final Story story = new Story();
+    /** The player's company: its name, livery, rank and contracts. */
+    public final Company company = new Company();
     public String currentSystemId = "SOL";
     public Peril peril = Peril.NONE;
     /** A one-way jump the player has asked for once and must ask for again. */

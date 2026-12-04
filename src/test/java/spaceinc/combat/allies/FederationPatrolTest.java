@@ -5,7 +5,7 @@ import spaceinc.combat.hostiles.HostileBrainTest;
 import spaceinc.config.ThreatRules;
 import spaceinc.game.GameState;
 import spaceinc.testsupport.TestGames;
-import spaceinc.ui.hud.PatrolContractButton;
+import spaceinc.ui.company.PatrolHire;
 import spaceinc.ui.hud.ThreatBanner;
 
 import org.joml.Vector3f;
@@ -109,10 +109,10 @@ class FederationPatrolTest {
 
     @Test
     void theContractButtonSaysWhatItCostsThenWhatIsLeft() {
-        assertEquals("PATROLS: 20000 CR", PatrolContractButton.label(s));
+        assertEquals("PATROLS: 20000 CR", PatrolHire.label(s));
         s.credits = 25_000;
         patrol.buyContract(s);
 
-        assertEquals("PATROLS 2X: 120 MIN", PatrolContractButton.label(s));
+        assertEquals("PATROLS 2X: 120 MIN", PatrolHire.label(s));
     }
 }

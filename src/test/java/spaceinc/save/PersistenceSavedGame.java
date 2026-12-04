@@ -8,6 +8,9 @@ import spaceinc.combat.threat.DistressCall;
 import spaceinc.combat.threat.PendingRaid;
 import spaceinc.combat.threat.ThreatDirector;
 import spaceinc.combat.threat.TributeDemand;
+import spaceinc.company.Company;
+import spaceinc.company.ContractTerms;
+import spaceinc.config.CompanyRules;
 import spaceinc.config.HostileRules;
 import spaceinc.config.ItemCatalog;
 import spaceinc.drones.Drone;
@@ -59,6 +62,7 @@ public final class PersistenceSavedGame {
         addStructures(s);
         addCombat(s);
         addStory(s);
+        addCompany(s);
         s.marketDemand.sell("STATION_A", "ORE_HEMATITE", 40);
         s.marketDemand.sell("STATION_B", "EL_FE", 25);
         return s;
@@ -78,6 +82,14 @@ public final class PersistenceSavedGame {
             "combat_training", new Induction.Saved(Induction.Status.RUNNING, 1, false));
         s.story.restore(new Story.Saved(now.log(), now.said(), now.standing(), now.met(),
             new Story.Places(now.visited(), java.util.Set.of("SOL_FACTORY")), tours));
+    }
+
+    /** A charter company with its own name and colours, holding a bounty part-way done. */
+    private static void addCompany(GameState s) {
+        ContractTerms bounty = new ContractTerms(41, "fed_bounty_small", "FEDERATION", CompanyRules.Type.BOUNTY,
+            CompanyRules.Size.SMALL, "SCAVENGERS", 4, "SOL_MARKET", "SOL", 14_000, 3.0, 40.0, "Pests.");
+        s.company.restore(new Company.Saved(3, "ACME HAULAGE", 5, true, 12, 57,
+            List.of(Company.contract(bounty, 6000.0, 2, true))));
     }
 
     private static void addShip(GameState s) {

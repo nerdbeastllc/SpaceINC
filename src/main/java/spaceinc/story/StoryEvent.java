@@ -49,7 +49,19 @@ public enum StoryEvent {
     /** The oxygen in the hold falls under the critical mark. */
     OXYGEN_CRITICAL,
     /** The hydrogen in the hold falls under the low mark. */
-    HYDROGEN_LOW;
+    HYDROGEN_LOW,
+    /** The company took a contract; the subject is its poster, such as FEDERATION. */
+    CONTRACT_ACCEPTED,
+    /** A contract was completed; the subject is its poster and size, such as FEDERATION_LARGE. */
+    CONTRACT_COMPLETED,
+    /** A contract ran out of time or was abandoned; the subject is its poster. */
+    CONTRACT_FAILED,
+    /** A contract is running out of time; the subject is its poster. */
+    CONTRACT_EXPIRING,
+    /** The company reached a new rank; the subject is RANK_ and its number, such as RANK_2. */
+    RANK_UP,
+    /** The company chose its name and livery. */
+    LIVERY_CHOSEN;
 
     /** Subjects for where something happened. */
     public static final String CORE = "CORE";

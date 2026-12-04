@@ -737,3 +737,40 @@ how to tick one drone in fleet command so each drone can be sent to its own aste
 | vo_ledger_two_miners_split_01 | Step 3 (SPLIT) starts | Now left click an asteroid, and click Assign drones on its card. Only the ticked drone goes. Then untick it, tick the other drone, pick a different asteroid, and click Assign drones again. | Clear and unhurried: giving instructions, one at a time. |
 | vo_ledger_two_miners_split_nudge_01 | Step 3 (SPLIT) not done after 150 s | Asteroid, then Assign drones. Then swap the ticks, pick another asteroid, and assign again. Two drones, two rocks. | Patient, a little pointed. |
 | vo_ledger_two_miners_split_done_01 | Step 3 (SPLIT) done | Two drones, two asteroids. That's twice the ore, and half the queuing. | Ticking a box. Pleased. |
+
+### 4.9 Contracts and company rank (phase 3, 23 lines)
+
+Recorded 2026-12-04 with Eleven v3, one take each, LEDGER's and Okafor's usual settings.
+
+#### LEDGER (15 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_contract_accepted_01 | A contract is accepted (quiet 3 min after) | Contract accepted. I've opened a new column for it. It's very excited, for a column. | Dry, businesslike. |
+| vo_ledger_contract_accepted_02 | A contract is accepted (quiet 3 min after) | Signed and filed. We now owe someone something, which is how business works. | Dry, businesslike. |
+| vo_ledger_contract_accepted_03 | A contract is accepted (quiet 3 min after) | Contract logged. The clock is running. I'd hurry, but politely. | Dry, businesslike. |
+| vo_ledger_contract_complete_01 | A contract is completed (quiet 2 min after) | Contract complete. Payment received. I've counted it twice, for the pleasure. | Deadpan satisfaction. |
+| vo_ledger_contract_complete_02 | A contract is completed (quiet 2 min after) | Done and paid. I'd celebrate, but I've already filed the receipt, and that was the celebration. | Deadpan satisfaction. |
+| vo_ledger_contract_complete_03 | A contract is completed (quiet 2 min after) | Another contract closed. Our reputation improves. So does my mood, though nobody asked. | Deadpan satisfaction. |
+| vo_ledger_contract_failed_01 | A contract fails or is abandoned | Contract failed. I've moved it to the column we don't talk about. | Flat. Bad news in the same tone as good. |
+| vo_ledger_contract_failed_02 | A contract fails or is abandoned | We missed that one. The penalty is small. My disappointment is itemised. | Flat. Bad news in the same tone as good. |
+| vo_ledger_contract_failed_03 | A contract fails or is abandoned | Contract lost. I'll update the books, and sigh quietly in binary. | Flat. Bad news in the same tone as good. |
+| vo_ledger_contract_expiring_01 | A contract has 10 minutes left | Ten minutes left on a contract. I mention it only because I'll be the one writing the apology. | Flat, faintly pointed. |
+| vo_ledger_contract_expiring_02 | A contract has 10 minutes left | A contract is running short on time. Unlike me, it can't be rebooted. | Flat, faintly pointed. |
+| vo_ledger_contract_expiring_03 | A contract has 10 minutes left | Gentle reminder: a deadline approaches. The less gentle reminder is in five minutes. | Flat, faintly pointed. |
+| vo_ledger_rank_licensed_01 | The company reaches rank 2, Licensed Contractor | We're a licensed contractor. The registry wants a company name and some colours. So, frankly, do I. | Dry, quietly proud. |
+| vo_ledger_rank_charter_01 | The company reaches rank 3, Charter Company | Charter Company. Halcyon would be proud. Halcyon would also be insolvent, so let's not dwell. | Dry, quietly proud. |
+| vo_ledger_livery_chosen_01 | The company name and livery are chosen (once) | Noted. New name and colours on file. The drones look very smart. They won't admit it. | Dry, secretly pleased. |
+
+#### Officer Okafor (8 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_okafor_contract_complete_01 | A large Federation contract is completed | Contract complete. The Bureau is impressed, which I'm told happens roughly once a fiscal year. | Warm, a little weary, genuinely pleased. |
+| vo_okafor_contract_complete_02 | A large Federation contract is completed | Received in full and on time. I had to find a form for that. It was at the bottom of the pile. | Warm, a little weary, genuinely pleased. |
+| vo_okafor_contract_complete_03 | A large Federation contract is completed | Excellent work. Your payment is approved. Please don't tell the other contractors how quickly. | Warm, a little weary, genuinely pleased. |
+| vo_okafor_contract_failed_01 | A Federation contract fails or is abandoned | That contract has lapsed. I've marked it regrettable. There's a box for it. | Gentle exasperation, never cross. |
+| vo_okafor_contract_failed_02 | A Federation contract fails or is abandoned | The Bureau notes the contract was not completed. I note it too. Less formally. | Gentle exasperation, never cross. |
+| vo_okafor_contract_failed_03 | A Federation contract fails or is abandoned | Contract cancelled. It happens. Just, please, don't let it happen in my queue again. | Gentle exasperation, never cross. |
+| vo_okafor_rank_licensed_01 | The company reaches rank 2, Licensed Contractor | Congratulations. The Bureau has issued your contractor's licence. Frame it. You'll need it at every desk. | Official, sincere, a smile in it. |
+| vo_okafor_rank_charter_01 | The company reaches rank 3, Charter Company | Your charter is recognised. You're a proper company now. Do try to act like one, at least on paper. | Official, sincere, a smile in it. |

@@ -1,0 +1,55 @@
+package spaceinc.config;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** config/company.yaml, as the game reads it. */
+class CompanyConfigLoaderTest {
+    private final CompanyRules rules = CompanyRules.get();
+
+    @Test
+    void theFederationPaysInStandingAndTheBrokersInCredits() {
+        CompanyRules.Poster fed = rules.contracts().poster("FEDERATION");
+        CompanyRules.Poster ind = rules.contracts().poster("INDEPENDENT");
+
+        assertTrue(fed.core());
+        assertEquals("FEDERATION", fed.faction());
+        assertEquals(6.0, fed.standingFor(CompanyRules.Size.LARGE));
+        assertFalse(ind.core());
+        assertEquals(1.3, ind.payShare(), 1e-9);
+        assertEquals(0.0, ind.standingFor(CompanyRules.Size.LARGE));
+    }
+
+    @Test
+    void everyTemplateHasAUniqueIdAndABrief() {
+        Set<String> ids = new HashSet<>();
+        for (CompanyRules.Template t : rules.contracts().templates()) {
+            assertTrue(ids.add(t.id()), t.id());
+            assertFalse(t.briefs().isEmpty(), t.id());
+        }
+        assertTrue(ids.contains("ind_outpost"));
+    }
+
+    @Test
+    void sixRanksTheFirstThreeEarnable() {
+        assertEquals(6, rules.ranks().size());
+        assertEquals("SOLE TRADER", rules.ranks().get(0).name());
+        assertTrue(rules.ranks().get(1).earnable());
+        assertTrue(rules.ranks().get(2).earnable());
+        assertFalse(rules.ranks().get(3).earnable());
+    }
+
+    @Test
+    void eightLiveriesChosenAtRankTwo() {
+        assertEquals(8, rules.livery().liveries().size());
+        assertEquals(2, rules.livery().liveryRank());
+        assertEquals("SPACEINC", rules.livery().defaultName());
+        rules.livery().liveries().forEach(c -> assertEquals(3, c.primary().length));
+    }
+}

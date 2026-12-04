@@ -1,6 +1,6 @@
 package spaceinc.ui.story;
 
-/** Which story windows are open, and how far the comms log is scrolled. */
+/** Which story and company windows are open, and how far the comms log is scrolled. */
 public final class StoryWindowState {
     public boolean logOpen;
     /** Messages scrolled past at the top of the comms log. */
@@ -8,14 +8,32 @@ public final class StoryWindowState {
     public boolean factionsOpen;
     /** The induction's SKIP was clicked once: a second click skips. */
     public boolean skipArmed;
+    /** The contracts window: the company's contracts, and a station's board. */
+    public boolean contractsOpen;
+    /** The station whose board the contracts window shows, or null for none. */
+    public String boardStationId;
+    /** The contract whose ABANDON was clicked once, by id; 0 for none. A second click abandons it. */
+    public int abandonArmed;
+    /** The card where the company's name and livery are chosen. */
+    public boolean companyCardOpen;
+    /** The name being typed on the company card. */
+    public String nameInput = "";
 
-    /** True if either window is open. */
+    /** True if any of these windows is open. */
     public boolean anyOpen() {
-        return logOpen || factionsOpen;
+        return logOpen || factionsOpen || contractsOpen || companyCardOpen;
+    }
+
+    /** True while the player is typing on the company card, so keys do not fly the ship. */
+    public boolean typing() {
+        return companyCardOpen;
     }
 
     public void closeAll() {
         logOpen = false;
         factionsOpen = false;
+        contractsOpen = false;
+        companyCardOpen = false;
+        abandonArmed = 0;
     }
 }
