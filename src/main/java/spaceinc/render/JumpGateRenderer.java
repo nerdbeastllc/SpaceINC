@@ -1,6 +1,9 @@
 package spaceinc.render;
 
+import spaceinc.config.WellRules;
 import spaceinc.game.GameState;
+import spaceinc.structures.PlayerStructure;
+import spaceinc.wells.PlayerGates;
 import spaceinc.world.JumpGateStyle;
 import spaceinc.world.StarSystem;
 import spaceinc.world.StarSystemConfig;
@@ -17,14 +20,26 @@ import static org.lwjgl.opengl.GL13.*;
 
 /**
  * Draws the jump gates over the finished scene, one pass for each gate in view,
- * each bending the picture left by the one before.
+ * each bending the picture left by the one before. A well is drawn the same way, fainter,
+ * and with nothing to see through it.
  */
 final class JumpGateRenderer {
     /** Widest angle a lens may cover, so a very close gate cannot fold the view over itself. */
     private static final float MAX_REACH_ANGLE = 2.6f;
 
-    /** A gate in view: where it is relative to the camera and how large it appears. */
-    private record Sighting(StarSystem.JumpGate gate, Vector3f centre, float horizon, float reach) {}
+    /** Something that bends light: a gate, or a well (no target), its rim colour and how bright. */
+    private record Lens(Vector3f position, float radius, String targetSystemId, Vector3f rim, float glow) {}
+
+    /** A lens in view: where it is relative to the camera and how large it appears. */
+    private record Sighting(Lens lens, Vector3f centre, float horizon, float reach) {}
+
+    private static final Vector3f FRONTIER_RIM = new Vector3f(1.00f, 0.55f, 0.20f);
+    private static final Vector3f CORE_RIM = new Vector3f(0.35f, 0.85f, 1.00f);
+    private static final Vector3f COMPANY_RIM = new Vector3f(1.00f, 0.84f, 0.42f);
+    private static final Vector3f EMPTY_WELL_RIM = new Vector3f(0.55f, 0.65f, 0.80f);
+    private static final Vector3f LIVING_WELL_RIM = new Vector3f(0.80f, 0.60f, 1.00f);
+    /** A well's rim, as a share of a gate's. */
+    private static final float WELL_GLOW = 0.35f;
 
     private final Shader lensShader = new Shader("shaders/screen.vert", "shaders/jump_gate_lens.frag");
     /** Passes alternate between two images, as one cannot be read while it is drawn into. */
@@ -43,8 +58,8 @@ final class JumpGateRenderer {
         List<Sighting> inView = sightings(s);
         for (int i = 0; i < inView.size(); i++) {
             Sighting seen = inView.get(i);
-            int destination = previews.render(
-                s.galaxyMap.findById(seen.gate().targetSystemId), s.currentElapsed);
+            String through = seen.lens().targetSystemId();
+            int destination = through == null ? image : previews.render(s.galaxyMap.findById(through), s.currentElapsed);
             RenderTarget target = images[i % images.length];
             target.bind(s.fbWidth, s.fbHeight);
             glDisable(GL_DEPTH_TEST);
@@ -64,17 +79,33 @@ final class JumpGateRenderer {
         float cornerAngle = (float) Math.atan(Math.hypot(1f / projection.m00(), 1f / projection.m11()));
 
         List<Sighting> inView = new ArrayList<>();
-        for (StarSystem.JumpGate gate : s.starSystem.jumpGates) {
-            Vector3f centre = s.camera.getView().transformPosition(gate.position, new Vector3f());
+        for (Lens lens : lenses(s)) {
+            Vector3f centre = s.camera.getView().transformPosition(lens.position(), new Vector3f());
             float distance = Math.max(0.001f, centre.length());
-            float horizon = Math.max(minHorizon, (float) Math.asin(Math.min(0.95f, gate.radius / distance)));
+            float horizon = Math.max(minHorizon, (float) Math.asin(Math.min(0.95f, lens.radius() / distance)));
             float reachAngle = Math.min(MAX_REACH_ANGLE, horizon * style.lensReach());
             if (centre.angle(new Vector3f(0f, 0f, -1f)) - reachAngle < cornerAngle) {
-                inView.add(new Sighting(gate, centre, horizon, reachAngle / horizon));
+                inView.add(new Sighting(lens, centre, horizon, reachAngle / horizon));
             }
         }
         inView.sort(Comparator.comparingDouble((Sighting seen) -> seen.centre().lengthSquared()).reversed());
         return inView;
+    }
+
+    /** The gates here, and the well here unless a working company gate stands on it. */
+    private static List<Lens> lenses(GameState s) {
+        List<Lens> lenses = new ArrayList<>();
+        for (StarSystem.JumpGate gate : s.starSystem.jumpGates) {
+            Vector3f rim = gate.isPlayerBuilt ? COMPANY_RIM : gate.isFrontier ? FRONTIER_RIM : CORE_RIM;
+            lenses.add(new Lens(gate.position, gate.radius, gate.targetSystemId, rim, 1f));
+        }
+        WellRules.Well well = s.wells.here(s);
+        PlayerStructure gate = well == null ? null : PlayerGates.gateAt(s, well.system());
+        if (well != null && (gate == null || !PlayerGates.isLinked(s, gate))) {
+            Vector3f rim = well.isLiving() ? LIVING_WELL_RIM : EMPTY_WELL_RIM;
+            lenses.add(new Lens(well.position(), StarSystemConfig.jumpGateStyle().radius(), null, rim, WELL_GLOW));
+        }
+        return lenses;
     }
 
     /** Textures are the picture so far, the scene's depth and the destination, in that order. */
@@ -92,13 +123,12 @@ final class JumpGateRenderer {
         lensShader.setMat4("uInvProjection", new Matrix4f(s.camera.getProjection()).invert());
         lensShader.setVec3("uCentre", seen.centre());
         // Anything inside the gate, such as a ship flying into it, stays visible.
-        lensShader.setFloat("uBehind", seen.centre().length() + seen.gate().radius);
+        lensShader.setFloat("uBehind", seen.centre().length() + seen.lens().radius());
         lensShader.setFloat("uHorizon", seen.horizon());
         lensShader.setFloat("uReach", seen.reach());
         lensShader.setFloat("uEinstein", style.lensRadius());
-        lensShader.setFloat("uGlow", style.glow());
-        if (seen.gate().isFrontier) lensShader.setVec3("uRimColor", 1.00f, 0.55f, 0.20f);
-        else lensShader.setVec3("uRimColor", 0.35f, 0.85f, 1.00f);
+        lensShader.setFloat("uGlow", style.glow() * seen.lens().glow());
+        lensShader.setVec3("uRimColor", seen.lens().rim());
         lensShader.setFloat("uTime", s.currentElapsed);
         quad.draw();
     }

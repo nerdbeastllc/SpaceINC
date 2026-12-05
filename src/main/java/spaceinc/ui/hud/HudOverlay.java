@@ -247,6 +247,7 @@ public class HudOverlay {
         FactionsWindow.draw(this, s);
         spaceinc.ui.discovery.ArchiveWindow.draw(this, s);
         ContractsWindow.draw(this, s);
+        spaceinc.ui.company.GateWindow.draw(this, s);
         CompanyCard.draw(this, s);
         drawMarketModal(s);
         drawSplitDialog(s);
@@ -681,6 +682,7 @@ public class HudOverlay {
         float boxHalf = 22f * Math.max(0.75f, Math.min(1.6f, s.mapZoom));
 
         WindowRect panel = GalaxyMap.panel(s.winWidth, s.winHeight);
+        WellMarks.drawLinks(this, s, node -> new Pos(mapCx + node.mapX * scaleX, mapCy + node.mapY * scaleY), panel);
         for (int i = 0; i < s.galaxyMap.systems.size(); i++) {
             GalaxyMap.SystemNode node = s.galaxyMap.systems.get(i);
             float nx = mapCx + node.mapX * scaleX;
@@ -690,6 +692,7 @@ public class HudOverlay {
             ThreatTierLabel.drawHeat(this, s.combat.heat.of(node.id), nx - 58, ny + boxHalf + 50);
             SettlementMark.draw(this, s, node.id, nx - 58, ny + boxHalf + 64);
             CampaignMark.draw(this, s, node.id, new Pos(nx, ny), boxHalf);
+            WellMarks.drawNote(this, s, node.id, nx - 58, ny + boxHalf + 78);
         }
     }
 

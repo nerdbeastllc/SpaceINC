@@ -222,6 +222,8 @@ ores:
   GAS_HARVEST:  { name: "ATMOSPHERIC GAS", code: "GAS", yields: [H, HE, XE, NE, AR] }
   # Stripped from Halcyon wrecks and dead stations (config/discoveries.yaml). Old but well made.
   HALCYON_SALVAGE: { name: "HALCYON SALVAGE", code: "HAL", yields: [TI, CU, Y, PT] }
+  # Shards that float near a well (config/wells.yaml). Jump gates are built from it.
+  WELL_GLASS:   { name: "WELL-GLASS",      code: "WGL", yields: [SI, O] }
   # Mined from wrecks, not found on any body.
   SALVAGE:      { name: "SALVAGE",         code: "SAL", yields: [FE, AL, TI, CU] }
 
@@ -306,7 +308,7 @@ structureCombat:
   # [shield, hull] of each finished structure; only a shield array has a shield
   hulls: { PLAYER_STATION: [0, 8000], ORBITAL_FACTORY: [0, 5000], STORAGE_DEPOT: [0, 5000],
            WEAPON_BATTERY: [0, 3000], SHIELD_ARRAY: [6000, 2000], SURFACE_MINE: [0, 3000], GAS_HARVESTER: [0, 3000],
-           SETTLEMENT: [0, 6000] }
+           SETTLEMENT: [0, 6000], JUMP_GATE: [0, 12000] }
   weaponSlots: 4              # weapon mods a weapon battery carries, fitted from its card
   accuracy: 0.75              # batteries aim like a tier 3 hostile
   shieldRegen: 40             # shield points a second a shield array recharges, once unhit for a while
@@ -1076,6 +1078,7 @@ market:
   - { item: ORE_HALCYON_SALVAGE, sell: 140 }
   - { item: DATA_CORE,        sell: 2500 }
   - { item: VOID_CORE,        sell: 6000 }
+  - { item: ORE_WELL_GLASS,   sell: 320 }
   - { item: HOLDOUT_PRESERVES, sell: 180 }
   - { item: HOLDOUT_TOOLS,     sell: 420 }
   - { item: FRONTIER_TEXTILES, sell: 260 }

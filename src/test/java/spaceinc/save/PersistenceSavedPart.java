@@ -64,6 +64,7 @@ public enum PersistenceSavedPart {
         s.company.contracts.held().stream().map(c -> List.of(c.terms, c.progress(), c.deadline(), c.warned())).toList(),
         s.company.campaigns.saved())),
     LANDINGS(s -> List.copyOf(s.settlements.landings())),
+    WELLS(s -> s.wells.saved()),
     DISCOVERIES(s -> List.of(new TreeMap<>(s.discoveries.saved().sites()), s.discoveries.saved().archive()));
 
     private final Function<GameState, Object> values;
@@ -161,7 +162,7 @@ public enum PersistenceSavedPart {
 
     static Object structure(PlayerStructure ps) {
         return List.of(ps.id, ps.systemId, ps.type, vector(ps.position), ps.proto,
-            new TreeMap<>(ps.delivered), items(ps.inventory), structureCombat(ps), settlement(ps));
+            new TreeMap<>(ps.delivered), items(ps.inventory), structureCombat(ps), settlement(ps), String.valueOf(ps.gateTo));
     }
 
     private static Object settlement(PlayerStructure ps) {

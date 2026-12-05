@@ -46,6 +46,8 @@ public class PlayerStructure {
     public long made;
     /** For a settlement, its people: level, mood and needs; null for anything else. */
     public Settlement settlement;
+    /** For a jump gate, the system its far end is in; null for anything else. */
+    public String gateTo;
 
     public PlayerStructure(String id, String systemId, StructureType type, Vector3f position) {
         this.id = id;

@@ -729,6 +729,37 @@ comms:
       - speaker: LEDGER
         lines:
           - { file: vo_ledger_campaign_abandoned_01, text: "Campaign abandoned. Somebody believed we'd finish that. Noted." }
+    WELL_FOUND:
+      - speaker: LEDGER
+        subject: EMPTY
+        once: true
+        lines:
+          - { file: vo_ledger_first_well_01, text: "A well. Space is thin here, thin enough to hang a jump gate on, if we ever get that big. There's glass floating round it. Mine it." }
+      - speaker: LEDGER
+        subject: LIVING
+        once: true
+        lines:
+          - { file: vo_ledger_living_well_01, text: "This well is singing. That's not a figure of speech, the sensors are picking something up. The Driftborn have a name for it. The Choir." }
+      - speaker: LEDGER
+        cooldownMinutes: 30
+        lines:
+          - { file: vo_ledger_well_found_01, text: "Another well on the charts. And more glass for the collection." }
+    GATE_LIVING_WARNING:
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_gate_living_warning_01, text: "Before you sign that. It's a living well. Build here and the Holdouts and the Driftborn will hold it against us for a very long time. Click again if you mean it." }
+    GATE_BEGUN:
+      - speaker: RATTLE
+        subject: LIVING
+        lines:
+          - { file: vo_rattle_living_gate_01, text: "You're building on a singing well? The Choir sang there before your Federation had a name. Don't expect the Driftborn at your door any time soon." }
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_gate_begun_01, text: "Gate charter filed, and paid. Two million credits. I'm going to need a minute. Send the builders." }
+    GATE_FINISHED:
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_gate_finished_01, text: "The gate is live. Two systems, one jump, no xenon. Halcyon dreamed of this and went bankrupt. We just did it." }
 
 reputation:
   # Standing runs from -100 to 100. These are the lowest standings of the bands above HOSTILE.

@@ -81,6 +81,11 @@ public enum ObjectListTab {
                 rows.add(new Row(site.displayName(), Style.PLAIN, null,
                     () -> site.toTarget(s.starSystem, s.discoveries.rules), siteNote(site)));
             }
+            TargetInfo well = s.wells.wellHere(s);
+            if (well != null) {
+                rows.add(Row.plain(well.name, () -> s.wells.wellHere(s)));
+                rows.add(Row.plain(s.wells.fieldHere(s).name, () -> s.wells.fieldHere(s)));
+            }
             return rows;
         }
     };

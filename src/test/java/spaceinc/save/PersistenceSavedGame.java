@@ -10,6 +10,8 @@ import spaceinc.combat.threat.PendingRaid;
 import spaceinc.combat.threat.ThreatDirector;
 import spaceinc.combat.threat.TributeDemand;
 import spaceinc.company.Campaigns;
+import spaceinc.wells.GlassField;
+import spaceinc.wells.Wells;
 import spaceinc.company.Company;
 import spaceinc.company.ContractTerms;
 import spaceinc.config.CompanyRules;
@@ -271,8 +273,14 @@ public final class PersistenceSavedGame {
         mine.yields.put("ORE_WOLFRAMITE", 14);
         mine.produced = 0.5;
         mine.made = 33;
-        s.playerStructures.addAll(List.of(unfinished, finished, battery, array, mine, colony(s)));
-        s.nextStructureId = 7;
+        PlayerStructure gate = new PlayerStructure("PSTRUCT_7", "PROXIMA",
+            StructureType.JUMP_GATE, new Vector3f(80f, 0f, 90f));
+        gate.gateTo = "ALDEBARAN";
+        gate.delivered.put("ORE_WELL_GLASS", 20);
+        s.playerStructures.addAll(List.of(unfinished, finished, battery, array, mine, colony(s), gate));
+        s.nextStructureId = 8;
+        s.wells.restore(new Wells.Saved(List.of("PROXIMA", "RIGEL"), 10,
+            java.util.Map.of("RIGEL", new GlassField.Saved(12, 45.5))));
     }
 
     /** A colony on Venus, its needs part-way timed, with another landing on its way to Vega. */

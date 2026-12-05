@@ -234,7 +234,8 @@ public class UiController {
 
     /** The company card, and the contracts window under it. */
     private boolean tryCompanyClick(float cx, float cy) {
-        return CompanyCard.click(s, cx, cy) || ContractsWindow.click(s, cx, cy) || ArchiveWindow.click(s, cx, cy);
+        return CompanyCard.click(s, cx, cy) || ContractsWindow.click(s, cx, cy) || ArchiveWindow.click(s, cx, cy)
+            || spaceinc.ui.company.GateWindow.click(s, cx, cy);
     }
 
     /** The build menu and the refinery and factory windows, which are under all other windows. */
@@ -515,6 +516,7 @@ public class UiController {
         best = closerHit(rayOrigin, best, structHit);
         best = closerHit(rayOrigin, best, CombatPicking.pick(s, rayOrigin, rayDir));
         best = closerHit(rayOrigin, best, s.discoveries.pick(s, rayOrigin, rayDir));
+        best = closerHit(rayOrigin, best, s.wells.pick(s, rayOrigin, rayDir));
         TargetInfo picked = closerHit(rayOrigin, best, shipHit);
         if (picked == null) s.selectedTarget = null;
         else CombatKeys.select(s, picked);

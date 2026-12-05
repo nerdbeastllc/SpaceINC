@@ -39,6 +39,8 @@ public class TargetInfo {
     public boolean body;
     /** A ship on the company's side: a patrol cutter, an escort, a militia boat or a freighter. */
     public spaceinc.combat.allies.AlliedShip ally;
+    /** A well: a jump gate can be built on it. */
+    public spaceinc.config.WellRules.Well well;
     private final Supplier<Vector3f> positionSupplier;
 
     /** True for a combat wreck: a target with salvage that runs out, and not a site. */

@@ -22,10 +22,14 @@ public final class StoryWindowState {
     public boolean archiveOpen;
     public int archiveChain;
     public String archiveEntry;
+    /** The gate window: the system of the well a jump gate is being begun on, or null when closed. */
+    public String gateFrom;
+    /** The living well whose LINK was clicked once, by system; a second click builds. */
+    public String gateArmed;
 
     /** True if any of these windows is open. */
     public boolean anyOpen() {
-        return logOpen || factionsOpen || contractsOpen || companyCardOpen || archiveOpen;
+        return logOpen || factionsOpen || contractsOpen || companyCardOpen || archiveOpen || gateFrom != null;
     }
 
     /** True while the player is typing on the company card, so keys do not fly the ship. */
@@ -40,5 +44,7 @@ public final class StoryWindowState {
         companyCardOpen = false;
         archiveOpen = false;
         abandonArmed = 0;
+        gateFrom = null;
+        gateArmed = null;
     }
 }

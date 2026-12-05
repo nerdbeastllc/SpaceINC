@@ -4,6 +4,7 @@ import spaceinc.config.CombatRules;
 import spaceinc.config.FrontierRules;
 import spaceinc.config.HostileRules;
 import spaceinc.game.GameState;
+import spaceinc.wells.PlayerGates;
 import spaceinc.world.GalaxyMap;
 import spaceinc.world.StarSystem;
 
@@ -21,13 +22,14 @@ final class ContractPlaces {
         int tier = CombatRules.get().tierOf(node);
         List<String> destinations = new ArrayList<>();
         destinations.add(systemId);
-        for (String link : node.gateLinks) {
+        List<String> links = PlayerGates.links(s, systemId);
+        for (String link : links) {
             GalaxyMap.SystemNode linked = s.galaxyMap.findById(link);
             if (linked != null && linked.isCoreFederation == node.isCoreFederation) destinations.add(link);
         }
         boolean outpost = tier >= FrontierRules.get().outpost().fromTier();
         List<String> nearby = new ArrayList<>(List.of(systemId));
-        nearby.addAll(node.gateLinks);
+        nearby.addAll(links);
         return new ContractMaker.Place(stationId, systemId, node.isCoreFederation, List.copyOf(destinations),
             HostileRules.get().factionsIn(tier), outpost, s.discoveries.toSurvey(nearby),
             s.discoveries.sites.holdsDataCore(), convoyTo(s, stationId, node));
@@ -41,7 +43,7 @@ final class ContractPlaces {
                 if (!st.id.equals(stationId)) to.add(st.id);
             }
         }
-        for (String link : node.gateLinks) to.add(Contract.GATE + link);
+        for (String link : PlayerGates.links(s, node.id)) to.add(Contract.GATE + link);
         return List.copyOf(to);
     }
 }

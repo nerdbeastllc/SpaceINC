@@ -121,7 +121,7 @@ public final class DroneController {
     }
 
     private static void ensureTargetLinked(GameState s, Drone d) {
-        if (WreckField.relink(s, d) || s.discoveries.sites.relink(s, d)) return;
+        if (WreckField.relink(s, d) || s.discoveries.sites.relink(s, d) || s.wells.relink(s, d)) return;
         if (tryLinkStar(s, d)) return;
         for (StarSystem.Planet p : s.starSystem.planets) {
             if (p.name.equals(d.targetName)) {

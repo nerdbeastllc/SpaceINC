@@ -1031,7 +1031,7 @@ Old saves load with none.
 
 ## Phase 8 in detail
 
-**Status:** designed 2026-12-04. 8a built on feature/lore (2026-12-04), awaiting QA; 8b and 8c not built. Decisions taken with the user:
+**Status:** designed 2026-12-04. 8a and 8b built on feature/lore (2026-12-04), awaiting QA; 8c not built. Decisions taken with the user:
 - **Three parts, one design.** Phase 8 is built and committed in three parts on `feature/lore`:
   **8a campaigns**, **8b wells and player gates**, **8c the Choir**. Each part gets its own QA.
 - **Two authored campaigns** open at rank 4: Operation Lantern against the Syndicate and The Rigel
@@ -1203,6 +1203,37 @@ Herds and leviathans in flight are not saved; they appear again on arrival.
   phase 9).
 - **Lines:** 21 recorded lines (voice script section 4.14): LEDGER, Okafor for the Rigel Line and
   the Comptroller for Lantern.
+
+### 8.12 As built: 8b (2026-12-04)
+
+- **Config:** wells and gate costs are in `config/wells.yaml` (`WellConfigLoader`). The gate's parts
+  are also read early (`GateParts`) so that `StructureType.JUMP_GATE` can take its cost from YAML.
+- **The core counts as one well, at Sol.** The design put a well under every core gate; there is
+  one core well instead, and with `coreGates: 1` only one company gate may reach the core.
+- **Wells are placed by angle and distance** in the YAML, out past every planet and the core gates
+  (a test checks this), not by planet orbit, so a gate's far end can be placed without loading
+  that system.
+- **Wells are drawn as faint lenses** through the jump gate lens pass, with nothing to see through
+  them: grey-blue for empty wells, violet for living ones. A working company gate replaces it.
+- **Well-glass** is a new ore, `ORE_WELL_GLASS` (sells for 320 CR). Each well has one field of
+  shards beside it, mined by mining drones like a wreck and drawn as tumbling shards. Fields regrow
+  one unit every `regrowSeconds`, everywhere, and are saved. There is no extra price in the core.
+- **Known wells:** a well is known once the ship has been in its system. Sol's is known at once and
+  silently; frontier wells raise WELL_FOUND. The galaxy map notes WELL, LIVING WELL, GATE BUILDING
+  or COMPANY GATE under each known well, and draws dotted lines for the core's gate links (faint)
+  and working company gates (gold).
+- **Building:** JUMP GATE on the build menu, with a well targeted, opens the gate window, which lists
+  the known wells free of gates. LINK pays the fee and places the gate under construction on the
+  well; builders bring the parts. A living well at either end needs a second click, and LEDGER
+  warns on the first. Living-well costs (standing with the Holdouts and the Driftborn, choir harm)
+  apply when building starts.
+- **Finishing:** once builders finish it, the far end appears, finished, at the other well. While
+  both ends are working, each is a jump gate in its system (`JumpGate.isPlayerBuilt`), so the ship
+  uses it like a core gate, raiders can arrive through it, and convoys and contracts treat the two
+  systems as linked (`PlayerGates.links`). A knocked-out end breaks the link until it is mended.
+- **Herds leaving a living well** is left to 8c: it can check for a gate on the well, so nothing is
+  saved for it now.
+- **Lines:** 7 recorded lines (voice script section 4.15): 6 for LEDGER and 1 for Rattle.
 
 ## Open questions
 

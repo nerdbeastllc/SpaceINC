@@ -47,11 +47,12 @@ public final class BuildOverlay {
 
         hud.drawRect(rx + rw - 116f, ry + 18f, 104f, 32f, new HudOverlay.Rgba(0.10f, 0.26f, 0.34f, 0.95f));
         hud.drawRect(rx + rw - 116f, ry + 18f, 104f, 1.5f, HudOverlay.CYAN);
-        hud.drawText(rx + rw - 98f, ry + 27f, 1.25f, t.onSurface() ? "ON TARGET" : "PLACE", HudOverlay.WHITE);
+        hud.drawText(rx + rw - 98f, ry + 27f, 1.25f, t.onSurface() || t.isGate() ? "ON TARGET" : "PLACE", HudOverlay.WHITE);
     }
 
     private static String formatCost(StructureType t) {
         if (t == StructureType.SETTLEMENT) return "FOUNDING: " + Settlements.costText();
+        if (t.isGate()) return spaceinc.ui.company.GateWindow.costText();
         int total = 0;
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<String, Integer> e : t.cost.entrySet()) {

@@ -1,12 +1,15 @@
 package spaceinc.structures;
 
+import spaceinc.config.GateParts;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
  * Player-built static structures from the [B] Build Menu: placed in space, or (outposts) built on a
  * surveyed planet or moon. A settlement is founded,
- * not built: Holdout colonists bring it.
+ * not built: Holdout colonists bring it. A jump gate is built on a well, and its far end appears
+ * at the other well once it is finished.
  */
 public enum StructureType {
     PLAYER_STATION("PLAYER BASE STATION", 3.6f, "HUB WITH HANGAR & DOCKING",
@@ -30,7 +33,8 @@ public enum StructureType {
     GAS_HARVESTER("GAS HARVESTER", 2.2f, "SKIMS GOODS FROM A SURVEYED GAS OR ICE GIANT",
         entries("SUB_STRUCTURAL_BEAM", 36, "SUB_HULL_PLATE", 32, "SUB_AUTOMATION_EQUIP", 12,
             "SUB_POWER_CONDUIT", 20, "SUB_THERMAL_RADIATOR", 16)),
-    SETTLEMENT("SETTLEMENT", 2.6f, "HOLDOUT COLONISTS ON A SECURED FRONTIER WORLD", Map.of());
+    SETTLEMENT("SETTLEMENT", 2.6f, "HOLDOUT COLONISTS ON A SECURED FRONTIER WORLD", Map.of()),
+    JUMP_GATE("JUMP GATE", 5.0f, "LINKS TWO WELLS FOR GOOD · TARGET A WELL · RANK 5", GateParts.read());
 
     public final String displayName;
     public final float radius;
@@ -52,6 +56,11 @@ public enum StructureType {
     /** True for a surface mine or gas harvester: an outpost that produces from its body. */
     public boolean isOutpost() {
         return this == SURFACE_MINE || this == GAS_HARVESTER;
+    }
+
+    /** True for a jump gate: built on a well, not placed with the cursor. */
+    public boolean isGate() {
+        return this == JUMP_GATE;
     }
 
     private static Map<String, Integer> entries(Object... kv) {

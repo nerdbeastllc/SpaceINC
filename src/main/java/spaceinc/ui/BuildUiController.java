@@ -6,6 +6,7 @@ import spaceinc.structures.Outposts;
 import spaceinc.structures.PlayerStructure;
 import spaceinc.structures.StructureType;
 import spaceinc.ui.inventory.InventoryUiController;
+import spaceinc.wells.PlayerGates;
 import spaceinc.world.BodyClearance;
 
 import org.joml.Vector3f;
@@ -48,6 +49,10 @@ public final class BuildUiController {
     private void choose(StructureType t) {
         if (t == StructureType.SETTLEMENT) {
             foundSettlement();
+            return;
+        }
+        if (t.isGate()) {
+            s.setStatus(PlayerGates.begin(s));
             return;
         }
         if (t.onSurface()) {

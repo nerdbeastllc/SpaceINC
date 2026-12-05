@@ -118,7 +118,7 @@ class GameLoaderTest {
 
         GameLoader.load(game, "FULL");
 
-        assertEquals(List.of(10, 7), List.of(game.nextDroneId, game.nextStructureId));
+        assertEquals(List.of(10, 8), List.of(game.nextDroneId, game.nextStructureId));
     }
 
     @Test

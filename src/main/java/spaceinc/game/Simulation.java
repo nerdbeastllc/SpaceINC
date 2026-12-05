@@ -55,6 +55,7 @@ public final class Simulation {
         s.discoveries.update(s, isDown.test(GLFW_KEY_V), dt);
         s.outposts.update(s, dt);
         s.settlements.update(s, dt);
+        s.wells.update(s, dt);
         CombatController.update(s, dt);
         s.miningEffects.update(s, dt);
         RefineryController.updateRefineries(s, dt);

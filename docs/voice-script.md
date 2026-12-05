@@ -931,3 +931,24 @@ Recorded 2026-12-04 with Eleven v3, one take each, in the usual voices.
 | vo_comptroller_lantern_choice_01 | Operation Lantern reaches its choice of ending | You've reached Aegir. Let's be civilised. Half a million credits, and my people leave your frontier alone. Or we do this the loud way. | Smooth, dangerous. |
 | vo_comptroller_lantern_war_01 | Operation Lantern is won by war | You've burned my outpost at Aegir. Fine. The Syndicate will remember this. We always collect. | Cold fury. |
 | vo_comptroller_lantern_deal_01 | Operation Lantern is won by the deal | A pleasure doing business. Your towns are off the books. Try not to make me regret my generosity. | Pleased, silky. |
+
+### 4.15 Wells and jump gates (phase 8b, 7 lines)
+
+Recorded 2026-12-04 with Eleven v3, one take each, in the usual voices.
+
+#### LEDGER (6 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_first_well_01 | An empty frontier well is found for the first time (once) | A well. Space is thin here, thin enough to hang a jump gate on, if we ever get that big. There's glass floating round it. Mine it. | Curious, then brisk. |
+| vo_ledger_living_well_01 | A living well is found for the first time (once) | This well is singing. That's not a figure of speech, the sensors are picking something up. The Driftborn have a name for it. The Choir. | Quiet, a little unnerved. |
+| vo_ledger_well_found_01 | A frontier well is found (quiet 30 min after) | Another well on the charts. And more glass for the collection. | Dry, pleased. |
+| vo_ledger_gate_living_warning_01 | LINK is clicked once for a gate on a living well | Before you sign that. It's a living well. Build here and the Holdouts and the Driftborn will hold it against us for a very long time. Click again if you mean it. | Serious, careful. |
+| vo_ledger_gate_begun_01 | Building a jump gate begins | Gate charter filed, and paid. Two million credits. I'm going to need a minute. Send the builders. | Winded, then brisk. |
+| vo_ledger_gate_finished_01 | A jump gate is finished and its far end appears | The gate is live. Two systems, one jump, no xenon. Halcyon dreamed of this and went bankrupt. We just did it. | Awed, then proud. |
+
+#### Rattle (1 line)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_rattle_living_gate_01 | Building a jump gate on a living well begins | You're building on a singing well? The Choir sang there before your Federation had a name. Don't expect the Driftborn at your door any time soon. | Angry, disappointed. |

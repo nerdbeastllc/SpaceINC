@@ -80,6 +80,7 @@ final class SaveStructureHelper {
             b.setBody(ps.body).setBodyAngle(ps.bodyAngle).putAllYields(ps.yields).setProduced(ps.produced).setMade(ps.made);
         }
         SettlementSaves.add(b, ps);
+        if (ps.gateTo != null) b.setGateTo(ps.gateTo);
         for (int i = 0; i < ps.guns.slotCount(ModSlotType.WEAPON); i++) {
             ModSpec gun = ps.guns.get(ModSlotType.WEAPON, i);
             b.addGuns(gun == null ? "" : gun.item().id);
@@ -101,6 +102,7 @@ final class SaveStructureHelper {
         restoreCombat(ss, ps);
         restoreOutpost(ss, ps);
         SettlementSaves.restore(ss, ps);
+        ps.gateTo = ss.getGateTo().isEmpty() ? null : ss.getGateTo();
         return ps;
     }
 

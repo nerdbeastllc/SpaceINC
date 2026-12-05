@@ -135,7 +135,15 @@ public enum StoryEvent {
     /** A campaign was won; the subject is its id, and its ending's after an underscore if it had a choice. */
     CAMPAIGN_WON,
     /** The company gave up a campaign; the subject is its id. */
-    CAMPAIGN_ABANDONED;
+    CAMPAIGN_ABANDONED,
+    /** A frontier well is found; subject EMPTY or LIVING. */
+    WELL_FOUND,
+    /** The player is about to build a jump gate on a living well, and must click again. */
+    GATE_LIVING_WARNING,
+    /** Building a jump gate begins; subject EMPTY or LIVING (either end living). */
+    GATE_BEGUN,
+    /** A jump gate is finished and its far end appears; subject EMPTY or LIVING. */
+    GATE_FINISHED;
 
     /** Subjects for where something happened. */
     public static final String CORE = "CORE";

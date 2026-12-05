@@ -55,6 +55,7 @@ class BuildOverlayTest {
     /** The parts a structure takes, as its row words them. */
     private static String price(StructureType type) {
         if (type == StructureType.SETTLEMENT) return "FOUNDING: " + Settlements.costText();
+        if (type.isGate()) return spaceinc.ui.company.GateWindow.costText();
         int parts = type.cost.values().stream().mapToInt(Integer::intValue).sum();
         String list = type.cost.entrySet().stream()
             .map(e -> e.getValue() + " " + ItemCatalog.get().items.get(e.getKey()).shortCode)
@@ -72,7 +73,7 @@ class BuildOverlayTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = StructureType.class, names = {"SURFACE_MINE", "GAS_HARVESTER", "SETTLEMENT"}, mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(value = StructureType.class, names = {"SURFACE_MINE", "GAS_HARVESTER", "SETTLEMENT", "JUMP_GATE"}, mode = EnumSource.Mode.EXCLUDE)
     void thePlaceButtonOfEachRowChoosesThatStructure(StructureType type) {
         hud.show(game);
         ScreenHud.Label button = hud.labels.stream().filter(l -> l.text().equals("PLACE"))

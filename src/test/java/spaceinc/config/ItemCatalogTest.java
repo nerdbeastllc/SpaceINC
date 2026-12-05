@@ -149,8 +149,10 @@ class ItemCatalogTest {
     void everyStructureIsBuiltFromSubcomponentsThatCanBeMade(StructureType type) {
         Set<String> made = catalog.blueprints.values().stream()
             .map(b -> b.outputItem().id).collect(Collectors.toSet());
+        // A jump gate also takes well-glass, which is mined, not made.
+        Set<String> parts = type.cost.keySet().stream().filter(id -> !id.startsWith("ORE_")).collect(Collectors.toSet());
 
-        assertTrue(catalog.subcomponents.keySet().containsAll(type.cost.keySet()), type.name());
-        assertTrue(made.containsAll(type.cost.keySet()), type.name());
+        assertTrue(catalog.subcomponents.keySet().containsAll(parts), type.name());
+        assertTrue(made.containsAll(parts), type.name());
     }
 }

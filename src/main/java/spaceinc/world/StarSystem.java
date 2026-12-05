@@ -201,12 +201,19 @@ public class StarSystem {
         public final boolean isFrontier;
         public final Vector3f position = new Vector3f();
         public final float radius = StarSystemConfig.jumpGateStyle().radius();
+        /** True for a gate the player built on a well; false for the core's own gates. */
+        public final boolean isPlayerBuilt;
 
         public JumpGate(String targetSystemId, String targetSystemName, boolean isFrontier, Vector3f pos) {
+            this(targetSystemId, targetSystemName, isFrontier, pos, false);
+        }
+
+        public JumpGate(String targetSystemId, String targetSystemName, boolean isFrontier, Vector3f pos, boolean isPlayerBuilt) {
             this.targetSystemId = targetSystemId;
             this.targetSystemName = targetSystemName;
             this.isFrontier = isFrontier;
             this.position.set(pos);
+            this.isPlayerBuilt = isPlayerBuilt;
         }
     }
 
@@ -502,15 +509,20 @@ public class StarSystem {
             float t = raySphereHitT(rayOrigin, rayDir, g.position, gr);
             if (t < best.bestT) {
                 best.bestT = t;
-                String gName = (g.isFrontier ? "FRONTIER GATE -> " : "FEDERATION GATE -> ") + g.targetSystemName;
-                String gCat = g.isFrontier ? "LONG-RANGE JUMP GATE" : "STARGATE CONDUIT";
+                String gName = gateKind(g) + " GATE -> " + g.targetSystemName;
+                String gCat = g.isPlayerBuilt ? "COMPANY JUMP GATE" : g.isFrontier ? "LONG-RANGE JUMP GATE" : "STARGATE CONDUIT";
                 best.info = new TargetInfo(gName, gCat, Collections.emptyList(),
                     g.isFrontier ? "FRONTIER LINK" : "FEDERATION", g.radius, g.targetSystemId, () -> g.position);
             }
         }
     }
 
-    private void pickMarketStations(Vector3f rayOrigin, Vector3f rayDir, PickCandidate best) {
+    private static String gateKind(JumpGate g) {
+        if (g.isPlayerBuilt) return "COMPANY";
+        return g.isFrontier ? "FRONTIER" : "FEDERATION";
+    }
+
+        private void pickMarketStations(Vector3f rayOrigin, Vector3f rayDir, PickCandidate best) {
         for (MarketStation ms : marketStations) {
             float sr = Math.max(ms.radius * 1.5f, ms.position.distance(rayOrigin) * 0.018f);
             float t = raySphereHitT(rayOrigin, rayDir, ms.position, sr);

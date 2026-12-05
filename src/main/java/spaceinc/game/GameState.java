@@ -226,6 +226,8 @@ public class GameState {
     public final spaceinc.structures.Outposts outposts = new spaceinc.structures.Outposts();
     /** Holdout settlements and colonies, and colonists on their way to them. */
     public final spaceinc.structures.Settlements settlements = new spaceinc.structures.Settlements();
+    /** Wells, their well-glass, and the choir harm tally. */
+    public final spaceinc.wells.Wells wells = new spaceinc.wells.Wells();
     public String currentSystemId = "SOL";
     public Peril peril = Peril.NONE;
     /** A one-way jump the player has asked for once and must ask for again. */
@@ -300,6 +302,7 @@ public class GameState {
         unconfirmedJumpId = null;
         ship.setWarping(false);
         starSystem.loadSystem(node, galaxyMap);
+        spaceinc.wells.PlayerGates.sync(this);
         if (asteroidField != null) {
             asteroidField.setCoreFederation(node.isCoreFederation);
         }

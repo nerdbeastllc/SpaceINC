@@ -1,0 +1,31 @@
+# Wells (phase 8b): places where space is thin enough to hold a jump gate. Each is a fixed point in
+# its system, drawn as a faint lens. Well-glass floats near every well and regrows slowly.
+#
+# kind: CORE (the core counts as one well, at Sol), EMPTY, or LIVING (the Choir uses it).
+# angle and distance place a well: degrees round from +x, and km from the star before scale.distance
+# in star_system.yaml, out past every planet and the core gates.
+wells:
+  gate:
+    rank: 5                      # company rank that may build a jump gate
+    fee: 2000000                 # credits paid when building starts
+    # Brought by builder drones, like any structure's parts.
+    parts: { ORE_WELL_GLASS: 60, SUB_STRUCTURAL_BEAM: 80, SUB_POWER_CONDUIT: 40, SUB_COMPUTER_CORE: 20 }
+    coreGates: 1                 # player gates that may reach the core well
+    living:                      # what building on a living well costs, when building starts
+      standing: { HOLDOUTS: -15, SCAVENGERS: -15 }
+      harm: 10                   # added to the choir harm tally, kept for the endings in phase 9
+  glass:
+    units: { CORE: 30, EMPTY: 40, LIVING: 90 }   # well-glass in a full field
+    regrowSeconds: 90            # one unit grows back every this many seconds
+    purity: 80                   # purity of mined well-glass
+    offset: 40                   # km from the well to the middle of its field
+  list:
+    - { system: SOL,         kind: CORE,   angle: 200, distance: 1000 }
+    - { system: PROXIMA,     kind: EMPTY,  angle: 35,  distance: 1050 }
+    - { system: ALDEBARAN,   kind: EMPTY,  angle: 150, distance: 1050 }
+    - { system: SIRIUS_B,    kind: EMPTY,  angle: 260, distance: 1050 }
+    - { system: TEIDE,       kind: EMPTY,  angle: 310, distance: 1050 }
+    - { system: BETELGEUSE,  kind: LIVING, angle: 70,  distance: 1100 }
+    - { system: RIGEL,       kind: LIVING, angle: 120, distance: 1100 }
+    - { system: ZETA_PUPPIS, kind: LIVING, angle: 230, distance: 1100 }
+    - { system: WR104,       kind: LIVING, angle: 340, distance: 1100 }

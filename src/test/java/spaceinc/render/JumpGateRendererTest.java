@@ -44,7 +44,8 @@ class JumpGateRendererTest {
 
     @BeforeEach
     void create() {
-        game = TestGames.sol();
+        // Vega has no well, so only the gates a test adds bend the light.
+        game = TestGames.in("VEGA");
         Graphics.resize(game, WIDTH, HEIGHT);
         quad = Mesh.createQuad();
         bloom = new BloomRenderer(WIDTH, HEIGHT, quad);
