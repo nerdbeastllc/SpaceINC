@@ -105,7 +105,7 @@ public final class Campaigns {
     /** The campaigns the company can take on now. */
     public List<CampaignRules.Campaign> offers(GameState s) {
         if (active != null || s.company.rank() < rules.rank()) return List.of();
-        return rules.campaigns().stream().filter(c -> !hasWon(c.id())).toList();
+        return rules.campaigns().stream().filter(c -> !hasWon(c.id()) && c.requires().stream().allMatch(this::hasWon)).toList();
     }
 
     /** Takes on a campaign. @return what the status line says */
@@ -120,6 +120,7 @@ public final class Campaigns {
         ending = null;
         hold.reset();
         StoryEvents.raise(s, StoryEvent.CAMPAIGN_ACCEPTED, id);
+        StoryEvents.raise(s, StoryEvent.CAMPAIGN_STAGE_STARTED, id + "_1");
         return "CAMPAIGN ACCEPTED: " + campaign.name() + " · " + CampaignStages.objective(current(), 0);
     }
 
@@ -208,6 +209,7 @@ public final class Campaigns {
         CampaignRules.Stage next = current();
         String said = next.message().isEmpty() ? "" : " · " + next.message();
         s.setStatus("CAMPAIGN STAGE " + (stage + 1) + ": " + next.text() + said);
+        StoryEvents.raise(s, StoryEvent.CAMPAIGN_STAGE_STARTED, active.id() + "_" + (stage + 1));
     }
 
     private String finish(GameState s) {

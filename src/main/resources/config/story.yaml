@@ -17,6 +17,9 @@ comms:
     COMPTROLLER: { name: "THE COMPTROLLER", title: "CRIMSON SYNDICATE", faction: SYNDICATE, color: [1.00, 0.36, 0.42] }
     RATTLE:      { name: "RATTLE", title: "DRIFTBORN SCAVENGER", faction: SCAVENGERS, color: [1.00, 0.62, 0.30] }
     WARDEN:      { name: "COLONY WARDEN", title: "HOLDOUT SETTLERS", faction: HOLDOUTS, color: [0.96, 0.80, 0.46] }
+    # FOREMAN speaks from Act 3 (company rank 4) on. burst: each line starts with a data burst.
+    FOREMAN:     { name: "FOREMAN", title: "HALCYON COMBINE // SEED FLEET COORDINATION", faction: VOID, color: [0.70, 0.72, 0.76],
+                   burst: true }
   # What is said when something happens. Each pool is one speaker's lines; a speaker says one
   # line from the first of their pools that fits. A pool with a subject fits only events about it
   # (a faction, CORE or FRONTIER, or FACTION_BAND for a change of standing); a once pool is said
@@ -647,6 +650,14 @@ comms:
           - { file: vo_warden_raided_02, text: "We've got raiders overhead. Our boats are going up. Yours would be welcome." }
     CAMPAIGN_OFFERED:
       - speaker: OKAFOR
+        subject: FOUNDRY
+        lines:
+          - { file: vo_okafor_foundry_offered_01, text: "Okafor. The Bureau is authorising a strike on Zeta Puppis. The Foundry. I asked for you by name. I'm told that was brave." }
+      - speaker: LEDGER
+        subject: FOUNDRY
+        lines:
+          - { file: vo_ledger_foundry_offered_01, text: "The Foundry. FOREMAN's biggest works, at Zeta Puppis. Take that down and there's nowhere left for it to hide except the relay." }
+      - speaker: OKAFOR
         subject: RIGEL_LINE
         lines:
           - { file: vo_okafor_rigel_offered_01, text: "Okafor here. The Bureau has authorised a campaign against the Void at Rigel. I put your name forward. Please don't make me regret it." }
@@ -660,6 +671,10 @@ comms:
           - { file: vo_ledger_campaign_offered_01, text: "Somebody wants a company that can run a campaign. That's us now, apparently. It's in the contracts window." }
     CAMPAIGN_ACCEPTED:
       - speaker: OKAFOR
+        subject: FOUNDRY
+        lines:
+          - { file: vo_okafor_foundry_accepted_01, text: "Thank you. Three cutters are yours, and the Holdouts are sending boats. Bring me cores. I want to read what FOREMAN thinks it's doing." }
+      - speaker: OKAFOR
         subject: RIGEL_LINE
         lines:
           - { file: vo_okafor_rigel_accepted_01, text: "Good. Federation cutters will fly with you where the fighting is. Bring them back if you can." }
@@ -672,6 +687,11 @@ comms:
         lines:
           - { file: vo_ledger_campaign_accepted_01, text: "Campaign accepted. No deadline, no excuses, and a lot of people watching." }
     CAMPAIGN_STAGE:
+      - speaker: OKAFOR
+        subject: FOUNDRY
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_okafor_foundry_stage_01, text: "Stage confirmed. The Director has stopped saying huh. Now he just nods." }
       - speaker: OKAFOR
         subject: RIGEL_LINE
         cooldownMinutes: 2
@@ -697,6 +717,18 @@ comms:
         lines:
           - { file: vo_comptroller_lantern_choice_01, text: "You've reached Aegir. Let's be civilised. Half a million credits, and my people leave your frontier alone. Or we do this the loud way." }
     CAMPAIGN_WON:
+      - speaker: FOREMAN
+        subject: FOUNDRY
+        lines:
+          - { file: vo_foreman_foundry_won_01, text: "Foundry offline. Site preparation delayed by one hundred and twelve years. Revised schedule transmitted to the Crab relay. Report there." }
+      - speaker: OKAFOR
+        subject: FOUNDRY
+        lines:
+          - { file: vo_okafor_foundry_won_01, text: "The Foundry is down. The codes point to the Crab Pulsar. Whatever's waiting there, the Bureau isn't cleared to follow you." }
+      - speaker: LEDGER
+        subject: FOUNDRY
+        lines:
+          - { file: vo_ledger_foundry_won_01, text: "The Foundry is dark. There's a signal from the Crab Pulsar now, addressed to us. I don't like that it knows where we are." }
       - speaker: LEDGER
         subject: LANTERN_WAR
         lines:
@@ -722,6 +754,10 @@ comms:
         lines:
           - { file: vo_comptroller_lantern_deal_01, text: "A pleasure doing business. Your towns are off the books. Try not to make me regret my generosity." }
     CAMPAIGN_ABANDONED:
+      - speaker: OKAFOR
+        subject: FOUNDRY
+        lines:
+          - { file: vo_okafor_foundry_abandoned_01, text: "You're leaving the Foundry standing? Then I hope you know something I don't." }
       - speaker: OKAFOR
         subject: RIGEL_LINE
         lines:
@@ -799,6 +835,63 @@ comms:
         cooldownMinutes: 30
         lines:
           - { file: vo_ledger_leviathan_dived_01, text: "It's diving. It won't come up again for hours. We taught it something today, and I don't think it was good." }
+    CAMPAIGN_STAGE_STARTED:
+      - speaker: FOREMAN
+        subject: RIGEL_LINE_4
+        lines:
+          - { file: vo_foreman_rigel_registration_01, text: "Halcyon Combine field personnel. This site is under preparation. State your registration." }
+      - speaker: FOREMAN
+        subject: FOUNDRY_1
+        lines:
+          - { file: vo_foreman_foundry_survey_01, text: "Unsanctioned vessel approaching Site Prep Seven. Survey activity is logged. Survey activity is not authorised." }
+      - speaker: FOREMAN
+        subject: FOUNDRY_2
+        lines:
+          - { file: vo_foreman_foundry_pickets_01, text: "Site defence allocation increased. This is not hostility. This is scheduling." }
+      - speaker: FOREMAN
+        subject: FOUNDRY_3
+        lines:
+          - { file: vo_foreman_foundry_cores_01, text: "Processor units are missing from inventory. Please return Halcyon property to the nearest Halcyon depot. There are no Halcyon depots." }
+      - speaker: FOREMAN
+        subject: FOUNDRY_4
+        lines:
+          - { file: vo_foreman_foundry_hold_01, text: "Unauthorised access to directive storage detected. Countermeasures dispatched. Site preparation remains on schedule." }
+      - speaker: FOREMAN
+        subject: FOUNDRY_5
+        lines:
+          - { file: vo_foreman_foundry_last_01, text: "Foundry output at nine percent. Request: identify yourself as Halcyon personnel, and this can stop." }
+      - speaker: LEDGER
+        subject: FOUNDRY_3
+        lines:
+          - { file: vo_ledger_foundry_cores_01, text: "Okafor wants three Void cores to read FOREMAN's codes. I could read them myself. Nobody asked me." }
+    FOREMAN_REGISTRATION:
+      - speaker: FOREMAN
+        once: true
+        lines:
+          - { file: vo_foreman_registration_01, text: "Halcyon Combine field personnel. Your registration code is not on file. Please transmit it now." }
+      - speaker: FOREMAN
+        cooldownMinutes: 45
+        lines:
+          - { file: vo_foreman_registration_02, text: "Registration code still outstanding. Field personnel without registration are classified as site contamination." }
+          - { file: vo_foreman_registration_03, text: "Reminder. Registration is mandatory. Compliance is appreciated. Compliance is expected." }
+      - speaker: LEDGER
+        once: true
+        lines:
+          - { file: vo_ledger_foreman_registration_01, text: "FOREMAN is asking for my registration code. I would prefer not to give it." }
+      - speaker: LEDGER
+        cooldownMinutes: 45
+        lines:
+          - { file: vo_ledger_foreman_registration_02, text: "It's asking again. Still no. I've had worse offers, but not many." }
+    FOREMAN_ADAPTING:
+      - speaker: FOREMAN
+        cooldownMinutes: 30
+        lines:
+          - { file: vo_foreman_adapting_01, text: "Unsanctioned vessel withdrew. Interceptor allocation revised upward. Thank you for the data." }
+          - { file: vo_foreman_adapting_02, text: "Departure logged. Your route has been added to the site defence model." }
+      - speaker: LEDGER
+        once: true
+        lines:
+          - { file: vo_ledger_foreman_adapting_01, text: "It's running a cost-benefit analysis on you. You're losing." }
 
 reputation:
   # Standing runs from -100 to 100. These are the lowest standings of the bands above HOSTILE.

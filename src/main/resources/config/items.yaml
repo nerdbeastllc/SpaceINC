@@ -348,7 +348,7 @@ frontier:
     quietHours: 3             # heat stays at its floor this long after it falls
     respawnHours: [3, 6]
     # Who holds the outpost where the lore says so; elsewhere one of the factions flying the tier.
-    owners: { ALDEBARAN: SYNDICATE, EPSILON: SYNDICATE, RIGEL: VOID }
+    owners: { ALDEBARAN: SYNDICATE, EPSILON: SYNDICATE, RIGEL: VOID, ZETA_PUPPIS: VOID }
   drops:                      # by tier from 1 to 5
     modChance: [0.15, 0.2, 0.25, 0.32, 0.4]
     blueprintChance: [0, 0, 0, 0.01, 0.03]
@@ -391,6 +391,7 @@ sounds:
     INTERCEPT:  { file: intercept.wav,  volume: 0.5 }
     ALARM:      { file: alarm.wav,      volume: 0.6 }
     CHOIR:      { file: choir.wav,      volume: 0.5 }
+    DATA_BURST: { file: data_burst.wav, volume: 0.45 }
 
 drones:
   MINING:

@@ -98,6 +98,11 @@ public final class Comms {
         voice.say(showing.resource());
     }
 
+    /** A speaker by key, or null. */
+    public CommsRules.Speaker speaker(String key) {
+        return rules.speakers().get(key);
+    }
+
     /** The message on the comms card, or null. */
     public CommsMessage showing() {
         return showing;

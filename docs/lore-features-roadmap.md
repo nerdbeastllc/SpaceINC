@@ -340,6 +340,9 @@ Vega listening post, the Syndicate invoices and the Rigel reveal.
 - FOREMAN's comms, the Crab Pulsar relay, the Foundry campaign and the three ending switches. Each
   ending changes faction behaviour in the post-game.
 
+Designed in detail below ("Phase 9 in detail"). 9a built on `feature/lore` (2026-12-04), awaiting QA;
+9b and 9c not built yet.
+
 **After phase 9: Story pass 4 (Act 4, endings and the post-game).**
 
 ---
@@ -1265,6 +1268,167 @@ Herds and leviathans in flight are not saved; they appear again on arrival.
 - **Saves:** `ChoirState` (save field 21) keeps, by system, until when a herd stays away and a
   leviathan stays down. Herds and leviathans themselves are not saved.
 - **Lines:** 9 recorded lines (voice script section 4.16): 6 for LEDGER and 3 for Rattle.
+
+## Phase 9 in detail
+
+**Status:** designed 2026-12-04. 9a built on `feature/lore` (2026-12-04), awaiting QA; section 9.12 lists
+where the build differs. 9b and 9c not built yet. Decisions taken with the user:
+- **Three parts, one design**, built and committed in order on `feature/lore`, each with its own QA:
+  **9a FOREMAN and the Foundry**, **9b the relay and the Directive**, **9c the post-game and the
+  eldest**.
+- **The ending is final for a save.** It is confirmed twice and autosaved at once. Another ending
+  means another save.
+- **Rewrite the directive needs** Holdout standing of FRIENDLY or better, a choir harm tally under a
+  limit, and having met the Choir: seen a leviathan and gathered resin gently.
+- **FOREMAN gets a designed voice**: flat, corporate, never angry, always "on schedule".
+- **The WR-104 epilogue is a hook only.** The eldest's decision is made and saved, with lines; no new
+  systems are added. Expansions plug in later as "the wells are opening".
+
+### 9.1 FOREMAN's comms (9a)
+
+- **A new speaker, FOREMAN**, with its own ElevenLabs voice designed for it and its own comms card
+  style: Halcyon grey, a data-burst sound before it speaks, and its lines addressed to "Halcyon
+  Combine field personnel".
+- **It speaks from Act 3 on, never before.** Its lines:
+  - the Rigel Line's last stage: the message that is status text today, now voiced;
+  - **registration requests:** on first entering a tier 5 system, and now and then after, it asks
+    for the company's Halcyon registration code. LEDGER declines to give it;
+  - each stage of the Foundry campaign;
+  - the relay (9b) and the post-game (9c).
+- It never threatens and never raises its voice. Escapes from the Void, which already add
+  interceptors, get a FOREMAN line about "optimising site defence".
+
+### 9.2 The Foundry campaign (9a)
+
+A third campaign in `campaigns.yaml`, using the 8a engine unchanged except for one new field:
+- **`requires: [RIGEL_LINE]`:** it is offered only once The Rigel Line is won (and the company is
+  rank 5).
+- **Poster:** the Federation (Okafor). **Against:** the Void. **Allies:** Federation and Holdout
+  ships. About 5 stages, all at Zeta Puppis:
+  1. SURVEY the Foundry's outer works (2 signals).
+  2. KILL 8 Void ships in Zeta Puppis.
+  3. DELIVER 3 Void cores to Okafor, who needs them to read FOREMAN's codes.
+  4. HOLD Zeta Puppis against 3 Void raids while the codes are read.
+  5. OUTPOST: destroy the Foundry, the Zeta Puppis outpost (pinned to the Void, never rebuilt).
+- **Outcome:** Void raids stop in tier 4 systems, and the relay at the Crab Pulsar opens (9b).
+  Pay as the other campaigns, with a Mk II blueprint.
+
+### 9.3 The Crab Pulsar relay (9b)
+
+- **A fixed site** in the Crab system: HALCYON COMMAND RELAY, drawn as a slowly turning dish timed
+  to the pulsar. It is a target like a well, with its own card.
+- **Before the Foundry falls**, docking at it gets FOREMAN's "access denied: unsanctioned
+  personnel", and nothing else.
+- **After the Foundry**, the ship at the relay opens the **DIRECTIVE window**: FOREMAN reads out its
+  FC 214 directive, LEDGER offers the Lot 7 charter and its own codes, and three buttons choose the
+  ending.
+
+### 9.4 The Directive: three endings (9b)
+
+| Ending | At once | What the frontier becomes |
+|---|---|---|
+| **Shut it down** | FOREMAN halts. Every Void outpost goes dark and becomes a huge salvage wreck. | Void raids stop everywhere. Syndicate raids rise in the frontier, and Kessler-Vance moves in: its standing rises, Holdout standing falls a little. |
+| **Take command** | The Void comes under the company's charter. | Void raids stop. Void outposts become company works that yield Void goods. A Void wing flies with the ship in fights in the frontier. Holdout standing falls and cannot rise above NEUTRAL. |
+| **Rewrite the directive** | FOREMAN's order becomes "protect the frontier, including the Choir". | Void raids stop. Void ships patrol the frontier against raiders, as Federation patrols do in the core. Herds graze in every frontier system and at every living well, even one with a gate. Hunting the Choir there brings the Void down on the ship. |
+
+- **Rewrite's conditions** live in config: Holdouts FRIENDLY or better, choir harm at most a limit
+  (about 15: one living-well gate is 10), a leviathan seen, and resin gathered gently at least once.
+  The window shows each condition, met or not; the button is greyed until all are met.
+- **Final:** the first click on an ending arms it, LEDGER says what it means, and a second click
+  confirms. The game autosaves straight after.
+- **After the choice:** a short ending card (what happened, what the frontier becomes), then play
+  goes on in the post-game. The company window shows the ending under the company's name.
+
+### 9.5 The post-game (9c)
+
+Each ending changes how factions behave from then on, using levers that exist already:
+- **Threat:** which factions raid where (the threat director's weights, and the "paid until for
+  ever" withdrawal from 8a for the Void).
+- **Standing:** one-off changes at the ending, and limits on how high a faction can rise.
+- **Allies:** a Void wing or Void patrols, using the phase 6 allied ships.
+- **The Choir:** herd chances and living-well rules from 8c.
+- **Outposts:** Void outposts as wrecks (shut down) or company works (take command), never rebuilt as
+  hostile.
+- **LEDGER and FOREMAN** each get a few post-game lines for their ending.
+
+### 9.6 The eldest at WR-104 (9c)
+
+- After any ending, the WR-104 living well holds **the eldest**: a leviathan larger than any, that
+  never moves and cannot be targeted for weapons. Staying near it plays its singing and LEDGER's
+  lines, then the eldest decides.
+- **Its decision:** the wells stir (they will reopen) if the ending was Rewrite, or the choir harm
+  tally is low; otherwise they stay closed. It is saved and shown on the galaxy map ("THE WELLS
+  STIR" at every well). It opens no systems yet: expansions read it.
+
+### 9.7 Lines and comms
+
+- **FOREMAN, about 20 lines** (designed voice): the Rigel Line message, registration requests, the
+  Foundry stages, the relay, each ending, and the post-game.
+- **LEDGER, about 20 lines:** the Foundry, declining the registration code, the relay and the
+  charter, each ending before and after it is confirmed, the eldest.
+- **Okafor, about 5 lines** for the Foundry. **Rattle, 2 lines** for the post-game of Take command and
+  of Rewrite.
+
+### 9.8 UI
+
+- **Comms card:** FOREMAN's style (9.1).
+- **DIRECTIVE window:** the directive text, three endings, Rewrite's conditions, arm and confirm.
+- **Ending card**, and the ending under the company name in the company window.
+- **Galaxy map:** the relay's system marked once the Foundry falls; THE WELLS STIR after the eldest.
+- **Target cards:** the relay, and the eldest.
+
+### 9.9 Saves
+
+All new state is optional, so old saves load with none of it:
+- the ending chosen and when, and whether the eldest has decided and what;
+- in the Choir state from 8c: whether a leviathan has been seen, and the resin gathered gently.
+
+The post-game effects are worked out from the ending on load, not saved separately.
+
+### 9.10 Build order
+
+1. **9a:** FOREMAN's voice and comms card, `requires` in `campaigns.yaml`, the Foundry campaign,
+   FOREMAN, LEDGER and Okafor lines, tests. Commit.
+2. **9b:** the relay site, the DIRECTIVE window, the three endings and Rewrite's conditions, the
+   ending card, saves, lines, tests. Commit.
+3. **9c:** post-game faction behaviour for each ending, the eldest at WR-104, map notes, lines,
+   tests. Commit.
+
+### 9.11 Out of scope for phase 9
+
+- New systems beyond the wells (expansions).
+- Revisiting the ending in the same save.
+- Kessler-Vance as ships in space (they stay a standing and economy presence).
+- The story pass itself (Act 4 and endings): phase 9 builds the systems and placeholder-plus lines;
+  story pass 4 writes them in full.
+
+### 9.12 As built: 9a
+
+- **FOREMAN** is a speaker in `story.yaml` (title HALCYON COMBINE // SEED FLEET COORDINATION, Halcyon
+  grey on the comms card, faction VOID) with a new speaker flag, `burst: true`: as a line from such a
+  speaker comes up on the card, the game plays a short synthesised data burst (`data_burst.wav`, sound
+  cue DATA_BURST) at the same moment the voice starts. The voice is "SpaceINC - FOREMAN", designed for
+  it in ElevenLabs.
+- **Act 3 is company rank 4** (`Foreman.FROM_RANK`). From then on:
+  - coming into a tier 5 system raises FOREMAN_REGISTRATION: FOREMAN asks for the registration code
+    (one line the first time, then one of two now and then, quiet 45 minutes), and LEDGER declines
+    (once, then now and then);
+  - getting away from a Void chase (the threat director's escape count) raises FOREMAN_ADAPTING, a
+    FOREMAN line about site defence, quiet 30 minutes, and LEDGER's comment once.
+- **A new story event, CAMPAIGN_STAGE_STARTED,** is raised as each stage of a campaign starts, with
+  the subject `<CAMPAIGN>_<n>` counted from 1. FOREMAN uses it for each Foundry stage, and for the
+  Rigel Line's last stage: the status-text message there is gone, replaced by FOREMAN's voiced line.
+- **`requires`** in `campaigns.yaml` lists campaigns that must be won first; the loader rejects an id
+  that is not a campaign. The Foundry requires RIGEL_LINE only, with no extra rank gate: winning the
+  Rigel Line earns rank 5 anyway.
+- **The Foundry** is as designed (5 stages at Zeta Puppis, allies Federation 3 and Holdouts 2, pay
+  250,000, blueprint BP_TORPEDO_BAY_MK2). The Zeta Puppis outpost is now owned by the Void in
+  `items.yaml`. Its outcome withdraws the Void from Epsilon, Rigel and Zeta Puppis for ever, using the
+  8a withdrawal, rather than from "tier 4 systems"; opening the relay is left to 9b.
+- **Lines:** 23 recorded (FOREMAN 12, LEDGER 6, Okafor 5), listed in voice-script section 4.17. The
+  relay, ending and post-game lines come with 9b and 9c.
+- **Tests:** ForemanTest (new), and in CampaignsTest and CampaignConfigLoaderTest, the Foundry waiting
+  for the Rigel Line, a stage starting, and an unknown `requires` rejected.
 
 ## Open questions
 

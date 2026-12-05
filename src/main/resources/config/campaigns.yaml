@@ -76,8 +76,33 @@ campaigns:
         - { kind: DELIVER, item: VOID_CORE, count: 1, station: CENTAURI_MARKET, pay: 20000,
             text: "BRING A VOID CORE TO THE BUREAU AT ALPHA CENTAURI" }
         - { kind: OUTPOST, system: RIGEL, pay: 40000,
-            text: "DESTROY THE VOID OUTPOST AT RIGEL",
-            message: "HALCYON BAND: \"HALCYON COMBINE FIELD PERSONNEL, THIS SITE IS UNDER PREPARATION. STATE YOUR REGISTRATION.\"" }
+            text: "DESTROY THE VOID OUTPOST AT RIGEL" }
       outcome:
         withdraw: { VOID: [RIGEL] }
         standing: { FEDERATION: 10 }
+
+    # The Void campaign's climax (phase 9a). It waits for The Rigel Line; FOREMAN speaks at each stage.
+    - id: FOUNDRY
+      name: "THE FOUNDRY"
+      poster: FEDERATION
+      against: VOID
+      requires: [RIGEL_LINE]
+      brief: "FOREMAN's largest works burn at Zeta Puppis, fed by the hypergiant. The Bureau wants it stopped, and Okafor wants FOREMAN's codes read before it is. Go deep, bring back cores, hold while they are read, then burn the Foundry."
+      allies: { FEDERATION: 3, HOLDOUTS: 2 }
+      pay: 250000
+      standing: { FEDERATION: 20, HOLDOUTS: 10 }
+      blueprint: BP_TORPEDO_BAY_MK2
+      stages:
+        - { kind: SURVEY, system: ZETA_PUPPIS, count: 2, pay: 30000,
+            text: "SURVEY THE FOUNDRY'S OUTER WORKS AT ZETA PUPPIS" }
+        - { kind: KILL, system: ZETA_PUPPIS, faction: VOID, count: 8, pay: 40000,
+            text: "BREAK THE FOUNDRY'S PICKETS" }
+        - { kind: DELIVER, item: VOID_CORE, count: 3, station: CENTAURI_MARKET, pay: 30000,
+            text: "BRING THREE VOID CORES TO OKAFOR AT ALPHA CENTAURI" }
+        - { kind: HOLD, system: ZETA_PUPPIS, faction: VOID, count: 3, pay: 50000,
+            text: "HOLD ZETA PUPPIS WHILE FOREMAN'S CODES ARE READ" }
+        - { kind: OUTPOST, system: ZETA_PUPPIS, pay: 60000,
+            text: "DESTROY THE FOUNDRY" }
+      outcome:
+        withdraw: { VOID: [EPSILON, RIGEL, ZETA_PUPPIS] }
+        standing: { FEDERATION: 10, HOLDOUTS: 5 }

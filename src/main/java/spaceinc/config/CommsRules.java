@@ -18,8 +18,16 @@ public record CommsRules(double cardSeconds, int logSize, int waiting, int bigSa
     /** Where voice lines are kept, on the class path: one folder per speaker. */
     public static final String VOICE_FOLDER = "/audio/voice/";
 
-    /** @param faction whose standing the speaker's lines belong to, or null @param intro said first, or null */
-    public record Speaker(String key, String name, String title, String faction, float[] color, Line intro) {}
+    /**
+     * @param faction whose standing the speaker's lines belong to, or null
+     * @param intro   said first, or null
+     * @param burst   true if each of the speaker's lines starts with a data burst, as FOREMAN's do
+     */
+    public record Speaker(String key, String name, String title, String faction, float[] color, Line intro, boolean burst) {
+        public Speaker(String key, String name, String title, String faction, float[] color, Line intro) {
+            this(key, name, title, faction, color, intro, false);
+        }
+    }
 
     /** A line as spoken: the speaker's key, its recording's file name without ".mp3", and its words. */
     public record Line(String speaker, String file, String text) {

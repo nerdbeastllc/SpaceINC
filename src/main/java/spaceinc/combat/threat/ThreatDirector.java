@@ -142,7 +142,9 @@ public final class ThreatDirector {
         String adapting = DefenceRules.get().adaptive().faction();
         boolean chased = s.combat.hostiles.all().stream()
             .anyMatch(h -> h.isThreat() && h.faction.key().equals(adapting));
-        if (chased) escapes += 1.0;
+        if (!chased) return;
+        escapes += 1.0;
+        spaceinc.story.Foreman.escaped(s);
     }
 
     /** The adapting faction forgets escapes over time. */

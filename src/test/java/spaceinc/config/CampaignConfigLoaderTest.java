@@ -1,5 +1,7 @@
 package spaceinc.config;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -12,9 +14,9 @@ class CampaignConfigLoaderTest {
     private final CampaignRules rules = CampaignRules.get();
 
     @Test
-    void twoCampaignsOpenAtRankFour() {
+    void threeCampaignsOpenFromRankFour() {
         assertEquals(4, rules.rank());
-        assertEquals(2, rules.campaigns().size());
+        assertEquals(3, rules.campaigns().size());
         assertNull(rules.campaign("NO_SUCH"));
     }
 
@@ -56,5 +58,22 @@ class CampaignConfigLoaderTest {
         IllegalStateException e = assertThrows(IllegalStateException.class,
             () -> CampaignConfigLoader.load("/config/campaigns-bad-kind.yaml"));
         assertTrue(e.getMessage().contains("ESCORT"), e.getMessage());
+    }
+
+    @Test
+    void theFoundryWaitsForTheRigelLine() {
+        CampaignRules.Campaign foundry = rules.campaign("FOUNDRY");
+
+        assertEquals(List.of("RIGEL_LINE"), foundry.requires());
+        assertEquals("VOID", foundry.against());
+        assertEquals(5, foundry.stages().size());
+        assertTrue(rules.campaign("LANTERN").requires().isEmpty());
+    }
+
+    @Test
+    void anUnknownRequiredCampaignIsRejected() {
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+            () -> CampaignConfigLoader.load("/config/campaigns-bad-requires.yaml"));
+        assertTrue(e.getMessage().contains("NO_SUCH"), e.getMessage());
     }
 }

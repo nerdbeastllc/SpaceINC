@@ -1,0 +1,17 @@
+# A campaign that waits for one that does not exist, for CampaignConfigLoaderTest.
+campaigns:
+  rank: 4
+  abandonStanding: 8
+  allySeconds: 20
+  holdGapSeconds: 90
+  holdWarningSeconds: 45
+  list:
+    - id: BAD
+      name: "BAD"
+      poster: HOLDOUTS
+      against: SYNDICATE
+      requires: [NO_SUCH]
+      brief: "Bad."
+      pay: 1
+      stages:
+        - { kind: KILL, system: ALDEBARAN, faction: SYNDICATE, count: 1, text: "KILL SOMEONE" }

@@ -975,3 +975,47 @@ Recorded 2026-12-04 with Eleven v3, one take each, in the usual voices.
 | vo_rattle_drifter_killed_01 | The player kills a drifter for the first time (once) | You shot a singer. Out here we don't do that. The Choir was here before the gates, and it'll be here after you. | Cold, angry, low. |
 | vo_rattle_drifter_killed_02 | The player kills a drifter (quiet 60 min after) | Another singer gone. The Driftborn have long memories, company. | Flat, bitter. |
 | vo_rattle_leviathan_hurt_01 | The player's weapons make a leviathan bleed resin for the first time (once) | That's an old one you're cutting. Every Driftborn crew in the sector just heard it scream. Stop. | Urgent, furious. |
+
+### 4.17 FOREMAN and the Foundry (phase 9a, 23 lines)
+
+Recorded 2026-12-04 with Eleven v3, one take each. FOREMAN is a new designed voice, "SpaceINC - FOREMAN":
+flat, courteous and unhurried, a site supervisor reading from a form. Every FOREMAN line starts with a
+short data burst, played by the game, not recorded.
+
+#### FOREMAN (12 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_foreman_rigel_registration_01 | The Rigel Line's last stage starts (the outpost at Rigel) | Halcyon Combine field personnel. This site is under preparation. State your registration. | Flat, polite, unhurried. |
+| vo_foreman_foundry_survey_01 | The Foundry's first stage starts (survey Zeta Puppis) | Unsanctioned vessel approaching Site Prep Seven. Survey activity is logged. Survey activity is not authorised. | Flat, administrative. |
+| vo_foreman_foundry_pickets_01 | The Foundry's second stage starts (break the pickets) | Site defence allocation increased. This is not hostility. This is scheduling. | Calm, faintly reassuring. |
+| vo_foreman_foundry_cores_01 | The Foundry's third stage starts (bring Void cores to Okafor) | Processor units are missing from inventory. Please return Halcyon property to the nearest Halcyon depot. There are no Halcyon depots. | Flat, a customer-service tone. |
+| vo_foreman_foundry_hold_01 | The Foundry's fourth stage starts (hold Zeta Puppis) | Unauthorised access to directive storage detected. Countermeasures dispatched. Site preparation remains on schedule. | Even, never alarmed. |
+| vo_foreman_foundry_last_01 | The Foundry's last stage starts (destroy the Foundry) | Foundry output at nine percent. Request: identify yourself as Halcyon personnel, and this can stop. | Calm, almost courteous. |
+| vo_foreman_foundry_won_01 | The Foundry is won | Foundry offline. Site preparation delayed by one hundred and twelve years. Revised schedule transmitted to the Crab relay. Report there. | Flat, unbothered. |
+| vo_foreman_registration_01 | From company rank 4, the ship comes into a tier 5 system for the first time (once) | Halcyon Combine field personnel. Your registration code is not on file. Please transmit it now. | Flat, patient. |
+| vo_foreman_registration_02 | From company rank 4, the ship comes into a tier 5 system (quiet 45 min after) | Registration code still outstanding. Field personnel without registration are classified as site contamination. | Flat, matter-of-fact. |
+| vo_foreman_registration_03 | From company rank 4, the ship comes into a tier 5 system (quiet 45 min after) | Reminder. Registration is mandatory. Compliance is appreciated. Compliance is expected. | Pleasant, empty. |
+| vo_foreman_adapting_01 | From company rank 4, the ship gets away from a Void chase (quiet 30 min after) | Unsanctioned vessel withdrew. Interceptor allocation revised upward. Thank you for the data. | Courteous, flat. |
+| vo_foreman_adapting_02 | From company rank 4, the ship gets away from a Void chase (quiet 30 min after) | Departure logged. Your route has been added to the site defence model. | Even, clerical. |
+
+#### LEDGER (6 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_foundry_cores_01 | The Foundry's third stage starts (bring Void cores to Okafor) | Okafor wants three Void cores to read FOREMAN's codes. I could read them myself. Nobody asked me. | Mildly put out. |
+| vo_ledger_foundry_won_01 | The Foundry is won | The Foundry is dark. There's a signal from the Crab Pulsar now, addressed to us. I don't like that it knows where we are. | Quiet, uneasy. |
+| vo_ledger_foundry_offered_01 | The Foundry is offered, after The Rigel Line is won | The Foundry. FOREMAN's biggest works, at Zeta Puppis. Take that down and there's nowhere left for it to hide except the relay. | Focused. |
+| vo_ledger_foreman_registration_01 | From company rank 4, the ship comes into a tier 5 system for the first time (once) | FOREMAN is asking for my registration code. I would prefer not to give it. | Guarded, quiet. |
+| vo_ledger_foreman_registration_02 | From company rank 4, the ship comes into a tier 5 system (quiet 45 min after) | It's asking again. Still no. I've had worse offers, but not many. | Dry. |
+| vo_ledger_foreman_adapting_01 | From company rank 4, the ship gets away from a Void chase for the first time (once) | It's running a cost-benefit analysis on you. You're losing. | Deadpan. |
+
+#### Okafor (5 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_okafor_foundry_won_01 | The Foundry is won | The Foundry is down. The codes point to the Crab Pulsar. Whatever's waiting there, the Bureau isn't cleared to follow you. | Relieved, then grave. |
+| vo_okafor_foundry_offered_01 | The Foundry is offered, after The Rigel Line is won | Okafor. The Bureau is authorising a strike on Zeta Puppis. The Foundry. I asked for you by name. I'm told that was brave. | Wry, serious underneath. |
+| vo_okafor_foundry_accepted_01 | The player takes on the Foundry | Thank you. Three cutters are yours, and the Holdouts are sending boats. Bring me cores. I want to read what FOREMAN thinks it's doing. | Brisk, grateful. |
+| vo_okafor_foundry_stage_01 | A stage of the Foundry is done (quiet 2 min after) | Stage confirmed. The Director has stopped saying huh. Now he just nods. | Dry, warm. |
+| vo_okafor_foundry_abandoned_01 | The player abandons the Foundry | You're leaving the Foundry standing? Then I hope you know something I don't. | Disappointed, controlled. |

@@ -243,7 +243,33 @@ class CampaignsTest {
         s.company.update(s);
 
         assertEquals(5, s.company.rank());
-        assertEquals(1, s.company.campaigns.offers(s).size(), "only Lantern is left");
+        assertEquals(List.of("LANTERN", "FOUNDRY"),
+            s.company.campaigns.offers(s).stream().map(CampaignRules.Campaign::id).toList(),
+            "Lantern is left, and the Foundry opens");
+    }
+
+    @Test
+    void theFoundryWaitsForTheRigelLine() {
+        GameState s = game("SOL");
+
+        assertFalse(s.company.campaigns.offers(s).stream().anyMatch(c -> c.id().equals("FOUNDRY")));
+
+        s.company.campaigns.restore(new Campaigns.Saved("", 0, 0, "", List.of("RIGEL_LINE"), List.of(), -1.0));
+        assertTrue(s.company.campaigns.offers(s).stream().anyMatch(c -> c.id().equals("FOUNDRY")));
+    }
+
+    @Test
+    void eachStageSaysWhenItStarts() {
+        GameState s = game("SOL");
+        s.company.campaigns.restore(new Campaigns.Saved("", 0, 0, "", List.of("RIGEL_LINE"), List.of(), -1.0));
+        s.story.comms.restore(java.util.Set.of("vo_okafor_first_contact_01")); // Okafor was met on the Rigel Line
+        s.story.log.restore(List.of());
+
+        assertTrue(s.company.campaigns.accept(s, "FOUNDRY").startsWith("CAMPAIGN ACCEPTED"));
+        for (int i = 0; i < 6; i++) StoryEvents.update(s, 20f, false);
+
+        assertTrue(s.story.log.newestFirst().stream().anyMatch(m -> m.resource().contains("vo_foreman_foundry_survey_01")),
+            "FOREMAN speaks as the Foundry's first stage starts");
     }
 
     @Test

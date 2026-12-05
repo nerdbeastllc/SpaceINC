@@ -25,9 +25,18 @@ final class CampaignConfigLoader {
             if (!ids.add(campaign.id())) throw c.error("id", "is used twice");
             campaigns.add(campaign);
         }
+        for (YamlSection c : def.blocks("list")) requiresKnown(c, ids);
         return new CampaignRules(def.wholeNumber("rank", 1), def.positiveNumber("abandonStanding"),
             def.positiveNumber("allySeconds"), def.positiveNumber("holdGapSeconds"), def.positiveNumber("holdWarningSeconds"),
             drops(def), List.copyOf(campaigns));
+    }
+
+    /** A campaign may wait for others to be won first, which must be campaigns in the list. */
+    private static void requiresKnown(YamlSection c, Set<String> ids) {
+        if (!c.has("requires")) return;
+        for (String id : c.texts("requires")) {
+            if (!ids.contains(id)) throw c.error("requires", "names " + id + ", which is not a campaign");
+        }
     }
 
     private static Map<String, CampaignRules.Drop> drops(YamlSection def) {
@@ -54,7 +63,8 @@ final class CampaignConfigLoader {
         CampaignRules.Outcome outcome = c.has("outcome") ? outcome(c.block("outcome")) : CampaignRules.Outcome.NONE;
         String blueprint = c.has("blueprint") ? item(c, "blueprint") : "";
         return new CampaignRules.Campaign(c.text("id"), c.text("name"), standingFaction(c, "poster"), hostile(c, "against"),
-            c.text("brief"), allies(c), c.wholeNumber("pay", 0), standing(c), blueprint, stages, outcome, List.copyOf(endings));
+            c.text("brief"), allies(c), c.wholeNumber("pay", 0), standing(c), blueprint, stages, outcome, List.copyOf(endings),
+            c.has("requires") ? List.copyOf(c.texts("requires")) : List.of());
     }
 
     private static CampaignRules.Ending ending(YamlSection e) {

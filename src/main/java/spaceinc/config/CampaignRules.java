@@ -52,7 +52,7 @@ public record CampaignRules(int rank, double abandonStanding, double allySeconds
      */
     public record Campaign(String id, String name, String poster, String against, String brief, Map<String, Integer> allies,
                            int pay, Map<String, Double> standing, String blueprint, List<Stage> stages, Outcome outcome,
-                           List<Ending> endings) {
+                           List<Ending> endings, List<String> requires) {
         public Ending ending(String endingId) {
             return endings.stream().filter(e -> e.id().equals(endingId)).findFirst().orElse(null);
         }

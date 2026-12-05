@@ -32,7 +32,7 @@ final class CommsConfigLoader {
         String faction = def.has("faction") ? def.text("faction") : null;
         if (faction != null && !factions.contains(faction)) throw def.error("faction", "is " + faction + ", which is not a faction");
         CommsRules.Line intro = def.has("intro") ? line(key, def.block("intro")) : null;
-        return new CommsRules.Speaker(key, def.text("name"), def.text("title"), faction, def.numbers("color", 3), intro);
+        return new CommsRules.Speaker(key, def.text("name"), def.text("title"), faction, def.numbers("color", 3), intro, def.flag("burst"));
     }
 
     private static List<CommsRules.Pool> pools(YamlSection events, String name, Set<String> speakers) {

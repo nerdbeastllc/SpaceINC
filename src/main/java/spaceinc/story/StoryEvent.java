@@ -155,7 +155,13 @@ public enum StoryEvent {
     /** The player's weapons made a leviathan bleed resin. */
     CHOIR_LEVIATHAN_HURT,
     /** A leviathan hurt badly dived into its gas giant. */
-    CHOIR_LEVIATHAN_DIVED;
+    CHOIR_LEVIATHAN_DIVED,
+    /** A campaign's stage begins; the subject is the campaign's id and the stage's number from 1, as RIGEL_LINE_4. */
+    CAMPAIGN_STAGE_STARTED,
+    /** FOREMAN asks for the company's Halcyon registration, on arrival in a tier 5 system from Act 3. */
+    FOREMAN_REGISTRATION,
+    /** The ship got away from the Void, which FOREMAN answers by adapting, from Act 3. */
+    FOREMAN_ADAPTING;
 
     /** Subjects for where something happened. */
     public static final String CORE = "CORE";

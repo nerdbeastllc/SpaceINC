@@ -462,7 +462,7 @@ These keep everything consistent as content is added:
 ## 13. Open questions
 
 1. Should LEDGER have a visible portrait or avatar on the HUD, or stay a voice in text only?
-2. Should the endings be final (one save, one ending) or can the player revisit the decision?
+2. Should the endings be final (one save, one ending) or can the player revisit the decision? Answered 2026-12-04: final, one save and one ending.
 3. Should Kessler-Vance be a playable-against rival with its own ships and structures in systems, or
    stay a story and economy presence?
 4. How violent can Choir hunting be? Is killing a leviathan allowed at all?

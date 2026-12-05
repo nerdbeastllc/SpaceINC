@@ -37,6 +37,7 @@ public final class StoryEvents {
     public static void arrive(GameState s, GalaxyMap.SystemNode node) {
         s.discoveries.arrive(s);
         if (s.story.visited.add(node.id)) raise(s, StoryEvent.FIRST_VISIT, StoryEvent.place(node.isCoreFederation));
+        Foreman.arrive(s, node);
     }
 
     /** A game is being set up: until {@link #begin}, events change nothing and nobody speaks. */
@@ -76,7 +77,9 @@ public final class StoryEvents {
             story.tips.notice(s);
             s.company.update(s);
         }
+        CommsMessage before = story.comms.showing();
         story.comms.update(paused ? 0.0 : dt, now);
+        Foreman.burst(s, before, story.comms.showing());
     }
 
     private static void rumours(GameState s, double now) {
