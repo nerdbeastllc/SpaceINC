@@ -41,6 +41,7 @@ public final class ContractsWindow {
         StoryWindowState w = s.storyWindows;
         w.logOpen = false;
         w.factionsOpen = false;
+        w.archiveOpen = false;
         w.contractsOpen = true;
         w.abandonArmed = 0;
         w.boardStationId = ContractStations.hasBoard(stationId) ? stationId : null;
@@ -126,7 +127,7 @@ public final class ContractsWindow {
     private static void heldRow(Page page, GameState s, Contract c) {
         boolean armed = s.storyWindows.abandonArmed == c.terms.id();
         page.button(0, armed ? "SURE? CLICK AGAIN" : "ABANDON", armed ? HudOverlay.GOLD : HudOverlay.MUTED, w -> abandon(w, c));
-        if (c.terms.type() == CompanyRules.Type.DELIVERY && ContractStations.inRange(s, c.terms.stationId())) {
+        if (c.terms.type().handsIn() && ContractStations.inRange(s, c.terms.stationId())) {
             page.button(1, "DELIVER", HudOverlay.GREEN, w -> w.setStatus(w.company.contracts.deliver(w, c)));
         }
         page.text(c.objective(), TEXT, HudOverlay.WHITE);

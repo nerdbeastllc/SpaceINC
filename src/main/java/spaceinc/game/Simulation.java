@@ -52,6 +52,7 @@ public final class Simulation {
         s.ship.update(dt, moveInput, boost);
         s.ship.regenerateShield(dt);
         DroneController.updateDrones(s, dt);
+        s.discoveries.update(s, isDown.test(GLFW_KEY_V), dt);
         CombatController.update(s, dt);
         s.miningEffects.update(s, dt);
         RefineryController.updateRefineries(s, dt);

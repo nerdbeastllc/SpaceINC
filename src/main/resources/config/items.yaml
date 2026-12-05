@@ -219,6 +219,8 @@ ores:
   MONAZITE:     { name: "MONAZITE",        code: "MON", yields: [ND, CE, LA, Y] }
   URANINITE:    { name: "URANINITE",       code: "URA", yields: [U, TH] }
   GAS_HARVEST:  { name: "ATMOSPHERIC GAS", code: "GAS", yields: [H, HE, XE, NE, AR] }
+  # Stripped from Halcyon wrecks and dead stations (config/discoveries.yaml). Old but well made.
+  HALCYON_SALVAGE: { name: "HALCYON SALVAGE", code: "HAL", yields: [TI, CU, Y, PT] }
   # Mined from wrecks, not found on any body.
   SALVAGE:      { name: "SALVAGE",         code: "SAL", yields: [FE, AL, TI, CU] }
 
@@ -659,6 +661,14 @@ mods:
     summary: "+25% DRONE SPEED"
     description: "A TELEMETRY RELAY THAT LETS THE SHIP'S DRONES FLY 25% FASTER."
     droneSpeed: 0.25
+  SURVEY_SCANNER:
+    name: "SURVEY SCANNER"
+    code: "SRV-SC"
+    slotType: UTILITY
+    summary: "2X SCAN RANGE, 2X SCAN SPEED"
+    description: "A WIDE-BAND SURVEY ARRAY THAT IDENTIFIES SIGNALS FROM TWICE AS FAR, IN HALF THE TIME. HOLD V NEAR A SIGNAL TO SCAN."
+    surveyRange: 1.0
+    surveySpeed: 1.0
   ORE_SCANNER:
     name: "DEEP-CORE ORE SCANNER"
     code: "ORE-SC"
@@ -1034,7 +1044,8 @@ blueprints:
 # Any other item. Each needs name, code and category, plus massKg and volumeM3
 # unless its category above provides them. Example:
 #   H2_CELL: { name: "HYDROGEN CELL", code: "H2", category: FUEL, massKg: 0.2, volumeM3: 2.0 }
-goods: {}
+goods:
+  DATA_CORE: { name: "DATA CORE", code: "DATA", category: SUBCOMPONENT, massKg: 2.0, volumeM3: 0.20 }
 
 # Station prices. "sell" is what a station pays before demand lowers it. An item
 # without "buy" is bought by stations but not sold by them. The order here is the
@@ -1044,6 +1055,8 @@ market:
   - { item: ORE_CHALCOPYRITE, sell: 38 }
   - { item: ORE_SPODUMENE,    sell: 52 }
   - { item: ORE_SALVAGE,      sell: 45 }
+  - { item: ORE_HALCYON_SALVAGE, sell: 140 }
+  - { item: DATA_CORE,        sell: 2500 }
   - { item: DRONE_MINING,     buy: 128000, sell: 12000 }
   - { item: DRONE_COMBAT,     buy: 128000, sell: 12000 }
   - { item: DRONE_BUILDER,    buy: 128000, sell: 12000 }
@@ -1073,6 +1086,7 @@ market:
   - { item: MOD_CARGO_EXPANDER, buy: 1900,  sell: 1300 }
   - { item: MOD_DRONE_LINK,     buy: 3200,  sell: 2200 }
   - { item: MOD_ORE_SCANNER,          buy: 2800,  sell: 1900 }
+  - { item: MOD_SURVEY_SCANNER,       buy: 6500,  sell: 4200 }
   - { item: MOD_ATMOSPHERIC_RECYCLER, buy: 50000, sell: 35000 }
   - { item: MOD_POINT_DEFENSE,  buy: 6500,  sell: 4500 }
   - { item: RMOD_SPEED, buy: 4800, sell: 3300 }

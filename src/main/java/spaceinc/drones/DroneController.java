@@ -93,10 +93,7 @@ public final class DroneController {
     }
 
     private static boolean stepDroneInSystem(GameState s, Drone d, float dt) {
-        if (stepInFight(s, d, dt)) return false;
-        if (d.type.canBuild && BuilderDroneController.step(s, d, dt)) return false;
-        if (d.type.canHaul && LogisticsDroneController.step(s, d, dt)) return false;
-        if (d.type.canRepair && RepairDroneController.step(s, d, dt)) return false;
+        if (stepInFight(s, d, dt) || stepSpecialist(s, d, dt)) return false;
         if (needsTargetLink(d)) ensureTargetLinked(s, d);
         if (d.state == Drone.State.WAITING_FOR_PLAYER) d.state = Drone.State.RETURN_TO_SHIP;
         if (d.state == Drone.State.FOLLOW_SHIP && SalvageOrder.next(s, d)) return false;
@@ -105,6 +102,13 @@ public final class DroneController {
         if (d.state == Drone.State.ORBIT_MINING) { updateOrbitMining(s, d, dt); return false; }
         if (d.state == Drone.State.RETURN_TO_SHIP) { updateReturnToShip(s, d, dt); return false; }
         return updateRecalling(s, d, dt);
+    }
+
+    /** A builder, hauler or repairer busy at its own work does nothing else. */
+    private static boolean stepSpecialist(GameState s, Drone d, float dt) {
+        if (d.type.canBuild && BuilderDroneController.step(s, d, dt)) return true;
+        if (d.type.canHaul && LogisticsDroneController.step(s, d, dt)) return true;
+        return d.type.canRepair && RepairDroneController.step(s, d, dt);
     }
 
     /** A drone out of action, running from raiders or fighting does nothing else. */
@@ -117,7 +121,7 @@ public final class DroneController {
     }
 
     private static void ensureTargetLinked(GameState s, Drone d) {
-        if (WreckField.relink(s, d)) return;
+        if (WreckField.relink(s, d) || s.discoveries.sites.relink(s, d)) return;
         if (tryLinkStar(s, d)) return;
         for (StarSystem.Planet p : s.starSystem.planets) {
             if (p.name.equals(d.targetName)) {

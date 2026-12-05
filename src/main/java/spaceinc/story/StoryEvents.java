@@ -34,6 +34,7 @@ public final class StoryEvents {
 
     /** The ship has arrived in a system: the first time it is a first visit. */
     public static void arrive(GameState s, GalaxyMap.SystemNode node) {
+        s.discoveries.arrive(s);
         if (s.story.visited.add(node.id)) raise(s, StoryEvent.FIRST_VISIT, StoryEvent.place(node.isCoreFederation));
     }
 

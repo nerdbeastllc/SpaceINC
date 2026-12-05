@@ -85,6 +85,33 @@ class ContractMakerTest {
     }
 
     @Test
+    void aSurveyAsksForNoMoreSignalsThanANearbySystemHolds() {
+        ContractMaker.Place p = new ContractMaker.Place("X_MARKET", "X", true, List.of("X"), List.of(), false,
+            java.util.Map.of("VEGA", 1), false);
+        CompanyRules.Template survey = template("fed_survey_small");
+
+        assertTrue(maker.templatesFor(p, 1).contains(survey));
+        assertFalse(maker.templatesFor(p, 1).contains(template("fed_salvage_small")));
+        for (int i = 0; i < 10; i++) {
+            ContractTerms t = maker.make(survey, p, i, "ACME");
+            assertEquals("VEGA", t.target());
+            assertEquals(1, t.amount());
+            assertTrue(t.brief().contains("VEGA"), t.brief());
+        }
+    }
+
+    @Test
+    void aSalvageWantsDataCoresOnlyWhileASiteStillHoldsThem() {
+        ContractMaker.Place p = new ContractMaker.Place("X_MARKET", "X", false, List.of("X"), List.of(), false,
+            java.util.Map.of(), true);
+
+        assertTrue(maker.templatesFor(p, 1).contains(template("ind_salvage_small")));
+        assertEquals("DATA_CORE", maker.make(template("ind_salvage_small"), p, 1, "ACME").target());
+        assertTrue(maker.templatesFor(place(false, false, List.of()), 6).stream()
+            .noneMatch(t -> t.type() == CompanyRules.Type.SALVAGE || t.type() == CompanyRules.Type.SURVEY));
+    }
+
+    @Test
     void nothingFitsNothingIsMade() {
         assertNull(maker.make(place(true, false, List.of()), 0, 1, "ACME"));
     }

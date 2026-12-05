@@ -28,7 +28,8 @@ final class ItemConfigLoader {
     private static final List<String> MOD_STAT_KEYS = List.of(
         "damage", "fireRate", "range", "shieldHp", "shieldRegen", "hullHp",
         "cruiseSpeed", "boostSpeed", "accel", "turnRate",
-        "cargoMass", "cargoVolume", "droneSpeed", "miningYield", "oxygenReduction", "pointDefence"
+        "cargoMass", "cargoVolume", "droneSpeed", "miningYield", "oxygenReduction", "pointDefence",
+        "surveyRange", "surveySpeed"
     );
 
     private final ItemCatalog catalog = new ItemCatalog();

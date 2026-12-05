@@ -25,6 +25,7 @@ public final class FactionsWindow {
         w.factionsOpen = !w.factionsOpen;
         w.logOpen = false;
         w.contractsOpen = false;
+        w.archiveOpen = false;
     }
 
     static float height() {

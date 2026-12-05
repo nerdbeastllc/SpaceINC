@@ -23,6 +23,7 @@ public final class CommsLogWindow {
         w.logOpen = !w.logOpen;
         w.factionsOpen = false;
         w.contractsOpen = false;
+        w.archiveOpen = false;
         w.logScroll = 0;
     }
 

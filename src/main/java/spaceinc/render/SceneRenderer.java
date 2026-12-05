@@ -64,6 +64,9 @@ public class SceneRenderer {
     /** The ship's own shield is only the faintest wisp, so it never hides the hull. */
     private static final float SHIP_SHIELD_STRENGTH = 0.12f;
     private static final ShieldLook SHIP_SHIELD_STRONG = new ShieldLook(0.35f, 0.85f, 1.25f, SHIP_SHIELD_STRENGTH);
+    /** An unidentified signal's sphere: faint amber. An anomaly: a violet glow. */
+    private static final ShieldLook SIGNAL = new ShieldLook(1.10f, 0.72f, 0.25f, 0.35f);
+    private static final ShieldLook ANOMALY = new ShieldLook(0.75f, 0.40f, 1.20f, 0.9f);
     private static final ShieldLook SHIP_SHIELD = new ShieldLook(0.20f, 0.75f, 1.10f, SHIP_SHIELD_STRENGTH);
 
     private record Sky(Viewpoint from, StarSystem system, List<StarSystem.StarBody> stars, float time) {}
@@ -358,6 +361,7 @@ public class SceneRenderer {
         if (s.ship.fitting.hasShieldGenerator()) {
             renderShieldBubble(s.ship.position, 1.85f, s.ship.maxShieldHp() >= 500f ? SHIP_SHIELD_STRONG : SHIP_SHIELD, s);
         }
+        for (SiteScene.Bubble b : SiteScene.bubbles(s)) renderShieldBubble(b.position(), b.radius(), b.signal() ? SIGNAL : ANOMALY, s);
     }
 
     private void renderShieldBubble(Vector3f pos, float radius, ShieldLook look, GameState s) {
@@ -395,6 +399,7 @@ public class SceneRenderer {
         }
         shipShader.setVec4("uTint", CombatScene.NO_TINT);
         CombatScene.drawHulls(s, shipShader, combatMeshes);
+        SiteScene.drawSites(s, shipShader, combatMeshes.derelict(), stationMesh);
     }
 
     private void renderCorona(Sky sky) {

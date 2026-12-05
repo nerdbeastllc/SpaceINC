@@ -147,6 +147,33 @@ class ContractsTest {
     }
 
     @Test
+    void aSurveyCountsSitesIdentifiedInItsTargetSystem() {
+        Contract c = hold(terms(1, "FEDERATION", CompanyRules.Type.SURVEY, "VEGA", 2, "SOL"));
+
+        StoryEvents.raise(s, StoryEvent.SITE_FOUND, "WRECK");
+        assertEquals(0, c.progress());
+
+        s.jumpToSystem(s.galaxyMap.findById("VEGA"));
+        StoryEvents.raise(s, StoryEvent.SITE_FOUND, "DEAD_STATION");
+        StoryEvents.raise(s, StoryEvent.SITE_SALVAGED, "DEAD_STATION");
+        assertEquals(1, c.progress());
+
+        StoryEvents.raise(s, StoryEvent.SITE_FOUND, "ANOMALY");
+        assertEquals(1, contracts.completed());
+    }
+
+    @Test
+    void aSalvageIsMetByHandingOverDataCores() {
+        dock();
+        Contract c = hold(terms(1, "INDEPENDENT", CompanyRules.Type.SALVAGE, "DATA_CORE", 2, "SOL"));
+        TestGames.give(s.ship.inventory, "DATA_CORE", 2);
+
+        assertTrue(contracts.deliver(s, c).startsWith("CONTRACT COMPLETE"));
+        assertEquals(0, TestGames.count(s.ship.inventory, "DATA_CORE"));
+        assertEquals(1, contracts.completed());
+    }
+
+    @Test
     void aDestroyedOutpostMeetsAnOutpostContract() {
         hold(terms(1, "INDEPENDENT", CompanyRules.Type.OUTPOST, "", 1, "SOL"));
 

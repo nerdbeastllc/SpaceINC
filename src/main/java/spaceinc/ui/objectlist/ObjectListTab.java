@@ -2,6 +2,7 @@ package spaceinc.ui.objectlist;
 
 import spaceinc.combat.CombatTarget;
 import spaceinc.combat.Wreck;
+import spaceinc.discovery.Site;
 import spaceinc.game.GameState;
 import spaceinc.game.TargetInfo;
 import spaceinc.ship.PlayerWreck;
@@ -67,6 +68,18 @@ public enum ObjectListTab {
                 })
                 .toList();
         }
+    },
+    SITES("SITES", "NO SITES OR SIGNALS FOUND HERE") {
+        /** Points of interest here: identified sites by name, and signals still to scan. */
+        @Override
+        public List<Row> rows(GameState s) {
+            List<Row> rows = new ArrayList<>();
+            for (Site site : s.discoveries.sites.shownIn(s.currentSystemId)) {
+                rows.add(new Row(site.displayName(), Style.PLAIN, null,
+                    () -> site.toTarget(s.starSystem, s.discoveries.rules), siteNote(site)));
+            }
+            return rows;
+        }
     };
 
     /** How a row is laid out: where its name starts and what fold marker it carries. */
@@ -112,6 +125,15 @@ public enum ObjectListTab {
     static final String HOSTILE = "(HOSTILE)";
     /** Shown after a wreck that can be salvaged. */
     static final String WRECK = "(WRECK)";
+
+    /** After a signal, an unsalvaged site, or a salvaged one. */
+    static String siteNote(Site site) {
+        return switch (site.state()) {
+            case SIGNAL -> "(SCAN)";
+            case SALVAGED -> "(DONE)";
+            default -> "(" + site.def.kind().label() + ")";
+        };
+    }
 
     private static Row targetRow(GameState s, CombatTarget t) {
         String note = s.combat.lock.isOn(t) ? LOCKED : t.isHostile() ? HOSTILE : TARGET;

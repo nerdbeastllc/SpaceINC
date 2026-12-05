@@ -1,0 +1,141 @@
+# The Archive: LEDGER's encrypted Halcyon memory, unlocked entry by entry as sites are salvaged or
+# scanned (config/discoveries.yaml names the entry each site unlocks). A finished chain pays its reward
+# once. Placeholder text from the universe bible; the story pass rewrites it.
+#
+# Each entry: id, title, date, source, hint (shown while it is still encrypted) and text (paragraphs,
+# sentence case). A reward may give credits, a blueprint (an item id) and standing with a faction.
+chains:
+  - id: severance_inquiry
+    name: "THE SEVERANCE INQUIRY"
+    reward: { credits: 40000, blueprint: BP_RAILGUN_MK2 }
+    entries:
+      - id: severance_terms
+        title: "Terms of reference"
+        date: "FC 263"
+        source: "Federation inquiry, file 1, page 1"
+        hint: "The Bureau keeps its paperwork at ALPHA CENTAURI."
+        text:
+          - "The Inquiry is convened to establish the cause of the simultaneous failure of all frontier gates under construction, and the loss of colony convoys 9 and 11."
+          - "Witnesses will be heard in closed session. Findings will be published in full. ████ ████ ████ ████."
+      - id: severance_listening_post
+        title: "Vega station log, last day"
+        date: "FC 263"
+        source: "Vega listening post, automatic log"
+        hint: "Something in VEGA still remembers."
+        text:
+          - "04:12. Gate field readings rising across all frontier wells. Pattern is regular. Pattern is not mechanical."
+          - "04:19. All twelve construction sites report the same reading. Recommend immediate halt. 04:20. No reply from Bureau. 04:31. ████████."
+      - id: severance_convoy
+        title: "Convoy 9, cargo manifest"
+        date: "FC 262"
+        source: "Colony ship ARDENT PROMISE, purser's terminal"
+        hint: "A colony ship never reached TAU CETI. Part of it did."
+        text:
+          - "Passengers: 4,212. Seed stock: 19 tonnes. Livestock: regrettably, goats."
+          - "Purser's note: the captain asks that the gate transit be logged as routine. It was not routine. The windows sang."
+      - id: severance_patrol
+        title: "Patrol cutter VIGILANT, after-action report"
+        date: "FC 263"
+        source: "Federation cutter VIGILANT, flight recorder"
+        hint: "A Federation patrol fell short of home, out past ALDEBARAN."
+        text:
+          - "We were on station at the Aldebaran works when the gate went dark. Not collapsed. Dark, as if something closed its eyes."
+          - "Recommend this report is not shared with the Inquiry. Recommendation accepted. Signed ████, Bureau of Frontier Affairs."
+      - id: severance_procyon_survey
+        title: "Well survey, Procyon control site"
+        date: "FC 240"
+        source: "Federation survey tender, science deck"
+        hint: "The Federation measured a well near PROCYON, once."
+        text:
+          - "Control well at Procyon reads quiet, as every core well does. Frontier wells read eleven times stronger and are rising."
+          - "Halcyon's engineers call this good news: more power for the gates. I am not an engineer. I would like to call it something else."
+      - id: severance_finding
+        title: "Findings, as published"
+        date: "FC 264"
+        source: "Federation inquiry, public summary"
+        hint: "The oldest well of all, at WR-104, is where the questions end."
+        text:
+          - "The Inquiry finds that the Severance was caused by a resonance cascade from overbuilt wells. No individual is at fault. The Halcyon Combine is liable."
+          - "Annex B, the well readings, is withheld in the public interest. Annex C does not exist."
+
+  - id: seed_fleet_logs
+    name: "SEED FLEET LOGS"
+    reward: { credits: 60000, blueprint: BP_BEAM_LASER_MK2 }
+    entries:
+      - id: seed_launch
+        title: "Directive, as received"
+        date: "FC 214"
+        source: "FOREMAN, operations log, line 1"
+        hint: "Halcyon's first depot is a graveyard now, around SIRIUS-B."
+        text:
+          - "DIRECTIVE RECEIVED. PREPARE TWELVE FRONTIER SYSTEMS FOR HUMAN SETTLEMENT. CONSTRUCT GATES TO CORE. ON SCHEDULE."
+          - "FIELD PERSONNEL ARE REMINDED THAT SAFETY IS EVERYONE'S RESPONSIBILITY."
+      - id: seed_hauler
+        title: "Hauler 0419, maintenance ticket"
+        date: "FC 231"
+        source: "Halcyon ore hauler 0419, service bus"
+        hint: "A Halcyon hauler went quiet among the scavengers at TEIDE."
+        text:
+          - "FAULT: HULL BREACH, SECTION 4. CAUSE: UNSANCTIONED ACTIVITY. RESOLUTION: NONE AVAILABLE."
+          - "Scrawled on the hatch, in human handwriting: we stripped it, it kept working anyway."
+      - id: seed_rigel
+        title: "Site Prep 7, progress report"
+        date: "FC 263"
+        source: "Halcyon structure SITE PREP 7, control core"
+        hint: "Half-built Halcyon works still stand at RIGEL."
+        text:
+          - "GATE CONNECTION LOST. CORE UNREACHABLE. DIRECTIVE UNCHANGED. CONTINUING."
+          - "NOTE: FIELD PERSONNEL HAVE NOT REPORTED FOR 1 DAY, 10 DAYS, 100 DAYS, 149 YEARS. ON SCHEDULE."
+      - id: seed_foundry
+        title: "Survey drone, last upload"
+        date: "FC 401"
+        source: "Halcyon survey drone, memory bank"
+        hint: "Something builds, very large, at ZETA PUPPIS."
+        text:
+          - "FOUNDRY OUTPUT AT 340 PERCENT OF PLAN. UNSANCTIONED VESSELS DETECTED IN SYSTEMS 3, 4 AND 9. CORRECTIVE ACTION SCHEDULED."
+          - "LEDGER's note, appended: it calls them unsanctioned. It means people."
+      - id: seed_relay
+        title: "Relay buoy, timing beacon"
+        date: "FC 412"
+        source: "Halcyon command relay buoy, CRAB PULSAR"
+        hint: "Halcyon kept time by a pulsar, at the CRAB."
+        text:
+          - "FOREMAN LISTENING. AWAITING REGISTERED HALCYON PERSONNEL. AWAITING. AWAITING."
+          - "LEDGER's note: it is listening for a registration code. I have one. I would like a moment to think about that."
+
+  - id: gate_century
+    name: "THE GATE CENTURY"
+    reward: { credits: 25000, faction: FEDERATION, standing: 10 }
+    entries:
+      - id: gate_first
+        title: "The first gate opens"
+        date: "FC 1"
+        source: "Federation memorial cache, Sol"
+        hint: "SOL keeps a memorial to the first gate."
+        text:
+          - "On the first day of the Federal Calendar the Sol–Centauri gate opened, and a fleet of four crossed in an afternoon a distance that had cost a lifetime."
+          - "The plaque is polished every year. The well beneath the gate is never mentioned."
+      - id: gate_insurance
+        title: "Actuarial memo, gate risk"
+        date: "FC 88"
+        source: "Asgard Mutual, archived files, Sirius"
+        hint: "The insurers at SIRIUS keep everything, forever."
+        text:
+          - "Gate transit loss rate: nil. Premium recommendation: charge as though it were not."
+          - "Margin note: why do the gate crews refuse night shifts? Answer from the field: because the gates hum at night."
+      - id: gate_proxima
+        title: "Marker buoy, Proxima approach"
+        date: "FC 190"
+        source: "Federation survey marker, Proxima Reach"
+        hint: "A survey marker drifts near PROXIMA, older than the boom town."
+        text:
+          - "This buoy marks the planned site of the Proxima gate. Construction by the Halcyon Combine, under the Frontier Preparation Programme."
+          - "Someone has since scratched beneath it: planned, built, lost, still waiting."
+      - id: gate_toll
+        title: "Toll station ledger"
+        date: "FC 259"
+        source: "Federation toll station, Epsilon Eridani"
+        hint: "The Syndicate's capital, EPSILON, was a Federation toll stop once."
+        text:
+          - "Transit fees collected this quarter: 1.4 million. Smuggling seizures: 3. Bribes declined: we are not asked to record this."
+          - "The last entry is four years after the Severance, in a different hand: fees are now payable to the Syndicate."

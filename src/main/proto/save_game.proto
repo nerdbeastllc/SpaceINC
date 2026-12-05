@@ -38,6 +38,8 @@ message SaveGame {
   StoryState story = 16;
   // The company: rank, name, livery and contracts. Missing in older saves, which are ranked on load.
   CompanyState company = 17;
+  // Sites found and salvaged, and the Archive. Missing in older saves, which have found nothing.
+  DiscoveryState discoveries = 18;
 }
 
 // The story so far.
@@ -369,6 +371,26 @@ message CargoItemState {
   double unit_volume_m3 = 8;
   int32 grid_col = 9;
   int32 grid_row = 10;
+}
+
+// Points of interest and the Archive.
+message DiscoveryState {
+  repeated SiteState sites = 1;
+  // Archive entries decrypted, in the order they were.
+  repeated string unlocked = 2;
+  // Archive chains whose reward is paid.
+  repeated string rewarded = 3;
+  // Blueprints a chain paid that are waiting for room in the hold.
+  repeated string owed = 4;
+  bool scanner_noted = 5;
+}
+
+// One site from config/discoveries.yaml.
+message SiteState {
+  string id = 1;
+  // HIDDEN, SIGNAL, FOUND or SALVAGED.
+  string state = 2;
+  int32 strip_left = 3;
 }
 
 // The player's company.

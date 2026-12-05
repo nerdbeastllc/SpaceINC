@@ -56,6 +56,8 @@ public final class Contract {
             case CONSTRUCTION -> "BUILD " + structureName(t.target()) + " IN " + t.systemId();
             case BOUNTY -> "DESTROY " + t.target() + " SHIPS IN " + t.systemId();
             case OUTPOST -> "DESTROY THE RAIDER OUTPOST IN " + t.systemId();
+            case SURVEY -> "IDENTIFY " + t.amount() + (t.amount() == 1 ? " SIGNAL IN " : " SIGNALS IN ") + t.target();
+            case SALVAGE -> "RECOVER " + itemName(t.target()) + " FOR " + stationName(t.stationId());
         };
     }
 

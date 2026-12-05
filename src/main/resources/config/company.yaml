@@ -17,6 +17,10 @@ contracts:
   # CONSTRUCTION: picks are structure types; pay is the parts' market value x markup + fee.
   # BOUNTY: amount is the kills asked for, of a faction that raids the board's system; pay is perKill x kills + fee.
   # OUTPOST: destroy the raider outpost in the board's system; pay is the fee.
+  # SURVEY: identify signals in the board's system or one gate-linked to it, which still has sites to find;
+  #   amount is the signals asked for (no more than are there); pay is perKill x signals + fee.
+  # SALVAGE: hand in data cores, from any site, at the board's station; amount is the cores asked for;
+  #   pay is their market value x markup + fee. Posted only while a site still holds one.
   # A brief may use {amount}, {item}, {station}, {structure}, {system}, {faction} and {company}.
   templates:
     - id: fed_delivery_small
@@ -151,6 +155,64 @@ contracts:
       fee: 90000
       briefs:
         - "The raider outpost in {system} is bad for business. Make it a wreck. Everyone wins except them."
+    - id: fed_survey_small
+      poster: FEDERATION
+      type: SURVEY
+      size: SMALL
+      rank: 1
+      minutes: [40, 60]
+      amount: [1, 2]
+      perKill: 6000
+      fee: 3000
+      briefs:
+        - "Bureau cartography wants the returns in {system} identified. Bring readings, not stories."
+        - "Uncharted returns in {system}. The chart has a hole in it and the Bureau hates holes. Fill it."
+    - id: fed_salvage_small
+      poster: FEDERATION
+      type: SALVAGE
+      size: SMALL
+      rank: 1
+      minutes: [50, 80]
+      amount: [1, 1]
+      markup: 1.6
+      fee: 4000
+      briefs:
+        - "Recover a data core from any old wreck and bring it to {station}. Halcyon made them to last. We'd like to know why."
+        - "The Bureau's archive requests {amount} data core. Original condition preferred. Any condition accepted."
+    - id: ind_survey_small
+      poster: INDEPENDENT
+      type: SURVEY
+      size: SMALL
+      rank: 1
+      minutes: [40, 60]
+      amount: [1, 2]
+      perKill: 7000
+      fee: 3000
+      briefs:
+        - "Something's pinging in {system}. Find out what before somebody else does. Discretion included in the price."
+        - "Prospector's tip: odd signals in {system}. Go look. Tell nobody but us."
+    - id: ind_salvage_small
+      poster: INDEPENDENT
+      type: SALVAGE
+      size: SMALL
+      rank: 1
+      minutes: [50, 80]
+      amount: [1, 1]
+      markup: 1.6
+      fee: 4000
+      briefs:
+        - "A collector at {station} wants a Halcyon data core. Doesn't say why. Pays like it matters."
+    - id: ind_salvage_large
+      poster: INDEPENDENT
+      type: SALVAGE
+      size: LARGE
+      rank: 2
+      minutes: [70, 100]
+      amount: [2, 3]
+      markup: 1.8
+      fee: 12000
+      briefs:
+        - "{amount} data cores to {station}. The buyer is very interested in old Halcyon secrets. We are very interested in the buyer's money."
 
 # The company's ranks, lowest first. A rank is earned once any of its needs is met, all of
 # that need's parts at once, and is never lost. A rank with no needs cannot be earned yet.

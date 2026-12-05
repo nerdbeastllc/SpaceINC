@@ -25,7 +25,10 @@ final class ContractPlaces {
             if (linked != null && linked.isCoreFederation == node.isCoreFederation) destinations.add(link);
         }
         boolean outpost = tier >= FrontierRules.get().outpost().fromTier();
+        List<String> nearby = new ArrayList<>(List.of(systemId));
+        nearby.addAll(node.gateLinks);
         return new ContractMaker.Place(stationId, systemId, node.isCoreFederation, List.copyOf(destinations),
-            HostileRules.get().factionsIn(tier), outpost);
+            HostileRules.get().factionsIn(tier), outpost, s.discoveries.sites.unidentified(nearby),
+            s.discoveries.sites.holdsDataCore());
     }
 }

@@ -60,7 +60,8 @@ public enum PersistenceSavedPart {
     NEXT_IDS(s -> List.of(s.nextDroneId, s.nextStructureId)),
     LOGISTICS_PICKUP_BLOCKED(s -> new java.util.TreeSet<>(s.logisticsPickupBlocked)),
     COMPANY(s -> List.of(s.company.rank(), s.company.name(), s.company.livery(), s.company.contracts.completed(),
-        s.company.contracts.held().stream().map(c -> List.of(c.terms, c.progress(), c.deadline(), c.warned())).toList()));
+        s.company.contracts.held().stream().map(c -> List.of(c.terms, c.progress(), c.deadline(), c.warned())).toList())),
+    DISCOVERIES(s -> List.of(new TreeMap<>(s.discoveries.saved().sites()), s.discoveries.saved().archive()));
 
     private final Function<GameState, Object> values;
 

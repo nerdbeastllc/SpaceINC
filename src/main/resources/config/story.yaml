@@ -359,6 +359,61 @@ comms:
         once: true
         lines:
           - { file: vo_ledger_livery_chosen_01, text: "Noted. New name and colours on file. The drones look very smart. They won't admit it." }
+    SIGNAL_DETECTED:
+      - speaker: LEDGER
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_ledger_signal_detected_01, text: "Unidentified signal in this system. Probably junk. Possibly history. Hold V near it and we'll find out." }
+          - { file: vo_ledger_signal_detected_02, text: "Something out there is answering a call nobody's made in a century. I've marked the rough area." }
+          - { file: vo_ledger_signal_detected_03, text: "New return on the scope. Not a rock, not a ship. I'm intrigued, which for me is quite loud." }
+    SITE_FOUND:
+      - speaker: LEDGER
+        subject: DEAD_STATION
+        once: true
+        lines:
+          - { file: vo_ledger_dead_station_01, text: "A station. Dark, cold and still technically someone's property. Ours, if nobody's looking." }
+          - { file: vo_ledger_dead_station_02, text: "Life support's been off for a very long time. Let's not stay for tea." }
+      - speaker: LEDGER
+        cooldownMinutes: 1
+        lines:
+          - { file: vo_ledger_site_found_01, text: "Signal identified. Logging it, naming it and quietly hoping it's valuable." }
+          - { file: vo_ledger_site_found_02, text: "Scan complete. It's real, it's old, and it's on the chart now." }
+          - { file: vo_ledger_site_found_03, text: "There you are. Whatever you are. Approach within salvage range and we'll ask it politely." }
+    SITE_SALVAGED:
+      - speaker: LEDGER
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_ledger_site_salvaged_01, text: "Salvage complete. Everything useful is in the hold. Everything haunted, I left behind." }
+          - { file: vo_ledger_site_salvaged_02, text: "Stripped and catalogued. The previous owners have not objected. They rarely do." }
+          - { file: vo_ledger_site_salvaged_03, text: "Done. The drones can have the rest. They love old hull plate. Don't ask me why." }
+    ARCHIVE_UNLOCKED:
+      - speaker: LEDGER
+        cooldownMinutes: 1
+        lines:
+          - { file: vo_ledger_archive_unlocked_01, text: "That data matched something in my archive. A file just decrypted. Press U if you'd like to read over my shoulder." }
+          - { file: vo_ledger_archive_unlocked_02, text: "Another archive entry unlocked. I remember things I didn't know I'd forgotten. Unsettling. Useful." }
+          - { file: vo_ledger_archive_unlocked_03, text: "Decryption complete. It's in the archive. Some of it is redacted. I'm choosing to be offended." }
+    CHAIN_COMPLETE:
+      - speaker: LEDGER
+        subject: severance_inquiry
+        once: true
+        lines:
+          - { file: vo_ledger_chain_severance_01, text: "That's the whole Severance file. The official finding doesn't match the evidence. I'd like that noted. I've noted it." }
+      - speaker: LEDGER
+        subject: seed_fleet_logs
+        once: true
+        lines:
+          - { file: vo_ledger_chain_seed_fleet_01, text: "The seed fleet logs are complete. FOREMAN never stopped working. I find that very familiar, and not reassuring." }
+      - speaker: LEDGER
+        subject: gate_century
+        once: true
+        lines:
+          - { file: vo_ledger_chain_gate_century_01, text: "The Gate Century, start to finish. A hundred years of triumph, and nobody once asked what the gates were humming about." }
+    SCANNER_FITTED:
+      - speaker: LEDGER
+        once: true
+        lines:
+          - { file: vo_ledger_scanner_fitted_01, text: "Survey scanner online. Twice the range, half the waiting. I may finally get some reading done." }
 
 reputation:
   # Standing runs from -100 to 100. These are the lowest standings of the bands above HOSTILE.

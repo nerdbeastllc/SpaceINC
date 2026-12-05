@@ -114,7 +114,7 @@ public final class Contracts {
      * @return what the status line says
      */
     public String deliver(GameState s, Contract contract) {
-        if (!held.contains(contract) || contract.terms.type() != CompanyRules.Type.DELIVERY) return "NOTHING TO DELIVER";
+        if (!held.contains(contract) || !contract.terms.type().handsIn()) return "NOTHING TO DELIVER";
         if (!ContractStations.inRange(s, contract.terms.stationId())) return ContractStations.tooFar(contract.terms.stationId());
         int moved = take(s.ship.inventory, contract.terms.target(), contract.remaining());
         if (moved == 0) return "NO " + Contract.itemName(contract.terms.target()) + " IN THE HOLD";
@@ -153,18 +153,27 @@ public final class Contracts {
         }
     }
 
-    /** A kill or a destroyed outpost counts toward bounties in the system it happened in. */
+    /** A kill, a destroyed outpost or an identified site counts toward the contracts it meets. */
     public void heard(GameState s, StoryEvent event, String subject) {
         CompanyRules.Type type = switch (event) {
             case HOSTILE_KILLED -> CompanyRules.Type.BOUNTY;
             case OUTPOST_DESTROYED -> CompanyRules.Type.OUTPOST;
+            case SITE_FOUND -> CompanyRules.Type.SURVEY;
             default -> null;
         };
         if (type == null) return;
         for (Contract c : List.copyOf(held)) {
-            boolean target = type == CompanyRules.Type.OUTPOST || c.terms.target().equals(subject);
-            if (c.terms.type() == type && target && c.terms.systemId().equals(s.currentSystemId)) progress(s, c);
+            if (c.terms.type() == type && counts(c.terms, subject, s.currentSystemId)) progress(s, c);
         }
+    }
+
+    /** A bounty's kill must be of its faction, in its system; a survey's site must be in the system surveyed. */
+    private static boolean counts(ContractTerms t, String subject, String here) {
+        return switch (t.type()) {
+            case SURVEY -> t.target().equals(here);
+            case OUTPOST -> t.systemId().equals(here);
+            default -> t.target().equals(subject) && t.systemId().equals(here);
+        };
     }
 
     /** A finished structure meets a construction contract for its type in its system. */

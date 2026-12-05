@@ -221,6 +221,7 @@ public class GameState {
     public final Story story = new Story();
     /** The player's company: its name, livery, rank and contracts. */
     public final Company company = new Company();
+    public final spaceinc.discovery.Discoveries discoveries = new spaceinc.discovery.Discoveries();
     public String currentSystemId = "SOL";
     public Peril peril = Peril.NONE;
     /** A one-way jump the player has asked for once and must ask for again. */

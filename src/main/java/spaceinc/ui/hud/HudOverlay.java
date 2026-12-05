@@ -29,6 +29,7 @@ import spaceinc.ui.inventory.MarketSellOverlay;
 import spaceinc.ui.menu.LegalOverlay;
 import spaceinc.ui.menu.TitleOverlay;
 import spaceinc.ui.objectlist.ObjectListOverlay;
+import spaceinc.ui.discovery.SiteCard;
 import spaceinc.ui.company.CompanyCard;
 import spaceinc.ui.company.ContractPanel;
 import spaceinc.ui.company.ContractsButton;
@@ -228,6 +229,7 @@ public class HudOverlay {
         ObjectivePanel.draw(this, s);
         ContractPanel.draw(this, s);
         RankBanner.draw(this, s);
+        spaceinc.ui.discovery.ScanBar.draw(this, s);
         drawGalaxyMap(s);
         if (s.galaxyMapOpen && !s.pauseMenuOpen) {
             flush();
@@ -242,6 +244,7 @@ public class HudOverlay {
         FleetOverlay.draw(this, s);
         CommsLogWindow.draw(this, s);
         FactionsWindow.draw(this, s);
+        spaceinc.ui.discovery.ArchiveWindow.draw(this, s);
         ContractsWindow.draw(this, s);
         CompanyCard.draw(this, s);
         drawMarketModal(s);
@@ -312,6 +315,7 @@ public class HudOverlay {
         if (sel.isItem()) return ItemInfoCard.height(sel);
         if (sel.jumpTargetSystemId != null) return 116f;
         if (sel.marketStation != null) return StationRepair.CARD_HEIGHT;
+        if (sel.site != null) return SiteCard.height(sel, hasMiners);
         if (hasOneButtonRow(sel)) return 148f;
         if (sel.playerStructure != null) return MaterialsPanel.CARD_HEIGHT;
         return 128f + sel.deposits.size() * 20f + (hasMiners ? 32f : 0f);
@@ -341,6 +345,9 @@ public class HudOverlay {
             ItemInfoCard.drawCargo(this, origin, sel.cargoItem);
         } else if (sel.marketListing != null) {
             ItemInfoCard.drawListing(this, origin, sel.marketListing);
+        } else if (sel.site != null) {
+            if (!sel.deposits.isEmpty()) drawMiningSection(origin, sel, s);
+            SiteCard.draw(this, s, sel, FleetCommand.hasMiners(s));
         } else {
             drawMiningSection(origin, sel, s);
         }

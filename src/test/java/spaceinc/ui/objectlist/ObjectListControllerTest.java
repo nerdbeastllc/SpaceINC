@@ -79,7 +79,7 @@ class ObjectListControllerTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"150, PLANETS", "250, STATIONS", "350, SHIPS", "450, DRONES", "500, DRONES", "100, PLANETS"})
+    @CsvSource({"150, PLANETS", "250, STATIONS", "300, SHIPS", "400, DRONES", "450, SITES", "500, SITES", "100, PLANETS"})
     void clickingATabShowsItFromTheTop(float x, ObjectListTab tab) {
         panel.scroll = 5;
 

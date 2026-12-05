@@ -68,7 +68,7 @@ class ObjectListLayoutTest {
         assertEquals(500f, at.right());
         assertEquals(520f, at.bottom());
         assertEquals(224f, at.tabTop());
-        assertEquals(100f, at.tabWidth());
+        assertEquals(80f, at.tabWidth());
         assertEquals(260f, at.listTop());
         assertEquals(486f, at.scrollbarX());
     }

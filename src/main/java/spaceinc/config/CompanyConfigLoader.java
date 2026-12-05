@@ -113,12 +113,12 @@ final class CompanyConfigLoader {
             try {
                 return CompanyRules.Type.valueOf(def.text("type"));
             } catch (IllegalArgumentException e) {
-                throw def.error("type", "must be DELIVERY, CONSTRUCTION, BOUNTY or OUTPOST");
+                throw def.error("type", "must be DELIVERY, CONSTRUCTION, BOUNTY, OUTPOST, SURVEY or SALVAGE");
             }
         }
 
         private static boolean needsAmount(CompanyRules.Type type) {
-            return type == CompanyRules.Type.DELIVERY || type == CompanyRules.Type.BOUNTY;
+            return type != CompanyRules.Type.CONSTRUCTION && type != CompanyRules.Type.OUTPOST;
         }
 
         private static void checkPicks(YamlSection def, CompanyRules.Type type, List<String> picks) {

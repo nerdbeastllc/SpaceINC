@@ -40,6 +40,8 @@ import spaceinc.ui.menu.SettingsMenu;
 import spaceinc.ui.menu.TitleMenu;
 import spaceinc.ui.objectlist.ObjectListController;
 import spaceinc.ui.company.CompanyCard;
+import spaceinc.ui.discovery.ArchiveWindow;
+import spaceinc.ui.discovery.SiteCard;
 import spaceinc.ui.company.ContractsButton;
 import spaceinc.ui.company.ContractsWindow;
 import spaceinc.ui.story.CommsLogWindow;
@@ -231,7 +233,7 @@ public class UiController {
 
     /** The company card, and the contracts window under it. */
     private boolean tryCompanyClick(float cx, float cy) {
-        return CompanyCard.click(s, cx, cy) || ContractsWindow.click(s, cx, cy);
+        return CompanyCard.click(s, cx, cy) || ContractsWindow.click(s, cx, cy) || ArchiveWindow.click(s, cx, cy);
     }
 
     /** The build menu and the refinery and factory windows, which are under all other windows. */
@@ -263,6 +265,7 @@ public class UiController {
         if (InfoPanelButtons.click(s, cx, cy)) return true;
         if (handleTargetActionClick(cx, cy)) return true;
         if (StationRepair.click(s, cx, cy) || ContractsButton.click(s, cx, cy)) return true;
+        if (SiteCard.click(s, cx, cy, FleetCommand.hasMiners(s))) return true;
         if (BatteryPanel.click(s, cx, cy)) return true;
         return handleStationCardClick(cx, cy);
     }
@@ -507,6 +510,7 @@ public class UiController {
         best = closerHit(rayOrigin, best, droneHit);
         best = closerHit(rayOrigin, best, structHit);
         best = closerHit(rayOrigin, best, CombatPicking.pick(s, rayOrigin, rayDir));
+        best = closerHit(rayOrigin, best, s.discoveries.pick(s, rayOrigin, rayDir));
         TargetInfo picked = closerHit(rayOrigin, best, shipHit);
         if (picked == null) s.selectedTarget = null;
         else CombatKeys.select(s, picked);

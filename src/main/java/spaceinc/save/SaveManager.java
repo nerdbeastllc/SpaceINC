@@ -153,7 +153,8 @@ public final class SaveManager {
             .setCombat(HostileSaves.addTo(WreckSaves.toProto(state.combat.wrecks, state.playClock), state.combat))
             .setDistanceScale(StarSystemConfig.distanceScale())
             .setStory(StorySaves.toProto(state.story.saved()))
-            .setCompany(CompanySaves.toProto(state.company.saved()));
+            .setCompany(CompanySaves.toProto(state.company.saved()))
+            .setDiscoveries(DiscoverySaves.toProto(state.discoveries.saved()));
         for (Map.Entry<String, ShipInventory> entry : state.stationHangars.entrySet()) {
             builder.putStationHangars(entry.getKey(), buildInventoryProto(entry.getValue().items));
         }
@@ -314,6 +315,7 @@ public final class SaveManager {
         state.combat = proto.getCombat();
         state.story = StorySaves.fromProto(proto.getStory());
         state.company = CompanySaves.fromProto(proto);
+        state.discoveries = DiscoverySaves.fromProto(proto);
         state.distanceScale = (proto.getDistanceScale() > 0f)
             ? proto.getDistanceScale() : StarSystemConfig.baseDistanceScale();
         if (proto.hasShip()) applyShipProto(proto.getShip(), state);
@@ -486,6 +488,7 @@ public final class SaveManager {
         /** Comms and reputation; a new game's for a save made before them. */
         public spaceinc.story.Story.Saved story = spaceinc.story.Story.Saved.NEW_GAME;
         public spaceinc.company.Company.Saved company = spaceinc.company.Company.Saved.NONE;
+        public spaceinc.discovery.Discoveries.Saved discoveries = spaceinc.discovery.Discoveries.Saved.NONE;
         /** The distance scale the game was saved at; a new game is made at the current one. */
         public float distanceScale = StarSystemConfig.distanceScale();
         public final List<MarketDemand.Glut> marketGluts = new ArrayList<>();

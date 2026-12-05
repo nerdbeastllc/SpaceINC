@@ -18,10 +18,14 @@ public final class StoryWindowState {
     public boolean companyCardOpen;
     /** The name being typed on the company card. */
     public String nameInput = "";
+    /** The Archive window, the chain it shows (by index) and the entry being read, or null. */
+    public boolean archiveOpen;
+    public int archiveChain;
+    public String archiveEntry;
 
     /** True if any of these windows is open. */
     public boolean anyOpen() {
-        return logOpen || factionsOpen || contractsOpen || companyCardOpen;
+        return logOpen || factionsOpen || contractsOpen || companyCardOpen || archiveOpen;
     }
 
     /** True while the player is typing on the company card, so keys do not fly the ship. */
@@ -34,6 +38,7 @@ public final class StoryWindowState {
         factionsOpen = false;
         contractsOpen = false;
         companyCardOpen = false;
+        archiveOpen = false;
         abandonArmed = 0;
     }
 }

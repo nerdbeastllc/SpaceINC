@@ -49,6 +49,7 @@ public final class GameLoader {
         StoryEvents.mute(s);
         s.story.restore(st.story);
         s.company.restore(st.company);
+        s.discoveries.restore(s, st.discoveries);
         // Set before the system is loaded, so that its bodies are built where they were.
         s.starSystem.setOrbitSeconds(st.orbitSeconds);
         s.jumpToSystem(s.galaxyMap.findById(st.currentSystemId));

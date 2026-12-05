@@ -61,7 +61,19 @@ public enum StoryEvent {
     /** The company reached a new rank; the subject is RANK_ and its number, such as RANK_2. */
     RANK_UP,
     /** The company chose its name and livery. */
-    LIVERY_CHOSEN;
+    LIVERY_CHOSEN,
+    /** Hidden sites in a system show as signals; the subject is the system's id. */
+    SIGNAL_DETECTED,
+    /** A survey scan identified a site; the subject is its kind, such as WRECK. */
+    SITE_FOUND,
+    /** The ship salvaged a site, or an anomaly was read; the subject is its kind. */
+    SITE_SALVAGED,
+    /** An Archive entry was decrypted; the subject is its chain's id. */
+    ARCHIVE_UNLOCKED,
+    /** Every entry of an Archive chain is decrypted; the subject is the chain's id. */
+    CHAIN_COMPLETE,
+    /** A survey scanner was fitted for the first time. */
+    SCANNER_FITTED;
 
     /** Subjects for where something happened. */
     public static final String CORE = "CORE";

@@ -1,0 +1,177 @@
+# Points of interest: hand-placed sites that stay put, one or more per system. A hidden site shows as
+# an unidentified signal the first time the ship enters its system, and a survey scan (hold V) within
+# range identifies it. A found site is salvaged by the ship (SALVAGE on its card), which gives its loot
+# and unlocks its Archive entry (config/archive.yaml); big wrecks also hold Halcyon salvage for mining
+# drones to strip. Anomalies cannot be salvaged: scanning one is the discovery.
+#
+# place: on the orbit of a planet (1 is the innermost; past the last, the last), at an angle in degrees,
+# and "out" times that orbit's radius from the system's centre. A system with no planets uses a
+# 100-unit orbit at the system's distance scale.
+signal:
+  radius: 30          # the sphere drawn around a signal, in km
+  offset: 18          # how far its centre sits from the true spot, at most, in km
+scan:
+  range: 40           # km from the site
+  seconds: 4
+salvage:
+  range: 22           # km from the site, as for trading
+  seconds: { WRECK: 14, DEAD_STATION: 20, DATA_CACHE: 8 }
+stripPurity: 70       # how pure Halcyon salvage is, to mining drones
+sites:
+  # --- Core ---------------------------------------------------------------------------------------
+  - id: sol_memorial
+    system: SOL
+    kind: DATA_CACHE
+    name: "FIRST GATE MEMORIAL"
+    description: "A Federation memorial buoy, polished once a year. Its cache still answers."
+    hidden: false
+    place: { planet: 3, angle: 140, out: 1.08 }
+    loot: { credits: 4000 }
+    entry: gate_first
+  - id: centauri_bureau_cache
+    system: CENTAURI
+    kind: DATA_CACHE
+    name: "BUREAU RECORDS CACHE"
+    description: "A Bureau of Frontier Affairs archive drone, misfiled in orbit since FC 264."
+    hidden: false
+    place: { planet: 2, angle: 60, out: 1.1 }
+    loot: { credits: 6000, items: { DATA_CORE: 1 } }
+    entry: severance_terms
+  - id: sirius_insurer_cache
+    system: SIRIUS
+    kind: DATA_CACHE
+    name: "ASGARD MUTUAL ARCHIVE"
+    description: "An insurer's cold-storage cache. Everything is kept. Nothing is paid out."
+    hidden: false
+    place: { planet: 2, angle: 220, out: 1.12 }
+    loot: { credits: 8000 }
+    entry: gate_insurance
+  - id: procyon_survey_wreck
+    system: PROCYON
+    kind: WRECK
+    name: "SURVEY TENDER WRECK"
+    description: "A Federation science tender, scrapped where it died. Its well instruments are intact."
+    hidden: true
+    place: { planet: 3, angle: 300, out: 1.15 }
+    loot: { credits: 5000, items: { DATA_CORE: 1 } }
+    strip: 400
+    entry: severance_procyon_survey
+
+  # --- Near frontier ------------------------------------------------------------------------------
+  - id: teide_hauler
+    system: TEIDE
+    kind: WRECK
+    name: "HALCYON HAULER 0419"
+    description: "A Halcyon ore hauler, stripped by scavengers. It kept working anyway."
+    hidden: true
+    place: { planet: 1, angle: 80, out: 1.2 }
+    loot: { credits: 9000, items: { DATA_CORE: 1 } }
+    strip: 900
+    entry: seed_hauler
+  - id: tau_ceti_colony_ship
+    system: TAU_CETI
+    kind: WRECK
+    name: "COLONY SHIP ARDENT PROMISE"
+    description: "Half of convoy 9's lead ship. The other half never arrived anywhere."
+    hidden: true
+    place: { planet: 2, angle: 15, out: 1.18 }
+    loot: { credits: 12000, items: { DATA_CORE: 1, SUB_LIFE_SUPPORT: 2 } }
+    strip: 1200
+    entry: severance_convoy
+  - id: vega_listening_post
+    system: VEGA
+    kind: DEAD_STATION
+    name: "VEGA LISTENING POST"
+    description: "A Federation listening post from the Gate Century. Silent for 150 years, nearly."
+    hidden: true
+    place: { planet: 2, angle: 250, out: 1.1 }
+    loot: { credits: 15000, items: { DATA_CORE: 2 } }
+    strip: 1500
+    entry: severance_listening_post
+  - id: sirius_b_graveyard
+    system: SIRIUS_B
+    kind: WRECK
+    name: "SEED DEPOT GRAVEYARD"
+    description: "Halcyon's first seed depot, around a white dwarf. The original fleet, in pieces."
+    hidden: true
+    place: { planet: 1, angle: 190, out: 1.25 }
+    loot: { credits: 18000, items: { DATA_CORE: 1, BP_AUTOCANNON_MK2: 1 } }
+    strip: 2400
+    entry: seed_launch
+  - id: aldebaran_cutter
+    system: ALDEBARAN
+    kind: WRECK
+    name: "CUTTER VIGILANT"
+    description: "A Federation patrol cutter that fell short of home. The Syndicate left it alone. Odd."
+    hidden: true
+    place: { planet: 2, angle: 330, out: 1.14 }
+    loot: { credits: 14000, items: { DATA_CORE: 1 } }
+    strip: 800
+    entry: severance_patrol
+  - id: proxima_marker
+    system: PROXIMA
+    kind: DATA_CACHE
+    name: "PROXIMA GATE MARKER"
+    description: "A survey buoy marking a gate that was planned, built, lost and is still waiting."
+    hidden: true
+    place: { planet: 2, angle: 100, out: 1.3 }
+    loot: { credits: 10000 }
+    entry: gate_proxima
+  - id: betelgeuse_song
+    system: BETELGEUSE
+    kind: ANOMALY
+    name: "THE SINGING SHOAL"
+    description: "Readings in the outer atmosphere, in a pattern that repeats. The Bureau pays for data."
+    hidden: true
+    place: { planet: 2, angle: 45, out: 1.05 }
+    loot: { credits: 20000 }
+
+  # --- Deep frontier ------------------------------------------------------------------------------
+  - id: epsilon_toll_station
+    system: EPSILON
+    kind: DEAD_STATION
+    name: "OLD TOLL STATION"
+    description: "A Federation toll stop, now under new management. The management is not home."
+    hidden: true
+    place: { planet: 2, angle: 160, out: 1.2 }
+    loot: { credits: 22000, items: { DATA_CORE: 1 } }
+    strip: 1800
+    entry: gate_toll
+  - id: rigel_site_prep
+    system: RIGEL
+    kind: DEAD_STATION
+    name: "SITE PREP 7"
+    description: "A half-built Halcyon structure. Parts of it are still working. On schedule."
+    hidden: true
+    place: { planet: 2, angle: 280, out: 1.16 }
+    loot: { credits: 26000, items: { DATA_CORE: 2 } }
+    strip: 3000
+    entry: seed_rigel
+  - id: zeta_puppis_drone
+    system: ZETA_PUPPIS
+    kind: WRECK
+    name: "HALCYON SURVEY DRONE"
+    description: "A survey drone that flew too close to the Foundry and was filed as surplus."
+    hidden: true
+    place: { planet: 1, angle: 20, out: 1.3 }
+    loot: { credits: 30000, items: { DATA_CORE: 1 } }
+    strip: 1600
+    entry: seed_foundry
+  - id: crab_relay_buoy
+    system: CRAB
+    kind: DATA_CACHE
+    name: "COMMAND RELAY BUOY"
+    description: "A Halcyon timing beacon, keeping time by the pulsar. It is listening."
+    hidden: true
+    place: { planet: 1, angle: 210, out: 1.4 }
+    loot: { credits: 35000, items: { DATA_CORE: 1 } }
+    entry: seed_relay
+  - id: wr104_well
+    system: WR104
+    kind: ANOMALY
+    name: "THE OLDEST WELL"
+    description: "The strongest well reading on record. It reads back."
+    hidden: true
+    place: { planet: 1, angle: 120, out: 1.5 }
+    loot: { credits: 40000 }
+    entry: severance_finding

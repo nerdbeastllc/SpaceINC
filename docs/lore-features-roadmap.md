@@ -543,6 +543,136 @@ Where the build differs from 3.1 to 3.6:
   `CompanySavesTest`, and the full-save round trip now carries a company. The livery reaching drones
   and structures is not tested (it is in the renderer); check it in QA.
 
+## Phase 4 in detail
+
+**Status:** built on `feature/lore` (2026-12-04), awaiting QA. Section 4.10 lists where the build
+differs from the design below. Decisions taken with the user: hidden sites show as
+**signals** and are identified with a **survey scan**; the **ship salvages** a site's data and loot while
+**mining drones strip** big wrecks for Halcyon salvage; **one site per system** with **3 Archive chains**;
+**Survey and Salvage contracts** join the phase 3 boards.
+
+### 4.1 Points of interest
+
+- **What they are:** hand-placed, lasting sites in `config/discoveries.yaml`, one or more per system.
+  Kinds: **WRECK** (Halcyon, colony ship, Federation), **DEAD_STATION**, **DATA_CACHE** and **ANOMALY**.
+  Each has an id, system, kind, a position (an orbit around a named body, or a fixed point), a name, a
+  one-line description, whether it starts **visible** or **hidden**, its loot, and the Archive entry it
+  unlocks, if any.
+- **On the map:** found sites get a new **SITES** tab in the object list (beside PLANETS, STATIONS,
+  SHIPS, DRONES), can be targeted, and draw as a marker in space with their own small model per kind.
+  Combat wrecks (`WreckField`) are untouched: those drift away, sites do not.
+- **States:** HIDDEN → SIGNAL → FOUND → SALVAGED. A salvaged site stays on the map, marked done.
+
+### 4.2 Finding: signals and the survey scan
+
+- **Visible sites** are FOUND from the start, like stations.
+- **Hidden sites** become a **SIGNAL** the first time the ship enters their system: the SITES tab shows
+  `UNIDENTIFIED SIGNAL`, with a rough location (a sphere drawn in space, about 60 km across, centred off
+  the true spot) and the distance to it. LEDGER mentions it.
+- **Survey scan:** within scan range of a signal (40 km base), **hold V** for 4 seconds. A ring fills on
+  the HUD; moving out of range or releasing V cancels it. When it completes the site is FOUND, named, and
+  its marker drawn at the true spot.
+- **Survey scanner mod** (UTILITY slot, sold at Trade Exchanges): Mk I doubles scan range and halves
+  scan time. A Mk II drops in the frontier like the other Mk II blueprints.
+- **Anomalies** can only be scanned, not salvaged: the scan itself is the discovery (a reading, an
+  Archive entry, sometimes credits from the Bureau for the data).
+
+### 4.3 Salvaging
+
+- **The ship salvages:** within trading range (22 km) of a FOUND site, its card shows **SALVAGE**. It is a
+  timed action (8 to 20 seconds by kind) that cancels if the ship leaves range. When done it gives the
+  site's loot straight to the hold (or a hangar's overflow rule, as kill drops do): blueprints, credits,
+  mods, data cores, and unlocks the Archive entry.
+- **Drones strip big wrecks:** WRECK and DEAD_STATION sites also hold **Halcyon salvage**, a new item
+  (`HALCYON_SALVAGE`, sold at any market, more in the core). Mining drones strip it exactly as they strip
+  combat wrecks today, at the site's own amount; a stripped site stays on the map.
+- **Data cores:** `DATA_CORE` is a new item. It is loot from some sites and counts as the delivered item
+  for Salvage contracts. It sells for a modest price if the player does not need it.
+
+### 4.4 The Archive
+
+- **A codex window** (**U**), styled like the comms log: chains on the left with progress (`THE
+  SEVERANCE INQUIRY · 2 / 6`), entries on the right. Locked entries show as `[ENCRYPTED]` with a hint
+  of where to look ("Something in VEGA still remembers.").
+- **Entries** are text only, in `config/archive.yaml`: a title, a date (`FC 263`), a source ("Federation
+  inquiry, file 7, page 3") and two or three short paragraphs, sentence case. Redactions are written
+  into the text (`████`).
+- **Chains** finish with a **reward** given at once: a blueprint, credits or standing, all in YAML.
+- **Unlocked by** salvaging or scanning a site. The engine also lets a contract or (later) a story
+  mission unlock an entry, so the story pass can use the same Archive.
+- **Placeholder chains** (from the bible, about 15 entries in all; the story pass rewrites them):
+  1. **The Severance Inquiry** (6): Vega, Centauri's gate research archive, Federation wrecks. Reward: a
+     blueprint.
+  2. **Seed Fleet Logs** (5): Halcyon wrecks in Sirius-B, Teide, Rigel and the deep frontier; FOREMAN's
+     first flat corporate entries. Reward: credits and a Mk II blueprint.
+  3. **The Gate Century** (4): the Federation's own history, from core sites. Reward: Federation standing.
+
+### 4.5 Content: one site per system
+
+About 16 sites, each tied to the system's line in the bible (section 5.2): for example a Bureau data
+cache at Centauri, the dead listening post at Vega, the seed depot graveyard at Sirius-B, a colony ship
+wreck at Tau Ceti, a Halcyon half-structure at Rigel, a Choir anomaly at Betelgeuse. Core sites are
+mostly visible; frontier sites are mostly hidden. Loot scales by tier.
+
+### 4.6 Survey and Salvage contracts
+
+Two new types on the phase 3 boards, from templates in `config/company.yaml`:
+
+| Type | Done when | Example brief |
+|---|---|---|
+| **Survey** | the named number of signals in a system are scanned (any FOUND by scan after acceptance counts) | "Bureau cartography wants {amount} signals in {system} identified. Bring readings, not stories." |
+| **Salvage** | a `DATA_CORE` is delivered to the posting exchange, from any salvaged site | "Recover a data core from the {system} wrecks. Halcyon made them to last. We'd like to know why." |
+
+Survey contracts appear only where unscanned signals remain; Salvage only where an unsalvaged site
+with a data core exists. Rank 1, small sizes; large ones at rank 2.
+
+### 4.7 Lines
+
+The Archive itself is text. Spoken lines, about 18, all LEDGER: a signal detected (3), a site
+identified (3), salvage complete (3), an Archive entry unlocked (3), a chain finished (one per chain, 3),
+the survey scanner first fitted (1), and a first visit to a dead site (2). Survey and Salvage contracts
+use the phase 3 contract lines.
+
+### 4.8 Build notes
+
+- **Package `spaceinc.discovery`:** `Site` (a placed point of interest and its state), `Sites` (all
+  sites, signals, scanning and salvaging), `SurveyScan` (the hold-to-scan action), `Archive` (unlocked
+  entries and chains); `config.DiscoveryRules` and `ArchiveRules` with their loaders.
+- **UI:** a SITES tab in the object list, a site card with SALVAGE, the scan ring on the HUD, signal
+  spheres and site markers in the scene, and `ui.discovery.ArchiveWindow`.
+- **Saves:** a new `DiscoveryState` (site states, amounts stripped, unlocked entries, chains rewarded),
+  optional; older saves start with every site in its starting state.
+- **Story events:** `SIGNAL_DETECTED`, `SITE_FOUND`, `SITE_SALVAGED`, `ARCHIVE_UNLOCKED`, `CHAIN_COMPLETE`.
+- **Contracts:** `Contracts.heard` counts `SITE_FOUND` for Survey; Salvage is a Delivery of `DATA_CORE`.
+- **Tests:** config validation (every site's system, body, loot and entry exist; every chain's entries
+  exist); signal on arrival; scan range, time and cancel; salvage timing, loot and cancel; drones
+  stripping a site; Archive unlocks and chain rewards given once; Survey and Salvage contracts; save
+  round trips and old saves.
+- **Build order:** (1) sites, config and the SITES tab; (2) signals and the survey scan; (3) salvaging
+  and drone stripping; (4) the Archive and chains; (5) contracts; (6) content and lines.
+
+### 4.9 Out of scope for phase 4
+
+Planet surveys (phase 5), Choir creatures (phase 8), story missions, randomly generated sites, and
+sites that change over time.
+
+### 4.10 As built (2026-12-04)
+
+- **Scan feedback** is a centred progress bar on the HUD (also used while salvaging), not a ring
+  around the signal.
+- **No Mk II survey scanner.** One `SURVEY_SCANNER` utility mod doubles scan range and halves scan
+  time.
+- **Halcyon salvage** is an ore (`HALCYON_SALVAGE`, yields Ti, Cu, Y and Pt), so drones mine it like
+  any deposit. **DATA CORE** is the first trade good.
+- **Sites sit on a planet's orbit path** at a fixed angle; they do not orbit with the planet.
+- **Survey contracts** count signals in the board's own system and its gate-linked systems.
+- **The object list has five tabs**: SITES joins PLANETS, STATIONS, SHIPS and DRONES.
+- **A chain's blueprint** goes into the hold; if there is no room it is kept as owed and delivered
+  once there is.
+- **Salvage is refused** when the loot will not fit in the hold ("NO ROOM IN THE HOLD").
+- **Keys:** V holds the survey scan; U opens the Archive.
+- **Lines:** 18 LEDGER lines, recorded (voice script section 4.10).
+
 ## Open questions
 
 1. **Comms card position:** top-left under the threat line, or bottom-left above the cargo bar?

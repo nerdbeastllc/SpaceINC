@@ -15,7 +15,14 @@ public record CompanyRules(Contracts contracts, List<Rank> ranks, Livery livery)
     }
 
     /** What a contract asks for. */
-    public enum Type { DELIVERY, CONSTRUCTION, BOUNTY, OUTPOST }
+    public enum Type {
+        DELIVERY, CONSTRUCTION, BOUNTY, OUTPOST, SURVEY, SALVAGE;
+
+        /** True if goods are handed in at a station to meet it: a delivery, or data cores for a salvage. */
+        public boolean handsIn() {
+            return this == DELIVERY || this == SALVAGE;
+        }
+    }
 
     /** Small contracts are open to everyone; large ones need a higher rank and pay more. */
     public enum Size { SMALL, LARGE }
@@ -57,9 +64,10 @@ public record CompanyRules(Contracts contracts, List<Rank> ranks, Livery livery)
      * @param rank    the least company rank that is offered it
      * @param minutes the shortest and longest time limit
      * @param picks   items for a delivery, structure types for a construction
-     * @param amount  the lowest and highest goods value for a delivery, or kills for a bounty
+     * @param amount  the lowest and highest goods value for a delivery, kills for a bounty, signals for a
+     *                survey or data cores for a salvage
      * @param markup  pay as a share of the goods' or parts' market value
-     * @param perKill pay for each kill in a bounty
+     * @param perKill pay for each kill in a bounty, or each signal in a survey
      * @param fee     paid on top of the rest
      * @param briefs  what the poster writes, one picked at random
      */

@@ -33,11 +33,13 @@ public class TargetInfo {
     public CombatTarget combatTarget;
     /** For a target that runs out, such as a wreck: takes one unit, or says there is none left. */
     public java.util.function.BooleanSupplier takeUnit;
+    /** A point of interest, or the signal of one not yet identified. */
+    public spaceinc.discovery.Site site;
     private final Supplier<Vector3f> positionSupplier;
 
-    /** True for a wreck: a target with salvage that runs out. */
+    /** True for a combat wreck: a target with salvage that runs out, and not a site. */
     public boolean isWreck() {
-        return takeUnit != null;
+        return takeUnit != null && site == null;
     }
 
     public TargetInfo(String name, String category, List<MineralRegistry.OreDeposit> deposits,

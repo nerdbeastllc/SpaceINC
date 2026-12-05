@@ -11,6 +11,9 @@ import spaceinc.combat.threat.TributeDemand;
 import spaceinc.company.Company;
 import spaceinc.company.ContractTerms;
 import spaceinc.config.CompanyRules;
+import spaceinc.discovery.Archive;
+import spaceinc.discovery.Discoveries;
+import spaceinc.discovery.Site;
 import spaceinc.config.HostileRules;
 import spaceinc.config.ItemCatalog;
 import spaceinc.drones.Drone;
@@ -63,6 +66,7 @@ public final class PersistenceSavedGame {
         addCombat(s);
         addStory(s);
         addCompany(s);
+        addDiscoveries(s);
         s.marketDemand.sell("STATION_A", "ORE_HEMATITE", 40);
         s.marketDemand.sell("STATION_B", "EL_FE", 25);
         return s;
@@ -90,6 +94,15 @@ public final class PersistenceSavedGame {
             CompanyRules.Size.SMALL, "SCAVENGERS", 4, "SOL_MARKET", "SOL", 14_000, 3.0, 40.0, "Pests.");
         s.company.restore(new Company.Saved(3, "ACME HAULAGE", 5, true, 12, 57,
             List.of(Company.contract(bounty, 6000.0, 2, true))));
+    }
+
+    /** Vega's post salvaged and half stripped, its entry read, a chain paid with a blueprint still owed. */
+    private static void addDiscoveries(GameState s) {
+        Map<String, Site.Saved> sites = Map.of("vega_listening_post", new Site.Saved(Site.State.SALVAGED, 700));
+        Archive.Saved archive = new Archive.Saved(List.of("severance_listening_post", "gate_first"),
+            List.of("gate_century"), List.of("BP_RAILGUN_MK2"));
+        s.discoveries.restore(s, new Discoveries.Saved(sites, archive, true));
+        s.discoveries.arrive(s);
     }
 
     private static void addShip(GameState s) {
