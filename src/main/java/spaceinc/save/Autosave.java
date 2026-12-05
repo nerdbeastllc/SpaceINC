@@ -25,6 +25,13 @@ public final class Autosave {
         write(s);
     }
 
+    /** Saves at once, as after an ending is chosen. @return false if it was not safe to, or could not be written */
+    public boolean now(GameState s) {
+        if (!isSafeToSave(s)) return false;
+        restart();
+        return write(s);
+    }
+
     /**
      * Saves the game the player is leaving, so that it can be continued. There is nothing
      * to save at the main menu, or once the ship is lost or stranded.

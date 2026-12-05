@@ -340,8 +340,8 @@ Vega listening post, the Syndicate invoices and the Rigel reveal.
 - FOREMAN's comms, the Crab Pulsar relay, the Foundry campaign and the three ending switches. Each
   ending changes faction behaviour in the post-game.
 
-Designed in detail below ("Phase 9 in detail"). 9a built on `feature/lore` (2026-12-04), awaiting QA;
-9b and 9c not built yet.
+Designed in detail below ("Phase 9 in detail"). 9a and 9b built on `feature/lore` (2026-12-04),
+awaiting QA; 9c not built yet.
 
 **After phase 9: Story pass 4 (Act 4, endings and the post-game).**
 
@@ -1271,8 +1271,8 @@ Herds and leviathans in flight are not saved; they appear again on arrival.
 
 ## Phase 9 in detail
 
-**Status:** designed 2026-12-04. 9a built on `feature/lore` (2026-12-04), awaiting QA; section 9.12 lists
-where the build differs. 9b and 9c not built yet. Decisions taken with the user:
+**Status:** designed 2026-12-04. 9a and 9b built on `feature/lore` (2026-12-04), awaiting QA; sections 9.12
+and 9.13 list where the build differs. 9c not built yet. Decisions taken with the user:
 - **Three parts, one design**, built and committed in order on `feature/lore`, each with its own QA:
   **9a FOREMAN and the Foundry**, **9b the relay and the Directive**, **9c the post-game and the
   eldest**.
@@ -1429,6 +1429,40 @@ The post-game effects are worked out from the ending on load, not saved separate
   relay, ending and post-game lines come with 9b and 9c.
 - **Tests:** ForemanTest (new), and in CampaignsTest and CampaignConfigLoaderTest, the Foundry waiting
   for the Rigel Line, a stage starting, and an unknown `requires` rejected.
+
+### 9.13 As built: 9b
+
+- **The relay** is set out in a new `config/directive.yaml`: in Crab, placed like a well (angle and
+  distance from the star), drawn as a grey dish on a mast that leans back and turns once every 33.7
+  seconds of play, in step with the pulsar. It is picked like a well, listed under SITES, and has its own
+  card: what it is, whether the Directive is open or settled, the distance, and **HAIL**, which works
+  from within 15 km. Arriving in Crab, LEDGER points it out (once).
+- **Hailing:** before the Foundry is won, FOREMAN's "access denied" (and LEDGER's comment once); after
+  it, the DIRECTIVE window opens, FOREMAN reads the directive the first time (later times, a shorter
+  line) and LEDGER makes the charter offer once. Once settled, HAIL only says which ending was chosen.
+- **The DIRECTIVE window** shows the directive and LEDGER's offer, then each ending with what happens
+  at once and what the frontier becomes. The first click on an ending arms it and LEDGER says what it
+  means; arming another ending moves the arm; a second click on the armed ending chooses it. Rewrite
+  lists its four conditions, MET or NOT MET, and its button reads NOT YET until all are met.
+- **Rewrite's conditions** (config): Holdouts FRIENDLY or better, choir harm at most 15, a leviathan
+  seen, and at least 1 resin gathered gently. The Choir now keeps the last two: a leviathan counts as
+  seen whenever one is up while the ship is in its system, and every gentle shed adds to the count.
+- **Choosing an ending** is final for the save: the ending and when are saved, the window closes, the
+  ending card shows (GO ON or ESC closes it), and the game autosaves at once. The contracts window
+  shows "THE DIRECTIVE: <ending>" under the company's name. FOREMAN and LEDGER each say a line for the
+  ending chosen.
+- **What 9b changes at once,** for every ending: the Void is withdrawn from every system for ever (the
+  8a withdrawal), so Void raids stop. FOREMAN's registration and adapting lines stop too. Everything
+  else in 9.4's "at once" and "what the frontier becomes" columns (outposts as wrecks or works,
+  standing, the Void wing and patrols, the Choir everywhere) is left to 9c's post-game, as is marking
+  the relay's system on the galaxy map.
+- **Saves:** `DirectiveState directive = 22` (the ending, or empty, and when) and, in `ChoirState`,
+  `leviathan_seen` and `gentle_resin`. Older saves load with no ending and the Choir not yet met.
+- **Lines:** 16 recorded (FOREMAN 7, LEDGER 9), in voice-script section 4.18. Story events
+  RELAY_FOUND, RELAY_DENIED, DIRECTIVE_OPENED, DIRECTIVE_ARMED and DIRECTIVE_CHOSEN (the last two with
+  the ending as subject).
+- **Tests:** DirectiveTest, DirectiveSavesTest and DirectiveConfigLoaderTest (new), ChoirSavesTest
+  updated.
 
 ## Open questions
 

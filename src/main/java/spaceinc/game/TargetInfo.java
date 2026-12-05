@@ -41,6 +41,8 @@ public class TargetInfo {
     public spaceinc.combat.allies.AlliedShip ally;
     /** A well: a jump gate can be built on it. */
     public spaceinc.config.WellRules.Well well;
+    /** True for the Halcyon command relay at the Crab Pulsar. */
+    public boolean relay;
     private final Supplier<Vector3f> positionSupplier;
 
     /** True for a combat wreck: a target with salvage that runs out, and not a site. */

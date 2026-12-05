@@ -57,6 +57,7 @@ public final class Simulation {
         s.settlements.update(s, dt);
         s.wells.update(s, dt);
         s.choir.update(s, dt);
+        s.directive.update(s);
         CombatController.update(s, dt);
         s.miningEffects.update(s, dt);
         RefineryController.updateRefineries(s, dt);

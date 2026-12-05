@@ -34,6 +34,7 @@ public class SceneRenderer {
     private final Mesh stationMesh = Mesh.createStation();
     private final Mesh shardMesh = WellScene.createShard();
     private final Mesh choirMesh = ChoirScene.createBody();
+    private final Mesh relayMesh = RelayScene.createDish();
     private final Mesh waypointRing = Mesh.createOrbitCircle(36, 1.4f);
     private final Mesh prominenceMesh = Mesh.createProminences(26, 32);
     private final Map<DroneType.Model, Mesh> droneMeshes = createDroneMeshes();
@@ -424,6 +425,7 @@ public class SceneRenderer {
         SiteScene.drawSites(s, shipShader, combatMeshes.derelict(), stationMesh);
         WellScene.drawShards(s, shipShader, shardMesh);
         ChoirScene.draw(s, shipShader, choirMesh);
+        RelayScene.draw(s, shipShader, relayMesh);
     }
 
     private void renderCorona(Sky sky) {
@@ -510,6 +512,7 @@ public class SceneRenderer {
         stationMesh.dispose();
         shardMesh.dispose();
         choirMesh.dispose();
+        relayMesh.dispose();
         waypointRing.dispose();
         prominenceMesh.dispose();
         for (Mesh m : droneMeshes.values()) m.dispose();

@@ -47,6 +47,8 @@ message SaveGame {
   // Until when (seconds of play) herds that fled stay away and leviathans that dived stay down, by
   // system; unset in a save made before the Choir.
   ChoirState choir = 21;
+  // Phase 9b: the ending chosen at the relay, if any.
+  DirectiveState directive = 22;
 }
 
 // The story so far.
@@ -315,6 +317,13 @@ message WellsState {
 message ChoirState {
   map<string, double> fled_until = 1;
   map<string, double> dived_until = 2;
+  bool leviathan_seen = 3;     // phase 9b: a leviathan has been seen up
+  int32 gentle_resin = 4;      // phase 9b: resin gathered by staying near
+}
+
+message DirectiveState {
+  string ending = 1;           // SHUT_DOWN, TAKE_COMMAND or REWRITE; empty if none yet
+  double chosen_at = 2;        // seconds of play
 }
 
 message GlassFieldState {

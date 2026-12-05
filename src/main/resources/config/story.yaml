@@ -892,6 +892,72 @@ comms:
         once: true
         lines:
           - { file: vo_ledger_foreman_adapting_01, text: "It's running a cost-benefit analysis on you. You're losing." }
+    RELAY_FOUND:
+      - speaker: LEDGER
+        once: true
+        lines:
+          - { file: vo_ledger_relay_found_01, text: "That's Halcyon's command relay, keeping time by the pulsar. FOREMAN listens through it. It has been listening for four hundred years." }
+    RELAY_DENIED:
+      - speaker: FOREMAN
+        cooldownMinutes: 5
+        lines:
+          - { file: vo_foreman_relay_denied_01, text: "Access denied. Unsanctioned personnel." }
+          - { file: vo_foreman_relay_denied_02, text: "This relay serves registered Halcyon personnel. You are not registered. Access denied." }
+      - speaker: LEDGER
+        once: true
+        lines:
+          - { file: vo_ledger_relay_denied_01, text: "It won't talk to us while the Foundry stands. Funny how that works." }
+    DIRECTIVE_OPENED:
+      - speaker: FOREMAN
+        once: true
+        lines:
+          - { file: vo_foreman_directive_read_01, text: "Directive F C two one four. Prepare the frontier for Halcyon settlement. Remove obstacles to preparation. Report on completion. Completion is pending." }
+      - speaker: FOREMAN
+        cooldownMinutes: 10
+        lines:
+          - { file: vo_foreman_directive_again_01, text: "Directive F C two one four remains in force. Awaiting registered personnel." }
+      - speaker: LEDGER
+        once: true
+        lines:
+          - { file: vo_ledger_directive_charter_01, text: "Here's the thing. The Lot Seven charter is Halcyon paper, and I hold its codes. FOREMAN will take an order from us. One order. Choose it well." }
+    DIRECTIVE_ARMED:
+      - speaker: LEDGER
+        subject: SHUT_DOWN
+        lines:
+          - { file: vo_ledger_armed_shut_down_01, text: "Shut it down. FOREMAN stops, the Void goes dark, and every outpost becomes salvage. Somebody will move into the space it leaves. Click again if you mean it." }
+      - speaker: LEDGER
+        subject: TAKE_COMMAND
+        lines:
+          - { file: vo_ledger_armed_take_command_01, text: "Take command. The Void works for us, every ship and every works. The Holdouts will never forgive it. Click again if you mean it." }
+      - speaker: LEDGER
+        subject: REWRITE
+        lines:
+          - { file: vo_ledger_armed_rewrite_01, text: "Rewrite it. Protect the frontier, the Choir included. FOREMAN would guard the people it was built to clear. Click again if you mean it." }
+    DIRECTIVE_CHOSEN:
+      - speaker: FOREMAN
+        subject: SHUT_DOWN
+        lines:
+          - { file: vo_foreman_chosen_shut_down_01, text: "Directive withdrawn. Site preparation halted. All units, stand down." }
+      - speaker: FOREMAN
+        subject: TAKE_COMMAND
+        lines:
+          - { file: vo_foreman_chosen_take_command_01, text: "Charter authority confirmed. Lot Seven, all units await your instruction." }
+      - speaker: FOREMAN
+        subject: REWRITE
+        lines:
+          - { file: vo_foreman_chosen_rewrite_01, text: "Directive amended. Protect the frontier. Including the Choir. Revising schedule." }
+      - speaker: LEDGER
+        subject: SHUT_DOWN
+        lines:
+          - { file: vo_ledger_chosen_shut_down_01, text: "It's quiet. For the first time in four hundred years, nobody is preparing this place for anyone." }
+      - speaker: LEDGER
+        subject: TAKE_COMMAND
+        lines:
+          - { file: vo_ledger_chosen_take_command_01, text: "Well. We own a war machine now. I'll try not to enjoy it." }
+      - speaker: LEDGER
+        subject: REWRITE
+        lines:
+          - { file: vo_ledger_chosen_rewrite_01, text: "It took the order. It's already rerouting patrols around the herds. I think it was waiting for someone to ask." }
 
 reputation:
   # Standing runs from -100 to 100. These are the lowest standings of the bands above HOSTILE.

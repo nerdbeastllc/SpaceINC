@@ -26,10 +26,17 @@ public final class StoryWindowState {
     public String gateFrom;
     /** The living well whose LINK was clicked once, by system; a second click builds. */
     public String gateArmed;
+    /** The DIRECTIVE window, opened by hailing the relay once the Foundry has fallen. */
+    public boolean directiveOpen;
+    /** The ending whose button was clicked once, by name; a second click chooses it. */
+    public String directiveArmed;
+    /** The card shown once an ending is chosen. */
+    public boolean endingCardOpen;
 
     /** True if any of these windows is open. */
     public boolean anyOpen() {
-        return logOpen || factionsOpen || contractsOpen || companyCardOpen || archiveOpen || gateFrom != null;
+        return logOpen || factionsOpen || contractsOpen || companyCardOpen || archiveOpen || gateFrom != null
+            || directiveOpen || endingCardOpen;
     }
 
     /** True while the player is typing on the company card, so keys do not fly the ship. */
@@ -46,5 +53,8 @@ public final class StoryWindowState {
         abandonArmed = 0;
         gateFrom = null;
         gateArmed = null;
+        directiveOpen = false;
+        directiveArmed = null;
+        endingCardOpen = false;
     }
 }

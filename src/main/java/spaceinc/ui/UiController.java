@@ -235,7 +235,8 @@ public class UiController {
     /** The company card, and the contracts window under it. */
     private boolean tryCompanyClick(float cx, float cy) {
         return CompanyCard.click(s, cx, cy) || ContractsWindow.click(s, cx, cy) || ArchiveWindow.click(s, cx, cy)
-            || spaceinc.ui.company.GateWindow.click(s, cx, cy);
+            || spaceinc.ui.company.GateWindow.click(s, cx, cy) || spaceinc.ui.story.DirectiveWindow.click(s, cx, cy)
+            || spaceinc.ui.story.EndingCard.click(s, cx, cy);
     }
 
     /** The build menu and the refinery and factory windows, which are under all other windows. */
@@ -268,6 +269,7 @@ public class UiController {
         if (handleTargetActionClick(cx, cy)) return true;
         if (StationRepair.click(s, cx, cy) || ContractsButton.click(s, cx, cy)) return true;
         if (SiteCard.click(s, cx, cy, FleetCommand.hasMiners(s))) return true;
+        if (spaceinc.ui.hud.RelayCard.click(s, cx, cy)) return true;
         if (BatteryPanel.click(s, cx, cy)) return true;
         return handleStationCardClick(cx, cy);
     }
@@ -517,6 +519,7 @@ public class UiController {
         best = closerHit(rayOrigin, best, CombatPicking.pick(s, rayOrigin, rayDir));
         best = closerHit(rayOrigin, best, s.discoveries.pick(s, rayOrigin, rayDir));
         best = closerHit(rayOrigin, best, s.wells.pick(s, rayOrigin, rayDir));
+        best = closerHit(rayOrigin, best, spaceinc.directive.Relay.pick(s, rayOrigin, rayDir));
         TargetInfo picked = closerHit(rayOrigin, best, shipHit);
         if (picked == null) s.selectedTarget = null;
         else CombatKeys.select(s, picked);

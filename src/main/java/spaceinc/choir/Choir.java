@@ -36,14 +36,21 @@ public final class Choir {
     double nearSeconds;
     /** Seconds until the sensors next hear the Choir. */
     double singIn;
+    /** True once a leviathan has been seen up out of its world. */
+    private boolean leviathanSeen;
+    /** Resin gathered gently, by staying near, over the whole game. */
+    int gentleResin;
 
-    /** Until when, in seconds of play, herds stay away from systems and leviathans stay down. */
-    public record Saved(Map<String, Double> fledUntil, Map<String, Double> divedUntil) {
-        public static final Saved NONE = new Saved(Map.of(), Map.of());
+    /**
+     * Until when, in seconds of play, herds stay away from systems and leviathans stay down; and how
+     * the company has met the Choir, which Rewrite the directive asks after.
+     */
+    public record Saved(Map<String, Double> fledUntil, Map<String, Double> divedUntil, boolean leviathanSeen, int gentleResin) {
+        public static final Saved NONE = new Saved(Map.of(), Map.of(), false, 0);
     }
 
     public Saved saved() {
-        return new Saved(Map.copyOf(fledUntil), Map.copyOf(divedUntil));
+        return new Saved(Map.copyOf(fledUntil), Map.copyOf(divedUntil), leviathanSeen, gentleResin);
     }
 
     /** Takes back a saved game's Choir; the creatures appear again once the ship is somewhere. */
@@ -52,6 +59,8 @@ public final class Choir {
         fledUntil.putAll(saved.fledUntil());
         divedUntil.clear();
         divedUntil.putAll(saved.divedUntil());
+        leviathanSeen = saved.leviathanSeen();
+        gentleResin = Math.max(0, saved.gentleResin());
         systemId = null;
         herd = null;
         leviathan = null;
@@ -63,6 +72,16 @@ public final class Choir {
 
     public Leviathan leviathan() {
         return leviathan;
+    }
+
+    /** True once a leviathan has been seen up out of its world. */
+    public boolean leviathanSeen() {
+        return leviathanSeen;
+    }
+
+    /** Resin gathered gently, by staying near, over the whole game. */
+    public int gentleResin() {
+        return gentleResin;
     }
 
     /** The drifters and leviathan here that can be seen and shot. */
@@ -100,7 +119,7 @@ public final class Choir {
         herd = herdComes(s) ? Herd.gather(random, rules.drifters()) : null;
         leviathan = leviathanHere(s);
         if (herd != null) StoryEvents.raise(s, StoryEvent.CHOIR_HERD_FOUND, null);
-        if (leviathan != null && leviathan.isUp()) StoryEvents.raise(s, StoryEvent.CHOIR_LEVIATHAN_RISEN, null);
+        if (leviathan != null && leviathan.isUp()) risen(s);
     }
 
     /** True if a herd grazes here on arrival: never while one has fled or a gate stands on a living well. */
@@ -141,7 +160,13 @@ public final class Choir {
         if (world == null) return;
         boolean wasUp = leviathan.isUp();
         leviathan.update(world, rules.leviathans().cycle(), !isDived(s), dt);
-        if (!wasUp && leviathan.isUp()) StoryEvents.raise(s, StoryEvent.CHOIR_LEVIATHAN_RISEN, null);
+        if (!wasUp && leviathan.isUp()) risen(s);
+    }
+
+    /** A leviathan is up here, and so has been seen. */
+    private void risen(GameState s) {
+        leviathanSeen = true;
+        StoryEvents.raise(s, StoryEvent.CHOIR_LEVIATHAN_RISEN, null);
     }
 
     boolean isDived(GameState s) {

@@ -19,9 +19,9 @@ public final class Foreman {
 
     private Foreman() {}
 
-    /** True once the company is big enough for FOREMAN to take notice. */
+    /** True once the company is big enough for FOREMAN to take notice, until the directive is settled. */
     public static boolean speaks(GameState s) {
-        return s.company.rank() >= FROM_RANK;
+        return s.company.rank() >= FROM_RANK && !s.directive.isSettled();
     }
 
     /** Coming into a tier 5 system from Act 3, FOREMAN asks for the company's registration. */

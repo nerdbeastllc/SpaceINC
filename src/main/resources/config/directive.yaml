@@ -1,0 +1,43 @@
+# The Halcyon command relay at the Crab Pulsar, and the Directive it carries: FOREMAN's order, and the
+# three endings that can replace it. See docs/lore-features-roadmap.md, "Phase 9 in detail" (9b).
+directive:
+  relay:
+    system: CRAB
+    angle: 150           # degrees round the star, as wells are placed
+    distance: 420        # from the star, before the system's distance scale
+    radius: 3.0          # km, for picking and drawing
+    near: 15             # km: the ship hails it from this close
+    turnSeconds: 33.7    # one turn of the dish, kept in step with the pulsar
+  opensAfter: FOUNDRY    # the campaign whose winning opens the Directive
+
+  # Read out by FOREMAN as the window opens; shown at its top.
+  text:
+    - "DIRECTIVE FC 214 · HALCYON COMBINE SEED FLEET"
+    - "PREPARE THE FRONTIER FOR HALCYON SETTLEMENT."
+    - "REMOVE OBSTACLES TO PREPARATION. REPORT ON COMPLETION."
+    - "COMPLETION: PENDING. ELAPSED: 412 YEARS."
+
+  # LEDGER's offer, under the directive.
+  charter:
+    - "LEDGER: THE LOT 7 CHARTER IS HALCYON PAPER, AND I HOLD ITS CODES."
+    - "FOREMAN WILL TAKE ONE ORDER FROM THE COMPANY. ONE. IT CANNOT BE TAKEN BACK."
+
+  # Rewrite the directive needs all of these.
+  rewrite:
+    holdouts: FRIENDLY   # Holdout standing band, or better
+    harmAtMost: 15       # the choir harm tally (one living-well gate is 10)
+    gentleResin: 1       # choir resin gathered gently, by staying near; a leviathan must also have been seen
+
+  endings:
+    SHUT_DOWN:
+      name: "SHUT IT DOWN"
+      now: "FOREMAN HALTS. EVERY VOID OUTPOST GOES DARK."
+      becomes: "THE VOID IS GONE. THE SYNDICATE AND KESSLER-VANCE MOVE INTO THE SPACE IT LEAVES."
+    TAKE_COMMAND:
+      name: "TAKE COMMAND"
+      now: "THE VOID COMES UNDER THE COMPANY'S CHARTER."
+      becomes: "THE VOID WORKS FOR THE COMPANY. THE HOLDOUTS WILL NOT FORGIVE IT."
+    REWRITE:
+      name: "REWRITE THE DIRECTIVE"
+      now: "FOREMAN'S ORDER BECOMES: PROTECT THE FRONTIER, AND THE CHOIR WITH IT."
+      becomes: "THE VOID PATROLS AGAINST RAIDERS, AND THE CHOIR GRAZES WHERE IT LIKES."

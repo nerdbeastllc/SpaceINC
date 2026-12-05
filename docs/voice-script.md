@@ -1019,3 +1019,35 @@ short data burst, played by the game, not recorded.
 | vo_okafor_foundry_accepted_01 | The player takes on the Foundry | Thank you. Three cutters are yours, and the Holdouts are sending boats. Bring me cores. I want to read what FOREMAN thinks it's doing. | Brisk, grateful. |
 | vo_okafor_foundry_stage_01 | A stage of the Foundry is done (quiet 2 min after) | Stage confirmed. The Director has stopped saying huh. Now he just nods. | Dry, warm. |
 | vo_okafor_foundry_abandoned_01 | The player abandons the Foundry | You're leaving the Foundry standing? Then I hope you know something I don't. | Disappointed, controlled. |
+
+### 4.18 The relay and the Directive (phase 9b, 16 lines)
+
+Recorded 2026-12-04 with Eleven v3, one take each, in the usual voices. The relay, the DIRECTIVE window
+and the endings.
+
+#### FOREMAN (7 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_foreman_relay_denied_01 | The relay is hailed before the Foundry has fallen (quiet 5 min after) | Access denied. Unsanctioned personnel. | Flat, polite, final. |
+| vo_foreman_relay_denied_02 | The relay is hailed before the Foundry has fallen (quiet 5 min after) | This relay serves registered Halcyon personnel. You are not registered. Access denied. | Patient, clerical. |
+| vo_foreman_directive_read_01 | The relay is hailed after the Foundry, and the DIRECTIVE window opens for the first time (once) | Directive F C two one four. Prepare the frontier for Halcyon settlement. Remove obstacles to preparation. Report on completion. Completion is pending. | Slow and formal, reading from a form. |
+| vo_foreman_directive_again_01 | The relay is hailed after the Foundry, and the DIRECTIVE window opens (quiet 10 min after) | Directive F C two one four remains in force. Awaiting registered personnel. | Even, unbothered. |
+| vo_foreman_chosen_shut_down_01 | "Shut it down" is confirmed | Directive withdrawn. Site preparation halted. All units, stand down. | Flat, then slowing, as if powering down. |
+| vo_foreman_chosen_take_command_01 | "Take command" is confirmed | Charter authority confirmed. Lot Seven, all units await your instruction. | Courteous, ready. |
+| vo_foreman_chosen_rewrite_01 | "Rewrite the directive" is confirmed | Directive amended. Protect the frontier. Including the Choir. Revising schedule. | Even, with the faintest warmth on the last line. |
+
+#### LEDGER (9 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_relay_found_01 | The ship comes into the Crab system, where the command relay is for the first time (once) | That's Halcyon's command relay, keeping time by the pulsar. FOREMAN listens through it. It has been listening for four hundred years. | Quiet, a little awed. |
+| vo_ledger_relay_denied_01 | The relay is hailed before the Foundry has fallen for the first time (once) | It won't talk to us while the Foundry stands. Funny how that works. | Dry. |
+| vo_ledger_directive_charter_01 | The relay is hailed after the Foundry, and the DIRECTIVE window opens for the first time (once) | Here's the thing. The Lot Seven charter is Halcyon paper, and I hold its codes. FOREMAN will take an order from us. One order. Choose it well. | Careful, serious, for once. |
+| vo_ledger_armed_shut_down_01 | "Shut it down" is clicked once in the DIRECTIVE window | Shut it down. FOREMAN stops, the Void goes dark, and every outpost becomes salvage. Somebody will move into the space it leaves. Click again if you mean it. | Measured, weighing it. |
+| vo_ledger_armed_take_command_01 | "Take command" is clicked once in the DIRECTIVE window | Take command. The Void works for us, every ship and every works. The Holdouts will never forgive it. Click again if you mean it. | Low, a little tempted. |
+| vo_ledger_armed_rewrite_01 | "Rewrite the directive" is clicked once in the DIRECTIVE window | Rewrite it. Protect the frontier, the Choir included. FOREMAN would guard the people it was built to clear. Click again if you mean it. | Hopeful, quiet. |
+| vo_ledger_chosen_shut_down_01 | "Shut it down" is confirmed | It's quiet. For the first time in four hundred years, nobody is preparing this place for anyone. | Soft, relieved, a little sad. |
+| vo_ledger_chosen_take_command_01 | "Take command" is confirmed | Well. We own a war machine now. I'll try not to enjoy it. | Wry, uneasy. |
+| vo_ledger_chosen_rewrite_01 | "Rewrite the directive" is confirmed | It took the order. It's already rerouting patrols around the herds. I think it was waiting for someone to ask. | Warm, quietly moved. |
+

@@ -230,6 +230,8 @@ public class GameState {
     public final spaceinc.wells.Wells wells = new spaceinc.wells.Wells();
     /** Drifters and leviathans here, and which herds fled and leviathans dived elsewhere. */
     public final spaceinc.choir.Choir choir = new spaceinc.choir.Choir();
+    /** FOREMAN's directive, and the ending chosen in its place. */
+    public final spaceinc.directive.Directive directive = new spaceinc.directive.Directive();
     public String currentSystemId = "SOL";
     public Peril peril = Peril.NONE;
     /** A one-way jump the player has asked for once and must ask for again. */

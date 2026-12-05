@@ -158,6 +158,7 @@ public final class SaveManager {
         SettlementSaves.addLandings(builder, state.settlements);
         builder.setWells(WellSaves.toProto(state.wells.saved()));
         builder.setChoir(ChoirSaves.toProto(state.choir.saved()));
+        builder.setDirective(DirectiveSaves.toProto(state.directive.saved()));
         for (Map.Entry<String, ShipInventory> entry : state.stationHangars.entrySet()) {
             builder.putStationHangars(entry.getKey(), buildInventoryProto(entry.getValue().items));
         }
@@ -323,6 +324,7 @@ public final class SaveManager {
         state.landings.addAll(SettlementSaves.landings(proto));
         state.wells = WellSaves.fromProto(proto);
         state.choir = ChoirSaves.fromProto(proto);
+        state.directive = DirectiveSaves.fromProto(proto);
         state.distanceScale = (proto.getDistanceScale() > 0f)
             ? proto.getDistanceScale() : StarSystemConfig.baseDistanceScale();
         if (proto.hasShip()) applyShipProto(proto.getShip(), state);
@@ -501,6 +503,7 @@ public final class SaveManager {
         public final List<spaceinc.structures.Settlements.Landing> landings = new ArrayList<>();
         public spaceinc.wells.Wells.Saved wells = spaceinc.wells.Wells.Saved.NONE;
         public spaceinc.choir.Choir.Saved choir = spaceinc.choir.Choir.Saved.NONE;
+        public spaceinc.directive.Directive.Saved directive = spaceinc.directive.Directive.Saved.NONE;
         /** The distance scale the game was saved at; a new game is made at the current one. */
         public float distanceScale = StarSystemConfig.distanceScale();
         public final List<MarketDemand.Glut> marketGluts = new ArrayList<>();

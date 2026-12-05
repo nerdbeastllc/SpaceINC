@@ -161,7 +161,17 @@ public enum StoryEvent {
     /** FOREMAN asks for the company's Halcyon registration, on arrival in a tier 5 system from Act 3. */
     FOREMAN_REGISTRATION,
     /** The ship got away from the Void, which FOREMAN answers by adapting, from Act 3. */
-    FOREMAN_ADAPTING;
+    FOREMAN_ADAPTING,
+    /** The ship comes into the Crab system, where the command relay is. */
+    RELAY_FOUND,
+    /** The relay is hailed before the Foundry has fallen. */
+    RELAY_DENIED,
+    /** The relay is hailed after the Foundry, and the DIRECTIVE window opens. */
+    DIRECTIVE_OPENED,
+    /** An ending is clicked once in the DIRECTIVE window; the subject is the ending. */
+    DIRECTIVE_ARMED,
+    /** An ending is confirmed; the subject is the ending. */
+    DIRECTIVE_CHOSEN;
 
     /** Subjects for where something happened. */
     public static final String CORE = "CORE";

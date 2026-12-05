@@ -248,6 +248,8 @@ public class HudOverlay {
         spaceinc.ui.discovery.ArchiveWindow.draw(this, s);
         ContractsWindow.draw(this, s);
         spaceinc.ui.company.GateWindow.draw(this, s);
+        spaceinc.ui.story.DirectiveWindow.draw(this, s);
+        spaceinc.ui.story.EndingCard.draw(this, s);
         CompanyCard.draw(this, s);
         drawMarketModal(s);
         drawSplitDialog(s);
@@ -330,6 +332,7 @@ public class HudOverlay {
     private static float bodyCardHeight(TargetInfo sel, boolean hasMiners) {
         if (sel.ally != null) return AllyCard.HEIGHT;
         if (ChoirCard.shows(sel)) return ChoirCard.HEIGHT;
+        if (RelayCard.shows(sel)) return RelayCard.HEIGHT;
         float mining = 128f + sel.deposits.size() * 20f + (hasMiners ? 32f : 0f);
         return sel.body ? mining + BodyCard.HEIGHT : mining;
     }
@@ -371,6 +374,10 @@ public class HudOverlay {
         }
         if (ChoirCard.shows(sel)) {
             ChoirCard.draw(this, s, origin);
+            return;
+        }
+        if (RelayCard.shows(sel)) {
+            RelayCard.draw(this, s, origin);
             return;
         }
         boolean hasMiners = FleetCommand.hasMiners(s);

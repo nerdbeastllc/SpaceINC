@@ -27,6 +27,7 @@ public final class ChoirHarvest {
             choir.nearSeconds += dt;
             if (choir.nearSeconds >= near.shedSeconds()) {
                 choir.nearSeconds = 0.0;
+                choir.gentleResin += near.shedResin();
                 shed(s, near.shedResin());
             }
         }
