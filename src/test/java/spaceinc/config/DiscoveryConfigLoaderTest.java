@@ -27,16 +27,21 @@ class DiscoveryConfigLoaderTest {
     }
 
     @Test
-    void everyArchiveEntryIsUnlockedBySomeSite() {
+    void everyArchiveEntryIsUnlockedBySomeSiteOrMission() {
         Set<String> unlocked = new HashSet<>();
         for (DiscoveryRules.Site site : rules.sites()) {
             if (site.entry() != null) unlocked.add(site.entry());
         }
+        int bySites = unlocked.size();
+        for (MissionRules.Mission mission : MissionRules.get().missions()) {
+            if (mission.reward().archive() != null) unlocked.add(mission.reward().archive());
+        }
         for (DiscoveryRules.Chain chain : rules.archive().chains()) {
             chain.entries().forEach(e -> assertTrue(unlocked.contains(e.id()), e.id()));
         }
-        assertEquals(3, rules.archive().chains().size());
-        assertEquals(15, unlocked.size());
+        assertEquals(4, rules.archive().chains().size());
+        assertEquals(15, bySites);
+        assertEquals(19, unlocked.size());
     }
 
     @Test

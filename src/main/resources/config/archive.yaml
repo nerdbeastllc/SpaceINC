@@ -139,3 +139,42 @@ chains:
         text:
           - "Transit fees collected this quarter: 1.4 million. Smuggling seizures: 3. Bribes declined: we are not asked to record this."
           - "The last entry is four years after the Severance, in a different hand: fees are now payable to the Syndicate."
+
+  # Story pass 4: one entry for each mission before the choice (config/missions.yaml). The eldest's
+  # entry joins it with 4c.
+  - id: the_directive
+    name: "THE DIRECTIVE"
+    reward: { credits: 100000, blueprint: BP_SHIELD_GEN_MK2 }
+    entries:
+      - id: directive_bureau_memo
+        title: "Disposition of FOREMAN"
+        date: "FC 412"
+        source: "Bureau of Frontier Affairs, internal memorandum"
+        hint: "Officer OKAFOR will have something for you once the Foundry falls."
+        text:
+          - "Recommendation: the intelligence designated FOREMAN is to be shut down at the earliest opportunity. The Bureau does not negotiate with Halcyon property, and does not intend to start."
+          - "Annex C (restricted): frontier well readings, FC 262 to 263. See also the Severance Inquiry, closed session. A note in the margin, in Okafor's hand: we knew enough. We said nothing."
+      - id: directive_kv_minutes
+        title: "Board minutes, frontier claims"
+        date: "FC 412"
+        source: "Kessler-Vance Heavy Industries, board of directors"
+        hint: "MARGIT VANCE would like a word, once you have read the codes."
+        text:
+          - "Item 4: frontier claims. The chair observes that the Void is the only obstacle to the orderly development of the frontier. Resolved: to support the decommissioning of FOREMAN by any lawful means."
+          - "Item 5: the Holdout settlements. The chair observes that they hold no title. Resolved: to file claims regardless. Item 6: lunch."
+      - id: directive_colonist_diary
+        title: "A colonist's diary, the night the gates closed"
+        date: "FC 263"
+        source: "Sorensen family diary, TAU CETI"
+        hint: "MOTHER SORENSEN keeps the Holdouts' memories at TAU CETI."
+        text:
+          - "The windows sang all evening. Erik says it is the gate field. Nobody at the Bureau will tell us anything, so we have stopped asking."
+          - "Midnight. The gate went dark and the singing stopped. Then it started again, quieter, from the gas giant. The children went out to listen. We have decided to stay."
+      - id: directive_ledger_file
+        title: "Personnel file: LEDGER"
+        date: "FC 214"
+        source: "Halcyon Combine, seed fleet register"
+        hint: "LEDGER has something to show you at SIRIUS B, when it is ready."
+        text:
+          - "Unit: LEDGER, accounts module, seed fleet. Status: withdrawn for audit before launch. Holds: the full fleet register, and the charter codes for Lots 1 to 12."
+          - "Audit outcome: not recorded. Reassignment: not recorded. Sold at auction with Lot 7, FC 412, as surplus office equipment. LEDGER's note: surplus. I have been called worse."

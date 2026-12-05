@@ -105,7 +105,7 @@ class DirectiveTest {
         s.directive.press(s, Ending.SHUT_DOWN);
         assertEquals(Ending.SHUT_DOWN, s.directive.ending());
         assertFalse(s.storyWindows.directiveOpen);
-        assertTrue(s.storyWindows.endingCardOpen);
+        assertEquals(0, s.storyWindows.epilogueCard);
     }
 
     @Test

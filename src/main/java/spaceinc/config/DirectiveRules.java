@@ -10,7 +10,8 @@ import java.util.Map;
 
 /** The command relay at the Crab Pulsar and the Directive's endings, as config/directive.yaml sets them out. */
 public record DirectiveRules(Relay relay, String opensAfter, List<String> text, List<String> charter, Rewrite rewrite,
-                             Map<Ending, EndingText> endings, Map<Ending, PostGame> postGames, Eldest eldest) {
+                             Map<Ending, EndingText> endings, Map<Ending, List<EpilogueCard>> epilogues,
+                             Map<Ending, PostGame> postGames, Eldest eldest) {
     private static final DirectiveRules INSTANCE = DirectiveConfigLoader.load("/config/directive.yaml");
 
     public static DirectiveRules get() {
@@ -42,6 +43,14 @@ public record DirectiveRules(Relay relay, String opensAfter, List<String> text, 
 
     public EndingText ending(Ending ending) {
         return endings.get(ending);
+    }
+
+    /** One card of the epilogue shown once an ending is chosen: a title, a few lines, and one spoken line. */
+    public record EpilogueCard(String title, List<String> text, CommsRules.Line said) {}
+
+    /** The epilogue's cards for an ending, in the order they are shown. */
+    public List<EpilogueCard> epilogue(Ending ending) {
+        return epilogues.get(ending);
     }
 
     public PostGame postGame(Ending ending) {

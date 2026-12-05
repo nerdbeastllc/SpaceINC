@@ -16,6 +16,10 @@ public final class Foreman {
     public static final int FROM_RANK = 4;
     /** Systems of this tier are where FOREMAN listens. */
     static final int LISTENING_TIER = 5;
+    /** The mission after which registering is put as an offer, and the subjects for each. */
+    static final String CODES = "THE_CODES";
+    static final String ASK = "ASK";
+    static final String OFFER = "OFFER";
 
     private Foreman() {}
 
@@ -24,11 +28,19 @@ public final class Foreman {
         return s.company.rank() >= FROM_RANK && !s.directive.isSettled();
     }
 
-    /** Coming into a tier 5 system from Act 3, FOREMAN asks for the company's registration. */
+    /**
+     * Coming into a tier 5 system from Act 3, FOREMAN asks for the company's registration; once the
+     * company has read its codes (THE CODES mission), it offers command for it instead.
+     */
     static void arrive(GameState s, GalaxyMap.SystemNode node) {
         if (speaks(s) && CombatRules.get().tierOf(node) >= LISTENING_TIER) {
-            StoryEvents.raise(s, StoryEvent.FOREMAN_REGISTRATION, null);
+            StoryEvents.raise(s, StoryEvent.FOREMAN_REGISTRATION, registration(s));
         }
+    }
+
+    /** OFFER once THE CODES is done, else ASK. */
+    static String registration(GameState s) {
+        return s.story.missions.isDone(CODES) ? OFFER : ASK;
     }
 
     /** The ship got away from the Void. */

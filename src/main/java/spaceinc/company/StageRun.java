@@ -51,9 +51,20 @@ public final class StageRun {
         return true;
     }
 
-    /** Once a second or so: a HOLD stage calls its raids. */
+    /**
+     * Once a second or so: a HOLD stage calls its raids. A SURVEY stage in a system with nothing left
+     * to survey or identify counts as done once the ship is there, so a story never waits on a survey
+     * the player already made.
+     */
     public void update(GameState s) {
-        if (!isDone() && stage.kind() == CampaignRules.Kind.HOLD) hold.update(s, stage);
+        if (isDone()) return;
+        if (stage.kind() == CampaignRules.Kind.HOLD) hold.update(s, stage);
+        if (stage.kind() == CampaignRules.Kind.SURVEY && nothingLeftToSurvey(s)) progress = stage.count();
+    }
+
+    private boolean nothingLeftToSurvey(GameState s) {
+        String system = stage.system();
+        return system.equals(s.currentSystemId) && s.discoveries.toSurvey(java.util.List.of(system)).isEmpty();
     }
 
     /** True if the ship can hand in toward a DELIVER stage: it is one, and the ship is at its station. */

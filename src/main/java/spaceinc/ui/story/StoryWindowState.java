@@ -30,13 +30,13 @@ public final class StoryWindowState {
     public boolean directiveOpen;
     /** The ending whose button was clicked once, by name; a second click chooses it. */
     public String directiveArmed;
-    /** The card shown once an ending is chosen. */
-    public boolean endingCardOpen;
+    /** The epilogue card shown once an ending is chosen, by index; -1 when closed. */
+    public int epilogueCard = -1;
 
     /** True if any of these windows is open. */
     public boolean anyOpen() {
         return logOpen || factionsOpen || contractsOpen || companyCardOpen || archiveOpen || gateFrom != null
-            || directiveOpen || endingCardOpen;
+            || directiveOpen || epilogueCard >= 0;
     }
 
     /** True while the player is typing on the company card, so keys do not fly the ship. */
@@ -55,6 +55,6 @@ public final class StoryWindowState {
         gateArmed = null;
         directiveOpen = false;
         directiveArmed = null;
-        endingCardOpen = false;
+        epilogueCard = -1;
     }
 }

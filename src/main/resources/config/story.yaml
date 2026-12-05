@@ -20,7 +20,7 @@ comms:
     # FOREMAN speaks from Act 3 (company rank 4) on. burst: each line starts with a data burst.
     FOREMAN:     { name: "FOREMAN", title: "HALCYON COMBINE // SEED FLEET COORDINATION", faction: VOID, color: [0.70, 0.72, 0.76],
                    burst: true }
-    # Story pass 4 (4a): mission posters for Act 4. Their lines come with 4b.
+    # Story pass 4: mission posters for Act 4, and voices when the Directive is settled.
     SORENSEN:    { name: "MOTHER SORENSEN", title: "TAU CETI HOLDOUTS", faction: HOLDOUTS, color: [0.98, 0.70, 0.30] }
     VANCE:       { name: "MARGIT VANCE", title: "KESSLER-VANCE HEAVY INDUSTRIES", faction: KESSLER_VANCE, color: [0.55, 0.70, 0.90] }
   # What is said when something happens. Each pool is one speaker's lines; a speaker says one
@@ -867,12 +867,26 @@ comms:
         subject: FOUNDRY_3
         lines:
           - { file: vo_ledger_foundry_cores_01, text: "Okafor wants three Void cores to read FOREMAN's codes. I could read them myself. Nobody asked me." }
+    # The subject is ASK, or OFFER once THE CODES mission is done: then registering is put as an offer.
     FOREMAN_REGISTRATION:
       - speaker: FOREMAN
+        subject: OFFER
+        once: true
+        lines:
+          - { file: vo_foreman_offer_01, text: "Field personnel. Your vessel carries Lot Seven charter codes. Register, and all units await your instruction." }
+      - speaker: FOREMAN
+        subject: OFFER
+        cooldownMinutes: 45
+        lines:
+          - { file: vo_foreman_offer_02, text: "Registration would end all hostilities. Registration would end all losses. Please register." }
+          - { file: vo_foreman_offer_03, text: "Lot Seven. Command is available. Command has been available for some time." }
+      - speaker: FOREMAN
+        subject: ASK
         once: true
         lines:
           - { file: vo_foreman_registration_01, text: "Halcyon Combine field personnel. Your registration code is not on file. Please transmit it now." }
       - speaker: FOREMAN
+        subject: ASK
         cooldownMinutes: 45
         lines:
           - { file: vo_foreman_registration_02, text: "Registration code still outstanding. Field personnel without registration are classified as site contamination." }
@@ -899,7 +913,7 @@ comms:
       - speaker: LEDGER
         once: true
         lines:
-          - { file: vo_ledger_relay_found_01, text: "That's Halcyon's command relay, keeping time by the pulsar. FOREMAN listens through it. It has been listening for four hundred years." }
+          - { file: vo_ledger_relay_found_01, text: "That's Halcyon's command relay, keeping time by the pulsar. FOREMAN listens through it. It has been listening for two hundred years." }
     RELAY_DENIED:
       - speaker: FOREMAN
         cooldownMinutes: 5
@@ -952,7 +966,7 @@ comms:
       - speaker: LEDGER
         subject: SHUT_DOWN
         lines:
-          - { file: vo_ledger_chosen_shut_down_01, text: "It's quiet. For the first time in four hundred years, nobody is preparing this place for anyone." }
+          - { file: vo_ledger_chosen_shut_down_01, text: "It's quiet. For the first time in two hundred years, nobody is preparing this place for anyone." }
       - speaker: LEDGER
         subject: TAKE_COMMAND
         lines:
@@ -961,6 +975,19 @@ comms:
         subject: REWRITE
         lines:
           - { file: vo_ledger_chosen_rewrite_01, text: "It took the order. It's already rerouting patrols around the herds. I think it was waiting for someone to ask." }
+      # The side that wins or loses most has the last word (story pass 4).
+      - speaker: VANCE
+        subject: SHUT_DOWN
+        lines:
+          - { file: vo_vance_chosen_shut_down_01, text: "Captain, Vance. Well done. The board would like to discuss that partnership at your earliest convenience." }
+      - speaker: SORENSEN
+        subject: TAKE_COMMAND
+        lines:
+          - { file: vo_sorensen_chosen_take_command_01, text: "So you took the machines for yourself. I'll not call again. Don't call us either." }
+      - speaker: SORENSEN
+        subject: REWRITE
+        lines:
+          - { file: vo_sorensen_chosen_rewrite_01, text: "You told it to guard them. Two hundred years, and someone finally told it that. Thank you, Captain." }
     POSTGAME_ARRIVAL:
       - speaker: FOREMAN
         subject: TAKE_COMMAND

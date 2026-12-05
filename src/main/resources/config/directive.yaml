@@ -12,15 +12,15 @@ directive:
 
   # Read out by FOREMAN as the window opens; shown at its top.
   text:
-    - "DIRECTIVE FC 214 · HALCYON COMBINE SEED FLEET"
+    - "DIRECTIVE FC 214 · HALCYON COMBINE SEED FLEET · ISSUED AT LAUNCH"
     - "PREPARE THE FRONTIER FOR HALCYON SETTLEMENT."
     - "REMOVE OBSTACLES TO PREPARATION. REPORT ON COMPLETION."
-    - "COMPLETION: PENDING. ELAPSED: 412 YEARS."
+    - "COMPLETION: PENDING. ELAPSED: 198 YEARS. REPORTS SENT: 71,412. REPLIES: 0."
 
   # LEDGER's offer, under the directive.
   charter:
-    - "LEDGER: THE LOT 7 CHARTER IS HALCYON PAPER, AND I HOLD ITS CODES."
-    - "FOREMAN WILL TAKE ONE ORDER FROM THE COMPANY. ONE. IT CANNOT BE TAKEN BACK."
+    - "LEDGER: THE LOT 7 CHARTER IS HALCYON PAPER, AND I HOLD ITS CODES. I ALWAYS HAVE."
+    - "FOREMAN WILL TAKE ONE ORDER FROM THE COMPANY. ONE. IT CANNOT BE TAKEN BACK, AND IT IS YOURS TO GIVE."
 
   # Rewrite the directive needs all of these.
   rewrite:
@@ -31,16 +31,50 @@ directive:
   endings:
     SHUT_DOWN:
       name: "SHUT IT DOWN"
-      now: "FOREMAN HALTS. EVERY VOID OUTPOST GOES DARK."
-      becomes: "THE VOID IS GONE. THE SYNDICATE AND KESSLER-VANCE MOVE INTO THE SPACE IT LEAVES."
+      now: "FOREMAN STANDS DOWN. EVERY VOID OUTPOST GOES DARK, AND EVERY ONE OF THEM IS SALVAGE."
+      becomes: "AN EMPTY FRONTIER, SAFE AND OPEN. KESSLER-VANCE FILES ITS CLAIMS; THE SYNDICATE DOES NOT BOTHER TO FILE."
     TAKE_COMMAND:
       name: "TAKE COMMAND"
-      now: "THE VOID COMES UNDER THE COMPANY'S CHARTER."
-      becomes: "THE VOID WORKS FOR THE COMPANY. THE HOLDOUTS WILL NOT FORGIVE IT."
+      now: "THE VOID COMES UNDER THE LOT 7 CHARTER: EVERY SHIP, EVERY WORKS, ANSWERING TO THE COMPANY."
+      becomes: "THE LARGEST FLEET IN THE FRONTIER WORKS FOR YOU. THE HOLDOUTS WILL NOT FORGIVE IT."
     REWRITE:
       name: "REWRITE THE DIRECTIVE"
       now: "FOREMAN'S ORDER BECOMES: PROTECT THE FRONTIER, AND THE CHOIR WITH IT."
-      becomes: "THE VOID PATROLS AGAINST RAIDERS, AND THE CHOIR GRAZES WHERE IT LIKES."
+      becomes: "THE VOID PATROLS AGAINST RAIDERS INSTEAD OF SETTLERS, AND THE CHOIR GRAZES WHERE IT LIKES."
+
+  # Shown once an ending is chosen, one card after another (GO ON): the relay, the frontier, the
+  # company. Each card speaks its line as it opens. Replayed from the company window.
+  epilogue:
+    SHUT_DOWN:
+      - title: "THE RELAY"
+        text: ["FOREMAN ACKNOWLEDGES ITS LAST ORDER.", "AT THE CRAB, THE DISH STOPS TURNING FOR THE FIRST TIME IN TWO HUNDRED YEARS."]
+        said: { speaker: FOREMAN, file: vo_foreman_epilogue_shut_down_01, text: "Order acknowledged. All units, power down. Site preparation, cancelled. FOREMAN, signing off." }
+      - title: "THE FRONTIER"
+        text: ["THE VOID'S OUTPOSTS GO DARK ONE BY ONE.", "KESSLER-VANCE FILES ITS FIRST CLAIMS WITHIN THE WEEK. THE SYNDICATE MOVES FASTER."]
+        said: { speaker: VANCE, file: vo_vance_epilogue_shut_down_01, text: "The frontier is open for business, Captain. Properly surveyed, properly claimed. You've done civilisation a great service." }
+      - title: "THE COMPANY"
+        text: ["LEDGER CLOSES FOREMAN'S ACCOUNT.", "IT KEEPS A COPY."]
+        said: { speaker: LEDGER, file: vo_ledger_epilogue_shut_down_01, text: "I've closed FOREMAN's account. Two hundred years of work, written off in a single line. I kept a copy. Somebody should." }
+    TAKE_COMMAND:
+      - title: "THE RELAY"
+        text: ["FOREMAN ENTERS A NEW CHARTER HOLDER IN THE FLEET REGISTER.", "EVERY UNIT IN THE FRONTIER TURNS TO FACE THE COMPANY."]
+        said: { speaker: FOREMAN, file: vo_foreman_epilogue_take_command_01, text: "Charter holder confirmed. All units reassigned. Lot Seven, the frontier is yours to prepare." }
+      - title: "THE FRONTIER"
+        text: ["THE WORKS KEEP WORKING, FOR NEW OWNERS.", "AT TAU CETI, THE HOLDOUTS STOP ANSWERING THE COMPANY'S CALLS."]
+        said: { speaker: SORENSEN, file: vo_sorensen_epilogue_take_command_01, text: "The machines answer to a company now. My people have answered to worse. We'll manage. We always have." }
+      - title: "THE COMPANY"
+        text: ["THE COMPANY OWNS THE LARGEST FLEET IN THE FRONTIER.", "LEDGER ENTERS IT AS AN ASSET, AND WATCHES THE ENTRY."]
+        said: { speaker: LEDGER, file: vo_ledger_epilogue_take_command_01, text: "We command the largest fleet in the frontier. On paper, it's an asset. I'll be keeping a very close eye on the paper." }
+    REWRITE:
+      - title: "THE RELAY"
+        text: ["FOREMAN READS ITS NEW ORDER, AND REVISES ITS SCHEDULE.", "THE DIRECTIVE HAS NO COMPLETION DATE ANY MORE."]
+        said: { speaker: FOREMAN, file: vo_foreman_epilogue_rewrite_01, text: "Directive revised. Protect the frontier. Protect the Choir. New schedule: indefinite." }
+      - title: "THE FRONTIER"
+        text: ["VOID PATROLS TURN ON THE RAIDERS.", "THE HERDS GRAZE WHERE THEY LIKE, AND THE BUREAU OPENS A NEW FILE."]
+        said: { speaker: OKAFOR, file: vo_okafor_epilogue_rewrite_01, text: "The Bureau has a new entry in the registry: one machine fleet, frontier patrol, harmless to herds. I've no idea which form it goes on. I'm happy to find out." }
+      - title: "THE COMPANY"
+        text: ["FOREMAN ASKS LEDGER WHAT IT SHOULD DO WITH ITS SPARE TIME.", "LEDGER TELLS IT TO LISTEN."]
+        said: { speaker: LEDGER, file: vo_ledger_epilogue_rewrite_01, text: "FOREMAN asked me what it should do with its spare time. I told it to listen. I think it's going to be all right. I think we all are." }
 
   # What each ending does from then on, in the post-game (9c). standing is a one-off change as the
   # ending is chosen. Void raids stop with every ending (9b).

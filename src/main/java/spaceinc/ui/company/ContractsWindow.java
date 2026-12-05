@@ -73,7 +73,10 @@ public final class ContractsWindow {
         Company c = s.company;
         if (c.canChooseLivery()) page.button(0, "COMPANY", HudOverlay.GOLD, CompanyCard::open);
         page.text(c.name() + " · RANK " + c.rank() + " " + c.rankName(), 1.45f, HudOverlay.GOLD);
-        if (s.directive.isSettled()) page.text("THE DIRECTIVE: " + s.directive.rules.ending(s.directive.ending()).name(), TEXT, HudOverlay.CYAN);
+        if (s.directive.isSettled()) {
+            page.button(0, "EPILOGUE", HudOverlay.CYAN, spaceinc.directive.Epilogue::replay);
+            page.text("THE DIRECTIVE: " + s.directive.rules.ending(s.directive.ending()).name(), TEXT, HudOverlay.CYAN);
+        }
         page.text(RankText.next(s), TEXT, HudOverlay.MUTED).gap(Page.GAP);
     }
 

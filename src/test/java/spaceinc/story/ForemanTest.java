@@ -76,6 +76,19 @@ class ForemanTest {
     }
 
     @Test
+    void onceTheCodesAreReadItOffersCommandInstead() {
+        rank(4);
+        s.story.missions.restore(new Missions.Saved(
+            java.util.Map.of("THE_CODES", new Mission.Saved(Mission.Status.DONE, 0, 0, 0.0)), java.util.Map.of()));
+
+        Foreman.arrive(s, system(true));
+        List<String> said = said();
+
+        assertTrue(says(said, "vo_foreman_offer_01"));
+        assertFalse(says(said, "vo_foreman_registration_"));
+    }
+
+    @Test
     void itsLinesStartWithADataBurst() {
         rank(4);
 

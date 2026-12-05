@@ -139,7 +139,7 @@ public final class Directive {
         return "THE DIRECTIVE IS SETTLED: " + rules.ending(pressed).name();
     }
 
-    /** The order is given: FOREMAN's Void stops raiding, and the ending card shows. */
+    /** The order is given: FOREMAN's Void stops raiding, and the epilogue begins. */
     void choose(GameState s, Ending chosen) {
         ending = chosen;
         chosenAt = s.playClock.seconds();
@@ -147,9 +147,7 @@ public final class Directive {
         for (GalaxyMap.SystemNode node : s.galaxyMap.systems) {
             s.combat.threat.tributeUntil.put(ThreatDirector.tributeKey(node.id, VOID), Double.POSITIVE_INFINITY);
         }
-        StoryWindowState w = s.storyWindows;
-        w.closeAll();
-        w.endingCardOpen = true;
         StoryEvents.raise(s, StoryEvent.DIRECTIVE_CHOSEN, chosen.name());
+        Epilogue.show(s, 0);
     }
 }

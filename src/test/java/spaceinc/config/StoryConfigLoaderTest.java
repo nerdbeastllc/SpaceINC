@@ -84,6 +84,7 @@ class StoryConfigLoaderTest {
         InductionRules.tours().forEach(t -> t.allLines().forEach(l -> used.add(l.file())));
         TipRules.get().tips().forEach(tip -> used.add(tip.line().file()));
         MissionRules.get().missions().forEach(m -> m.allLines().forEach(l -> used.add(l.file())));
+        DirectiveRules.get().epilogues().values().forEach(cards -> cards.forEach(c -> used.add(c.said().file())));
 
         Set<String> recorded = new HashSet<>();
         Path voices = Path.of(StoryConfigLoaderTest.class.getResource(CommsRules.VOICE_FOLDER).toURI());

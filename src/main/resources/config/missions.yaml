@@ -18,6 +18,116 @@
 #     stage:  a campaign stage (config/campaigns.yaml): KILL, OUTPOST, SURVEY, DELIVER or HOLD.
 #     choice: two or more options { id, label, text, credits, standing, withdraw, said }, with objective
 #             text; the first click arms an option and the second chooses it.
-# The missions themselves come with story pass 4b and 4c.
+# Before the choice (4b): THE CODES once the Foundry falls, then the cases for the dark and for the
+# Choir, then LOT 7. None of them is needed to choose the Directive. After the choice: 4c.
 missions:
-  list: []
+  list:
+    - id: THE_CODES
+      name: "THE CODES"
+      poster: OKAFOR
+      brief: "OKAFOR HAS READ FOREMAN'S CODES FROM THE FOUNDRY'S CORES: A RELAY AT THE CRAB PULSAR, AND A DIRECTIVE NUMBER."
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: CAMPAIGN_WON, target: FOUNDRY }
+      lines:
+        offer: { file: vo_okafor_codes_offer_01, text: "Captain, Okafor. We've read FOREMAN's codes off the Foundry's cores: a relay at the Crab Pulsar, and a directive number. I'd like you to see it before my superiors decide what it means." }
+        take: { file: vo_okafor_codes_take_01, text: "Thank you. Officially, the Bureau's position is that FOREMAN should be shut down. Unofficially, it's your charter, so it's your call." }
+        done: { file: vo_okafor_codes_done_01, text: "So that's what it's been doing all this time. The Bureau will want a report. I'll write it slowly. Take your time." }
+      reward: { credits: 50000, standing: { FEDERATION: 5 }, archive: directive_bureau_memo }
+      steps:
+        - id: crab
+          goal: IN_SYSTEM
+          target: CRAB
+          objective: "JUMP TO THE CRAB PULSAR"
+        - id: relay
+          goal: NEAR
+          target: RELAY
+          objective: "COME WITHIN 15 KM OF THE COMMAND RELAY"
+          done: { file: vo_okafor_codes_near_01, text: "One more thing, off the record. The Bureau knew about the wells. Not everything. Enough to be ashamed of." }
+        - id: hail
+          goal: EVENT
+          target: DIRECTIVE_OPENED
+          objective: "HAIL THE RELAY AND READ THE DIRECTIVE"
+
+    - id: CASE_FOR_THE_DARK
+      name: "THE CASE FOR THE DARK"
+      poster: VANCE
+      brief: "MARGIT VANCE OF KESSLER-VANCE WANTS TEN MINUTES OF YOUR TIME, AND WILL PAY FOR THEM."
+      after: THE_CODES
+      lines:
+        offer: { file: vo_vance_dark_offer_01, text: "Captain. Margit Vance, Kessler-Vance. I understand you've found FOREMAN's off switch. I'd like ten minutes of your time, and I'm prepared to pay for them." }
+        take: { file: vo_vance_dark_take_01, text: "Splendid. Survey what's left of the Foundry at Zeta Puppis, then bring two Void cores to our yards at Procyon. My engineers would like to see what we'd be inheriting." }
+        done: { file: vo_vance_dark_done_01, text: "Thank you. If FOREMAN goes dark, Kessler-Vance will need a partner out there. I would much rather it were you. Do think it over." }
+      reward: { credits: 80000, standing: { KESSLER_VANCE: 10 }, archive: directive_kv_minutes }
+      steps:
+        - id: ruins
+          stage: { kind: SURVEY, system: ZETA_PUPPIS, count: 2, pay: 0, text: "SURVEY THE FOUNDRY'S RUINS AT ZETA PUPPIS" }
+          done: { file: vo_vance_dark_survey_01, text: "Tidy work. That's what the whole frontier could be, Captain. Empty, safe, and properly filed." }
+        - id: cores
+          stage: { kind: DELIVER, item: VOID_CORE, count: 2, station: PROCYON_MARKET, pay: 0, text: "BRING 2 VOID CORES TO KESSLER-VANCE YARDS" }
+          start: { speaker: LEDGER, file: vo_ledger_dark_safe_01, text: "She isn't lying. She just hasn't said who it would be safe for." }
+
+    - id: CASE_FOR_THE_CHOIR
+      name: "THE CASE FOR THE CHOIR"
+      poster: SORENSEN
+      brief: "MOTHER SORENSEN OF THE TAU CETI HOLDOUTS WANTS TO SEE YOU IN PERSON BEFORE YOU DECIDE ANYTHING."
+      after: THE_CODES
+      lines:
+        offer: { file: vo_sorensen_choir_offer_01, text: "This is Mother Sorensen, Tau Ceti. I hear you've been out at the Crab, deciding things for the rest of us. Come and see me first. I'll not ask twice." }
+        take: { file: vo_sorensen_choir_take_01, text: "Good. Come in person. Some things you don't say over the radio." }
+        done: { file: vo_sorensen_choir_done_01, text: "Now you know what you'd be choosing for. That's all I wanted. The rest is yours." }
+      reward: { standing: { HOLDOUTS: 10 }, archive: directive_colonist_diary }
+      steps:
+        - id: tau_ceti
+          goal: IN_SYSTEM
+          target: TAU_CETI
+          objective: "GO TO TAU CETI"
+          done: { file: vo_sorensen_choir_arrived_01, text: "My great-grandmother watched the gates close. Half of us were on the wrong side of them, and we stayed. Now go to Betelgeuse and see what we stayed with." }
+        - id: betelgeuse
+          goal: IN_SYSTEM
+          target: BETELGEUSE
+          objective: "GO TO BETELGEUSE"
+        - id: herd
+          goal: NEAR
+          target: HERD
+          objective: "FIND THE HERD AND STAY NEAR IT"
+          done: { file: vo_sorensen_choir_herd_01, text: "There. Don't shoot and don't scoop. Just stay close and watch. They sing to each other across the whole system." }
+        - id: resin
+          goal: GENTLE_RESIN
+          amount: 3
+          objective: "STAY NEAR THE CHOIR UNTIL IT SHEDS RESIN, 3 TIMES. DO NOT HARM IT"
+          start: { speaker: LEDGER, file: vo_ledger_choir_listen_01, text: "For the record, nobody has ever asked me to sit still and listen. I'm finding it harder than expected." }
+
+    - id: LOT_7
+      name: "LOT 7"
+      poster: LEDGER
+      brief: "LEDGER HAS SOMETHING TO SHOW YOU AT SIRIUS B. IT HAS BEEN PUTTING IT OFF."
+      after: THE_CODES
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: MISSION_DONE, target: CASE_FOR_THE_DARK }
+              - { goal: MISSION_DONE, target: CASE_FOR_THE_CHOIR }
+          - allOf:
+              - { goal: MINUTES_PASSED, amount: 120 }
+      lines:
+        offer: { file: vo_ledger_lot7_offer_01, text: "Captain. There's something I should show you at Sirius B. I've been putting it off for some time. About two hundred years." }
+        take: { file: vo_ledger_lot7_take_01, text: "Thank you. The seed depot graveyard, then. I'll explain when we're there. I'll try to, anyway." }
+        done: { file: vo_ledger_lot7_done_01, text: "You bought me at auction. That makes it your decision. I find I'm glad." }
+      reward: { archive: directive_ledger_file }
+      steps:
+        - id: sirius_b
+          goal: IN_SYSTEM
+          target: SIRIUS_B
+          objective: "GO TO SIRIUS B"
+          done: { file: vo_ledger_lot7_arrived_01, text: "This is where the seed fleet was fitted out. Every ship, every module. Including the accounts module." }
+        - id: depot
+          stage: { kind: SURVEY, system: SIRIUS_B, count: 1, pay: 0, text: "SURVEY THE FIRST SEED DEPOT AT SIRIUS B" }
+          done: { file: vo_ledger_lot7_survey_01, text: "I was the fleet's accounts module. They pulled me for an audit before launch and never sent me on. I have held the fleet's codes ever since." }
+        - id: relay
+          goal: NEAR
+          target: RELAY
+          objective: "RETURN TO THE COMMAND RELAY AT THE CRAB PULSAR"
+          start: { file: vo_ledger_lot7_relay_01, text: "I could have registered myself at any time. I never did. I'd like you to know that before you choose." }
+          done: { speaker: FOREMAN, file: vo_foreman_lot7_located_01, text: "Accounts module LEDGER. Status: missing unit. Located. Updating fleet register." }

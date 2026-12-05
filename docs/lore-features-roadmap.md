@@ -344,7 +344,7 @@ Designed in detail below ("Phase 9 in detail"). 9a, 9b and 9c built on `feature/
 awaiting QA.
 
 **After phase 9: Story pass 4 (Act 4, endings and the post-game).** Designed in detail below ("Story
-pass 4 in detail"). 4a (the mission engine and the voices) is built; 4b and 4c are not.
+pass 4 in detail"). 4a (the mission engine and the voices) and 4b (before the choice) are built; 4c is not.
 
 ---
 
@@ -1765,6 +1765,37 @@ Built on `feature/lore` like phase 9, in three parts, each committed and QA'd on
 - **Tests:** `MissionsTest`, `MissionGoalsTest`, `MissionConfigLoaderTest` and `MissionSavesTest`,
   run on a test mission (`missions-test.yaml`: a goal, a delivery stage, a choice and a reward) and
   four bad configs; the save round trip covers missions.
+
+### S4.18 As built: 4b
+
+- **The four missions** are in `config/missions.yaml`: THE_CODES (Okafor, offered once FOUNDRY is
+  won), CASE_FOR_THE_DARK (Vance) and CASE_FOR_THE_CHOIR (Sorensen), both after THE_CODES, and LOT_7
+  (LEDGER), after THE_CODES once both cases are done or 120 minutes have passed. Steps and rewards are
+  as S4.4; THE CASE FOR THE CHOIR goes to Tau Ceti, then Betelgeuse, then near the herd, then 3 gentle
+  resin. Mission stages pay nothing; the rewards pay.
+- **Surveys never block a story:** a mission's SURVEY stage counts as done on arrival in a system with
+  nothing left to survey or identify (`StageRun`), since bodies can only be surveyed once.
+- **FOREMAN's offer:** FOREMAN_REGISTRATION now has a subject: ASK, or OFFER once THE CODES is done,
+  with three new FOREMAN lines (`Foreman.registration`).
+- **The DIRECTIVE window's words** are rewritten in `config/directive.yaml`: the directive (198 years
+  elapsed), LEDGER's charter offer, and each ending's "now" and "becomes".
+- **Reactions:** Vance (Shut it down) and Sorensen (Take command, Rewrite) speak after FOREMAN and
+  LEDGER when an ending is confirmed.
+- **The epilogue** (`directive.yaml` `epilogue`, `Epilogue`, `EndingCard`): three cards per ending,
+  THE RELAY (FOREMAN), THE FRONTIER (Vance, Sorensen or Okafor) and THE COMPANY (LEDGER). Each speaks
+  its line as it opens; GO ON moves on, CLOSE after the last, ESC closes. EPILOGUE in the company
+  window replays it. `StoryWindowState.endingCardOpen` became `epilogueCard`.
+- **THE DIRECTIVE chain** in `archive.yaml`: four entries, one per mission, paying 100,000 CR and
+  BP_SHIELD_GEN_MK2. The eldest's fifth entry joins it in 4c (until then the chain completes at four).
+- **Lines:** 39 recorded with Eleven v3 on 2026-12-05: Okafor 5, Vance 6, Sorensen 7, LEDGER 14,
+  FOREMAN 7. Two LEDGER lines (`vo_ledger_relay_found_01`, `vo_ledger_chosen_shut_down_01`) were
+  re-recorded to say two hundred years, not four: FOREMAN launched in FC 214 and the game is FC 412.
+- **Differences from the design:**
+  - The objective panel does not yet show Rewrite's conditions after THE CASE FOR THE CHOIR.
+  - LOT 7's two-hour wait starts again after a load (offer timers are not saved).
+- **Tests:** `ActFourMissionsTest`, `EpilogueTest`, `StageRunTest`, a FOREMAN offer test in
+  `ForemanTest`; the Archive test counts entries unlocked by missions, and the line check counts the
+  epilogue's lines.
 
 ## Open questions
 
