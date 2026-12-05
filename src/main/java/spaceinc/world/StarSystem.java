@@ -1,5 +1,8 @@
 package spaceinc.world;
 
+import spaceinc.config.ReputationRules;
+import spaceinc.config.StationRules;
+
 import spaceinc.game.TargetInfo;
 import spaceinc.items.MineralRegistry;
 import spaceinc.render.Mesh;
@@ -94,6 +97,8 @@ public class StarSystem {
         public final Vector3f position = new Vector3f();
         public final String category;
         public List<MineralRegistry.OreDeposit> deposits;
+        /** Ores a survey found, already in deposits. */
+        public List<MineralRegistry.OreDeposit> surveyed = List.of();
         public Mesh orbitMesh;
 
         public Moon(String name, int planetType, float radius, OrbitSpec orbit, BodyPalette palette) {
@@ -138,6 +143,8 @@ public class StarSystem {
         public final Vector3f position = new Vector3f();
         public String parentStarId = null;
         public final List<Moon> moons = new ArrayList<>();
+        /** Ores a survey found, added to the usual ones. */
+        public List<MineralRegistry.OreDeposit> surveyed = List.of();
         public Mesh orbitMesh;
         public Mesh ringMesh;
 
@@ -183,7 +190,8 @@ public class StarSystem {
         }
 
         public List<MineralRegistry.OreDeposit> getDeposits(boolean isCoreFederation) {
-            return MineralRegistry.forPlanet(name, planetType, isCoreFederation);
+            List<MineralRegistry.OreDeposit> found = MineralRegistry.forPlanet(name, planetType, isCoreFederation);
+            return surveyed.isEmpty() ? found : Bodies.join(found, surveyed);
         }
     }
 
@@ -325,6 +333,7 @@ public class StarSystem {
         if (node.isCoreFederation) {
             spawnCoreInfrastructure(node, map);
         }
+        spawnAddedStations(node.id);
         // The bodies are built at their start angles, so bring them up to the present.
         moveBodies((float) orbitSeconds);
     }
@@ -332,7 +341,7 @@ public class StarSystem {
     private void refreshMoonDeposits() {
         for (Planet p : planets) {
             for (Moon m : p.moons) {
-                m.deposits = MineralRegistry.forMoon(m.name, m.planetType, isCoreFederation);
+                m.deposits = Bodies.join(MineralRegistry.forMoon(m.name, m.planetType, isCoreFederation), m.surveyed);
             }
         }
     }
@@ -340,12 +349,13 @@ public class StarSystem {
     private void spawnCoreInfrastructure(GalaxyMap.SystemNode node, GalaxyMap map) {
         if (!planets.isEmpty()) {
             Planet host = ("SOL".equals(node.id) && planets.size() > 2) ? planets.get(2) : planets.get(0);
+            String marketId = node.id + "_MARKET";
             marketStations.add(new MarketStation(
-                node.id + "_MARKET", node.id + " TRADE EXCHANGE", host, stationOrbit(host), 2.2f, false));
+                marketId, StationRules.get().name(marketId, node.id + " TRADE EXCHANGE"), host, stationOrbit(host), 2.2f, false));
             if ("SOL".equals(node.id)) {
                 Planet factoryHost = (planets.size() > 3) ? planets.get(3) : host;
-                marketStations.add(new MarketStation(
-                    "SOL_FACTORY", "SOL FABRICATION YARD", factoryHost, stationOrbit(factoryHost), 5.0f, true));
+                marketStations.add(new MarketStation("SOL_FACTORY", StationRules.get().name("SOL_FACTORY", "SOL FABRICATION YARD"),
+                    factoryHost, stationOrbit(factoryHost), 5.0f, true));
             }
         }
         float spread = StarSystemConfig.distanceScale();
@@ -362,6 +372,15 @@ public class StarSystem {
             float dist = minGateR + (maxGateR - minGateR) * ((i + 1.0f) / (n + 1.0f));
             jumpGates.add(new JumpGate(dest.id, dest.name, !dest.isCoreFederation,
                 new Vector3f((float) Math.cos(angle) * dist, 0f, (float) Math.sin(angle) * dist)));
+        }
+    }
+
+    /** Stations config/stations.yaml adds to this system, such as the Holdouts' market. */
+    private void spawnAddedStations(String systemId) {
+        if (planets.isEmpty()) return;
+        for (StationRules.Station st : StationRules.get().addedIn(systemId)) {
+            Planet host = planets.get(Math.min(st.place().planet(), planets.size()) - 1);
+            marketStations.add(new MarketStation(st.id(), st.name(), host, stationOrbit(host), (float) st.place().angle(), false));
         }
     }
 
@@ -537,17 +556,24 @@ public class StarSystem {
     }
 
     public TargetInfo describe(Planet p) {
-        return new TargetInfo(p.name, p.getCategory(), p.getDeposits(isCoreFederation), factionName(), p.radius,
+        TargetInfo info = new TargetInfo(p.name, p.getCategory(), p.getDeposits(isCoreFederation), factionName(), p.radius,
             () -> p.position);
+        info.body = true;
+        return info;
     }
 
     public TargetInfo describe(Moon m) {
-        return new TargetInfo(m.name, m.category, m.deposits, factionName(), m.radius, () -> m.position);
+        TargetInfo info = new TargetInfo(m.name, m.category, m.deposits, factionName(), m.radius, () -> m.position);
+        info.body = true;
+        return info;
     }
 
     public TargetInfo describe(MarketStation ms) {
-        return new TargetInfo(ms.name, "NPC MARKET STATION", Collections.emptyList(),
-            "FEDERATION COMMERCE", ms.radius, null, ms, () -> ms.position);
+        String owner = StationRules.get().owner(ms.id);
+        String ownerName = owner == null ? "FEDERATION COMMERCE" : ReputationRules.get().factions().get(owner).name();
+        String kind = ms.isFactory ? "FABRICATION YARD" : "TRADE EXCHANGE";
+        return new TargetInfo(ms.name, kind + " · " + ownerName + ", " + systemName, Collections.emptyList(),
+            ownerName, ms.radius, null, ms, () -> ms.position);
     }
 
     private String factionName() {

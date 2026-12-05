@@ -54,6 +54,7 @@ public final class StructureCard {
             return "STATUS: UNDER REPAIR - " + StructureRepairs.partsLeft(ps) + " PARTS TO BRING";
         }
         if (ps.offline) return "STATUS: OFFLINE - KNOCKED OUT BY RAIDERS";
+        if (ps.body != null) return spaceinc.structures.Outposts.status(ps);
         return "STATUS: OPERATIONAL // STATIC ANCHOR";
     }
 

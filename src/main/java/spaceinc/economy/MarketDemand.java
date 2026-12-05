@@ -1,6 +1,9 @@
 package spaceinc.economy;
 
 import spaceinc.config.EconomyRules;
+import spaceinc.config.ItemCatalog;
+import spaceinc.config.StationRules;
+import spaceinc.items.ShipInventory;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,13 +39,19 @@ public final class MarketDemand {
 
     /** Credits the station pays for the next unit. */
     public int nextUnitPrice(String stationId, String itemId) {
-        return (int) Math.round(MarketCatalog.sellPriceFor(itemId) * priceShare(stationId, itemId));
+        return (int) Math.round(listed(stationId, itemId) * priceShare(stationId, itemId));
+    }
+
+    /** The listed price, raised if the station wants the item. */
+    static double listed(String stationId, String itemId) {
+        ShipInventory.ItemSpec item = ItemCatalog.get().items.get(itemId);
+        return MarketCatalog.sellPriceFor(itemId) * StationRules.get().sellFactor(stationId, item);
     }
 
     /** Sells units to the station and returns the credits it pays for all of them. */
     public int sell(String stationId, String itemId, int quantity) {
         Key key = new Key(stationId, itemId);
-        int listed = MarketCatalog.sellPriceFor(itemId);
+        double listed = listed(stationId, itemId);
         double level = levels.getOrDefault(key, 0.0);
         double total = 0.0;
         for (int i = 0; i < quantity; i++) {

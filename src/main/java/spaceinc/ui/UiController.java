@@ -5,6 +5,7 @@ import spaceinc.drones.DroneController;
 import spaceinc.drones.FleetCommand;
 import spaceinc.economy.MarketCatalog;
 import spaceinc.economy.MarketSales;
+import spaceinc.economy.StationTrade;
 import spaceinc.game.GameState;
 import spaceinc.game.Peril;
 import spaceinc.game.TargetInfo;
@@ -437,6 +438,7 @@ public class UiController {
             s.credits -= cost;
             s.setStatus("BOUGHT " + qty + "X " + ml.item.name + " INTO STATION HANGAR");
             StoryEvents.raise(s, StoryEvent.ITEM_BOUGHT);
+            StationTrade.bought(s, s.activeStation, ml.item);
         } else {
             s.setStatus("STATION HANGAR FULL");
         }
@@ -489,6 +491,8 @@ public class UiController {
     }
 
     private void openMarketTerminal(StarSystem.MarketStation st, String mode) {
+        String refusal = StationTrade.refusal(s, st);
+        if (refusal != null) { s.setStatus(refusal); return; }
         s.marketMode = mode;
         s.marketScrollRow = 0;
         ensureMarketPos();

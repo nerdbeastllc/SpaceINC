@@ -414,6 +414,67 @@ comms:
         once: true
         lines:
           - { file: vo_ledger_scanner_fitted_01, text: "Survey scanner online. Twice the range, half the waiting. I may finally get some reading done." }
+    BODY_SURVEYED:
+      - speaker: LEDGER
+        subject: HABITABLE
+        once: true
+        lines:
+          - { file: vo_ledger_habitable_world_01, text: "Habitable world. Breathable air, liquid water, a sky that isn't trying to kill anyone. I'd forgotten those existed." }
+      - speaker: LEDGER
+        once: true
+        lines:
+          - { file: vo_ledger_first_survey_01, text: "Survey filed with the Bureau. They pay for data now. A century without maps has made them nervous." }
+      - speaker: LEDGER
+        cooldownMinutes: 1
+        lines:
+          - { file: vo_ledger_body_surveyed_01, text: "Survey complete. Rock, ice, a little hope. Mostly rock." }
+          - { file: vo_ledger_body_surveyed_02, text: "Another world on the chart. The Bureau's payment is on its way, eventually." }
+    HIDDEN_DEPOSIT:
+      - speaker: LEDGER
+        cooldownMinutes: 1
+        lines:
+          - { file: vo_ledger_hidden_deposit_01, text: "Hold on. There's a seam down there the old charts missed. Worth a mine, I'd say." }
+          - { file: vo_ledger_hidden_deposit_02, text: "The survey found something buried. Rich, deep and, as far as I can tell, unclaimed. Let's fix that." }
+    SURFACE_SIGNAL:
+      - speaker: LEDGER
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_ledger_surface_signal_01, text: "There's a signal on the surface. Something down there is still switched on." }
+          - { file: vo_ledger_surface_signal_02, text: "The survey caught a return from the ground. Somebody built something here and left the lights on." }
+    OUTPOST_ONLINE:
+      - speaker: LEDGER
+        subject: SURFACE_MINE
+        once: true
+        lines:
+          - { file: vo_ledger_first_mine_01, text: "Our first surface mine is online. It digs while we're away. I find that deeply restful." }
+      - speaker: LEDGER
+        subject: GAS_HARVESTER
+        once: true
+        lines:
+          - { file: vo_ledger_first_harvester_01, text: "Harvester online. We're skimming a giant now. Try not to think about how big it is." }
+      - speaker: LEDGER
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_ledger_outpost_online_01, text: "Outpost online. Another little machine working for us. I'm building quite the family." }
+          - { file: vo_ledger_outpost_online_02, text: "Construction complete. The outpost is producing. Collect from its store when you're passing." }
+    OUTPOST_FULL:
+      - speaker: LEDGER
+        cooldownMinutes: 5
+        lines:
+          - { file: vo_ledger_outpost_full_01, text: "One of our outposts is full and has stopped. It's not sulking. Well. It's a little bit sulking." }
+          - { file: vo_ledger_outpost_full_02, text: "An outpost's store is full. Send a hauler, or swing by yourself. It won't empty itself." }
+    STATION_REFUSED:
+      - speaker: LEDGER
+        cooldownMinutes: 5
+        lines:
+          - { file: vo_ledger_station_refused_01, text: "They won't trade with us. Our standing with the owners is, shall we say, a matter of record." }
+          - { file: vo_ledger_station_refused_02, text: "Docking, yes. Market, no. We've upset the management. Some bridge-building may be needed." }
+    GOODS_BOUGHT:
+      - speaker: LEDGER
+        subject: HOLDOUTS
+        once: true
+        lines:
+          - { file: vo_ledger_holdout_goods_01, text: "Holdout goods. Made by hand, by people who stayed when everyone else left. The core pays well for that kind of story." }
 
 reputation:
   # Standing runs from -100 to 100. These are the lowest standings of the bands above HOSTILE.

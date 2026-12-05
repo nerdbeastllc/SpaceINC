@@ -272,6 +272,13 @@ message PlayerStructureState {
   bool offline = 13;
   // Parts builders still have to bring to mend it.
   map<string, int32> repair_remaining = 14;
+  // An outpost: the planet or moon it is on ("" for a structure in space), where on it, what it
+  // produces by share, part of a unit produced, and how many units so far.
+  string body = 15;
+  float body_angle = 16;
+  map<string, int32> yields = 17;
+  double produced = 18;
+  int64 made = 19;
 }
 
 message RefineryGraphState {
@@ -383,6 +390,8 @@ message DiscoveryState {
   // Blueprints a chain paid that are waiting for room in the hold.
   repeated string owed = 4;
   bool scanner_noted = 5;
+  // Planets and moons surveyed, as "SYSTEM/BODY".
+  repeated string surveyed = 6;
 }
 
 // One site from config/discoveries.yaml.

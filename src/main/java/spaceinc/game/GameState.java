@@ -222,6 +222,8 @@ public class GameState {
     /** The player's company: its name, livery, rank and contracts. */
     public final Company company = new Company();
     public final spaceinc.discovery.Discoveries discoveries = new spaceinc.discovery.Discoveries();
+    /** Surface mines and gas harvesters: what they produce, and news of them. */
+    public final spaceinc.structures.Outposts outposts = new spaceinc.structures.Outposts();
     public String currentSystemId = "SOL";
     public Peril peril = Peril.NONE;
     /** A one-way jump the player has asked for once and must ask for again. */

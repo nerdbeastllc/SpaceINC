@@ -1,10 +1,14 @@
 package spaceinc.economy;
 
 import spaceinc.config.ItemCatalog;
+import spaceinc.config.StationRules;
 import spaceinc.items.ShipInventory;
 import spaceinc.world.StarSystem;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The station market, listed under "market" in config/items.yaml.
@@ -32,9 +36,29 @@ public final class MarketCatalog {
     private static final List<MarketListing> FOR_SALE = forSale(ItemCatalog.get().market);
     private static final List<MarketListing> FACTORY_FOR_SALE = forSale(ItemCatalog.get().factoryMarket);
 
-    /** What a station offers on its BUY terminal. */
+    private static final Map<String, List<MarketListing>> BY_STATION = new ConcurrentHashMap<>();
+
+    /** What a station offers on its BUY terminal, at its own prices. */
     public static List<MarketListing> listingsFor(StarSystem.MarketStation st) {
-        return (st != null && st.isFactory) ? FACTORY_FOR_SALE : FOR_SALE;
+        List<MarketListing> base = (st != null && st.isFactory) ? FACTORY_FOR_SALE : FOR_SALE;
+        if (st == null || StationRules.get().station(st.id) == null) return base;
+        return BY_STATION.computeIfAbsent(st.id, id -> stationListings(StationRules.get().station(id), base));
+    }
+
+    /** A station's own extra items, then the usual ones unless it sells only its own, priced by its leaning. */
+    private static List<MarketListing> stationListings(StationRules.Station st, List<MarketListing> base) {
+        List<MarketListing> listings = new ArrayList<>();
+        st.sells().forEach((id, price) -> {
+            ShipInventory.ItemSpec item = ItemCatalog.get().items.get(id);
+            listings.add(new MarketListing(item, price, sellPriceFor(id)));
+        });
+        if (!st.sellsOnly()) {
+            for (MarketListing m : base) {
+                double factor = StationRules.get().buyFactor(st.id(), m.item);
+                listings.add(new MarketListing(m.item, (int) Math.round(m.buyPrice * factor), m.sellPrice));
+            }
+        }
+        return List.copyOf(listings);
     }
 
     public static MarketListing findById(String id) {

@@ -63,6 +63,8 @@ public record StructureCombatRules(Map<StructureType, Hitpoints.Capacity> capaci
         capacity.put(StructureType.ORBITAL_FACTORY, new Hitpoints.Capacity(0.0, 5000.0));
         capacity.put(StructureType.WEAPON_BATTERY, new Hitpoints.Capacity(0.0, 3000.0));
         capacity.put(StructureType.SHIELD_ARRAY, new Hitpoints.Capacity(6000.0, 2000.0));
+        capacity.put(StructureType.SURFACE_MINE, new Hitpoints.Capacity(0.0, 3000.0));
+        capacity.put(StructureType.GAS_HARVESTER, new Hitpoints.Capacity(0.0, 3000.0));
         return Map.copyOf(capacity);
     }
 }

@@ -13,7 +13,7 @@ import java.util.Map;
  */
 public final class BuildOverlay {
     static final float MODAL_W = 600f;
-    static final float MODAL_H = 440f;
+    static final float MODAL_H = 600f;
     static final float ROW_H = 70f;
 
     private BuildOverlay() {}
@@ -25,7 +25,7 @@ public final class BuildOverlay {
         hud.drawRect(mx, my, MODAL_W, MODAL_H, new HudOverlay.Rgba(0.03f, 0.05f, 0.09f, 0.96f));
         hud.drawRect(mx, my, MODAL_W, 30f, new HudOverlay.Rgba(0.08f, 0.14f, 0.22f, 0.98f));
         hud.drawRect(mx, my, MODAL_W, 2f, HudOverlay.CYAN);
-        hud.drawText(mx + 14f, my + 8f, 1.55f, "ORBITAL CONSTRUCTION // SELECT PROTO STRUCTURE", HudOverlay.CYAN);
+        hud.drawText(mx + 14f, my + 8f, 1.55f, "CONSTRUCTION // SELECT PROTO STRUCTURE OR OUTPOST", HudOverlay.CYAN);
         hud.drawRect(mx + MODAL_W - 26f, my + 5f, 20f, 20f, new HudOverlay.Rgba(0.32f, 0.08f, 0.10f, 0.92f));
         hud.drawText(mx + MODAL_W - 20f, my + 9f, 1.45f, "X", HudOverlay.WHITE);
 
@@ -46,7 +46,7 @@ public final class BuildOverlay {
 
         hud.drawRect(rx + rw - 116f, ry + 18f, 104f, 32f, new HudOverlay.Rgba(0.10f, 0.26f, 0.34f, 0.95f));
         hud.drawRect(rx + rw - 116f, ry + 18f, 104f, 1.5f, HudOverlay.CYAN);
-        hud.drawText(rx + rw - 98f, ry + 27f, 1.25f, "PLACE", HudOverlay.WHITE);
+        hud.drawText(rx + rw - 98f, ry + 27f, 1.25f, t.onSurface() ? "ON TARGET" : "PLACE", HudOverlay.WHITE);
     }
 
     private static String formatCost(StructureType t) {

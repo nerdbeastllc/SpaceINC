@@ -116,7 +116,7 @@ class ObjectListTabTest {
     void stationsListTheSystemsMarkets() {
         List<ObjectListTab.Row> rows = rows(ObjectListTab.STATIONS);
 
-        assertEquals(List.of("SOL TRADE EXCHANGE", "SOL FABRICATION YARD"),
+        assertEquals(List.of("EARTH HIGH EXCHANGE", "SOL FABRICATION YARD"),
             rows.stream().map(ObjectListTab.Row::name).toList());
         assertEquals(ObjectListTab.Style.PLAIN, rows.get(1).style());
         assertSame(game.starSystem.marketStations.get(1), rows.get(1).target().get().marketStation);

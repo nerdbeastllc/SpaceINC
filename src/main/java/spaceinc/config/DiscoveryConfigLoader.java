@@ -49,9 +49,16 @@ final class DiscoveryConfigLoader {
     private static DiscoveryRules.Site site(YamlSection def, DiscoveryRules.Archive archive) {
         DiscoveryRules.Kind kind = kind(def, def.text("kind"));
         YamlSection place = def.block("place");
+        String body = place.has("body") ? place.text("body") : null;
         return new DiscoveryRules.Site(def.text("id"), def.text("system"), kind, def.text("name"), def.text("description"),
-            def.flag("hidden"), new DiscoveryRules.Place(place.wholeNumber("planet", 1), place.optionalNumber("angle", 0.0),
-            place.positiveNumber("out")), loot(def.block("loot")), strip(def, kind), entry(def, archive));
+            def.flag("hidden"), body != null ? null : place(place), loot(def.block("loot")), strip(def, kind),
+            entry(def, archive), body);
+    }
+
+    /** A spot on a planet's orbit; a surface site gives a body instead. */
+    private static DiscoveryRules.Place place(YamlSection place) {
+        return new DiscoveryRules.Place(place.wholeNumber("planet", 1), place.optionalNumber("angle", 0.0),
+            place.positiveNumber("out"));
     }
 
     private static String entry(YamlSection def, DiscoveryRules.Archive archive) {

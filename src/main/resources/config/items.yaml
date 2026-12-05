@@ -142,6 +142,7 @@ categories:
   REFINERY_MOD:   { massKg: 6.0,  volumeM3: 1.50, color: [0.80, 0.50, 0.98] }
   SUBCOMPONENT:   { massKg: 14.0, volumeM3: 2.50, color: [0.68, 0.56, 0.24] }
   BLUEPRINT:      { massKg: 0.50, volumeM3: 0.10, color: [0.18, 0.52, 0.88] }
+  GOODS:          { massKg: 8.0,  volumeM3: 1.20, color: [0.86, 0.66, 0.34] }
 
 # Elements, produced by refining ore. The key is the element symbol and the item
 # takes the element's name. rarity (COMMON, UNCOMMON or RARE) sets how much a
@@ -308,7 +309,7 @@ droneCombat:
 structureCombat:
   # [shield, hull] of each finished structure; only a shield array has a shield
   hulls: { PLAYER_STATION: [0, 8000], ORBITAL_FACTORY: [0, 5000], STORAGE_DEPOT: [0, 5000],
-           WEAPON_BATTERY: [0, 3000], SHIELD_ARRAY: [6000, 2000] }
+           WEAPON_BATTERY: [0, 3000], SHIELD_ARRAY: [6000, 2000], SURFACE_MINE: [0, 3000], GAS_HARVESTER: [0, 3000] }
   weaponSlots: 4              # weapon mods a weapon battery carries, fitted from its card
   accuracy: 0.75              # batteries aim like a tier 3 hostile
   shieldRegen: 40             # shield points a second a shield array recharges, once unhit for a while
@@ -1044,8 +1045,23 @@ blueprints:
 # Any other item. Each needs name, code and category, plus massKg and volumeM3
 # unless its category above provides them. Example:
 #   H2_CELL: { name: "HYDROGEN CELL", code: "H2", category: FUEL, massKg: 0.2, volumeM3: 2.0 }
+#
+# Trade goods with a story carry a description: where they come from, and a line of lore. It shows on
+# the item's card. Stations' leanings (config/stations.yaml) decide who pays most for them.
 goods:
   DATA_CORE: { name: "DATA CORE", code: "DATA", category: SUBCOMPONENT, massKg: 2.0, volumeM3: 0.20 }
+  # Holdout goods: sold at the Holdout market at Tau Ceti, wanted in the core.
+  HOLDOUT_PRESERVES: { name: "HOLDOUT PRESERVES", code: "PRSV", category: GOODS,
+                       description: "Tau Ceti. Jars of fruit from orchards grown from convoy 9's seed stock. Core buyers call it heritage food." }
+  HOLDOUT_TOOLS:     { name: "HOLDOUT TOOLS", code: "TOOL", category: GOODS, massKg: 12.0,
+                       description: "Tau Ceti. Hand-forged, built to be mended. A Holdout tool outlasts its owner, on purpose." }
+  FRONTIER_TEXTILES: { name: "FRONTIER TEXTILES", code: "TEXT", category: GOODS, massKg: 4.0,
+                       description: "Tau Ceti. Woven from Tau Ceti E's grass fibre. Every bolt has the weaver's mark." }
+  # Outpost goods: only gas harvesters produce them.
+  METALLIC_HYDROGEN: { name: "METALLIC HYDROGEN", code: "MHYD", category: GOODS, massKg: 6.0, volumeM3: 0.60,
+                       description: "Gas harvesters on gas giants. Squeezed from the deep layers. Federation reactors burn it by the tonne." }
+  VOLATILE_ICES:     { name: "VOLATILE ICES", code: "VICE", category: GOODS, massKg: 9.0, volumeM3: 1.00,
+                       description: "Gas harvesters on ice giants. Ammonia, methane and water, frozen together. Factories crack it for feedstock." }
 
 # Station prices. "sell" is what a station pays before demand lowers it. An item
 # without "buy" is bought by stations but not sold by them. The order here is the
@@ -1057,6 +1073,11 @@ market:
   - { item: ORE_SALVAGE,      sell: 45 }
   - { item: ORE_HALCYON_SALVAGE, sell: 140 }
   - { item: DATA_CORE,        sell: 2500 }
+  - { item: HOLDOUT_PRESERVES, sell: 180 }
+  - { item: HOLDOUT_TOOLS,     sell: 420 }
+  - { item: FRONTIER_TEXTILES, sell: 260 }
+  - { item: METALLIC_HYDROGEN, sell: 210 }
+  - { item: VOLATILE_ICES,     sell: 160 }
   - { item: DRONE_MINING,     buy: 128000, sell: 12000 }
   - { item: DRONE_COMBAT,     buy: 128000, sell: 12000 }
   - { item: DRONE_BUILDER,    buy: 128000, sell: 12000 }

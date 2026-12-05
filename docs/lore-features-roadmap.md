@@ -673,6 +673,110 @@ sites that change over time.
 - **Keys:** V holds the survey scan; U opens the Archive.
 - **Lines:** 18 LEDGER lines, recorded (voice script section 4.10).
 
+## Phase 5 in detail
+
+**Status:** built on `feature/lore` (2026-12-04), awaiting QA. Section 5.9 lists where the build
+differs from the design below. Decisions taken with the user: planets and moons are
+surveyed with the phase 4 **V scan**, and the ores already shown stay shown (a survey adds hidden
+extras); **surface mines and gas harvesters** are the outposts; **existing stations** get identities,
+with no new stations; **Holdout goods and outpost goods** are the new trade goods (phase 8 goods wait).
+
+### 5.1 Planet surveys
+
+- **How:** with no signal in scan range, holding **V** with a planet or moon targeted surveys it,
+  if the ship is within its radius plus the scan range. A survey takes twice a signal scan's time;
+  the Survey Scanner shortens it the same way. The same centred HUD bar shows progress.
+- **What it reveals** (from a new `config/bodies.yaml`, keyed by system and body name; bodies not
+  listed get a default by category):
+  - a **description** of a line or two, shown on the target card;
+  - **habitability**: UNINHABITABLE, MARGINAL or HABITABLE (unused until phase 7, but shown);
+  - on some bodies, a **hidden deposit** (an extra ore at a set purity), added to the body's ores;
+  - on a few bodies, a **surface site**: a phase 4 site placed on the body, which becomes a signal
+    when the body is surveyed instead of when the system is entered.
+- **Pay:** the Bureau buys survey data: a small fee per body (`surveyPay`), more for a HABITABLE one.
+- **Before a survey** the card shows "UNSURVEYED · HOLD V TO SURVEY"; the PLANETS tab marks bodies
+  surveyed. Survey contracts (phase 4) count surveyed bodies as well as identified signals.
+
+### 5.2 Planet outposts
+
+- Two new structure types, built **on** a body rather than in orbit: a **SURFACE MINE** (any solid
+  planet or moon) and a **GAS HARVESTER** (gas giants and ice giants). The body must be surveyed first,
+  and each body takes one of each.
+- **Placing:** the Build menu (B) offers them only while a suitable body is targeted and the ship is
+  near it. An outpost sits on the surface at the angle facing the ship and moves with the body.
+- **Building** works as for other structures: builder drones deliver the parts.
+- **Working:** a finished outpost extracts a few units a minute from the body's ores, weighted by
+  purity, into its own store (a cap set in YAML). A surface mine yields the body's ores; a gas
+  harvester yields the new outpost goods (5.4). A full store stops it, and LEDGER says so once.
+- **Collecting:** the ship takes the store from the outpost's card when in range, or hauler drones
+  move it on their existing routes.
+- **Danger:** hostiles may attack outposts as they attack other structures.
+
+### 5.3 Station identities
+
+- A new `config/stations.yaml` gives each existing station a **name**, an **owner faction**, a short
+  **description**, and optionally its **keeper** (a character from `story.yaml`).
+- **Display:** "OKAFOR'S BUREAU, ALPHA CENTAURI (FEDERATION)" on the target card, object list, map and
+  market window. The target category becomes "TRADE EXCHANGE · <OWNER>".
+- **Market leaning:** a station lists item categories or items it **wants** (it pays more, e.g. +25%)
+  and ones it **has** (it sells them cheaper, e.g. -15%). This scales the prices that already exist
+  per station, on top of the existing falling demand.
+- **Standing matters:** a station whose owner is HOSTILE to the company refuses to trade, and LEDGER
+  says why. The Federation owns the core exchanges; frontier exchanges are split between Independent
+  brokers, the Holdouts, the Syndicate, Kessler-Vance and Orbis.
+
+### 5.4 Trade goods with a story
+
+- **Holdout goods**, sold cheaply at Holdout stations and wanted in the core: e.g. preserved food,
+  hand-built tools and frontier textiles.
+- **Outpost goods**, from gas harvesters only: e.g. helium-3 from gas giants and volatile ices from
+  ice giants, wanted by factories and Federation exchanges.
+- Every good gets a **source** and a **lore line** in `items.yaml`, shown on its item card and in the
+  market. Stations' leanings (5.3) decide who wants it.
+- Void cores, choir resin and well-glass wait for phase 8.
+
+### 5.5 LEDGER lines
+
+About 15 new lines: the first body surveyed, a habitable world, a hidden deposit, a surface site
+found by survey, an outpost coming online, an outpost's store full, a station refusing to trade, and
+the first Holdout goods bought. Recorded with LEDGER's voice, as for phase 4.
+
+### 5.6 Saves
+
+New optional state: surveyed bodies; outposts as structures with the body they sit on and their
+angle; nothing for stations (their identities come from YAML). Old saves load with nothing surveyed.
+
+### 5.7 Build order
+
+(1) bodies.yaml and planet surveys; (2) station identities and market leanings; (3) the new goods;
+(4) outposts; (5) survey contracts counting bodies; (6) lines and docs.
+
+### 5.8 Out of scope for phase 5
+
+Settlements and colonies (phase 7), new stations, phase 8 goods, landing on bodies, and outposts that
+need power or crews.
+
+### 5.9 As built (2026-12-04)
+
+- **One new station after all:** THE LONG TABLE, a Holdout market at Tau Ceti (asked of the user while
+  building, as nothing sold Holdout goods). It sells only the three Holdout goods. Every other station
+  is an existing one with a name and an owner; Sirius is owned by Orbis and Procyon by Kessler-Vance.
+- **No station descriptions or keepers.** The target category reads "TRADE EXCHANGE · SOLAR
+  FEDERATION, SOL SYSTEM" and the faction line names the owner.
+- **A good's source is the start of its description** in `items.yaml`, not a separate field. The new
+  goods are their own `GOODS` category.
+- **Helium-3 is METALLIC_HYDROGEN**, as helium-3 already exists as an element.
+- **Survey pay** is in `bodies.yaml` (`survey: pay, habitablePay`), with the survey time as a factor
+  of the signal scan's.
+- **Outposts produce in any system**, not only the one the ship is in, and a mine's output is weighted
+  by each ore's share, not its purity. The Build menu lists both outposts ("ON TARGET") and places one
+  at once on the targeted body; it then needs builder drones like any proto structure.
+- **Three surface sites:** Ares Shaft One on Mars, a landing beacon on Tau Ceti e and a foundation
+  pylon on Rigel II. A surface site is not counted as a signal until its body is surveyed.
+- **Survey contracts** count bodies surveyed as well as signals identified, so a board always has
+  something to survey.
+- **Lines:** 17 LEDGER lines, recorded (voice script section 4.11).
+
 ## Open questions
 
 1. **Comms card position:** top-left under the threat line, or bottom-left above the cargo bar?

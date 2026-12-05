@@ -71,7 +71,7 @@ public record DiscoveryRules(Signal signal, Scan scan, Salvage salvage, int stri
      * @param entry the Archive entry it unlocks, or null
      */
     public record Site(String id, String systemId, Kind kind, String name, String description, boolean hidden,
-                       Place place, Loot loot, int strip, String entry) {}
+                       Place place, Loot loot, int strip, String entry, String body) {}
 
     public Site site(String id) {
         for (Site s : sites) {

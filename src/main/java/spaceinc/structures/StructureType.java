@@ -4,7 +4,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Player-built static orbital structures placeable via the [B] Build Menu.
+ * Player-built static structures from the [B] Build Menu: placed in space, or (outposts) built on a
+ * surveyed planet or moon.
  */
 public enum StructureType {
     PLAYER_STATION("PLAYER BASE STATION", 3.6f, "HUB WITH HANGAR & DOCKING",
@@ -21,7 +22,13 @@ public enum StructureType {
             "SUB_SENSOR_MATRIX", 24, "SUB_POWER_CONDUIT", 32, "SUB_THERMAL_RADIATOR", 20)),
     SHIELD_ARRAY("AREA SHIELD GENERATOR", 2.6f, "PROJECTS PROTECTIVE BUBBLE FIELD",
         entries("SUB_STRUCTURAL_BEAM", 48, "SUB_HULL_PLATE", 40, "SUB_SHIELD_COIL", 48,
-            "SUB_CAPACITOR_ARRAY", 40, "SUB_POWER_CONDUIT", 36, "SUB_THERMAL_RADIATOR", 24));
+            "SUB_CAPACITOR_ARRAY", 40, "SUB_POWER_CONDUIT", 36, "SUB_THERMAL_RADIATOR", 24)),
+    SURFACE_MINE("SURFACE MINE", 2.0f, "MINES A SURVEYED PLANET OR MOON'S ORES",
+        entries("SUB_STRUCTURAL_BEAM", 40, "SUB_HULL_PLATE", 24, "SUB_AUTOMATION_EQUIP", 16,
+            "SUB_POWER_CONDUIT", 16, "SUB_THERMAL_RADIATOR", 12)),
+    GAS_HARVESTER("GAS HARVESTER", 2.2f, "SKIMS GOODS FROM A SURVEYED GAS OR ICE GIANT",
+        entries("SUB_STRUCTURAL_BEAM", 36, "SUB_HULL_PLATE", 32, "SUB_AUTOMATION_EQUIP", 12,
+            "SUB_POWER_CONDUIT", 20, "SUB_THERMAL_RADIATOR", 16));
 
     public final String displayName;
     public final float radius;
@@ -33,6 +40,11 @@ public enum StructureType {
         this.radius = radius;
         this.description = description;
         this.cost = cost;
+    }
+
+    /** True for an outpost: built on a planet or moon rather than placed in space. */
+    public boolean onSurface() {
+        return this == SURFACE_MINE || this == GAS_HARVESTER;
     }
 
     private static Map<String, Integer> entries(Object... kv) {

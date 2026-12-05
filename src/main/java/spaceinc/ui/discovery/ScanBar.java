@@ -17,13 +17,14 @@ public final class ScanBar {
     static String label(GameState s) {
         Discoveries d = s.discoveries;
         if (d.scan.scanning() != null) return "SURVEY SCAN · " + percent(d.scan.share());
+        if (d.scan.surveying() != null) return "SURVEYING " + d.scan.surveying() + " · " + percent(d.scan.share());
         if (d.salvage.site() != null) return "SALVAGING " + d.salvage.site().def.name() + " · " + percent(d.salvage.share(d.rules));
         return null;
     }
 
     static double share(GameState s) {
         Discoveries d = s.discoveries;
-        return d.scan.scanning() != null ? d.scan.share() : d.salvage.share(d.rules);
+        return d.scan.active() ? d.scan.share() : d.salvage.share(d.rules);
     }
 
     private static String percent(double share) {

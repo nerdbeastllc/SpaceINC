@@ -1,0 +1,46 @@
+# Trade stations: who runs each one, and what its market leans towards.
+#
+# The core systems' exchanges (and Sol's fabrication yard) are built by the game; this names them and
+# gives each an owner, a faction from config/story.yaml. A station listed with "place" is added to its
+# system: it circles that planet (1 is the innermost), starting at that angle in radians.
+#
+# A station whose owner is HOSTILE to the company refuses to trade. "wants" lists items or item
+# categories it pays more for; "has" lists those it sells cheaper; "leaning" says by how much.
+# "sells" lists extra items it sells, at those prices; with "sellsOnly: true" it sells nothing else.
+leaning:
+  wants: 1.25
+  has: 0.85
+
+stations:
+  SOL_MARKET:
+    name: "EARTH HIGH EXCHANGE"
+    owner: FEDERATION
+    wants: [HOLDOUT_PRESERVES, FRONTIER_TEXTILES, METALLIC_HYDROGEN]
+    has: [MOD_WEAPON, MOD_SHIELD]
+  SOL_FACTORY:
+    name: "SOL FABRICATION YARD"
+    owner: FEDERATION
+    wants: [ELEMENT]
+  CENTAURI_MARKET:
+    name: "OKAFOR'S BUREAU"
+    owner: FEDERATION
+    wants: [DATA_CORE, VOLATILE_ICES]
+    has: [MOD_UTILITY]
+  SIRIUS_MARKET:
+    name: "ASGARD MUTUAL EXCHANGE"
+    owner: ORBIS
+    wants: [SUBCOMPONENT, HOLDOUT_TOOLS]
+    has: [MOD_SHIELD, REFINERY_MOD]
+  PROCYON_MARKET:
+    name: "KESSLER-VANCE YARDS"
+    owner: KESSLER_VANCE
+    wants: [ORE, METALLIC_HYDROGEN, VOLATILE_ICES]
+    has: [DRONE, MOD_PROPULSION]
+  TAU_CETI_MARKET:
+    name: "THE LONG TABLE"
+    owner: HOLDOUTS
+    system: TAU_CETI
+    place: { planet: 1, angle: 2.2 }
+    wants: [SUBCOMPONENT, ELEMENT, MOD_UTILITY]
+    sells: { HOLDOUT_PRESERVES: 110, HOLDOUT_TOOLS: 260, FRONTIER_TEXTILES: 160 }
+    sellsOnly: true

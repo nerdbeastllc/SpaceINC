@@ -2,6 +2,7 @@ package spaceinc.ui;
 
 import spaceinc.game.GameState;
 import spaceinc.game.TargetInfo;
+import spaceinc.structures.Outposts;
 import spaceinc.structures.PlayerStructure;
 import spaceinc.structures.StructureType;
 import spaceinc.ui.inventory.InventoryUiController;
@@ -10,7 +11,8 @@ import spaceinc.world.BodyClearance;
 import org.joml.Vector3f;
 
 /**
- * Handles [B] Build Menu clicks and cursor-projected proto structure placement in space.
+ * Handles [B] Build Menu clicks, cursor-projected proto structure placement in space, and outposts
+ * built on the targeted planet or moon.
  */
 public final class BuildUiController {
     private final GameState s;
@@ -34,15 +36,25 @@ public final class BuildUiController {
         float rowY = my + 44f;
         for (StructureType t : StructureType.values()) {
             if (InventoryUiController.hitRect(cx, cy, mx + 14f, rowY, BuildOverlay.MODAL_W - 28f, BuildOverlay.ROW_H)) {
-                s.buildMenuOpen = false;
-                s.placingStructureType = t;
-                updatePlacementCursor((float) s.lastMouseX, (float) s.lastMouseY);
-                s.setStatus("CLICK IN SPACE TO PLACE " + t.displayName + " (R-CLICK / ESC CANCEL)");
+                choose(t);
                 return true;
             }
             rowY += BuildOverlay.ROW_H + 8f;
         }
         return InventoryUiController.hitRect(cx, cy, mx, my, BuildOverlay.MODAL_W, BuildOverlay.MODAL_H);
+    }
+
+    /** An outpost is built on the targeted body at once; anything else is placed with the cursor. */
+    private void choose(StructureType t) {
+        if (t.onSurface()) {
+            s.setStatus(Outposts.place(s, t));
+            if (s.selectedTarget != null && s.selectedTarget.playerStructure != null) s.buildMenuOpen = false;
+            return;
+        }
+        s.buildMenuOpen = false;
+        s.placingStructureType = t;
+        updatePlacementCursor((float) s.lastMouseX, (float) s.lastMouseY);
+        s.setStatus("CLICK IN SPACE TO PLACE " + t.displayName + " (R-CLICK / ESC CANCEL)");
     }
 
     public void updatePlacementCursor(float xpos, float ypos) {

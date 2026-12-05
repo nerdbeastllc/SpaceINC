@@ -3,6 +3,7 @@ package spaceinc.discovery;
 import spaceinc.config.DiscoveryRules;
 import spaceinc.game.TargetInfo;
 import spaceinc.items.MineralRegistry;
+import spaceinc.world.Bodies;
 import spaceinc.world.StarSystem;
 import spaceinc.world.StarSystemConfig;
 
@@ -25,6 +26,8 @@ public final class Site {
     /** The orbit a site uses in a system with no planets, before the distance scale. */
     static final float BARE_ORBIT = 100f;
     static final String SIGNAL_NAME = "UNIDENTIFIED SIGNAL ";
+    /** How far out from a body's centre a surface site sits, in body radii. */
+    static final float SURFACE = 1.15f;
 
     public final DiscoveryRules.Site def;
     State state;
@@ -76,10 +79,21 @@ public final class Site {
 
     /** Where it lies in its system. */
     public Vector3f position(StarSystem sys) {
+        if (def.body() != null) return onBody(sys);
         DiscoveryRules.Place p = def.place();
         float r = orbit(sys, p.planet()) * (float) p.out();
         double a = Math.toRadians(p.angle());
         return new Vector3f((float) Math.cos(a) * r, 0f, (float) Math.sin(a) * r);
+    }
+
+    /** On a body's surface, on the side away from the star, so it moves with the body. */
+    private Vector3f onBody(StarSystem sys) {
+        Bodies.Body body = Bodies.find(sys, def.body());
+        if (body == null) return new Vector3f();
+        Vector3f centre = body.position();
+        Vector3f out = new Vector3f(centre.x, 0f, centre.z);
+        if (out.lengthSquared() < 1e-6f) out.set(1f, 0f, 0f);
+        return out.normalize().mul(body.radius() * SURFACE).add(centre);
     }
 
     private static float orbit(StarSystem sys, int planet) {
@@ -121,14 +135,14 @@ public final class Site {
     /** What the target card shows. */
     public TargetInfo toTarget(StarSystem sys, DiscoveryRules rules) {
         if (!isKnown()) {
-            Vector3f centre = signalCentre(sys, rules.signal().offset());
-            TargetInfo info = new TargetInfo(displayName(), "UNIDENTIFIED SIGNAL", List.of(), "UNKNOWN", 2f, () -> centre);
+            double offset = rules.signal().offset();
+            TargetInfo info = new TargetInfo(displayName(), "UNIDENTIFIED SIGNAL", List.of(), "UNKNOWN", 2f,
+                () -> signalCentre(sys, offset));
             info.site = this;
             return info;
         }
-        Vector3f spot = position(sys);
         String category = def.kind().label() + (state == State.SALVAGED ? " · SALVAGED" : "");
-        TargetInfo info = new TargetInfo(def.name(), category, deposits(rules.stripPurity()), "DERELICT", radius(), () -> spot);
+        TargetInfo info = new TargetInfo(def.name(), category, deposits(rules.stripPurity()), "DERELICT", radius(), () -> position(sys));
         info.site = this;
         if (!info.deposits.isEmpty()) info.takeUnit = this::takeUnit;
         return info;

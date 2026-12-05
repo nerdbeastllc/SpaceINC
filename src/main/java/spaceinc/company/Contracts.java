@@ -158,7 +158,7 @@ public final class Contracts {
         CompanyRules.Type type = switch (event) {
             case HOSTILE_KILLED -> CompanyRules.Type.BOUNTY;
             case OUTPOST_DESTROYED -> CompanyRules.Type.OUTPOST;
-            case SITE_FOUND -> CompanyRules.Type.SURVEY;
+            case SITE_FOUND, BODY_SURVEYED -> CompanyRules.Type.SURVEY;
             default -> null;
         };
         if (type == null) return;

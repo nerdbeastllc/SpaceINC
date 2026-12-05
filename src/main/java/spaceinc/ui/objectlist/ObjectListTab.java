@@ -126,6 +126,13 @@ public enum ObjectListTab {
     /** Shown after a wreck that can be salvaged. */
     static final String WRECK = "(WRECK)";
 
+    /** Shown after a planet or moon that has been surveyed. */
+    static final String SURVEYED = "(SURVEYED)";
+
+    static String surveyNote(GameState s, String body) {
+        return s.discoveries.surveys.isSurveyed(s.currentSystemId, body) ? SURVEYED : null;
+    }
+
     /** After a signal, an unsalvaged site, or a salvaged one. */
     static String siteNote(Site site) {
         return switch (site.state()) {
@@ -161,15 +168,15 @@ public enum ObjectListTab {
         StarSystem system = s.starSystem;
         Supplier<TargetInfo> planet = () -> system.describe(p);
         if (p.moons.isEmpty()) {
-            rows.add(new Row(p.name, Style.NO_CHILDREN, null, planet));
+            rows.add(new Row(p.name, Style.NO_CHILDREN, null, planet, surveyNote(s, p.name)));
             return;
         }
         String key = s.currentSystemId + "/" + p.name;
         boolean collapsed = s.objectList.isCollapsed(key);
-        rows.add(new Row(p.name, collapsed ? Style.COLLAPSED : Style.EXPANDED, key, planet));
+        rows.add(new Row(p.name, collapsed ? Style.COLLAPSED : Style.EXPANDED, key, planet, surveyNote(s, p.name)));
         if (collapsed) return;
         for (StarSystem.Moon m : p.moons) {
-            rows.add(new Row(m.name, Style.CHILD, null, () -> system.describe(m)));
+            rows.add(new Row(m.name, Style.CHILD, null, () -> system.describe(m), surveyNote(s, m.name)));
         }
     }
 }

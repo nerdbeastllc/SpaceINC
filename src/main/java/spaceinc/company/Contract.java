@@ -44,7 +44,7 @@ public final class Contract {
         return Math.max(0, terms.amount() - progress);
     }
 
-    /** One line for the HUD, as "DELIVER HULL PLATE TO PROCYON TRADE EXCHANGE · 120 / 400". */
+    /** One line for the HUD, as "DELIVER HULL PLATE TO KESSLER-VANCE YARDS · 120 / 400". */
     public String objective() {
         return goal(terms) + " · " + progress + " / " + terms.amount();
     }
@@ -56,7 +56,7 @@ public final class Contract {
             case CONSTRUCTION -> "BUILD " + structureName(t.target()) + " IN " + t.systemId();
             case BOUNTY -> "DESTROY " + t.target() + " SHIPS IN " + t.systemId();
             case OUTPOST -> "DESTROY THE RAIDER OUTPOST IN " + t.systemId();
-            case SURVEY -> "IDENTIFY " + t.amount() + (t.amount() == 1 ? " SIGNAL IN " : " SIGNALS IN ") + t.target();
+            case SURVEY -> "SURVEY OR SCAN " + t.amount() + (t.amount() == 1 ? " BODY OR SIGNAL IN " : " BODIES OR SIGNALS IN ") + t.target();
             case SALVAGE -> "RECOVER " + itemName(t.target()) + " FOR " + stationName(t.stationId());
         };
     }
@@ -70,9 +70,9 @@ public final class Contract {
         return StructureType.valueOf(type).displayName;
     }
 
-    /** A Trade Exchange's name from its id: "PROCYON_MARKET" is the PROCYON TRADE EXCHANGE. */
+    /** A Trade Exchange's name from its id, as config/stations.yaml gives it: "PROCYON_MARKET" is KESSLER-VANCE YARDS. */
     static String stationName(String stationId) {
-        return stationId.replaceFirst("_MARKET$", "") + " TRADE EXCHANGE";
+        return spaceinc.config.StationRules.get().name(stationId, stationId.replaceFirst("_MARKET$", "") + " TRADE EXCHANGE");
     }
 
     /** A Trade Exchange's id in a system. */

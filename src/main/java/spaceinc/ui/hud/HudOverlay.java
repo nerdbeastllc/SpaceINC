@@ -29,6 +29,7 @@ import spaceinc.ui.inventory.MarketSellOverlay;
 import spaceinc.ui.menu.LegalOverlay;
 import spaceinc.ui.menu.TitleOverlay;
 import spaceinc.ui.objectlist.ObjectListOverlay;
+import spaceinc.ui.discovery.BodyCard;
 import spaceinc.ui.discovery.SiteCard;
 import spaceinc.ui.company.CompanyCard;
 import spaceinc.ui.company.ContractPanel;
@@ -318,7 +319,13 @@ public class HudOverlay {
         if (sel.site != null) return SiteCard.height(sel, hasMiners);
         if (hasOneButtonRow(sel)) return 148f;
         if (sel.playerStructure != null) return MaterialsPanel.CARD_HEIGHT;
-        return 128f + sel.deposits.size() * 20f + (hasMiners ? 32f : 0f);
+        return bodyCardHeight(sel, hasMiners);
+    }
+
+    /** A planet, moon or asteroid: its ores, the mining button, and for a planet or moon its survey. */
+    private static float bodyCardHeight(TargetInfo sel, boolean hasMiners) {
+        float mining = 128f + sel.deposits.size() * 20f + (hasMiners ? 32f : 0f);
+        return sel.body ? mining + BodyCard.HEIGHT : mining;
     }
 
     /** A station, a drone or the ship: a line of detail and a row of buttons. */
@@ -345,12 +352,21 @@ public class HudOverlay {
             ItemInfoCard.drawCargo(this, origin, sel.cargoItem);
         } else if (sel.marketListing != null) {
             ItemInfoCard.drawListing(this, origin, sel.marketListing);
-        } else if (sel.site != null) {
-            if (!sel.deposits.isEmpty()) drawMiningSection(origin, sel, s);
-            SiteCard.draw(this, s, sel, FleetCommand.hasMiners(s));
         } else {
-            drawMiningSection(origin, sel, s);
+            drawSceneryCard(origin, sel, s);
         }
+    }
+
+    /** A site, or a planet, moon or asteroid: its ores, then what a scan or survey says of it. */
+    private void drawSceneryCard(Pos origin, TargetInfo sel, GameState s) {
+        boolean hasMiners = FleetCommand.hasMiners(s);
+        if (sel.site != null) {
+            if (!sel.deposits.isEmpty()) drawMiningSection(origin, sel, s);
+            SiteCard.draw(this, s, sel, hasMiners);
+            return;
+        }
+        drawMiningSection(origin, sel, s);
+        if (sel.body) BodyCard.draw(this, s, sel, origin.y + bodyCardHeight(sel, hasMiners) - BodyCard.HEIGHT);
     }
 
     /** The ores of a body, and why there is no button if the selection leaves out every miner. */

@@ -18,7 +18,8 @@ public final class DiscoverySaves {
     public static DiscoveryState toProto(Discoveries.Saved saved) {
         DiscoveryState.Builder proto = DiscoveryState.newBuilder()
             .addAllUnlocked(saved.archive().unlocked()).addAllRewarded(saved.archive().rewarded())
-            .addAllOwed(saved.archive().owed()).setScannerNoted(saved.scannerNoted());
+            .addAllOwed(saved.archive().owed()).setScannerNoted(saved.scannerNoted())
+            .addAllSurveyed(saved.surveyed());
         saved.sites().forEach((id, site) -> proto.addSites(SiteState.newBuilder()
             .setId(id).setState(site.state().name()).setStripLeft(site.stripLeft())));
         return proto.build();
@@ -35,7 +36,8 @@ public final class DiscoverySaves {
         }
         Archive.Saved archive = new Archive.Saved(List.copyOf(proto.getUnlockedList()),
             List.copyOf(proto.getRewardedList()), List.copyOf(proto.getOwedList()));
-        return new Discoveries.Saved(java.util.Collections.unmodifiableMap(sites), archive, proto.getScannerNoted());
+        return new Discoveries.Saved(java.util.Collections.unmodifiableMap(sites), archive, proto.getScannerNoted(),
+            List.copyOf(proto.getSurveyedList()));
     }
 
     static Site.State state(String name) {

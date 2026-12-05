@@ -49,9 +49,14 @@ public final class Sites {
     public Map<String, Integer> unidentified(List<String> systems) {
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (Site site : byId.values()) {
-            if (!site.isKnown() && systems.contains(site.def.systemId())) counts.merge(site.def.systemId(), 1, Integer::sum);
+            if (waitsForScan(site) && systems.contains(site.def.systemId())) counts.merge(site.def.systemId(), 1, Integer::sum);
         }
         return counts;
+    }
+
+    /** Not identified yet, and not a surface site still waiting for its body's survey. */
+    private static boolean waitsForScan(Site site) {
+        return !site.isKnown() && !(site.def.body() != null && site.state == Site.State.HIDDEN);
     }
 
     /** True if a site somewhere still has a data core to salvage. */
@@ -80,9 +85,19 @@ public final class Sites {
      * @return how many became signals
      */
     int reveal(String systemId) {
+        return revealWhere(site -> site.def.systemId().equals(systemId) && site.def.body() == null);
+    }
+
+    /** A survey of a body: the hidden sites on it become signals. @return how many */
+    int revealOn(String systemId, String body) {
+        return revealWhere(site -> site.def.systemId().equals(systemId) && body.equals(site.def.body()));
+    }
+
+    /** The hidden sites that match become signals. @return how many */
+    private int revealWhere(java.util.function.Predicate<Site> matches) {
         int revealed = 0;
         for (Site site : byId.values()) {
-            if (site.def.systemId().equals(systemId) && site.state == Site.State.HIDDEN) {
+            if (site.state == Site.State.HIDDEN && matches.test(site)) {
                 site.state = Site.State.SIGNAL;
                 revealed++;
             }
@@ -149,10 +164,12 @@ public final class Sites {
     private Site stripped(Drone d) {
         if (d.targetName == null) return null;
         for (Site site : byId.values()) {
-            if (site.def.systemId().equals(d.systemId) && site.def.kind().strippable() && site.def.name().equals(d.targetName)) {
-                return site;
-            }
+            if (isStrippedBy(site, d)) return site;
         }
         return null;
+    }
+
+    private static boolean isStrippedBy(Site site, Drone d) {
+        return site.def.systemId().equals(d.systemId) && site.def.kind().strippable() && site.def.name().equals(d.targetName);
     }
 }

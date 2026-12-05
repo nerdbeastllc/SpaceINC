@@ -19,16 +19,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Sites and the Archive in a save. */
 class DiscoverySavesTest {
     @Test
-    void sitesAndTheArchiveRoundTrip() {
+    void sitesTheArchiveAndSurveysRoundTrip() {
         Discoveries.Saved saved = new Discoveries.Saved(
             Map.of("vega_listening_post", new Site.Saved(Site.State.SALVAGED, 300)),
-            new Archive.Saved(List.of("gate_first"), List.of("gate_century"), List.of("BP_RAILGUN_MK2")), true);
+            new Archive.Saved(List.of("gate_first"), List.of("gate_century"), List.of("BP_RAILGUN_MK2")), true,
+            List.of("SOL/MARS"));
 
         Discoveries.Saved loaded = DiscoverySaves.fromProto(SaveGame.newBuilder().setDiscoveries(DiscoverySaves.toProto(saved)).build());
 
         assertEquals(saved.sites(), loaded.sites());
         assertEquals(saved.archive(), loaded.archive());
         assertTrue(loaded.scannerNoted());
+        assertEquals(List.of("SOL/MARS"), loaded.surveyed());
     }
 
     @Test

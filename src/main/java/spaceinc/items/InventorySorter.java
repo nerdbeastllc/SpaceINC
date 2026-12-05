@@ -13,7 +13,7 @@ import java.util.Map;
 public final class InventorySorter {
     /** Kinds in the order they are shown; any other kind goes last. */
     private static final List<String> KIND_ORDER = List.of(
-        "DRONE", "ELEMENT", "ORE", "SUBCOMPONENT",
+        "DRONE", "ELEMENT", "ORE", "SUBCOMPONENT", "GOODS",
         "MOD_WEAPON", "MOD_SHIELD", "MOD_PROPULSION", "MOD_UTILITY", "REFINERY_MOD", "BLUEPRINT");
 
     private static final Comparator<ShipInventory.CargoItem> ORDER = Comparator

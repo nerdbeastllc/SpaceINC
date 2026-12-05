@@ -84,8 +84,8 @@ class StarSystemPickingTest {
         TargetInfo hit = pickFromAbove(station.position, 8f, 0f);
 
         assertSame(station, hit.marketStation);
-        assertEquals("NPC MARKET STATION", hit.category);
-        assertEquals("FEDERATION COMMERCE", hit.faction);
+        assertEquals("TRADE EXCHANGE · SOLAR FEDERATION, SOL SYSTEM", hit.category);
+        assertEquals("SOLAR FEDERATION", hit.faction);
         assertTrue(hit.deposits.isEmpty());
     }
 

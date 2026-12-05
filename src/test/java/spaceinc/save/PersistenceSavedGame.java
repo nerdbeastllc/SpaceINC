@@ -96,12 +96,12 @@ public final class PersistenceSavedGame {
             List.of(Company.contract(bounty, 6000.0, 2, true))));
     }
 
-    /** Vega's post salvaged and half stripped, its entry read, a chain paid with a blueprint still owed. */
+    /** Vega's post salvaged and half stripped, its entry read, a chain paid with a blueprint still owed, two bodies surveyed. */
     private static void addDiscoveries(GameState s) {
         Map<String, Site.Saved> sites = Map.of("vega_listening_post", new Site.Saved(Site.State.SALVAGED, 700));
         Archive.Saved archive = new Archive.Saved(List.of("severance_listening_post", "gate_first"),
             List.of("gate_century"), List.of("BP_RAILGUN_MK2"));
-        s.discoveries.restore(s, new Discoveries.Saved(sites, archive, true));
+        s.discoveries.restore(s, new Discoveries.Saved(sites, archive, true, List.of("SOL/MARS", "VEGA/VEGA II")));
         s.discoveries.arrive(s);
     }
 
@@ -254,8 +254,17 @@ public final class PersistenceSavedGame {
             StructureType.SHIELD_ARRAY, new Vector3f(-50f, 0f, 45f));
         array.proto = false;
         array.hitpoints.restore(1500.0, 250.0);
-        s.playerStructures.addAll(List.of(unfinished, finished, battery, array));
-        s.nextStructureId = 5;
+        PlayerStructure mine = new PlayerStructure("PSTRUCT_5", "SOL",
+            StructureType.SURFACE_MINE, new Vector3f(60f, 0f, -45f));
+        mine.proto = false;
+        mine.body = "MARS";
+        mine.bodyAngle = 1.25f;
+        mine.yields.put("ORE_HEMATITE", 40);
+        mine.yields.put("ORE_WOLFRAMITE", 14);
+        mine.produced = 0.5;
+        mine.made = 33;
+        s.playerStructures.addAll(List.of(unfinished, finished, battery, array, mine));
+        s.nextStructureId = 6;
     }
 
     public static ShipInventory.CargoItem stack(String itemId, int count, int col, int row) {

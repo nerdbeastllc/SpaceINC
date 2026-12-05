@@ -44,7 +44,11 @@ class MarketCatalogTest {
 
     @Test
     void withNoStationTheOrdinaryMarketIsListed() {
-        assertEquals(MarketCatalog.listingsFor(station(false)), MarketCatalog.listingsFor(null));
+        assertEquals(ids(MarketCatalog.listingsFor(station(false))), ids(MarketCatalog.listingsFor(null)));
+    }
+
+    private static List<String> ids(List<MarketCatalog.MarketListing> listings) {
+        return listings.stream().map(m -> m.item.id).toList();
     }
 
     @ParameterizedTest

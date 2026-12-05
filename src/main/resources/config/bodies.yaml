@@ -1,0 +1,90 @@
+# Planets and moons: what a survey finds, and what outposts on them produce.
+#
+# A survey: with no signal in scan range, hold V with a planet or moon targeted, within its radius
+# plus the scan range (config/discoveries.yaml). It takes "secondsFactor" times a signal scan, and the
+# Bureau pays "pay" credits for the data, or "habitablePay" for a HABITABLE world.
+#
+# What a survey reveals comes from "bodies" (by system and body name) or else from "defaults" (by the
+# body's category, as its target card shows it): a description and a habitability (UNINHABITABLE,
+# MARGINAL or HABITABLE; habitability is used from phase 7). A listed body may also hide a deposit,
+# added to its ores once surveyed. Surface sites are in config/discoveries.yaml (place: { body: ... }).
+survey:
+  secondsFactor: 2.0
+  pay: 400
+  habitablePay: 2500
+
+defaults:
+  TERRAN WORLD:          { habitability: MARGINAL, description: "Air, water and weather, of a sort. Someone could live here, with effort." }
+  GAS GIANT:             { habitability: UNINHABITABLE, description: "Banded storms over a deep hydrogen sea. Harvesters skim the top." }
+  ICE GIANT:             { habitability: UNINHABITABLE, description: "A cold giant of methane and slush. Its ices are worth the trip." }
+  VENUSIAN WORLD:        { habitability: UNINHABITABLE, description: "Acid clouds and a crushing surface. Good for nothing but mining." }
+  MARTIAN TERRESTRIAL:   { habitability: MARGINAL, description: "Thin air and red dust. Domes would hold, if anyone paid for them." }
+  ROCKY TERRESTRIAL:     { habitability: UNINHABITABLE, description: "Bare rock, cratered and airless. Honest ground for a mine." }
+  BINARY DWARF PLANET:   { habitability: UNINHABITABLE, description: "Two dwarf worlds in a slow dance. Ice and rock, mostly." }
+  VOLCANIC MOON:         { habitability: UNINHABITABLE, description: "Tidal heat keeps the vents open. Sulphur and metal close to the surface." }
+  HAZY HYDROCARBON MOON: { habitability: UNINHABITABLE, description: "Orange haze over hydrocarbon lakes. Cold, but rich." }
+  ICY OCEAN MOON:        { habitability: UNINHABITABLE, description: "An ice shell over a dark ocean. The shell is easy to mine." }
+  ROCKY / CRATERED MOON: { habitability: UNINHABITABLE, description: "Grey rock and old craters. Nothing has happened here for a long time." }
+fallback: { habitability: UNINHABITABLE, description: "Nothing charted here that the Bureau has not seen before." }
+
+bodies:
+  # --- Core ---------------------------------------------------------------------------------------
+  - { system: SOL, body: "EARTH", habitability: HABITABLE,
+      description: "Home. Crowded, taxed, and still the only world nobody has to terraform." }
+  - { system: SOL, body: "MARS", habitability: MARGINAL,
+      description: "The first colony, now a Federation suburb under domes. The old shafts run deep.",
+      deposit: { ore: WOLFRAMITE, percent: 14, purity: 46 } }
+  - { system: SOL, body: "LUNA", habitability: UNINHABITABLE,
+      description: "Shipyards in the craters. The regolith still hides what the first miners missed.",
+      deposit: { ore: ILMENITE, percent: 18, purity: 40 } }
+  - { system: CENTAURI, body: "CHIRON", habitability: HABITABLE,
+      description: "The Bureau's showpiece colony: green, orderly, and full of forms." }
+  - { system: CENTAURI, body: "AURELIA A", habitability: UNINHABITABLE,
+      description: "A tortured moon, squeezed by Aurelia. Its vents bring up rare earths.",
+      deposit: { ore: MONAZITE, percent: 16, purity: 52 } }
+  - { system: SIRIUS, body: "ASGARD", habitability: HABITABLE,
+      description: "Orbis Mutual's home world. Every building is insured, twice." }
+  - { system: PROCYON, body: "HELIOS", habitability: UNINHABITABLE,
+      description: "Kessler-Vance strip-mines the night side. The day side would melt the rigs.",
+      deposit: { ore: CHROMITE, percent: 15, purity: 44 } }
+
+  # --- Near frontier ------------------------------------------------------------------------------
+  - { system: TAU_CETI, body: "TAU CETI E", habitability: HABITABLE,
+      description: "The Holdouts' world. Convoy 9 was meant to land here. Some of it did, and stayed." }
+  - { system: TAU_CETI, body: "TAU CETI F", habitability: MARGINAL,
+      description: "Holdout prospectors work the canyons. They do not welcome company.",
+      deposit: { ore: SPERRYLITE, percent: 12, purity: 70 } }
+  - { system: VEGA, body: "VEGA II", habitability: MARGINAL,
+      description: "Surveyed for settlement in the Gate Century, then forgotten. The survey markers still blink." }
+  - { system: TEIDE, body: "TEIDE II-A", habitability: UNINHABITABLE,
+      description: "Scavengers stripped the surface. They never thought to dig.",
+      deposit: { ore: ELECTRUM, percent: 14, purity: 66 } }
+  - { system: PROXIMA, body: "PROXIMA B", habitability: MARGINAL,
+      description: "The boom town's backyard. Claims are staked on claims.",
+      deposit: { ore: URANINITE, percent: 12, purity: 62 } }
+  - { system: ALDEBARAN, body: "ALDEBARAN III-A", habitability: UNINHABITABLE,
+      description: "A Federation fuel stop, abandoned. The tanks are empty; the rock beneath is not.",
+      deposit: { ore: PENTLANDITE, percent: 18, purity: 64 } }
+
+  # --- Deep frontier ------------------------------------------------------------------------------
+  - { system: RIGEL, body: "RIGEL II", habitability: MARGINAL,
+      description: "Halcyon cleared ground here for a city that never came. The foundations are still level." }
+  - { system: ZETA_PUPPIS, body: "ZETA PUPPIS II", habitability: MARGINAL,
+      description: "The Foundry's light falls on it day and night. Something has been taking its mountains.",
+      deposit: { ore: SPERRYLITE, percent: 16, purity: 82 } }
+  - { system: SIRIUS_B, body: "SIRIUS-B II", habitability: UNINHABITABLE,
+      description: "A frozen world around a dead star. Halcyon's depot ships quarried it bare, nearly.",
+      deposit: { ore: BERYL, percent: 15, purity: 74 } }
+  - { system: WR104, body: "WR104 II", habitability: UNINHABITABLE,
+      description: "Scoured by the star's wind. The well readings here are off every scale.",
+      deposit: { ore: MONAZITE, percent: 20, purity: 88 } }
+  - { system: EPSILON, body: "AEGIR", habitability: UNINHABITABLE,
+      description: "The Syndicate's quarry. The workers are paid in invoices.",
+      deposit: { ore: WOLFRAMITE, percent: 16, purity: 72 } }
+
+# Outposts, built on a surveyed body with the Build menu (B). A surface mine works any solid body and
+# yields its ores, by their shares; a gas harvester works gas and ice giants and yields "goods" by the
+# giant's category. Each produces "perMinute" units into its own store, until "store" units are there.
+outposts:
+  SURFACE_MINE:  { perMinute: 6, store: 1200 }
+  GAS_HARVESTER: { perMinute: 4, store: 800, goods: { GAS GIANT: METALLIC_HYDROGEN, ICE GIANT: VOLATILE_ICES } }

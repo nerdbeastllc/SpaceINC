@@ -28,7 +28,7 @@ final class ContractPlaces {
         List<String> nearby = new ArrayList<>(List.of(systemId));
         nearby.addAll(node.gateLinks);
         return new ContractMaker.Place(stationId, systemId, node.isCoreFederation, List.copyOf(destinations),
-            HostileRules.get().factionsIn(tier), outpost, s.discoveries.sites.unidentified(nearby),
+            HostileRules.get().factionsIn(tier), outpost, s.discoveries.toSurvey(nearby),
             s.discoveries.sites.holdsDataCore());
     }
 }

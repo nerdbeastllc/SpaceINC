@@ -1,5 +1,6 @@
 package spaceinc.world;
 
+import spaceinc.config.StationRules;
 import spaceinc.testsupport.WorldTestSupport;
 
 import org.joml.Vector3f;
@@ -155,11 +156,21 @@ class StarSystemTest {
 
     @ParameterizedTest
     @MethodSource("frontierSystems")
-    void theFrontierHasNoGatesOrStations(String id) {
+    void theFrontierHasNoGatesAndOnlyTheStationsConfigAdds(String id) {
         load(id);
 
         assertTrue(system.jumpGates.isEmpty());
-        assertTrue(system.marketStations.isEmpty());
+        assertEquals(StationRules.get().addedIn(id).size(), system.marketStations.size());
+    }
+
+    @Test
+    void theHoldoutsKeepAMarketAtTauCeti() {
+        load("TAU_CETI");
+
+        StarSystem.MarketStation market = system.marketStations.get(0);
+        assertEquals("TAU_CETI_MARKET", market.id);
+        assertEquals("THE LONG TABLE", market.name);
+        assertSame(planet("TAU CETI E"), market.hostPlanet);
     }
 
     @Test

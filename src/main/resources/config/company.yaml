@@ -17,8 +17,8 @@ contracts:
   # CONSTRUCTION: picks are structure types; pay is the parts' market value x markup + fee.
   # BOUNTY: amount is the kills asked for, of a faction that raids the board's system; pay is perKill x kills + fee.
   # OUTPOST: destroy the raider outpost in the board's system; pay is the fee.
-  # SURVEY: identify signals in the board's system or one gate-linked to it, which still has sites to find;
-  #   amount is the signals asked for (no more than are there); pay is perKill x signals + fee.
+  # SURVEY: identify signals or survey planets and moons in the board's system or one gate-linked to it,
+  #   which still has some; amount is how many (no more than are there); pay is perKill x amount + fee.
   # SALVAGE: hand in data cores, from any site, at the board's station; amount is the cores asked for;
   #   pay is their market value x markup + fee. Posted only while a site still holds one.
   # A brief may use {amount}, {item}, {station}, {structure}, {system}, {faction} and {company}.
@@ -167,6 +167,7 @@ contracts:
       briefs:
         - "Bureau cartography wants the returns in {system} identified. Bring readings, not stories."
         - "Uncharted returns in {system}. The chart has a hole in it and the Bureau hates holes. Fill it."
+        - "The Bureau's survey of {system} is a century out of date. Survey a world or two. Readings, not stories."
     - id: fed_salvage_small
       poster: FEDERATION
       type: SALVAGE
@@ -191,6 +192,7 @@ contracts:
       briefs:
         - "Something's pinging in {system}. Find out what before somebody else does. Discretion included in the price."
         - "Prospector's tip: odd signals in {system}. Go look. Tell nobody but us."
+        - "We want the ground in {system} surveyed before the Bureau gets there. You were never here."
     - id: ind_salvage_small
       poster: INDEPENDENT
       type: SALVAGE

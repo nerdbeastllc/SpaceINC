@@ -13,6 +13,7 @@ import spaceinc.testsupport.ScreenHud;
 import spaceinc.testsupport.ScreenScenes;
 import spaceinc.testsupport.TestGames;
 import spaceinc.testsupport.TestUi;
+import spaceinc.ui.discovery.BodyCard;
 import spaceinc.world.StarSystem;
 import spaceinc.config.ItemCatalog;
 import spaceinc.economy.MarketCatalog;
@@ -354,7 +355,8 @@ class HudOverlayCardTest {
         }
         assertTrue(hud.says("OWNER:  " + moon.faction));
         assertFalse(hud.says("ASSIGN DRONES") || hud.says("DRONES SELECTED"));
-        assertEquals(128f + moon.deposits.size() * 20f, cardHeight());
+        assertEquals(128f + moon.deposits.size() * 20f + BodyCard.HEIGHT, cardHeight());
+        assertTrue(hud.says("UNSURVEYED · HOLD V WITHIN"), hud.texts().toString());
     }
 
     @Test
@@ -365,7 +367,7 @@ class HudOverlayCardTest {
         hud.click(ui, "ASSIGN DRONES (1)");
 
         assertEquals(moon.name, miner.targetName);
-        assertEquals(160f + moon.deposits.size() * 20f, cardHeight());
+        assertEquals(160f + moon.deposits.size() * 20f + BodyCard.HEIGHT, cardHeight());
         assertFalse(hud.says(SalvageAllButton.LABEL));
     }
 

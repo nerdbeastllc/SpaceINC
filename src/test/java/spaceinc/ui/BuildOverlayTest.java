@@ -70,7 +70,7 @@ class BuildOverlayTest {
     }
 
     @ParameterizedTest
-    @EnumSource(StructureType.class)
+    @EnumSource(value = StructureType.class, names = {"SURFACE_MINE", "GAS_HARVESTER"}, mode = EnumSource.Mode.EXCLUDE)
     void thePlaceButtonOfEachRowChoosesThatStructure(StructureType type) {
         hud.show(game);
         ScreenHud.Label button = hud.labels.stream().filter(l -> l.text().equals("PLACE"))
@@ -79,7 +79,7 @@ class BuildOverlayTest {
         ui.click(button.middleX(), button.middleY());
 
         assertEquals(type, game.placingStructureType);
-        assertFalse(hud.show(game).says("ORBITAL CONSTRUCTION"));
+        assertFalse(hud.show(game).says("CONSTRUCTION //"));
     }
 
     @Test
@@ -99,6 +99,6 @@ class BuildOverlayTest {
         hud.click(ui, "X");
 
         assertFalse(game.buildMenuOpen);
-        assertFalse(hud.show(game).says("ORBITAL CONSTRUCTION"));
+        assertFalse(hud.show(game).says("CONSTRUCTION //"));
     }
 }

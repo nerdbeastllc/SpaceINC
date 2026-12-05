@@ -35,6 +35,8 @@ public class TargetInfo {
     public java.util.function.BooleanSupplier takeUnit;
     /** A point of interest, or the signal of one not yet identified. */
     public spaceinc.discovery.Site site;
+    /** True for a planet or moon: it can be surveyed, and outposts built on it. */
+    public boolean body;
     private final Supplier<Vector3f> positionSupplier;
 
     /** True for a combat wreck: a target with salvage that runs out, and not a site. */

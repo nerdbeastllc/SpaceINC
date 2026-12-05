@@ -163,6 +163,18 @@ class ContractsTest {
     }
 
     @Test
+    void aSurveyAlsoCountsPlanetsAndMoonsSurveyed() {
+        Contract c = hold(terms(1, "FEDERATION", CompanyRules.Type.SURVEY, "VEGA", 2, "SOL"));
+        s.jumpToSystem(s.galaxyMap.findById("VEGA"));
+
+        StoryEvents.raise(s, StoryEvent.BODY_SURVEYED, "MARGINAL");
+        assertEquals(1, c.progress());
+
+        StoryEvents.raise(s, StoryEvent.SITE_FOUND, "WRECK");
+        assertEquals(1, contracts.completed());
+    }
+
+    @Test
     void aSalvageIsMetByHandingOverDataCores() {
         dock();
         Contract c = hold(terms(1, "INDEPENDENT", CompanyRules.Type.SALVAGE, "DATA_CORE", 2, "SOL"));

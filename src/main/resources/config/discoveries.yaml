@@ -6,7 +6,9 @@
 #
 # place: on the orbit of a planet (1 is the innermost; past the last, the last), at an angle in degrees,
 # and "out" times that orbit's radius from the system's centre. A system with no planets uses a
-# 100-unit orbit at the system's distance scale.
+# 100-unit orbit at the system's distance scale. A surface site gives place: { body: "<NAME>" } instead:
+# it sits on that planet or moon, moves with it, and shows as a signal only once the body is surveyed
+# (config/bodies.yaml).
 signal:
   radius: 30          # the sphere drawn around a signal, in km
   offset: 18          # how far its centre sits from the true spot, at most, in km
@@ -175,3 +177,29 @@ sites:
     place: { planet: 1, angle: 120, out: 1.5 }
     loot: { credits: 40000 }
     entry: severance_finding
+
+  # --- Surface sites: found by surveying their body ---------------------------------------------
+  - id: mars_ares_shaft
+    system: SOL
+    kind: DATA_CACHE
+    name: "ARES SHAFT ONE"
+    description: "The first mine on Mars, sealed in FC 40. Its survey log was never filed."
+    hidden: true
+    place: { body: "MARS" }
+    loot: { credits: 3000 }
+  - id: tau_ceti_landing_beacon
+    system: TAU_CETI
+    kind: DATA_CACHE
+    name: "CONVOY 9 LANDING BEACON"
+    description: "The beacon that brought the Holdouts down. They keep it working, and keep it to themselves."
+    hidden: true
+    place: { body: "TAU CETI E" }
+    loot: { credits: 5000, items: { HOLDOUT_PRESERVES: 6 } }
+  - id: rigel_foundation_pylon
+    system: RIGEL
+    kind: DATA_CACHE
+    name: "FOUNDATION SURVEY PYLON"
+    description: "A Halcyon pylon on Rigel II, still marking out streets for a city nobody built."
+    hidden: true
+    place: { body: "RIGEL II" }
+    loot: { credits: 12000, items: { DATA_CORE: 1 } }

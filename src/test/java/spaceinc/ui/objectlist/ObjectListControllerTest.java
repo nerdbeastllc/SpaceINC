@@ -156,7 +156,7 @@ class ObjectListControllerTest {
 
         press(490f, rowY(0));
 
-        assertEquals("SOL TRADE EXCHANGE", game.selectedTarget.name);
+        assertEquals("EARTH HIGH EXCHANGE", game.selectedTarget.name);
     }
 
     @Test

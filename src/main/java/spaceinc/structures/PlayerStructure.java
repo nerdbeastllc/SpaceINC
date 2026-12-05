@@ -34,6 +34,16 @@ public class PlayerStructure {
     public final ShipFitting guns;
     /** The fitted weapons' mounts and their cooldowns; never saved. */
     public final ShipWeapons mounts = new ShipWeapons(new Random());
+    /** For an outpost, the planet or moon it is built on; null for a structure in space. */
+    public String body;
+    /** For an outpost, where on its body it sits: the angle round from +x, in radians. */
+    public float bodyAngle;
+    /** For an outpost, the items it produces, by share. */
+    public final Map<String, Integer> yields = new LinkedHashMap<>();
+    /** For an outpost, part of a unit already produced. */
+    public double produced;
+    /** For an outpost, units produced so far, which picks the next item. */
+    public long made;
 
     public PlayerStructure(String id, String systemId, StructureType type, Vector3f position) {
         this.id = id;

@@ -76,6 +76,9 @@ final class SaveStructureHelper {
         b.putAllDelivered(ps.delivered);
         b.setHullDamage((float) ps.hitpoints.hullDamage()).setShieldDamage((float) ps.hitpoints.shieldDamage())
             .setOffline(ps.offline).putAllRepairRemaining(ps.repairRemaining);
+        if (ps.body != null) {
+            b.setBody(ps.body).setBodyAngle(ps.bodyAngle).putAllYields(ps.yields).setProduced(ps.produced).setMade(ps.made);
+        }
         for (int i = 0; i < ps.guns.slotCount(ModSlotType.WEAPON); i++) {
             ModSpec gun = ps.guns.get(ModSlotType.WEAPON, i);
             b.addGuns(gun == null ? "" : gun.item().id);
@@ -95,7 +98,20 @@ final class SaveStructureHelper {
             ps.inventory.items.addAll(SaveManager.parseItems(ss.getInventory()));
         }
         restoreCombat(ss, ps);
+        restoreOutpost(ss, ps);
         return ps;
+    }
+
+    /** An outpost's body, place on it and output; an item config no longer defines is dropped. */
+    private static void restoreOutpost(PlayerStructureState ss, PlayerStructure ps) {
+        if (ss.getBody().isEmpty()) return;
+        ps.body = ss.getBody();
+        ps.bodyAngle = ss.getBodyAngle();
+        ss.getYieldsMap().forEach((id, share) -> {
+            if (share > 0 && ItemCatalog.get().items.containsKey(id)) ps.yields.put(id, share);
+        });
+        ps.produced = Math.max(0.0, ss.getProduced());
+        ps.made = Math.max(0L, ss.getMade());
     }
 
     /** Its damage, repair and guns; a gun config no longer defines is dropped. */

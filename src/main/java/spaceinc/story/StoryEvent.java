@@ -73,7 +73,21 @@ public enum StoryEvent {
     /** Every entry of an Archive chain is decrypted; the subject is the chain's id. */
     CHAIN_COMPLETE,
     /** A survey scanner was fitted for the first time. */
-    SCANNER_FITTED;
+    SCANNER_FITTED,
+    /** A survey of a planet or moon completed; the subject is its habitability, such as HABITABLE. */
+    BODY_SURVEYED,
+    /** A survey found an ore a body was hiding; the subject is the ore, such as SPERRYLITE. */
+    HIDDEN_DEPOSIT,
+    /** A survey found a site on a body's surface; the subject is the system's id. */
+    SURFACE_SIGNAL,
+    /** An outpost on a planet or moon was finished; the subject is its type, such as SURFACE_MINE. */
+    OUTPOST_ONLINE,
+    /** An outpost's store filled up and it stopped; the subject is its type. */
+    OUTPOST_FULL,
+    /** A station refused to trade because its owner is hostile; the subject is the owner. */
+    STATION_REFUSED,
+    /** Goods were bought at a station; the subject is the station's owner, such as HOLDOUTS. */
+    GOODS_BOUGHT;
 
     /** Subjects for where something happened. */
     public static final String CORE = "CORE";
