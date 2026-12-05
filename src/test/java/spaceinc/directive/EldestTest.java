@@ -150,4 +150,55 @@ class EldestTest {
         assertFalse(d.eldest.wellsStir());
         assertEquals(Directive.Saved.NONE, d.saved());
     }
+
+    /** Every line the comms play over the next while. */
+    private static java.util.Set<String> heard(GameState s) {
+        java.util.Set<String> heard = new java.util.HashSet<>();
+        for (int i = 0; i < 300; i++) {
+            s.story.comms.update(1.0, i);
+            if (s.story.comms.showing() != null) heard.add(s.story.comms.showing().resource());
+        }
+        return heard;
+    }
+
+    private static boolean anyEndsWith(java.util.Set<String> heard, String file) {
+        return heard.stream().anyMatch(r -> r.endsWith(file + ".mp3"));
+    }
+
+    @Test
+    void ledgerRemarksAThirdAndTwoThirdsOfTheWayThrough() {
+        GameState s = atEldest(Ending.SHUT_DOWN);
+
+        s.directive.update(s, rules.listenSeconds() * 0.4);
+        assertTrue(anyEndsWith(heard(s), "vo_ledger_eldest_third_01"));
+        s.directive.update(s, rules.listenSeconds() * 0.3);
+
+        assertTrue(anyEndsWith(heard(s), "vo_ledger_eldest_two_thirds_01"));
+    }
+
+    @Test
+    void itsDecisionDecryptsWhatTheWellsAre() {
+        GameState stirred = atEldest(Ending.REWRITE);
+        GameState closed = atEldest(Ending.SHUT_DOWN);
+        closed.wells.harm(rules.harmAtMost() + 1);
+
+        listenFully(stirred);
+        listenFully(closed);
+
+        assertTrue(stirred.discoveries.archive.isUnlocked(rules.stirEntry()));
+        assertFalse(stirred.discoveries.archive.isUnlocked(rules.closedEntry()));
+        assertTrue(closed.discoveries.archive.isUnlocked(rules.closedEntry()));
+    }
+
+    @Test
+    void thoseWhoMatteredInTheEndingHaveALastWord() {
+        GameState s = atEldest(Ending.SHUT_DOWN);
+        s.directive.update(s, rules.listenSeconds() * 0.9);
+        heard(s);
+
+        s.directive.update(s, rules.listenSeconds() * 0.2);
+
+        java.util.Set<String> heard = heard(s);
+        assertTrue(anyEndsWith(heard, "vo_vance_eldest_farewell_01") || anyEndsWith(heard, "vo_okafor_eldest_farewell_01"), heard.toString());
+    }
 }

@@ -207,8 +207,9 @@ public final class Mission {
     private void finish(GameState s, MissionRules.Step done) {
         if (run != null) s.credits += run.pay();
         say(s, done.lines().done());
-        if (step + 1 < rules.steps().size()) {
-            begin(s, step + 1);
+        int next = nextStep(step + 1);
+        if (next < rules.steps().size()) {
+            begin(s, next);
             return;
         }
         status = Status.DONE;
@@ -217,6 +218,17 @@ public final class Mission {
         s.setStatus(MissionOutcome.reward(s, rules));
         say(s, rules.lines().done());
         StoryEvents.raise(s, StoryEvent.MISSION_DONE, id());
+    }
+
+    /** The first step from this one that runs: one with no "onlyIf", or whose option was chosen. */
+    private int nextStep(int from) {
+        int i = from;
+        while (i < rules.steps().size() && !runs(rules.steps().get(i))) i++;
+        return i;
+    }
+
+    private boolean runs(MissionRules.Step step) {
+        return step.onlyIf() == null || step.onlyIfOption().equals(choices.of(id(), step.onlyIfStep()));
     }
 
     private static void say(GameState s, CommsRules.Line line) {

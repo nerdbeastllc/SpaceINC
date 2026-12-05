@@ -2,6 +2,7 @@ package spaceinc.discovery;
 
 import spaceinc.config.DiscoveryRules;
 import spaceinc.config.ItemCatalog;
+import spaceinc.directive.Eldest;
 import spaceinc.game.GameState;
 import spaceinc.items.ShipInventory;
 import spaceinc.story.StoryEvent;
@@ -46,8 +47,35 @@ public final class Archive {
         return (int) chain.entries().stream().filter(e -> unlocked.contains(e.id())).count();
     }
 
+    /**
+     * How many entries finish a chain: every entry for all games, and one of those kept for an ending or
+     * the eldest's decision, since only the one that came to pass can be decrypted.
+     */
+    public static int neededIn(DiscoveryRules.Chain chain) {
+        long common = chain.entries().stream().filter(e -> e.only() == null).count();
+        boolean variants = common < chain.entries().size();
+        return (int) common + (variants ? 1 : 0);
+    }
+
     public boolean isComplete(DiscoveryRules.Chain chain) {
-        return unlockedIn(chain) == chain.entries().size();
+        return unlockedIn(chain) >= neededIn(chain);
+    }
+
+    /**
+     * The entries the Archive lists in a chain: those for every game, those decrypted, and those kept for
+     * the ending chosen or the eldest's decision; until that is settled, every one that could be.
+     */
+    public List<DiscoveryRules.Entry> listed(GameState s, DiscoveryRules.Chain chain) {
+        return chain.entries().stream().filter(e -> e.only() == null || isUnlocked(e.id()) || couldBe(s, e.only())).toList();
+    }
+
+    /** True if an ending or decision is the one that came to pass, or could still. */
+    static boolean couldBe(GameState s, String only) {
+        var directive = s.directive;
+        if (Eldest.STIR.equals(only) || Eldest.CLOSED.equals(only)) {
+            return !directive.eldest.hasDecided() || directive.eldest.wellsStir() == Eldest.STIR.equals(only);
+        }
+        return !directive.isSettled() || directive.ending().name().equals(only);
     }
 
     public int unlockedCount() {

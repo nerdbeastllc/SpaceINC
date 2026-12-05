@@ -58,9 +58,10 @@ public final class ArchiveWindow {
         chainButtons(page, archive);
         page.text(archive.unlockedCount() + " ENTRIES DECRYPTED", TEXT, HudOverlay.MUTED).gap(Page.GAP);
         DiscoveryRules.Chain chain = chain(s);
-        page.text(chain.name() + " · " + archive.unlockedIn(chain) + " / " + chain.entries().size(), 1.4f, HudOverlay.GOLD);
+        page.text(chain.name() + " · " + archive.unlockedIn(chain) + " / " + Archive.neededIn(chain), 1.4f, HudOverlay.GOLD);
         page.text("REWARD: " + reward(chain.reward()) + (archive.isComplete(chain) ? " · PAID" : ""), SMALL, HudOverlay.MUTED).gap(Page.GAP);
-        for (int i = 0; i < chain.entries().size(); i++) entryRow(page, s, i + 1, chain.entries().get(i));
+        List<DiscoveryRules.Entry> listed = archive.listed(s, chain);
+        for (int i = 0; i < listed.size(); i++) entryRow(page, s, i + 1, listed.get(i));
         reading(page, s, chain);
         return page;
     }

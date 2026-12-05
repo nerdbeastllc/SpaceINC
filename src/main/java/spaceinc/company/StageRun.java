@@ -53,13 +53,21 @@ public final class StageRun {
 
     /**
      * Once a second or so: a HOLD stage calls its raids. A SURVEY stage in a system with nothing left
-     * to survey or identify counts as done once the ship is there, so a story never waits on a survey
-     * the player already made.
+     * to survey or identify, or an OUTPOST stage in a system whose outpost is already gone, counts as
+     * done once the ship is there, so a story never waits on what the player already did.
      */
     public void update(GameState s) {
         if (isDone()) return;
         if (stage.kind() == CampaignRules.Kind.HOLD) hold.update(s, stage);
-        if (stage.kind() == CampaignRules.Kind.SURVEY && nothingLeftToSurvey(s)) progress = stage.count();
+        if (alreadyDone(s)) progress = stage.count();
+    }
+
+    private boolean alreadyDone(GameState s) {
+        return switch (stage.kind()) {
+            case SURVEY -> nothingLeftToSurvey(s);
+            case OUTPOST -> stage.system().equals(s.currentSystemId) && s.combat.outposts.heldBy(s) == null;
+            default -> false;
+        };
     }
 
     private boolean nothingLeftToSurvey(GameState s) {

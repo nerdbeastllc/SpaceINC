@@ -2,6 +2,7 @@ package spaceinc.combat.allies;
 
 import spaceinc.config.AllyRules;
 import spaceinc.config.StationRules;
+import spaceinc.directive.Aftermath;
 import spaceinc.game.GameState;
 import spaceinc.structures.Settlements;
 import spaceinc.world.StarSystem;
@@ -22,22 +23,27 @@ public final class Convoy {
     static final String GATE = "GATE:";
     /** The key prefix of a world a colony convoy lands on. */
     static final String BODY = "BODY:";
+    /** The key of a dark outpost Kessler-Vance holds the salvage rights to. */
+    static final String CLAIM = "CLAIM";
 
     /** A station or gate a convoy sets out from or makes for. */
     public record Endpoint(String key, String name, Supplier<Vector3f> position) {
-        /** The station's owner, a story faction key; null for a gate or an unlisted station. */
+        /** The station's owner, a story faction key, or Kessler-Vance for its claim; null for a gate or an unlisted station. */
         String owner() {
+            if (CLAIM.equals(key)) return Aftermath.KESSLER_VANCE;
             return key.startsWith(GATE) || key.startsWith(BODY) ? null : StationRules.get().owner(key);
         }
     }
 
-    /** The stations and gates of the ship's system, stations first. */
+    /** The stations and gates of the ship's system, stations first, and a dark outpost Kessler-Vance works. */
     public static List<Endpoint> endpoints(GameState s) {
         List<Endpoint> all = new ArrayList<>();
         for (StarSystem.MarketStation st : s.starSystem.marketStations) all.add(new Endpoint(st.id, st.name, () -> st.position));
         for (StarSystem.JumpGate g : s.starSystem.jumpGates) {
             all.add(new Endpoint(GATE + g.targetSystemId, "THE " + g.targetSystemName + " GATE", () -> g.position));
         }
+        Vector3f claim = Aftermath.KESSLER_VANCE.equals(Aftermath.salvageRights(s)) ? s.combat.outposts.darkHere(s) : null;
+        if (claim != null) all.add(new Endpoint(CLAIM, "THE KESSLER-VANCE CLAIM", () -> claim));
         return all;
     }
 

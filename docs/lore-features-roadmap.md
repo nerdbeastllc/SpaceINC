@@ -344,7 +344,7 @@ Designed in detail below ("Phase 9 in detail"). 9a, 9b and 9c built on `feature/
 awaiting QA.
 
 **After phase 9: Story pass 4 (Act 4, endings and the post-game).** Designed in detail below ("Story
-pass 4 in detail"). 4a (the mission engine and the voices) and 4b (before the choice) are built; 4c is not.
+pass 4 in detail"). 4a (the mission engine and the voices), 4b (before the choice) and 4c (after the choice) are built.
 
 ---
 
@@ -1504,7 +1504,8 @@ The post-game effects are worked out from the ending on load, not saved separate
 
 ## Story pass 4 in detail: Act 4, the endings and the post-game
 
-**Status:** designed 2026-12-04, not built. Decisions taken with the user:
+**Status:** designed 2026-12-04; built on `feature/lore` in three parts, 4a, 4b and 4c (2026-12-05),
+awaiting QA. S4.17 to S4.19 list where the build differs. Decisions taken with the user:
 - **Pass 4 stands on its own.** Story passes 1 to 3 are not written yet. Pass 4 builds on what the game
   already has: The Rigel Line, the Foundry, FOREMAN's comms, the relay, the endings, the eldest and the
   Archive. Where pass 4 relies on an earlier act (the Holdouts trusting the company, Okafor's leak, the
@@ -1786,7 +1787,7 @@ Built on `feature/lore` like phase 9, in three parts, each committed and QA'd on
   its line as it opens; GO ON moves on, CLOSE after the last, ESC closes. EPILOGUE in the company
   window replays it. `StoryWindowState.endingCardOpen` became `epilogueCard`.
 - **THE DIRECTIVE chain** in `archive.yaml`: four entries, one per mission, paying 100,000 CR and
-  BP_SHIELD_GEN_MK2. The eldest's fifth entry joins it in 4c (until then the chain completes at four).
+  BP_SHIELD_GEN_MK2. The eldest's fifth entry joined it in 4c (S4.19).
 - **Lines:** 39 recorded with Eleven v3 on 2026-12-05: Okafor 5, Vance 6, Sorensen 7, LEDGER 14,
   FOREMAN 7. Two LEDGER lines (`vo_ledger_relay_found_01`, `vo_ledger_chosen_shut_down_01`) were
   re-recorded to say two hundred years, not four: FOREMAN launched in FC 214 and the game is FC 412.
@@ -1796,6 +1797,69 @@ Built on `feature/lore` like phase 9, in three parts, each committed and QA'd on
 - **Tests:** `ActFourMissionsTest`, `EpilogueTest`, `StageRunTest`, a FOREMAN offer test in
   `ForemanTest`; the Archive test counts entries unlocked by missions, and the line check counts the
   epilogue's lines.
+
+### S4.19 As built: 4c
+
+- **The thread missions** are in `config/missions.yaml`, each offered an hour after its ending:
+  - Shut it down: CLAIMS (Vance: near a dark outpost, salvage, then give the salvage rights to
+    Kessler-Vance or the Holdouts), then THE TOLL RETURNS 20 minutes on. It has two missions,
+    `THE_TOLL_RETURNS_KV` (Vance) and `THE_TOLL_RETURNS_HOLDOUTS` (Sorensen), one per rights holder,
+    which share their steps through YAML anchors: hold Tau Ceti, then the Comptroller's terms, then,
+    only if WAR was chosen, the Syndicate outpost at Epsilon.
+  - Take command: WORKS ORDER (FOREMAN: 4 Void cores to the Procyon market, then quotas HIGH or
+    KEPT), then THE HOLDOUT QUESTION (Sorensen: Rigel, then HAND_OVER or BREAK the blockade).
+  - Rewrite: THE MIGRATION (FOREMAN: Betelgeuse, the herd, Rigel, the herd, then hold Rigel), then
+    THE LONG WAY ROUND (Sorensen: WR-104, near the eldest).
+  - Each pair's last mission unlocks that ending's entry of a new chain, THE FRONTIER AFTER.
+- **The mission engine gained:** a CHOSEN goal (`MISSION.step.OPTION`); ENDING goals that wait
+  `amount` minutes after the ending; NEAR DARK_OUTPOST; and `onlyIf: step.OPTION`, a step run only
+  if that option was chosen earlier. The loader checks it names an earlier choice step and option.
+  An OUTPOST stage counts as done on arrival when the outpost is already gone, since an ending or a
+  campaign may have destroyed it.
+- **Post-game levers** (`Aftermath`) are read from the choices, so nothing new is saved:
+  - The salvage rights. Holdout rights base the Holdout militia at a dark outpost. Kessler-Vance
+    rights add a convoy endpoint there, THE KESSLER-VANCE CLAIM.
+  - HIGH quotas make the Void works twice as fast.
+  - HAND_OVER: the Rigel works makes nothing for the company, and Holdout standing may reach 59 after
+    any ending.
+  - BREAK: Mother Sorensen is silenced on the comms for good (`Comms.silence`).
+- **THE ELDEST** (Rattle) is offered 30 minutes after Shut it down or Take command. After Rewrite it
+  comes after THE LONG WAY ROUND, or 180 minutes on. Its steps are WR-104, near the eldest, then
+  ELDEST_DECIDED, so it cannot stick if the eldest decided first. It rewards `directive_eldest`, THE
+  DIRECTIVE chain's fifth entry.
+- **The eldest's scene:**
+  - LEDGER remarks at one third and two thirds of the listening (ELDEST_LISTENING).
+  - The decision unlocks "What the wells are", in a variant for each outcome. They are a new chain,
+    THE ELDEST, and the entries are named in `directive.yaml`.
+  - Those who mattered in the ending have a last word (ELDEST_FAREWELL): Vance and Okafor after Shut
+    it down, FOREMAN and Sorensen after the other two.
+- **The wells stir** (`Stir`):
+  - The four empty wells count as living: the Choir grazes there, and the HUD, map and gate window
+    show them so.
+  - Gates no longer cost standing or Choir harm, and the Choir no longer flees them.
+  - Well-glass fields widen to a living well's size and grow back twice as fast.
+  - If the wells stay closed, nothing changes.
+- **Archive variants:** an entry may be kept for one ending or decision (`only` in `archive.yaml`).
+  The Archive lists only the variants that could still come to pass, and one variant finishes its
+  chain.
+- **Lines:** 53 recorded with Eleven v3 on 2026-12-05: Sorensen 13, FOREMAN 10, Vance 8, Rattle 7,
+  the Comptroller 6, LEDGER 5, Okafor 4. The two TOLL missions share their lines.
+- **Differences from the design:**
+  - The invoice is a one-off 75,000 CR charge, not a weekly fee. It ends Syndicate raids on Tau Ceti,
+    Proxima and Aldebaran for good.
+  - WORKS ORDER has no separate "collect" step; the delivery step tells the player to collect at the
+    works.
+  - CLAIMS uses the general SALVAGING goal after reaching a dark outpost.
+  - LEDGER's two remarks are new lines; the existing decided lines are the eldest's last line.
+  - The Kessler-Vance claim is a convoy endpoint, not a new kind of ship.
+  - Mission stages still have no allies. After Rewrite, the post-game Void allies cover THE
+    MIGRATION's hold.
+  - Mother Sorensen is silenced from the BREAK choice every frame; nothing more is saved.
+  - If the queue is full when the eldest decides, a farewell line may be dropped, as any reaction is.
+- **Tests:** `ActFourThreadsTest`, `AftermathTest`, `StirTest`, `ArchiveVariantsTest`, the eldest's
+  marks, entries and farewell in `EldestTest`, OUTPOST stages in `StageRunTest`, and ENDING minutes
+  in `MissionGoalsTest`. The Archive test now counts 6 chains and the eldest's entries. The line
+  check counts a shared mission line once.
 
 ## Open questions
 

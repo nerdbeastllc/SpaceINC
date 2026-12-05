@@ -4,6 +4,7 @@ import spaceinc.config.WellRules;
 import spaceinc.game.GameState;
 import spaceinc.structures.PlayerStructure;
 import spaceinc.wells.PlayerGates;
+import spaceinc.wells.Stir;
 import spaceinc.world.JumpGateStyle;
 import spaceinc.world.StarSystem;
 import spaceinc.world.StarSystemConfig;
@@ -102,7 +103,7 @@ final class JumpGateRenderer {
         WellRules.Well well = s.wells.here(s);
         PlayerStructure gate = well == null ? null : PlayerGates.gateAt(s, well.system());
         if (well != null && (gate == null || !PlayerGates.isLinked(s, gate))) {
-            Vector3f rim = well.isLiving() ? LIVING_WELL_RIM : EMPTY_WELL_RIM;
+            Vector3f rim = Stir.isLiving(s, well) ? LIVING_WELL_RIM : EMPTY_WELL_RIM;
             lenses.add(new Lens(well.position(), StarSystemConfig.jumpGateStyle().radius(), null, rim, WELL_GLOW));
         }
         return lenses;

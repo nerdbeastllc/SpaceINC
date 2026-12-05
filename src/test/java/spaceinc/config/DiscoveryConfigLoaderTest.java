@@ -36,12 +36,15 @@ class DiscoveryConfigLoaderTest {
         for (MissionRules.Mission mission : MissionRules.get().missions()) {
             if (mission.reward().archive() != null) unlocked.add(mission.reward().archive());
         }
+        DirectiveRules.Eldest eldest = DirectiveRules.get().eldest();
+        unlocked.add(eldest.stirEntry());
+        unlocked.add(eldest.closedEntry());
         for (DiscoveryRules.Chain chain : rules.archive().chains()) {
             chain.entries().forEach(e -> assertTrue(unlocked.contains(e.id()), e.id()));
         }
-        assertEquals(4, rules.archive().chains().size());
+        assertEquals(6, rules.archive().chains().size());
         assertEquals(15, bySites);
-        assertEquals(19, unlocked.size());
+        assertEquals(25, unlocked.size());
     }
 
     @Test

@@ -4,6 +4,9 @@
 #
 # Each entry: id, title, date, source, hint (shown while it is still encrypted) and text (paragraphs,
 # sentence case). A reward may give credits, a blueprint (an item id) and standing with a faction.
+# An entry may be kept for one ending or one decision of the eldest ("only": SHUT_DOWN, TAKE_COMMAND,
+# REWRITE, STIR or CLOSED): it is listed only once that has come to pass (or while it still could), and
+# a chain with such entries needs just one of them to be complete.
 chains:
   - id: severance_inquiry
     name: "THE SEVERANCE INQUIRY"
@@ -140,8 +143,8 @@ chains:
           - "Transit fees collected this quarter: 1.4 million. Smuggling seizures: 3. Bribes declined: we are not asked to record this."
           - "The last entry is four years after the Severance, in a different hand: fees are now payable to the Syndicate."
 
-  # Story pass 4: one entry for each mission before the choice (config/missions.yaml). The eldest's
-  # entry joins it with 4c.
+  # Story pass 4: one entry for each mission before the choice (config/missions.yaml), and THE ELDEST
+  # mission's.
   - id: the_directive
     name: "THE DIRECTIVE"
     reward: { credits: 100000, blueprint: BP_SHIELD_GEN_MK2 }
@@ -178,3 +181,69 @@ chains:
         text:
           - "Unit: LEDGER, accounts module, seed fleet. Status: withdrawn for audit before launch. Holds: the full fleet register, and the charter codes for Lots 1 to 12."
           - "Audit outcome: not recorded. Reassignment: not recorded. Sold at auction with Lot 7, FC 412, as surplus office equipment. LEDGER's note: surplus. I have been called worse."
+      - id: directive_eldest
+        title: "Field report, WR-104"
+        date: "FC 412"
+        source: "Bureau of Frontier Affairs, Officer Okafor"
+        hint: "RATTLE hears the old ones singing louder at WR-104, once the Directive is settled."
+        text:
+          - "Subject: a leviathan of unprecedented size, beyond the WR-104 well. Observed by the charter holder's vessel for some minutes. It did not move. It sang."
+          - "Conclusion: none. Recommendation: none. Okafor's note: for the first time in this service's history, I am filing a report on something that was deciding about us."
+
+  # Story pass 4: how each thread after the choice ends (config/missions.yaml). Only the chosen ending's
+  # entry is listed and needed.
+  - id: frontier_after
+    name: "THE FRONTIER AFTER"
+    reward: { credits: 75000, faction: FEDERATION, standing: 10 }
+    entries:
+      - id: frontier_after_shut_down
+        only: SHUT_DOWN
+        title: "Frontier report, claims and salvage"
+        date: "FC 413"
+        source: "Bureau of Frontier Affairs, quarterly report"
+        hint: "OKAFOR will report on the frontier once the salvage rights and the Syndicate are settled."
+        text:
+          - "Void outposts dark: all. Claims filed: 1,214. Salvage recovered: considerable. Syndicate activity: settled, by one means or another."
+          - "Footnote, Okafor: the report asks whether the frontier is safe. It does not ask who for. I have added the question, in case the next reader would like to answer it."
+      - id: frontier_after_take_command
+        only: TAKE_COMMAND
+        title: "Frontier report, the company fleet"
+        date: "FC 413"
+        source: "Bureau of Frontier Affairs, quarterly report"
+        hint: "OKAFOR will report on the frontier once the Holdout question is settled."
+        text:
+          - "Largest fleet in the frontier: SpaceInc, by charter. Works in production: most. Holdout standing: recorded, with regret."
+          - "Footnote, Okafor: the Bureau has never had to regulate a company that owns an army. It is drafting the forms. It expects them to be ignored."
+      - id: frontier_after_rewrite
+        only: REWRITE
+        title: "Frontier report, the long way round"
+        date: "FC 413"
+        source: "Bureau of Frontier Affairs, quarterly report"
+        hint: "OKAFOR will report on the frontier once the herd has gone the long way round."
+        text:
+          - "Void patrols: active, against raiders only. Herds: migrating, unharmed, escorted. Holdout complaints: one, about the noise."
+          - "Footnote, Okafor: the herds went the long way round to WR-104, and something there was waiting. The Bureau has no box for this. I have left one blank."
+
+  # Story pass 4: what the eldest decided (config/directive.yaml, eldest). One entry or the other.
+  - id: the_eldest
+    name: "THE ELDEST"
+    reward: { credits: 50000, faction: HOLDOUTS, standing: 10 }
+    entries:
+      - id: eldest_wells_stir
+        only: STIR
+        title: "What the wells are"
+        date: "FC 412"
+        source: "LEDGER, its own record"
+        hint: "The ELDEST at WR-104 will decide something, if you stay near and let it listen."
+        text:
+          - "The wells were never doors. They are the Choir's ears, and the gates stopped them up. The eldest has listened to us, and it has decided to open them again."
+          - "LEDGER's note: I am an accounts module. I have no column for this. I have opened a new one."
+      - id: eldest_wells_closed
+        only: CLOSED
+        title: "What the wells were"
+        date: "FC 412"
+        source: "LEDGER, its own record"
+        hint: "The ELDEST at WR-104 will decide something, if you stay near and let it listen."
+        text:
+          - "The wells were never doors. They were the Choir's ears, and the gates stopped them up. The eldest has listened to us, and it has decided to keep them closed."
+          - "LEDGER's note: the account is closed at a loss. I would like it noted that the loss was ours, and that we earned it."

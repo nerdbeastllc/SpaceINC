@@ -32,14 +32,16 @@ public final class PostGame {
         holdHoldouts(s, rules);
     }
 
-    /** Every frame: Holdout standing stays at or below what the ending allows. */
+    /** Every frame: Holdout standing stays at or below what the ending allows, and the threads' choices hold. */
     static void update(GameState s) {
         DirectiveRules.PostGame rules = rules(s);
-        if (rules != null) holdHoldouts(s, rules);
+        if (rules == null) return;
+        holdHoldouts(s, rules);
+        Aftermath.update(s);
     }
 
     private static void holdHoldouts(GameState s, DirectiveRules.PostGame rules) {
-        double over = s.story.reputation.of(HOLDOUTS) - rules.holdoutsAtMost();
+        double over = s.story.reputation.of(HOLDOUTS) - Aftermath.holdoutsAtMost(s, rules.holdoutsAtMost());
         if (over > 0.0) s.story.reputation.adjust(HOLDOUTS, -over);
     }
 

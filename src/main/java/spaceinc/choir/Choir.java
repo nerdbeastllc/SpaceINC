@@ -9,6 +9,7 @@ import spaceinc.game.GameState;
 import spaceinc.story.StoryEvent;
 import spaceinc.story.StoryEvents;
 import spaceinc.wells.PlayerGates;
+import spaceinc.wells.Stir;
 import spaceinc.world.StarSystem;
 
 import java.util.ArrayList;
@@ -125,21 +126,22 @@ public final class Choir {
 
     /**
      * True if a herd grazes here on arrival: never while one has fled; always in the frontier after
-     * Rewrite; otherwise never while a gate stands on a living well, and by the tier's odds elsewhere.
+     * Rewrite; always at a living well once the wells stir, gate or not; otherwise never while a gate
+     * stands on a living well, and by the tier's odds elsewhere.
      */
     boolean herdComes(GameState s) {
         if (fledUntil.getOrDefault(s.currentSystemId, 0.0) > s.playClock.seconds()) return false;
         if (PostGame.choirEverywhere(s)) return true;
         WellRules.Well well = s.wells.rules.in(s.currentSystemId);
-        if (well != null && well.isLiving()) return PlayerGates.gateAt(s, well.system()) == null;
+        if (well != null && Stir.isLiving(s, well)) return Stir.isOn(s) || PlayerGates.gateAt(s, well.system()) == null;
         int tier = CombatRules.get().tierOf(s.galaxyMap.findById(s.currentSystemId));
         return random.nextDouble() < rules.drifters().herding().chance(tier);
     }
 
-    /** True if a company gate stands on this system's well and it is a living one. */
+    /** True if a company gate stands on this system's well, a living one, and the wells have not stirred. */
     static boolean livingGateHere(GameState s) {
         WellRules.Well well = s.wells.rules.in(s.currentSystemId);
-        return well != null && well.isLiving() && PlayerGates.gateAt(s, well.system()) != null;
+        return well != null && well.isLiving() && !Stir.isOn(s) && PlayerGates.gateAt(s, well.system()) != null;
     }
 
     private void updateHerd(GameState s, float dt) {

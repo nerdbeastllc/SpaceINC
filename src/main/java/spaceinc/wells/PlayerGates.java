@@ -96,8 +96,7 @@ public final class PlayerGates {
 
     /** A living well at either end asks twice: the first click arms, the second builds. */
     private static boolean needsSecondClick(GameState s, WellRules.Well from, WellRules.Well to) {
-        boolean living = from.isLiving() || to.isLiving();
-        return living && !to.system().equals(s.storyWindows.gateArmed);
+        return Stir.gateCosts(s, from, to) && !to.system().equals(s.storyWindows.gateArmed);
     }
 
     private static String start(GameState s, WellRules.Well from, WellRules.Well to) {
@@ -106,7 +105,7 @@ public final class PlayerGates {
         PlayerStructure gate = new PlayerStructure("PSTRUCT_" + (s.nextStructureId++), from.system(), StructureType.JUMP_GATE, from.position());
         gate.gateTo = to.system();
         s.playerStructures.add(gate);
-        boolean living = from.isLiving() || to.isLiving();
+        boolean living = Stir.gateCosts(s, from, to);
         if (living) {
             rules.living().standing().forEach((faction, by) -> StoryEvents.standing(s, faction, by));
             s.wells.harm(rules.living().harm());
@@ -138,7 +137,7 @@ public final class PlayerGates {
         end.proto = false;
         end.gateTo = gate.systemId;
         s.playerStructures.add(end);
-        boolean living = far.isLiving() || s.wells.rules.in(gate.systemId).isLiving();
+        boolean living = Stir.gateCosts(s, far, s.wells.rules.in(gate.systemId));
         s.setStatus("JUMP GATE FINISHED: " + name(s, gate.systemId) + " <-> " + name(s, far.system()));
         StoryEvents.raise(s, StoryEvent.GATE_FINISHED, living ? WellRules.Kind.LIVING.name() : WellRules.Kind.EMPTY.name());
     }

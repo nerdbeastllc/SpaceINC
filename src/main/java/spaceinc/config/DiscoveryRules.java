@@ -9,6 +9,9 @@ import java.util.Map;
  */
 public record DiscoveryRules(Signal signal, Scan scan, Salvage salvage, int stripPurity, List<Site> sites,
                              Archive archive) {
+    /** What an entry's "only" may name: an ending, or the eldest's decision. */
+    public static final List<String> ONLY = List.of("SHUT_DOWN", "TAKE_COMMAND", "REWRITE", "STIR", "CLOSED");
+
     private static final DiscoveryRules INSTANCE =
         DiscoveryConfigLoader.load("/config/discoveries.yaml", "/config/archive.yaml");
 
@@ -121,6 +124,11 @@ public record DiscoveryRules(Signal signal, Scan scan, Salvage salvage, int stri
      */
     public record Reward(int credits, String blueprint, String faction, double standing) {}
 
-    /** One Archive entry; hint is shown while it is still encrypted. */
-    public record Entry(String id, String title, String date, String source, String hint, List<String> text) {}
+    /**
+     * One Archive entry; hint is shown while it is still encrypted.
+     *
+     * @param only the ending (SHUT_DOWN, TAKE_COMMAND, REWRITE) or the eldest's decision (STIR, CLOSED)
+     *             the entry is kept for, or null for every game; a chain with such entries needs only one
+     */
+    public record Entry(String id, String title, String date, String source, String hint, List<String> text, String only) {}
 }

@@ -38,7 +38,8 @@ public final class Wells {
 
     public Wells(WellRules rules) {
         this.rules = rules;
-        for (WellRules.Well w : rules.wells()) fields.put(w.system(), new GlassField(rules.glass().units().get(w.kind())));
+        int living = rules.glass().units().get(WellRules.Kind.LIVING);
+        for (WellRules.Well w : rules.wells()) fields.put(w.system(), new GlassField(rules.glass().units().get(w.kind()), living));
     }
 
     public Saved saved() {
@@ -92,10 +93,15 @@ public final class Wells {
         return rules.in(s.currentSystemId);
     }
 
-    /** Every frame: the well here becomes known, fields regrow, and player gates keep their links. */
+    /** Every frame: the well here becomes known, fields regrow (fuller and faster once the wells stir), and player gates keep their links. */
     public void update(GameState s, double dt) {
         know(s);
-        for (GlassField field : fields.values()) field.grow(dt, rules.glass().regrowSeconds());
+        boolean stir = Stir.isOn(s);
+        double regrow = Stir.regrowSeconds(s, rules.glass());
+        for (GlassField field : fields.values()) {
+            if (stir) field.widen();
+            field.grow(dt, regrow);
+        }
         PlayerGates.update(s);
     }
 
@@ -125,7 +131,7 @@ public final class Wells {
         WellRules.Well well = here(s);
         if (well == null || !known.add(well.system())) return;
         if (well.kind() == WellRules.Kind.CORE) return;
-        s.setStatus((well.isLiving() ? "LIVING WELL" : "WELL") + " FOUND · WELL-GLASS NEARBY");
+        s.setStatus((Stir.isLiving(s, well) ? "LIVING WELL" : "WELL") + " FOUND · WELL-GLASS NEARBY");
         StoryEvents.raise(s, StoryEvent.WELL_FOUND, well.kind().name());
     }
 }

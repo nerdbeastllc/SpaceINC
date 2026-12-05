@@ -90,7 +90,13 @@ final class DirectiveConfigLoader {
         if (WellRules.get().in(system) == null) throw def.error("system", "names " + system + ", which has no well");
         return new DirectiveRules.Eldest(system, def.positiveNumber("out"), (float) def.positiveNumber("radius"),
             def.positiveNumber("near"), def.positiveNumber("listenSeconds"), def.positiveNumber("singEverySeconds"),
-            def.wholeNumber("harmAtMost", 0));
+            def.wholeNumber("harmAtMost", 0), archiveEntry(def, "stirEntry"), archiveEntry(def, "closedEntry"));
+    }
+
+    private static String archiveEntry(YamlSection def, String key) {
+        String id = def.text(key);
+        if (DiscoveryRules.get().archive().entry(id) == null) throw def.error(key, "is " + id + ", which is not an Archive entry");
+        return id;
     }
 
     private static DirectiveRules.Relay relay(YamlSection def) {

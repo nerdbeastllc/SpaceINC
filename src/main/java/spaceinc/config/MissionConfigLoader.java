@@ -85,26 +85,51 @@ final class MissionConfigLoader {
         for (YamlSection step : def.blocks("steps")) {
             MissionRules.Step read = step(step, poster);
             if (!ids.add(read.id())) throw step.error("id", "is " + read.id() + ", which is already a step");
+            checkOnlyIf(step, read, steps);
             steps.add(read);
         }
         if (steps.isEmpty()) throw def.error("steps", "must list at least one step");
         return List.copyOf(steps);
     }
 
+    /** A step run only after a choice names an earlier choice step of the mission, and one of its options. */
+    private static void checkOnlyIf(YamlSection def, MissionRules.Step step, List<MissionRules.Step> earlier) {
+        if (step.onlyIf() == null) return;
+        if (!step.onlyIf().matches("[^.]+\\.[^.]+")) throw def.error("onlyIf", "must be step.OPTION, such as terms.WAR");
+        MissionRules.Choice choice = earlierChoice(def, step.onlyIfStep(), earlier);
+        if (choice.option(step.onlyIfOption()) == null) {
+            throw def.error("onlyIf", "names " + step.onlyIfOption() + ", which is not an option of " + step.onlyIfStep());
+        }
+    }
+
+    private static MissionRules.Choice earlierChoice(YamlSection def, String stepId, List<MissionRules.Step> earlier) {
+        return earlier.stream().filter(e -> e.id().equals(stepId) && e.choice() != null).map(MissionRules.Step::choice)
+            .findFirst().orElseThrow(() -> def.error("onlyIf", "names " + stepId + ", which is not an earlier choice"));
+    }
+
     private static MissionRules.Step step(YamlSection def, String poster) {
         InductionRules.StepLines lines = new InductionRules.StepLines(optionalLine(def, "start", poster),
             optionalLine(def, "nudge", poster), optionalLine(def, "done", poster));
         double nudge = def.optionalNumber("nudgeSeconds", 300.0);
-        String objective = def.has("objective") ? def.text("objective") : "";
-        int kinds = (def.has("goal") ? 1 : 0) + (def.has("stage") ? 1 : 0) + (def.has("choice") ? 1 : 0);
-        if (kinds != 1) throw def.error("goal", "a step needs exactly one of goal, stage and choice");
+        String onlyIf = optionalText(def, "onlyIf", null);
+        checkOneKind(def);
         if (def.has("stage")) {
-            return new MissionRules.Step(def.text("id"), objective, null, CampaignConfigLoader.stage(def.block("stage")), null, nudge, lines);
+            CampaignRules.Stage stage = CampaignConfigLoader.stage(def.block("stage"));
+            return new MissionRules.Step(def.text("id"), optionalText(def, "objective", ""), null, stage, null, nudge, lines, onlyIf);
         }
         if (def.has("choice")) {
-            return new MissionRules.Step(def.text("id"), def.text("objective"), null, null, choice(def, poster), nudge, lines);
+            return new MissionRules.Step(def.text("id"), def.text("objective"), null, null, choice(def, poster), nudge, lines, onlyIf);
         }
-        return new MissionRules.Step(def.text("id"), def.text("objective"), InductionConfigLoader.goal(def), null, null, nudge, lines);
+        return new MissionRules.Step(def.text("id"), def.text("objective"), InductionConfigLoader.goal(def), null, null, nudge, lines, onlyIf);
+    }
+
+    private static void checkOneKind(YamlSection def) {
+        long kinds = java.util.stream.Stream.of("goal", "stage", "choice").filter(def::has).count();
+        if (kinds != 1) throw def.error("goal", "a step needs exactly one of goal, stage and choice");
+    }
+
+    private static String optionalText(YamlSection def, String key, String fallback) {
+        return def.has(key) ? def.text(key) : fallback;
     }
 
     private static MissionRules.Choice choice(YamlSection def, String poster) {

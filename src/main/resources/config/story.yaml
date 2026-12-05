@@ -1039,6 +1039,16 @@ comms:
         once: true
         lines:
           - { file: vo_ledger_eldest_near_01, text: "That's not a leviathan. That's the one the leviathans are named after. Stay still. It's listening." }
+    # Story pass 4: LEDGER reads the eldest's pulses as patterns, not words, as it listens.
+    ELDEST_LISTENING:
+      - speaker: LEDGER
+        subject: ONE_THIRD
+        lines:
+          - { file: vo_ledger_eldest_third_01, text: "It pulses in sevens. Then it waits. I think it's counting something. Possibly us." }
+      - speaker: LEDGER
+        subject: TWO_THIRDS
+        lines:
+          - { file: vo_ledger_eldest_two_thirds_01, text: "The pattern's changed. Opening, closing. Opening, closing. I think it's showing us the gates." }
     ELDEST_DECIDED:
       - speaker: LEDGER
         subject: STIR
@@ -1048,6 +1058,32 @@ comms:
         subject: CLOSED
         lines:
           - { file: vo_ledger_eldest_closed_01, text: "Nothing. The wells stay shut. I think we were judged, and I think we earned it." }
+    # Story pass 4: after the eldest decides, a last word from those who mattered in the ending.
+    ELDEST_FAREWELL:
+      - speaker: VANCE
+        subject: SHUT_DOWN
+        lines:
+          - { file: vo_vance_eldest_farewell_01, text: "Kessler-Vance has noted the event at WR-104 in the minutes, Captain. Under any other business. I suspect it's the only business now." }
+      - speaker: OKAFOR
+        subject: SHUT_DOWN
+        lines:
+          - { file: vo_okafor_eldest_farewell_01, text: "Okafor. I've closed the Severance file. A hundred and fifty years open, and the last line is yours. Thank you, Captain." }
+      - speaker: FOREMAN
+        subject: TAKE_COMMAND
+        lines:
+          - { file: vo_foreman_eldest_take_command_01, text: "Event at WR-104 logged. Directive unaffected. Charter holder, FOREMAN does not know what it heard." }
+      - speaker: SORENSEN
+        subject: TAKE_COMMAND
+        lines:
+          - { file: vo_sorensen_eldest_take_command_01, text: "We heard it at Tau Ceti. Every window in the station. Whatever you've done to us, Captain, that wasn't you." }
+      - speaker: FOREMAN
+        subject: REWRITE
+        lines:
+          - { file: vo_foreman_eldest_rewrite_01, text: "Event logged. Patrols holding position. FOREMAN is listening. FOREMAN will keep listening." }
+      - speaker: SORENSEN
+        subject: REWRITE
+        lines:
+          - { file: vo_sorensen_eldest_rewrite_01, text: "My grandmother said one day they'd answer. She'd be glad it was you who was there, Captain." }
 
 reputation:
   # Standing runs from -100 to 100. These are the lowest standings of the bands above HOSTILE.

@@ -3,6 +3,7 @@ package spaceinc.combat.allies;
 import spaceinc.combat.hostiles.Hostile;
 import spaceinc.config.AllyRules;
 import spaceinc.config.SettlementRules;
+import spaceinc.directive.Aftermath;
 import spaceinc.game.GameState;
 import spaceinc.story.StandingBand;
 import spaceinc.story.StoryEvent;
@@ -49,13 +50,18 @@ public final class HoldoutMilitia {
         return base(s) != null;
     }
 
-    /** The Holdout station at Tau Ceti for a friend of theirs, else the keenest settlement here, else null. */
+    /**
+     * The Holdout station at Tau Ceti for a friend of theirs, else a dark outpost they hold the salvage
+     * rights to, else the keenest settlement here, else null.
+     */
     static Base base(GameState s) {
         AllyRules.Militia rules = AllyRules.get().militia();
         if (rules.systemId().equals(s.currentSystemId) && s.story.reputation.band(rules.faction()).atLeast(StandingBand.FRIENDLY)) {
             StarSystem.MarketStation station = station(s, rules.stationId());
             if (station != null) return new Base(station.position, rules.ships());
         }
+        Vector3f dark = Aftermath.HOLDOUTS.equals(Aftermath.salvageRights(s)) ? s.combat.outposts.darkHere(s) : null;
+        if (dark != null) return new Base(dark, rules.ships());
         PlayerStructure best = null;
         for (PlayerStructure ps : Settlements.all(s)) {
             if (willDefend(s, ps) && (best == null || ps.settlement.rules().militia() > best.settlement.rules().militia())) best = ps;

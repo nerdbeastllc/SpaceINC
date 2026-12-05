@@ -66,4 +66,31 @@ class StageRunTest {
 
         assertFalse(run.isDone());
     }
+
+    @Test
+    void anOutpostAlreadyDestroyedIsDoneOnArrival() {
+        GameState s = TestGames.in("RIGEL");
+        StageRun run = new StageRun(outpost("RIGEL"), 0, 0.0);
+        run.update(s);
+        assertFalse(run.isDone());
+
+        s.combat.outposts.neverRebuild("RIGEL");
+        run.update(s);
+
+        assertTrue(run.isDone());
+    }
+
+    @Test
+    void anOutpostGoneElsewhereIsNotDoneByArrivingHere() {
+        GameState s = TestGames.in("SOL");
+        StageRun run = new StageRun(outpost("RIGEL"), 0, 0.0);
+
+        run.update(s);
+
+        assertFalse(run.isDone());
+    }
+
+    private static CampaignRules.Stage outpost(String system) {
+        return new CampaignRules.Stage(CampaignRules.Kind.OUTPOST, system, null, 1, null, null, 0, "DESTROY THE OUTPOST", null);
+    }
 }

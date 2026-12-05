@@ -26,6 +26,8 @@ public final class Comms {
     /** The last line each pool said, so the next is a different one. */
     private final Map<String, String> lastLine = new HashMap<>();
     private final Deque<CommsMessage> waiting = new ArrayDeque<>();
+    /** Speakers who have left the comms for good; worked out again each frame, never saved. */
+    private final Set<String> silent = new HashSet<>();
     private CommsMessage showing;
     private double shownFor;
     private VoiceOut voice = VoiceOut.SILENT;
@@ -44,7 +46,7 @@ public final class Comms {
     public void react(StoryEvent event, String subject, double now) {
         Set<String> spoke = new HashSet<>();
         for (CommsRules.Pool pool : rules.pools(event)) {
-            if (spoke.contains(pool.speaker()) || !ready(pool, subject, now)) continue;
+            if (spoke.contains(pool.speaker()) || silent.contains(pool.speaker()) || !ready(pool, subject, now)) continue;
             spoke.add(pool.speaker());
             if (pool.once()) said.add(pool.id());
             if (pool.cooldown() > 0.0) quietUntil.put(pool.id(), now + pool.cooldown());
@@ -76,7 +78,12 @@ public final class Comms {
 
     /** Queues a line that must be heard, such as a step of the induction, even when others are waiting. */
     public void insist(CommsRules.Line line, double now) {
-        waiting.addLast(CommsMessage.of(line, now));
+        if (!silent.contains(line.speaker())) waiting.addLast(CommsMessage.of(line, now));
+    }
+
+    /** A speaker leaves the comms for good: nothing more of theirs is queued. */
+    public void silence(String speaker) {
+        silent.add(speaker);
     }
 
     private void queue(CommsMessage message) {

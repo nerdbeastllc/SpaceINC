@@ -53,6 +53,13 @@ public final class Outposts {
         return owner(s, s.currentSystemId).key();
     }
 
+    /** Where the outpost here stood, if it went dark when FOREMAN was shut down; else null. */
+    public Vector3f darkHere(GameState s) {
+        String owner = heldBy(s);
+        if (owner == null || PostGame.takenOutpost(s, owner) != DirectiveRules.Ending.SHUT_DOWN) return null;
+        return place(s, s.currentSystemId);
+    }
+
     /**
      * True if the ending has taken this system's outpost from its faction: shut down, it goes dark and
      * leaves a great wreck; taken over or rewritten, it is no longer a raiders' base.

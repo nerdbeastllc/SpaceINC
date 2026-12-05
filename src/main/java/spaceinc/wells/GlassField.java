@@ -5,12 +5,15 @@ public final class GlassField {
     /** What a save keeps: units left, and seconds the next unit has been growing. */
     public record Saved(int units, double grown) {}
 
-    private final int most;
+    /** The most a field of a living well holds: what any field holds once the wells stir. */
+    private final int ceiling;
+    private int most;
     private int units;
     private double grown;
 
-    GlassField(int most) {
+    GlassField(int most, int ceiling) {
         this.most = most;
+        this.ceiling = Math.max(most, ceiling);
         this.units = most;
     }
 
@@ -27,8 +30,13 @@ public final class GlassField {
     }
 
     void restore(Saved saved) {
-        units = Math.max(0, Math.min(most, saved.units()));
+        units = Math.max(0, Math.min(ceiling, saved.units()));
         grown = units >= most ? 0.0 : Math.max(0.0, saved.grown());
+    }
+
+    /** The wells stir: the field may grow to a living well's size. */
+    void widen() {
+        most = ceiling;
     }
 
     /** One unit for a mining drone, or false when the field is bare. */

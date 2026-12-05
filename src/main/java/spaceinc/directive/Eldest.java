@@ -21,8 +21,10 @@ import java.util.List;
 public final class Eldest {
     public static final String NAME = "THE ELDEST";
     /** Subjects of ELDEST_DECIDED. */
-    static final String STIR = "STIR";
-    static final String CLOSED = "CLOSED";
+    public static final String STIR = "STIR";
+    public static final String CLOSED = "CLOSED";
+    /** Subjects of ELDEST_LISTENING, raised a third and two thirds of the way through its listening. */
+    static final List<String> MARKS = List.of("ONE_THIRD", "TWO_THIRDS");
 
     private final DirectiveRules.Eldest rules;
     private double listened;
@@ -86,14 +88,24 @@ public final class Eldest {
         return isHere(s) && s.ship.position.distance(position()) <= rules.near();
     }
 
-    /** Every frame here: staying near, it sings, listens, and in time decides. */
+    /** Every frame here: staying near, it sings, listens (LEDGER reads it as it goes), and in time decides. */
     void update(GameState s, double dt) {
         if (!isNear(s)) return;
         if (listened == 0.0) StoryEvents.raise(s, StoryEvent.ELDEST_NEAR, null);
         sing(s, dt);
         if (decided) return;
+        double before = listenedShare();
         listened += dt;
+        marks(s, before);
         if (listened >= rules.listenSeconds()) decide(s);
+    }
+
+    /** A third and two thirds of the way through, the listening is remarked on. */
+    private void marks(GameState s, double before) {
+        for (int i = 0; i < MARKS.size(); i++) {
+            double mark = (i + 1) / (MARKS.size() + 1.0);
+            if (before < mark && listenedShare() >= mark) StoryEvents.raise(s, StoryEvent.ELDEST_LISTENING, MARKS.get(i));
+        }
     }
 
     private void sing(GameState s, double dt) {
@@ -103,12 +115,17 @@ public final class Eldest {
         s.combat.fx.cue(SoundCue.CHOIR, position());
     }
 
-    /** The wells stir after Rewrite, or if the Choir was little harmed; otherwise they stay closed. */
+    /**
+     * The wells stir after Rewrite, or if the Choir was little harmed; otherwise they stay closed. The
+     * Archive learns what the wells are, and those who mattered in the ending have a last word.
+     */
     void decide(GameState s) {
         decided = true;
         stir = s.directive.ending() == DirectiveRules.Ending.REWRITE || s.wells.choirHarm() <= rules.harmAtMost();
+        s.discoveries.archive.unlock(s, stir ? rules.stirEntry() : rules.closedEntry());
         s.setStatus(stir ? "THE ELDEST HAS DECIDED: THE WELLS STIR" : "THE ELDEST HAS DECIDED: THE WELLS STAY CLOSED");
         StoryEvents.raise(s, StoryEvent.ELDEST_DECIDED, stir ? STIR : CLOSED);
+        StoryEvents.raise(s, StoryEvent.ELDEST_FAREWELL, s.directive.ending().name());
     }
 
     /** It as a target to look at, never to shoot; or null if it is not here. */

@@ -5,6 +5,7 @@ import spaceinc.game.GameState;
 import spaceinc.ui.WindowRect;
 import spaceinc.structures.PlayerStructure;
 import spaceinc.wells.PlayerGates;
+import spaceinc.wells.Stir;
 import spaceinc.world.GalaxyMap;
 
 import java.util.function.Function;
@@ -31,7 +32,8 @@ final class WellMarks {
             hud.drawText(x, y, 1.1f, gate.proto ? "GATE BUILDING" : "COMPANY GATE", HudOverlay.GOLD);
             return;
         }
-        hud.drawText(x, y, 1.1f, well.isLiving() ? "LIVING WELL" : "WELL", well.isLiving() ? LIVING : HudOverlay.MUTED);
+        boolean living = Stir.isLiving(s, well);
+        hud.drawText(x, y, 1.1f, living ? "LIVING WELL" : "WELL", living ? LIVING : HudOverlay.MUTED);
     }
 
     /** Dotted lines between gate-linked systems: faint for the core's, gold for the company's. */

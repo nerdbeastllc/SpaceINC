@@ -10,7 +10,8 @@ import java.util.Map;
 
 /**
  * After Take command, each Void outpost is a company works: it makes Void goods while the ship is
- * away, and hands over what it has made when the ship comes into its system.
+ * away (twice as fast with quotas high), and hands over what it has made when the ship comes into its
+ * system. A works handed to the Holdouts makes nothing for the company.
  */
 final class VoidWorks {
     /** Play time each works last handed over its goods, by system; before that, the ending's time. */
@@ -24,10 +25,11 @@ final class VoidWorks {
     String collect(GameState s, double since) {
         DirectiveRules.PostGame rules = PostGame.rules(s);
         DirectiveRules.Works works = rules == null ? null : rules.works();
-        if (works == null) return null;
+        if (works == null || Aftermath.handedOver(s, s.currentSystemId)) return null;
         double now = s.playClock.seconds();
         double from = collected.getOrDefault(s.currentSystemId, since);
-        int made = (int) Math.min(works.most(), Math.floor((now - from) / (works.everyHours() * 3600.0)));
+        double every = works.everyHours() * 3600.0 / Aftermath.worksRate(s);
+        int made = (int) Math.min(works.most(), Math.floor((now - from) / every));
         if (made <= 0) return null;
         collected.put(s.currentSystemId, now);
         ShipInventory.ItemSpec spec = ItemCatalog.get().items.get(works.item());

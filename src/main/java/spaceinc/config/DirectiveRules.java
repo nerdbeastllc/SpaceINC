@@ -72,6 +72,7 @@ public record DirectiveRules(Relay relay, String opensAfter, List<String> text, 
     public record VoidAllies(boolean wing, int ships, double seconds) {}
 
     /** The eldest at the WR-104 well: where it lies, how near to stay and for how long, and what it weighs. */
+    /** @param stirEntry the Archive entry decrypted if it decides the wells stir; closedEntry if they stay closed */
     public record Eldest(String system, double out, float radius, double near, double listenSeconds, double singEverySeconds,
-                         int harmAtMost) {}
+                         int harmAtMost, String stirEntry, String closedEntry) {}
 }

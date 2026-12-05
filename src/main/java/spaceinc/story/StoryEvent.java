@@ -178,8 +178,12 @@ public enum StoryEvent {
     CHOIR_AVENGED,
     /** The ship first stays near the eldest at WR-104. */
     ELDEST_NEAR,
+    /** The eldest is a third, then two thirds, of the way through listening; the subject is ONE_THIRD or TWO_THIRDS. */
+    ELDEST_LISTENING,
     /** The eldest decides; the subject is STIR or CLOSED. */
     ELDEST_DECIDED,
+    /** Just after the eldest decides, a last word from those who mattered in the ending; the subject is the ending. */
+    ELDEST_FAREWELL,
     /** A story mission is offered; the subject is its id. */
     MISSION_OFFERED,
     /** A story mission is taken, or taken up again; the subject is its id. */

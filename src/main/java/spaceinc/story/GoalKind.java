@@ -371,7 +371,7 @@ public enum GoalKind {
             return MissionChecks.problemWithSystem(target);
         }
     },
-    /** The ship is near the target: the RELAY, the ELDEST, the WELL or a HERD here, or a STATION to trade with. */
+    /** The ship is near the target: the RELAY, the ELDEST, the WELL, a HERD or a DARK_OUTPOST here, or a STATION to trade with. */
     NEAR {
         @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
             return MissionChecks.near(s, goal.target());
@@ -411,6 +411,16 @@ public enum GoalKind {
             return MissionChecks.problemWithCampaign(target);
         }
     },
+    /** An option was chosen in a story mission: the target is MISSION.step.OPTION. */
+    CHOSEN {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return MissionChecks.chose(s, goal.target());
+        }
+
+        @Override public String problemWith(String target) {
+            return MissionChecks.problemWithChoice(target);
+        }
+    },
     /** The target story mission is done. */
     MISSION_DONE {
         @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
@@ -421,10 +431,10 @@ public enum GoalKind {
             return target == null ? "must name a mission" : null;
         }
     },
-    /** The Directive is settled: by the target ending, or by ANY. */
+    /** The Directive is settled: by the target ending, or by ANY, at least the amount of minutes of play ago. */
     ENDING {
         @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
-            return MissionChecks.ending(s, goal.target());
+            return MissionChecks.ending(s, goal.target(), goal.amount());
         }
 
         @Override public String problemWith(String target) {

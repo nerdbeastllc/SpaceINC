@@ -104,3 +104,5 @@ directive:
     listenSeconds: 120      # staying near this long, it decides
     singEverySeconds: 18
     harmAtMost: 10          # the wells stir after Rewrite, or with choir harm at most this
+    stirEntry: eldest_wells_stir       # the Archive entry decrypted as it decides the wells stir
+    closedEntry: eldest_wells_closed   # or that they stay closed

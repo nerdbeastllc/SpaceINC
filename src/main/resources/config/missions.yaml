@@ -12,14 +12,19 @@
 #   reward:    credits, standing { FACTION: n }, archive (an entry id), blueprint (an item id)
 #   steps:     each has an id, optional start, nudge and done lines, nudgeSeconds, and exactly one of:
 #     goal:   a goal from the tour library (see config/tours/fabrication.yaml), with objective text;
-#             missions add IN_SYSTEM, NEAR (RELAY, ELDEST, WELL, HERD, STATION), GENTLE_RESIN,
-#             STANDING (target FACTION:BAND), CAMPAIGN_WON, MISSION_DONE, ENDING (ANY or an ending),
+#             missions add IN_SYSTEM, NEAR (RELAY, ELDEST, WELL, HERD, STATION, DARK_OUTPOST),
+#             GENTLE_RESIN, STANDING (target FACTION:BAND), CAMPAIGN_WON, MISSION_DONE, ENDING (ANY or an
+#             ending; amount: at least this many minutes ago), CHOSEN (MISSION.step.OPTION),
 #             ELDEST_DECIDED (STIR, CLOSED or none) and RANK; EVENT may name a subject, EVENT:SUBJECT.
 #     stage:  a campaign stage (config/campaigns.yaml): KILL, OUTPOST, SURVEY, DELIVER or HOLD.
 #     choice: two or more options { id, label, text, credits, standing, withdraw, said }, with objective
 #             text; the first click arms an option and the second chooses it.
+#   A step may say onlyIf: step.OPTION, to run only if that option was chosen at an earlier step.
 # Before the choice (4b): THE CODES once the Foundry falls, then the cases for the dark and for the
-# Choir, then LOT 7. None of them is needed to choose the Directive. After the choice: 4c.
+# Choir, then LOT 7. None of them is needed to choose the Directive.
+# After the choice (4c): two missions for the chosen ending, the first an hour after it; then THE
+# ELDEST. Some choices set the post-game (directive/Aftermath.java reads them by step and option):
+# CLAIMS.rights, WORKS_ORDER.quotas and HOLDOUT_QUESTION.blockade.
 missions:
   list:
     - id: THE_CODES
@@ -131,3 +136,262 @@ missions:
           objective: "RETURN TO THE COMMAND RELAY AT THE CRAB PULSAR"
           start: { file: vo_ledger_lot7_relay_01, text: "I could have registered myself at any time. I never did. I'd like you to know that before you choose." }
           done: { speaker: FOREMAN, file: vo_foreman_lot7_located_01, text: "Accounts module LEDGER. Status: missing unit. Located. Updating fleet register." }
+
+    # ---- After the choice: Shut it down ----
+    - id: CLAIMS
+      name: "CLAIMS"
+      poster: VANCE
+      brief: "KESSLER-VANCE WANTS A FIRST LOOK AT THE VOID'S DARK OUTPOSTS, AND HAS THE PAPERWORK TO MATCH."
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: ENDING, target: SHUT_DOWN, amount: 60 }
+      lines:
+        offer: { file: vo_vance_claims_offer_01, text: "Captain, Vance. FOREMAN's outposts are going dark all over the frontier, and somebody has to file on them. I'd rather it were us. And I'd rather it were you who found them." }
+        take: { file: vo_vance_claims_take_01, text: "Splendid. Find one of the dark outposts and put your drones on it. My lawyers need to know what's inside before they decide what it's worth." }
+        done: { file: vo_vance_claims_done_01, text: "Filed and stamped. Whichever way it went, Captain, the frontier runs on paper now. That's progress, whatever you think of it." }
+      steps:
+        - id: dark
+          goal: NEAR
+          target: DARK_OUTPOST
+          objective: "FIND A VOID OUTPOST GONE DARK, IN A FRONTIER SYSTEM THE VOID HELD"
+          done: { speaker: RATTLE, file: vo_rattle_claims_dark_01, text: "Oi, that's a dark one. Driftborn have been picking at these since the lights went out. Mind your elbows." }
+        - id: salvage
+          goal: SALVAGING
+          objective: "PUT MINING DRONES TO SALVAGING THE DARK OUTPOST"
+          done: { speaker: LEDGER, file: vo_ledger_claims_salvage_01, text: "Halcyon fittings, Void cores, two hundred years of maintenance logs. Whoever holds the rights to this holds a great deal." }
+        - id: rights
+          objective: "WHO GETS THE SALVAGE RIGHTS TO THE DARK OUTPOSTS?"
+          choice:
+            - id: KESSLER_VANCE
+              label: "SELL TO KESSLER-VANCE"
+              text: "150,000 CR. KESSLER-VANCE +10, HOLDOUTS -10. KESSLER-VANCE CONVOYS WORK THE DARK OUTPOSTS."
+              credits: 150000
+              standing: { KESSLER_VANCE: 10, HOLDOUTS: -10 }
+              said: { file: vo_vance_claims_sold_01, text: "A pleasure doing business. The convoys will be out within the week. You'll hardly notice them." }
+            - id: HOLDOUTS
+              label: "SIGN THEM TO THE HOLDOUTS"
+              text: "HOLDOUTS +15, KESSLER-VANCE -10. HOLDOUT MILITIA GUARD THE DARK OUTPOSTS."
+              standing: { HOLDOUTS: 15, KESSLER_VANCE: -10 }
+              said: { speaker: SORENSEN, file: vo_sorensen_claims_signed_01, text: "Well. Nobody's ever given us anything we didn't have to take. My people will guard them. Thank you, Captain." }
+
+    # Offered to whoever got the salvage rights; both run the same steps.
+    - id: THE_TOLL_RETURNS_KV
+      name: "THE TOLL RETURNS"
+      poster: VANCE
+      brief: "THE SYNDICATE HAS COME TO COLLECT FROM KESSLER-VANCE'S CONVOYS AT TAU CETI."
+      after: CLAIMS
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: CHOSEN, target: CLAIMS.rights.KESSLER_VANCE }
+              - { goal: MINUTES_PASSED, amount: 20 }
+      lines:
+        offer: { file: vo_vance_toll_offer_01, text: "Captain. The Syndicate has noticed the frontier is open, and they've sent the Comptroller to collect. Our convoys at Tau Ceti are the first to be invoiced. I'd like that stopped." }
+        take: { file: vo_vance_toll_take_01, text: "Thank you. Hold Tau Ceti, and the Comptroller will want to talk. He always does, once he's lost a few ships." }
+        done: &toll_done { speaker: OKAFOR, file: vo_okafor_toll_done_01, text: "Okafor. The Bureau's frontier report says: claims filed, outposts salvaged, raiders settled. It doesn't say who it was safe for. I've added a footnote." }
+      reward: &toll_reward { credits: 50000, archive: frontier_after_shut_down }
+      steps: &toll_steps
+        - id: hold
+          stage: { kind: HOLD, system: TAU_CETI, faction: SYNDICATE, count: 3, pay: 0, text: "HOLD TAU CETI AGAINST THE SYNDICATE" }
+          start: { speaker: COMPTROLLER, file: vo_comptroller_toll_hold_01, text: "Captain. The frontier has a new owner, I hear. New owners pay the old fees. My collectors are on their way." }
+          done: { speaker: COMPTROLLER, file: vo_comptroller_toll_talk_01, text: "Three collections refused. Very well. Let's talk terms, Captain, like civilised criminals." }
+        - id: terms
+          objective: "SETTLE WITH THE COMPTROLLER"
+          choice:
+            - id: INVOICE
+              label: "A STANDING INVOICE"
+              text: "75,000 CR. THE SYNDICATE STOPS RAIDING TAU CETI, PROXIMA AND ALDEBARAN FOR GOOD. SYNDICATE +10."
+              credits: -75000
+              withdraw: { SYNDICATE: [TAU_CETI, PROXIMA, ALDEBARAN] }
+              standing: { SYNDICATE: 10 }
+              said: { speaker: COMPTROLLER, file: vo_comptroller_toll_invoice_01, text: "A pleasure. Consider the near frontier under our protection. From ourselves, mostly." }
+            - id: WAR
+              label: "WAR"
+              text: "DESTROY THE SYNDICATE'S OUTPOST AT EPSILON ERIDANI. SYNDICATE -30, FEDERATION +5."
+              standing: { SYNDICATE: -30, FEDERATION: 5 }
+              said: { speaker: COMPTROLLER, file: vo_comptroller_toll_war_01, text: "Then we'll do this the expensive way. Your expense, Captain. I'll see you at Aegir." }
+        - id: war
+          onlyIf: terms.WAR
+          stage: { kind: OUTPOST, system: EPSILON, pay: 0, text: "DESTROY THE SYNDICATE OUTPOST AT AEGIR" }
+          done: { speaker: RATTLE, file: vo_rattle_toll_war_01, text: "Saw the Aegir outpost go up from three systems over. Driftborn are calling it the best fireworks since the Severance." }
+
+    - id: THE_TOLL_RETURNS_HOLDOUTS
+      name: "THE TOLL RETURNS"
+      poster: SORENSEN
+      brief: "THE SYNDICATE IS BACK AT TAU CETI, AND THE HOLDOUTS CANNOT HOLD THE STATION ALONE."
+      after: CLAIMS
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: CHOSEN, target: CLAIMS.rights.HOLDOUTS }
+              - { goal: MINUTES_PASSED, amount: 20 }
+      lines:
+        offer: { file: vo_sorensen_toll_offer_01, text: "The Syndicate's back at Tau Ceti, Captain. Took them a week to smell the salvage. We'll guard the outposts, but we can't hold the station on our own." }
+        take: { file: vo_sorensen_toll_take_01, text: "Good. Hold Tau Ceti for us. After three beatings, the Comptroller usually starts talking." }
+        done: *toll_done
+      reward: *toll_reward
+      steps: *toll_steps
+
+    # ---- After the choice: Take command ----
+    - id: WORKS_ORDER
+      name: "WORKS ORDER"
+      poster: FOREMAN
+      brief: "FOREMAN REQUESTS THE CHARTER HOLDER'S FIRST WORKS ORDER."
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: ENDING, target: TAKE_COMMAND, amount: 60 }
+      lines:
+        offer: { file: vo_foreman_works_offer_01, text: "Charter holder. The works await a production order. Please collect current output, and designate a recipient." }
+        take: { file: vo_foreman_works_take_01, text: "Acknowledged. Collect from the works. Deliver four Void cores to the designated recipient: Kessler-Vance Yards, Procyon." }
+        done: { file: vo_foreman_works_done_01, text: "Works order complete. Charter holder, the works will continue." }
+      reward: { credits: 40000 }
+      steps:
+        - id: cores
+          stage: { kind: DELIVER, item: VOID_CORE, count: 4, station: PROCYON_MARKET, pay: 0, text: "BRING 4 VOID CORES FROM THE WORKS TO KESSLER-VANCE YARDS" }
+          start: { speaker: LEDGER, file: vo_ledger_works_cores_01, text: "Each works keeps a little stock for us. Call in at the outposts the Void held, and the cores come aboard." }
+          done: { speaker: VANCE, file: vo_vance_works_cores_01, text: "Four cores, delivered by FOREMAN's own charter holder. The board is delighted, Captain. Truly." }
+        - id: quotas
+          objective: "FOREMAN ASKS FOR A PRODUCTION SCHEDULE"
+          start: { speaker: COMPTROLLER, file: vo_comptroller_works_quotas_01, text: "Captain. I hear you own a machine army now. Do let me know if it's for hire. The Syndicate pays on time." }
+          choice:
+            - id: HIGH
+              label: "QUOTAS HIGH"
+              text: "THE WORKS MAKE CORES TWICE AS FAST. HOLDOUTS -10."
+              standing: { HOLDOUTS: -10 }
+              said: { file: vo_foreman_works_high_01, text: "Schedule accepted. Output doubled. Site preparation resources reassigned to production." }
+            - id: KEPT
+              label: "QUOTAS KEPT"
+              text: "NOTHING CHANGES."
+              said: { file: vo_foreman_works_kept_01, text: "Schedule accepted. Output unchanged. Awaiting further instruction." }
+
+    - id: HOLDOUT_QUESTION
+      name: "THE HOLDOUT QUESTION"
+      poster: SORENSEN
+      brief: "HOLDOUT MILITIA HAVE BLOCKADED THE RIGEL WORKS. MOTHER SORENSEN WANTS TO TALK."
+      after: WORKS_ORDER
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: MINUTES_PASSED, amount: 20 }
+      lines:
+        offer: { file: vo_sorensen_question_offer_01, text: "I said I'd not call again. I'm calling. My people are sat across the Rigel works with every boat we own. Come and talk, before your machines do." }
+        take: { file: vo_sorensen_question_take_01, text: "Rigel, then. Come alone. Or as alone as you can, with that fleet behind you." }
+        done: { speaker: OKAFOR, file: vo_okafor_question_done_01, text: "Okafor. The Bureau has the company down as the frontier's largest landholder. One machine fleet, a string of works, and a great many people who don't like it. Mind how you go." }
+      reward: { archive: frontier_after_take_command }
+      steps:
+        - id: rigel
+          goal: IN_SYSTEM
+          target: RIGEL
+          objective: "GO TO RIGEL, WHERE THE MILITIA BLOCKADE THE WORKS"
+          done: { speaker: RATTLE, file: vo_rattle_question_rigel_01, text: "Holdout boats nose to nose with Void works at Rigel. I've seen braver, but never dafter. Good luck, Captain." }
+        - id: blockade
+          objective: "THE HOLDOUTS BLOCKADE THE RIGEL WORKS"
+          choice:
+            - id: HAND_OVER
+              label: "HAND OVER THE WORKS"
+              text: "THE RIGEL WORKS GOES TO THE HOLDOUTS AND MAKES NOTHING MORE. HOLDOUTS +15, AND THEY CAN BE FRIENDLY AGAIN."
+              standing: { HOLDOUTS: 15 }
+              said: { file: vo_sorensen_question_handed_01, text: "Then it's ours. We'll make it into something that doesn't build for anyone. Thank you, Captain. I mean that." }
+            - id: BREAK
+              label: "BREAK THE BLOCKADE"
+              text: "THE WORKS STAYS THE COMPANY'S. HOLDOUTS -15. MOTHER SORENSEN LEAVES THE COMMS FOR GOOD."
+              standing: { HOLDOUTS: -15 }
+              said: { file: vo_sorensen_question_broken_01, text: "So that's who you are. Goodbye, Captain. You'll not hear from Tau Ceti again." }
+
+    # ---- After the choice: Rewrite ----
+    - id: THE_MIGRATION
+      name: "THE MIGRATION"
+      poster: FOREMAN
+      brief: "A HERD IS MOVING FROM BETELGEUSE TO RIGEL. FOREMAN HAS ASSIGNED AN ESCORT, AND ASKS THE COMPANY TO JOIN IT."
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: ENDING, target: REWRITE, amount: 60 }
+      lines:
+        offer: { file: vo_foreman_migration_offer_01, text: "Charter holder. A herd is in transit, Betelgeuse to Rigel. Escort assigned. Requesting company presence." }
+        take: { file: vo_foreman_migration_take_01, text: "Acknowledged. Rendezvous with the herd at Betelgeuse." }
+        done: { speaker: SORENSEN, file: vo_sorensen_migration_done_01, text: "They made it. My grandmother would have given anything to see that. Thank you, Captain." }
+      reward: { credits: 30000, standing: { HOLDOUTS: 5 } }
+      steps:
+        - id: betelgeuse
+          goal: IN_SYSTEM
+          target: BETELGEUSE
+          objective: "GO TO BETELGEUSE"
+        - id: herd
+          goal: NEAR
+          target: HERD
+          objective: "FIND THE HERD AND STAY NEAR IT"
+          done: { speaker: SORENSEN, file: vo_sorensen_migration_herd_01, text: "They're moving. I've only ever heard of it in songs. Stay with them, Captain." }
+        - id: rigel
+          goal: IN_SYSTEM
+          target: RIGEL
+          objective: "FOLLOW THE HERD TO RIGEL"
+          done: { speaker: RATTLE, file: vo_rattle_migration_rigel_01, text: "Never seen drifters move in a line before. And Void ships flying wing on them. Feels like the end of the world, only nice." }
+        - id: herd_rigel
+          goal: NEAR
+          target: HERD
+          objective: "FIND THE HERD AT RIGEL AND STAY NEAR IT"
+        - id: raid
+          stage: { kind: HOLD, system: RIGEL, faction: SYNDICATE, count: 1, pay: 0, text: "DRIVE OFF THE SYNDICATE RAID ON THE HERD" }
+          start: { speaker: COMPTROLLER, file: vo_comptroller_migration_raid_01, text: "A herd of resin, moving in the open, with an escort of machines. Captain, I'd be a poor businessman not to try." }
+          done: { file: vo_foreman_migration_raid_01, text: "Raiders repelled. Herd intact. Escort resuming." }
+
+    - id: THE_LONG_WAY_ROUND
+      name: "THE LONG WAY ROUND"
+      poster: SORENSEN
+      brief: "THE HERD IS NOT STOPPING AT RIGEL. MOTHER SORENSEN WANTS TO KNOW WHERE IT IS GOING."
+      after: THE_MIGRATION
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: MINUTES_PASSED, amount: 20 }
+      lines:
+        offer: { file: vo_sorensen_long_offer_01, text: "The herd's not stopping at Rigel, Captain. They're heading on, out towards WR-104. I'd like to know where. I think you would too." }
+        take: { file: vo_sorensen_long_take_01, text: "Good. Go the long way round, the way they go. I'll be listening." }
+        done: { speaker: OKAFOR, file: vo_okafor_long_done_01, text: "Okafor. The Bureau's frontier report has a new section. The Void patrols, the herds migrate, and something at WR-104 is listening. There's no form for that. I'm leaving it blank, on purpose." }
+      reward: { archive: frontier_after_rewrite }
+      steps:
+        - id: wr104
+          goal: IN_SYSTEM
+          target: WR104
+          objective: "FOLLOW THE HERD TO THE WR-104 NEBULA"
+          done: { speaker: LEDGER, file: vo_ledger_long_wr104_01, text: "Something out here is singing back to them. Something very large." }
+        - id: eldest
+          goal: NEAR
+          target: ELDEST
+          objective: "FIND WHAT THE HERD IS SINGING TO, BEYOND THE WR-104 WELL"
+
+    # ---- After any ending ----
+    - id: THE_ELDEST
+      name: "THE ELDEST"
+      poster: RATTLE
+      brief: "RATTLE SAYS THE OLD ONES ARE SINGING LOUDER AT WR-104, AND SOMETHING BIG IS LISTENING."
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: ENDING, target: SHUT_DOWN, amount: 30 }
+          - allOf:
+              - { goal: ENDING, target: TAKE_COMMAND, amount: 30 }
+          - allOf:
+              - { goal: MISSION_DONE, target: THE_LONG_WAY_ROUND }
+          - allOf:
+              - { goal: ENDING, target: REWRITE, amount: 180 }
+      lines:
+        offer: { file: vo_rattle_eldest_offer_01, text: "Captain, Rattle. Old ones are singing louder out at WR-104. Something big's listening. Thought you'd want to know, seeing as it's probably your fault." }
+        take: { file: vo_rattle_eldest_take_01, text: "Head out past the WR-104 well and sit still. Don't shoot it. I mean it. Don't shoot it." }
+        done: { file: vo_rattle_eldest_done_01, text: "Felt that from here. Whatever it decided, Captain, it's decided. Drinks are on me, if there's a bar left standing." }
+      reward: { credits: 25000, archive: directive_eldest }
+      steps:
+        - id: wr104
+          goal: IN_SYSTEM
+          target: WR104
+          objective: "GO TO THE WR-104 NEBULA"
+        - id: near
+          goal: NEAR
+          target: ELDEST
+          objective: "COME WITHIN 120 KM OF THE ELDEST, BEYOND THE WELL"
+        - id: listen
+          goal: ELDEST_DECIDED
+          objective: "STAY NEAR THE ELDEST WHILE IT LISTENS"

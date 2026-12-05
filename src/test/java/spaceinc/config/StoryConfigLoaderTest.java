@@ -83,7 +83,10 @@ class StoryConfigLoaderTest {
         comms.speakers().values().stream().filter(sp -> sp.intro() != null).forEach(sp -> used.add(sp.intro().file()));
         InductionRules.tours().forEach(t -> t.allLines().forEach(l -> used.add(l.file())));
         TipRules.get().tips().forEach(tip -> used.add(tip.line().file()));
-        MissionRules.get().missions().forEach(m -> m.allLines().forEach(l -> used.add(l.file())));
+        // Missions that are each other's alternative (THE TOLL RETURNS) share their steps, so each line once.
+        Set<CommsRules.Line> missionLines = new java.util.LinkedHashSet<>();
+        MissionRules.get().missions().forEach(m -> missionLines.addAll(m.allLines()));
+        missionLines.forEach(l -> used.add(l.file()));
         DirectiveRules.get().epilogues().values().forEach(cards -> cards.forEach(c -> used.add(c.said().file())));
 
         Set<String> recorded = new HashSet<>();

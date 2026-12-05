@@ -59,9 +59,21 @@ public record MissionRules(List<Mission> missions) {
      *
      * @param objective what the panel says to do; for a stage, its own text is used if this is empty
      * @param lines     said when the step begins, once as a nudge, and when it is done; any may be null
+     * @param onlyIf    "step.OPTION": the step is run only if that option was chosen at an earlier step
+     *                  of the mission, else skipped; null to always run it
      */
     public record Step(String id, String objective, InductionRules.Goal goal, CampaignRules.Stage stage, Choice choice,
-                       double nudgeSeconds, InductionRules.StepLines lines) {
+                       double nudgeSeconds, InductionRules.StepLines lines, String onlyIf) {
+        /** The step whose choice decides whether this one runs, or null. */
+        public String onlyIfStep() {
+            return onlyIf == null ? null : onlyIf.split("\\.", 2)[0];
+        }
+
+        /** The option that must have been chosen for this one to run, or null. */
+        public String onlyIfOption() {
+            return onlyIf == null ? null : onlyIf.split("\\.", 2)[1];
+        }
+
         public StepKind kind() {
             if (goal != null) return StepKind.GOAL;
             return stage != null ? StepKind.STAGE : StepKind.CHOICE;

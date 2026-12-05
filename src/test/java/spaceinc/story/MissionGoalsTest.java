@@ -111,9 +111,19 @@ class MissionGoalsTest {
 
         s.directive.restore(new Directive.Saved("REWRITE", 0.0));
 
-        assertTrue(met(s, GoalKind.ENDING, "ANY"));
-        assertTrue(met(s, GoalKind.ENDING, "REWRITE"));
-        assertFalse(met(s, GoalKind.ENDING, "SHUT_DOWN"));
+        assertTrue(met(s, GoalKind.ENDING, "ANY", 0.0));
+        assertTrue(met(s, GoalKind.ENDING, "REWRITE", 0.0));
+        assertFalse(met(s, GoalKind.ENDING, "SHUT_DOWN", 0.0));
+    }
+
+    @Test
+    void anEndingWaitsTheMinutesSinceItWasChosen() {
+        GameState s = TestGames.sol();
+        s.directive.restore(new Directive.Saved("REWRITE", 0.0));
+
+        assertFalse(met(s, GoalKind.ENDING, "REWRITE", 60.0));
+        s.playClock.restore(3600.0);
+        assertTrue(met(s, GoalKind.ENDING, "REWRITE", 60.0));
     }
 
     @Test

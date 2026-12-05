@@ -109,12 +109,19 @@ final class DiscoveryConfigLoader {
             for (YamlSection e : def.blocks("entries")) {
                 if (!ids.add(e.text("id"))) throw e.error("id", "is " + e.text("id") + ", which is already an entry");
                 entries.add(new DiscoveryRules.Entry(e.text("id"), e.text("title"), e.text("date"), e.text("source"),
-                    e.text("hint"), List.copyOf(e.texts("text"))));
+                    e.text("hint"), List.copyOf(e.texts("text")), only(e)));
             }
             if (entries.isEmpty()) throw def.error("entries", "must list at least one entry");
             chains.add(new DiscoveryRules.Chain(def.text("id"), def.text("name"), reward(def.block("reward")), List.copyOf(entries)));
         }
         return new DiscoveryRules.Archive(List.copyOf(chains));
+    }
+
+    private static String only(YamlSection def) {
+        if (!def.has("only")) return null;
+        String only = def.text("only");
+        if (!DiscoveryRules.ONLY.contains(only)) throw def.error("only", "is " + only + ", which is not one of " + DiscoveryRules.ONLY);
+        return only;
     }
 
     private static DiscoveryRules.Reward reward(YamlSection def) {

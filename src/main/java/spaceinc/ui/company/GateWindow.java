@@ -6,6 +6,7 @@ import spaceinc.game.GameState;
 import spaceinc.items.ShipInventory;
 import spaceinc.ui.hud.HudOverlay;
 import spaceinc.wells.PlayerGates;
+import spaceinc.wells.Stir;
 
 import java.util.Locale;
 import java.util.Map;
@@ -40,7 +41,7 @@ public final class GateWindow {
         String from = s.storyWindows.gateFrom;
         WellRules rules = s.wells.rules;
         Page page = new Page((s.winWidth - WIDTH) * 0.5f, TOP, WIDTH).gap(34f);
-        page.text("FROM " + s.galaxyMap.findById(from).name + " · " + kind(rules.in(from)), 1.45f, HudOverlay.GOLD);
+        page.text("FROM " + s.galaxyMap.findById(from).name + " · " + kind(s, rules.in(from)), 1.45f, HudOverlay.GOLD);
         page.text(cost(rules.gate()), TEXT, HudOverlay.WHITE);
         page.text("BUILDERS BRING THE PARTS. THE FAR END APPEARS WHEN IT IS FINISHED.", TEXT, HudOverlay.MUTED).gap(Page.GAP);
         page.text("LEAD IT TO", 1.35f, HudOverlay.CYAN);
@@ -52,10 +53,12 @@ public final class GateWindow {
         boolean armed = to.system().equals(s.storyWindows.gateArmed);
         page.button(0, armed ? "SURE? CLICK AGAIN" : "LINK", armed ? HudOverlay.GOLD : HudOverlay.GREEN,
             w -> w.setStatus(PlayerGates.build(w, to.system())));
-        page.text(s.galaxyMap.findById(to.system()).name + " · " + kind(to), TEXT, to.isLiving() ? HudOverlay.GOLD : HudOverlay.WHITE).gap(6f);
+        page.text(s.galaxyMap.findById(to.system()).name + " · " + kind(s, to), TEXT, Stir.isLiving(s, to) ? HudOverlay.GOLD : HudOverlay.WHITE).gap(6f);
     }
 
-    static String kind(WellRules.Well well) {
+    /** What the well is; a living well's gate is free once the wells stir, and the empty wells have woken. */
+    static String kind(GameState s, WellRules.Well well) {
+        if (Stir.isOn(s) && well.kind() != WellRules.Kind.CORE) return "LIVING WELL: THE CHOIR WELCOMES GATES";
         return switch (well.kind()) {
             case CORE -> "THE CORE";
             case EMPTY -> "EMPTY WELL";
