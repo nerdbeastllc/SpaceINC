@@ -333,6 +333,7 @@ public class HudOverlay {
         if (sel.ally != null) return AllyCard.HEIGHT;
         if (ChoirCard.shows(sel)) return ChoirCard.HEIGHT;
         if (RelayCard.shows(sel)) return RelayCard.HEIGHT;
+        if (EldestCard.shows(sel)) return EldestCard.HEIGHT;
         float mining = 128f + sel.deposits.size() * 20f + (hasMiners ? 32f : 0f);
         return sel.body ? mining + BodyCard.HEIGHT : mining;
     }
@@ -378,6 +379,10 @@ public class HudOverlay {
         }
         if (RelayCard.shows(sel)) {
             RelayCard.draw(this, s, origin);
+            return;
+        }
+        if (EldestCard.shows(sel)) {
+            EldestCard.draw(this, s, origin);
             return;
         }
         boolean hasMiners = FleetCommand.hasMiners(s);
@@ -705,6 +710,7 @@ public class HudOverlay {
             SettlementMark.draw(this, s, node.id, nx - 58, ny + boxHalf + 64);
             CampaignMark.draw(this, s, node.id, new Pos(nx, ny), boxHalf);
             WellMarks.drawNote(this, s, node.id, nx - 58, ny + boxHalf + 78);
+            DirectiveMarks.draw(this, s, node.id, nx - 58, ny + boxHalf + 92);
         }
     }
 

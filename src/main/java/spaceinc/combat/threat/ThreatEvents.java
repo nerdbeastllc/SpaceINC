@@ -61,6 +61,8 @@ public final class ThreatEvents {
     static HostileRules.Faction faction(GameState s) {
         List<HostileRules.Faction> here = HostileRules.get().factionsIn(HostileSpawner.tier(s)).stream()
             .filter(f -> !s.combat.threat.isPaidOff(s, f.key()) && !StoryEffects.leavesAlone(s, f.key())).toList();
+        HostileRules.Faction favoured = spaceinc.directive.PostGame.favoured(s, here);
+        if (favoured != null) return favoured;
         if (here.size() <= 1) return here.isEmpty() ? null : here.get(0);
         return here.get(s.combat.random.nextInt(here.size()));
     }

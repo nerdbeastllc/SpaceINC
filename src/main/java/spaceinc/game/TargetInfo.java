@@ -43,6 +43,8 @@ public class TargetInfo {
     public spaceinc.config.WellRules.Well well;
     /** True for the Halcyon command relay at the Crab Pulsar. */
     public boolean relay;
+    /** True for the eldest at WR-104, which can be looked at but not shot. */
+    public boolean eldest;
     private final Supplier<Vector3f> positionSupplier;
 
     /** True for a combat wreck: a target with salvage that runs out, and not a site. */

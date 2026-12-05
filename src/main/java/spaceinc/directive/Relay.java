@@ -24,7 +24,12 @@ public final class Relay {
 
     /** True if the relay is in the system the ship is in. */
     public static boolean isHere(GameState s) {
-        return rules().system().equals(s.currentSystemId);
+        return isIn(s.currentSystemId);
+    }
+
+    /** True if the relay is in this system. */
+    public static boolean isIn(String systemId) {
+        return rules().system().equals(systemId);
     }
 
     public static Vector3f position() {

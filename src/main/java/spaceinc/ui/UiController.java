@@ -520,6 +520,7 @@ public class UiController {
         best = closerHit(rayOrigin, best, s.discoveries.pick(s, rayOrigin, rayDir));
         best = closerHit(rayOrigin, best, s.wells.pick(s, rayOrigin, rayDir));
         best = closerHit(rayOrigin, best, spaceinc.directive.Relay.pick(s, rayOrigin, rayDir));
+        best = closerHit(rayOrigin, best, s.directive.eldest.pick(s, rayOrigin, rayDir));
         TargetInfo picked = closerHit(rayOrigin, best, shipHit);
         if (picked == null) s.selectedTarget = null;
         else CombatKeys.select(s, picked);

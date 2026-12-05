@@ -1,6 +1,7 @@
 package spaceinc.choir;
 
 import spaceinc.config.ChoirRules;
+import spaceinc.directive.PostGame;
 import spaceinc.game.GameState;
 import spaceinc.story.StoryEvent;
 import spaceinc.story.StoryEvents;
@@ -39,6 +40,7 @@ final class ChoirHunting {
         charge(s, rules.kill(), 1);
         s.setStatus(d.name() + " KILLED" + found + ". THE HERD FLEES");
         StoryEvents.raise(s, StoryEvent.CHOIR_DRIFTER_KILLED, null);
+        PostGame.choirHarmed(s);
     }
 
     /** Pays out resin for the damage done since the last shed, and dives once hurt enough. */
@@ -57,6 +59,7 @@ final class ChoirHunting {
         charge(s, cost, sheds);
         s.setStatus("THE LEVIATHAN BLEEDS RESIN" + found);
         StoryEvents.raise(s, StoryEvent.CHOIR_LEVIATHAN_HURT, null);
+        PostGame.choirHarmed(s);
     }
 
     private static void dive(GameState s, Choir choir, Leviathan l) {

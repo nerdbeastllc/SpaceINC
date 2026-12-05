@@ -10,7 +10,7 @@ import java.util.Map;
 
 /** The command relay at the Crab Pulsar and the Directive's endings, as config/directive.yaml sets them out. */
 public record DirectiveRules(Relay relay, String opensAfter, List<String> text, List<String> charter, Rewrite rewrite,
-                             Map<Ending, EndingText> endings) {
+                             Map<Ending, EndingText> endings, Map<Ending, PostGame> postGames, Eldest eldest) {
     private static final DirectiveRules INSTANCE = DirectiveConfigLoader.load("/config/directive.yaml");
 
     public static DirectiveRules get() {
@@ -43,4 +43,26 @@ public record DirectiveRules(Relay relay, String opensAfter, List<String> text, 
     public EndingText ending(Ending ending) {
         return endings.get(ending);
     }
+
+    public PostGame postGame(Ending ending) {
+        return postGames.get(ending);
+    }
+
+    /**
+     * What an ending does from then on: a one-off change of standing, then whichever of the rest it
+     * sets. Holdout standing is held at or below holdoutsAtMost; works, voidAllies and favoured may be
+     * null when the ending has none.
+     */
+    public record PostGame(Map<String, Double> standing, int darkSalvage, String favoured, double favouredShare,
+                           double holdoutsAtMost, Works works, VoidAllies voidAllies, boolean choirEverywhere) {}
+
+    /** A Void works makes one of item every everyHours of play, keeping at most most until collected. */
+    public record Works(String item, double everyHours, int most) {}
+
+    /** Void ships on the company's side in the frontier: a wing near the ship, or patrols. */
+    public record VoidAllies(boolean wing, int ships, double seconds) {}
+
+    /** The eldest at the WR-104 well: where it lies, how near to stay and for how long, and what it weighs. */
+    public record Eldest(String system, double out, float radius, double near, double listenSeconds, double singEverySeconds,
+                         int harmAtMost) {}
 }

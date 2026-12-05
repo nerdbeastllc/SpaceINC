@@ -87,6 +87,7 @@ public enum ObjectListTab {
                 rows.add(Row.plain(s.wells.fieldHere(s).name, () -> s.wells.fieldHere(s)));
             }
             if (spaceinc.directive.Relay.isHere(s)) rows.add(Row.plain(spaceinc.directive.Relay.NAME, () -> spaceinc.directive.Relay.target(s)));
+            if (spaceinc.directive.Eldest.isHere(s)) rows.add(Row.plain(spaceinc.directive.Eldest.NAME, () -> s.directive.eldest.target(s)));
             return rows;
         }
     };

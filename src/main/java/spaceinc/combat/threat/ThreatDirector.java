@@ -234,6 +234,21 @@ public final class ThreatDirector {
         s.setStatus("FIRST CONTACT: 2 SCAVENGER SKIFFS INBOUND " + approach.text());
     }
 
+    /**
+     * A squad of this faction comes straight for the ship, whatever tribute or withdrawal holds, as the
+     * Void does after Rewrite when the Choir is harmed.
+     *
+     * @return what the status line says
+     */
+    public String avenge(GameState s, String factionKey) {
+        HostileRules.Faction faction = HostileRules.get().faction(factionKey);
+        double budget = EncounterBudget.budget(s);
+        HostileSpawner.Party party = new HostileSpawner.Party(faction, ThreatEvents.squad(s, budget, faction), Hostile.Mode.RAID, budget);
+        HostileSpawner.Approach approach = HostileSpawner.approach(s, s.ship.position);
+        int came = HostileSpawner.inbound(s, party, approach, s.ship.position).size();
+        return faction.name() + ": " + came + (came == 1 ? " SHIP" : " SHIPS") + " INBOUND " + approach.text();
+    }
+
     /** For testing: a raid of the full budget arrives at once. */
     public void raid(GameState s) {
         double angle = s.combat.random.nextDouble() * Math.PI * 2.0;

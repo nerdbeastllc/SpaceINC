@@ -324,6 +324,10 @@ message ChoirState {
 message DirectiveState {
   string ending = 1;           // SHUT_DOWN, TAKE_COMMAND or REWRITE; empty if none yet
   double chosen_at = 2;        // seconds of play
+  map<string, double> works_collected = 3;  // phase 9c: when each Void works last handed over its goods
+  double eldest_listened = 4;  // phase 9c: seconds the eldest has listened
+  bool eldest_decided = 5;
+  bool wells_stir = 6;
 }
 
 message GlassFieldState {

@@ -16,7 +16,7 @@ public final class AlliedShip implements Mover {
     /** Why it is here, as its card shows it. */
     public enum Role {
         PATROL("FEDERATION PATROL"), ESCORT("HIRED ESCORT"), MILITIA("HOLDOUT MILITIA"), FREIGHTER("CONVOY FREIGHTER"),
-        CAMPAIGN("CAMPAIGN WING");
+        CAMPAIGN("CAMPAIGN WING"), VOID_WING("VOID WING"), VOID_PATROL("VOID PATROL");
 
         public final String label;
 

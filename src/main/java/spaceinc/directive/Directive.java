@@ -10,6 +10,7 @@ import spaceinc.ui.story.StoryWindowState;
 import spaceinc.world.GalaxyMap;
 
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * FOREMAN's directive and the one order the company may give in its place. It opens once the Foundry
@@ -21,23 +22,38 @@ public final class Directive {
     static final String VOID = "VOID";
 
     public final DirectiveRules rules = DirectiveRules.get();
+    public final Eldest eldest = new Eldest(rules.eldest());
+    private final VoidWorks works = new VoidWorks();
     private Ending ending;
     private double chosenAt;
     /** The system the ship was last seen in, to notice arriving at the relay. */
     private String lastSystem;
 
-    /** What a save keeps: the ending's name, or empty for none yet, and when it was chosen. */
-    public record Saved(String ending, double chosenAt) {
-        public static final Saved NONE = new Saved("", 0.0);
+    /**
+     * What a save keeps: the ending's name, or empty for none yet, and when it was chosen; when each
+     * Void works last handed over its goods; and the eldest. The rest of the post-game is worked out
+     * from the ending.
+     */
+    public record Saved(String ending, double chosenAt, Map<String, Double> worksCollected, Eldest.Saved eldest) {
+        public static final Saved NONE = new Saved("", 0.0, Map.of(), Eldest.Saved.NONE);
+
+        public Saved(String ending, double chosenAt) {
+            this(ending, chosenAt, Map.of(), Eldest.Saved.NONE);
+        }
     }
 
     public Saved saved() {
-        return new Saved(ending == null ? "" : ending.name(), chosenAt);
+        if (ending == null) return Saved.NONE;
+        return new Saved(ending.name(), chosenAt, Map.copyOf(works.collected), eldest.saved());
     }
 
     public void restore(Saved saved) {
         ending = parse(saved.ending());
-        chosenAt = ending == null ? 0.0 : saved.chosenAt();
+        boolean settled = ending != null;
+        chosenAt = settled ? saved.chosenAt() : 0.0;
+        works.collected.clear();
+        if (settled) works.collected.putAll(saved.worksCollected());
+        eldest.restore(settled ? saved.eldest() : Eldest.Saved.NONE);
         lastSystem = null;
     }
 
@@ -72,11 +88,22 @@ public final class Directive {
         return RewriteConditions.allMet(s, rules.rewrite());
     }
 
-    /** Every frame: arriving where the relay is, LEDGER points it out. */
-    public void update(GameState s) {
+    /**
+     * Every frame: arriving where the relay is, LEDGER points it out; arriving anywhere after the
+     * ending, the post-game greets the ship and a Void works hands over its goods. The eldest listens.
+     */
+    public void update(GameState s, double dt) {
+        PostGame.update(s);
+        eldest.update(s, dt);
         if (s.currentSystemId.equals(lastSystem)) return;
         lastSystem = s.currentSystemId;
         if (Relay.isHere(s)) StoryEvents.raise(s, StoryEvent.RELAY_FOUND, null);
+        if (!isSettled()) return;
+        PostGame.arrive(s);
+        if (ending == Ending.TAKE_COMMAND && VOID.equals(s.combat.outposts.heldBy(s))) {
+            String took = works.collect(s, chosenAt);
+            if (took != null) s.setStatus(took);
+        }
     }
 
     /** HAIL on the relay's card. @return what the status line says */
@@ -116,6 +143,7 @@ public final class Directive {
     void choose(GameState s, Ending chosen) {
         ending = chosen;
         chosenAt = s.playClock.seconds();
+        PostGame.begin(s, rules.postGame(chosen));
         for (GalaxyMap.SystemNode node : s.galaxyMap.systems) {
             s.combat.threat.tributeUntil.put(ThreatDirector.tributeKey(node.id, VOID), Double.POSITIVE_INFINITY);
         }

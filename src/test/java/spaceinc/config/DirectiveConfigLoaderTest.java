@@ -7,9 +7,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** config/directive.yaml: the relay, what opens the Directive, Rewrite's needs and the three endings. */
+/** config/directive.yaml: the relay, what opens the Directive, Rewrite's needs, the three endings, the post-game and the eldest. */
 class DirectiveConfigLoaderTest {
     private final DirectiveRules rules = DirectiveRules.get();
 
@@ -42,5 +43,49 @@ class DirectiveConfigLoaderTest {
     void theDirectiveAndTheCharterAreWritten() {
         assertFalse(rules.text().isEmpty());
         assertFalse(rules.charter().isEmpty());
+    }
+
+    @Test
+    void everyEndingHasItsPostGame() {
+        for (DirectiveRules.Ending e : DirectiveRules.Ending.values()) assertNotNull(rules.postGame(e), e.name());
+    }
+
+    @Test
+    void shutDownFavoursTheSyndicateAndLeavesGreatWrecks() {
+        DirectiveRules.PostGame shut = rules.postGame(DirectiveRules.Ending.SHUT_DOWN);
+
+        assertEquals("SYNDICATE", shut.favoured());
+        assertTrue(shut.favouredShare() > 0.0 && shut.favouredShare() <= 1.0);
+        assertTrue(shut.darkSalvage() > 1);
+        assertNull(shut.voidAllies());
+    }
+
+    @Test
+    void takeCommandRunsWorksAndHoldsTheHoldoutsBack() {
+        DirectiveRules.PostGame take = rules.postGame(DirectiveRules.Ending.TAKE_COMMAND);
+
+        assertEquals("VOID_CORE", take.works().item());
+        assertTrue(take.works().most() > 0 && take.works().everyHours() > 0.0);
+        assertTrue(take.holdoutsAtMost() < 20.0, "the Holdouts never come back above neutral");
+        assertTrue(take.voidAllies().wing());
+    }
+
+    @Test
+    void rewriteLetsTheChoirGrazeAndTheVoidPatrol() {
+        DirectiveRules.PostGame rewrite = rules.postGame(DirectiveRules.Ending.REWRITE);
+
+        assertTrue(rewrite.choirEverywhere());
+        assertFalse(rewrite.voidAllies().wing());
+        assertTrue(rewrite.standing().isEmpty());
+        assertNull(rewrite.works());
+    }
+
+    @Test
+    void theEldestWaitsAtWr104() {
+        DirectiveRules.Eldest eldest = rules.eldest();
+
+        assertEquals("WR104", eldest.system());
+        assertTrue(eldest.near() > eldest.radius());
+        assertTrue(eldest.listenSeconds() > 0.0 && eldest.singEverySeconds() > 0.0);
     }
 }

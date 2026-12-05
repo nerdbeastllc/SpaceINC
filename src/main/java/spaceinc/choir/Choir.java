@@ -4,6 +4,7 @@ import spaceinc.combat.CombatTarget;
 import spaceinc.config.ChoirRules;
 import spaceinc.config.CombatRules;
 import spaceinc.config.WellRules;
+import spaceinc.directive.PostGame;
 import spaceinc.game.GameState;
 import spaceinc.story.StoryEvent;
 import spaceinc.story.StoryEvents;
@@ -122,9 +123,13 @@ public final class Choir {
         if (leviathan != null && leviathan.isUp()) risen(s);
     }
 
-    /** True if a herd grazes here on arrival: never while one has fled or a gate stands on a living well. */
+    /**
+     * True if a herd grazes here on arrival: never while one has fled; always in the frontier after
+     * Rewrite; otherwise never while a gate stands on a living well, and by the tier's odds elsewhere.
+     */
     boolean herdComes(GameState s) {
         if (fledUntil.getOrDefault(s.currentSystemId, 0.0) > s.playClock.seconds()) return false;
+        if (PostGame.choirEverywhere(s)) return true;
         WellRules.Well well = s.wells.rules.in(s.currentSystemId);
         if (well != null && well.isLiving()) return PlayerGates.gateAt(s, well.system()) == null;
         int tier = CombatRules.get().tierOf(s.galaxyMap.findById(s.currentSystemId));
@@ -139,7 +144,7 @@ public final class Choir {
 
     private void updateHerd(GameState s, float dt) {
         if (herd == null) return;
-        if (herd.mood() != Herd.Mood.FLEEING && livingGateHere(s)) herd.flee(rules.drifters().motion());
+        if (herd.mood() != Herd.Mood.FLEEING && livingGateHere(s) && !PostGame.choirEverywhere(s)) herd.flee(rules.drifters().motion());
         herd.update(rules.drifters(), dt);
         if (herd.isGone()) herd = null;
     }

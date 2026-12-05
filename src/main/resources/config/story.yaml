@@ -958,6 +958,66 @@ comms:
         subject: REWRITE
         lines:
           - { file: vo_ledger_chosen_rewrite_01, text: "It took the order. It's already rerouting patrols around the herds. I think it was waiting for someone to ask." }
+    POSTGAME_ARRIVAL:
+      - speaker: FOREMAN
+        subject: TAKE_COMMAND
+        cooldownMinutes: 60
+        lines:
+          - { file: vo_foreman_postgame_take_command_01, text: "Lot Seven. A wing is assigned to your vessel. Awaiting targets." }
+          - { file: vo_foreman_postgame_take_command_02, text: "Works output delivered to charter. Productivity is satisfactory." }
+      - speaker: FOREMAN
+        subject: REWRITE
+        cooldownMinutes: 60
+        lines:
+          - { file: vo_foreman_postgame_rewrite_01, text: "Frontier patrol on schedule. No herds disturbed this cycle." }
+          - { file: vo_foreman_postgame_rewrite_02, text: "Raider activity noted. Correcting. Gently." }
+      - speaker: LEDGER
+        subject: SHUT_DOWN
+        cooldownMinutes: 60
+        lines:
+          - { file: vo_ledger_postgame_shut_down_01, text: "Kessler-Vance is filing claims on the dark outposts. They didn't wait long." }
+          - { file: vo_ledger_postgame_shut_down_02, text: "The Syndicate has noticed nobody guards the frontier any more. So have I." }
+      - speaker: LEDGER
+        subject: TAKE_COMMAND
+        cooldownMinutes: 60
+        lines:
+          - { file: vo_ledger_postgame_take_command_01, text: "The Holdouts won't answer our calls. I can't say I blame them." }
+          - { file: vo_ledger_postgame_take_command_02, text: "Another works quota met. I keep waiting to feel good about it." }
+      - speaker: LEDGER
+        subject: REWRITE
+        cooldownMinutes: 60
+        lines:
+          - { file: vo_ledger_postgame_rewrite_01, text: "A Void patrol escorted a herd through the belt today. I watched the whole thing." }
+          - { file: vo_ledger_postgame_rewrite_02, text: "FOREMAN asked me what the Choir sings about. I said I'd find out." }
+      - speaker: RATTLE
+        subject: TAKE_COMMAND
+        once: true
+        lines:
+          - { file: vo_rattle_postgame_take_command_01, text: "So you bought the machines. Fine. Don't come asking the Holdouts for a drink." }
+      - speaker: RATTLE
+        subject: REWRITE
+        once: true
+        lines:
+          - { file: vo_rattle_postgame_rewrite_01, text: "Heard the Void's guarding the herds now. Never thought I'd live to say it. Don't make me regret it." }
+    CHOIR_AVENGED:
+      - speaker: FOREMAN
+        cooldownMinutes: 10
+        lines:
+          - { file: vo_foreman_choir_avenged_01, text: "Unsanctioned harm to the Choir. Correcting." }
+    ELDEST_NEAR:
+      - speaker: LEDGER
+        once: true
+        lines:
+          - { file: vo_ledger_eldest_near_01, text: "That's not a leviathan. That's the one the leviathans are named after. Stay still. It's listening." }
+    ELDEST_DECIDED:
+      - speaker: LEDGER
+        subject: STIR
+        lines:
+          - { file: vo_ledger_eldest_stir_01, text: "The wells are stirring. All of them. Whatever it decided, it decided for us." }
+      - speaker: LEDGER
+        subject: CLOSED
+        lines:
+          - { file: vo_ledger_eldest_closed_01, text: "Nothing. The wells stay shut. I think we were judged, and I think we earned it." }
 
 reputation:
   # Standing runs from -100 to 100. These are the lowest standings of the bands above HOSTILE.

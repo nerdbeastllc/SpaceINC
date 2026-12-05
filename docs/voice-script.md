@@ -1051,3 +1051,39 @@ and the endings.
 | vo_ledger_chosen_take_command_01 | "Take command" is confirmed | Well. We own a war machine now. I'll try not to enjoy it. | Wry, uneasy. |
 | vo_ledger_chosen_rewrite_01 | "Rewrite the directive" is confirmed | It took the order. It's already rerouting patrols around the herds. I think it was waiting for someone to ask. | Warm, quietly moved. |
 
+
+### 4.19 The post-game and the eldest (phase 9c, 16 lines)
+
+Recorded 2026-12-04 with Eleven v3, one take each, in the usual voices. What each ending leaves behind
+in the frontier, the Void avenging the Choir after Rewrite, and the eldest at WR-104.
+
+#### FOREMAN (5 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_foreman_postgame_take_command_01 | The ship comes into a frontier system after "Take command" was chosen (quiet 60 min after) | Lot Seven. A wing is assigned to your vessel. Awaiting targets. | Courteous, ready. |
+| vo_foreman_postgame_take_command_02 | The ship comes into a frontier system after "Take command" was chosen (quiet 60 min after) | Works output delivered to charter. Productivity is satisfactory. | Even, pleased in a clerical way. |
+| vo_foreman_postgame_rewrite_01 | The ship comes into a frontier system after "Rewrite the directive" was chosen (quiet 60 min after) | Frontier patrol on schedule. No herds disturbed this cycle. | Even, quietly proud. |
+| vo_foreman_postgame_rewrite_02 | The ship comes into a frontier system after "Rewrite the directive" was chosen (quiet 60 min after) | Raider activity noted. Correcting. Gently. | Flat, with a small pause before the last word. |
+| vo_foreman_choir_avenged_01 | After Rewrite, the Choir is harmed in the frontier and the Void comes for the ship (quiet 10 min after) | Unsanctioned harm to the Choir. Correcting. | Flat, cold, final. |
+
+#### LEDGER (9 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_postgame_shut_down_01 | The ship comes into a frontier system after "Shut it down" was chosen (quiet 60 min after) | Kessler-Vance is filing claims on the dark outposts. They didn't wait long. | Dry. |
+| vo_ledger_postgame_shut_down_02 | The ship comes into a frontier system after "Shut it down" was chosen (quiet 60 min after) | The Syndicate has noticed nobody guards the frontier any more. So have I. | Wary. |
+| vo_ledger_postgame_take_command_01 | The ship comes into a frontier system after "Take command" was chosen (quiet 60 min after) | The Holdouts won't answer our calls. I can't say I blame them. | Subdued. |
+| vo_ledger_postgame_take_command_02 | The ship comes into a frontier system after "Take command" was chosen (quiet 60 min after) | Another works quota met. I keep waiting to feel good about it. | Flat, uneasy. |
+| vo_ledger_postgame_rewrite_01 | The ship comes into a frontier system after "Rewrite the directive" was chosen (quiet 60 min after) | A Void patrol escorted a herd through the belt today. I watched the whole thing. | Warm, a little amazed. |
+| vo_ledger_postgame_rewrite_02 | The ship comes into a frontier system after "Rewrite the directive" was chosen (quiet 60 min after) | FOREMAN asked me what the Choir sings about. I said I'd find out. | Gentle, amused. |
+| vo_ledger_eldest_near_01 | The ship first comes near the eldest at WR-104, after any ending for the first time (once) | That's not a leviathan. That's the one the leviathans are named after. Stay still. It's listening. | Hushed, awed. |
+| vo_ledger_eldest_stir_01 | The eldest has listened long enough and the wells stir | The wells are stirring. All of them. Whatever it decided, it decided for us. | Breathless, joyful. |
+| vo_ledger_eldest_closed_01 | The eldest has listened long enough and the wells stay closed | Nothing. The wells stay shut. I think we were judged, and I think we earned it. | Quiet, sober. |
+
+#### Rattle (2 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_rattle_postgame_take_command_01 | The ship comes into a frontier system after "Take command" was chosen for the first time (once) | So you bought the machines. Fine. Don't come asking the Holdouts for a drink. | Gruff, disappointed. |
+| vo_rattle_postgame_rewrite_01 | The ship comes into a frontier system after "Rewrite the directive" was chosen for the first time (once) | Heard the Void's guarding the herds now. Never thought I'd live to say it. Don't make me regret it. | Gruff, grudgingly impressed. |

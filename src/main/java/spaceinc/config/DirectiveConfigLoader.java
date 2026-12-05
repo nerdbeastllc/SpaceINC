@@ -4,6 +4,7 @@ import spaceinc.story.StandingBand;
 import spaceinc.world.GalaxyMap;
 
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** Reads config/directive.yaml, and rejects mistakes at startup. */
@@ -18,7 +19,57 @@ final class DirectiveConfigLoader {
         String opensAfter = def.text("opensAfter");
         if (CampaignRules.get().campaign(opensAfter) == null) throw def.error("opensAfter", "names " + opensAfter + ", which is not a campaign");
         return new DirectiveRules(relay(def.block("relay")), opensAfter, def.texts("text"), def.texts("charter"),
-            rewrite(def.block("rewrite")), endings(def.block("endings")));
+            rewrite(def.block("rewrite")), endings(def.block("endings")), postGames(def.block("postgame")), eldest(def.block("eldest")));
+    }
+
+    private static Map<DirectiveRules.Ending, DirectiveRules.PostGame> postGames(YamlSection def) {
+        Map<DirectiveRules.Ending, DirectiveRules.PostGame> all = new EnumMap<>(DirectiveRules.Ending.class);
+        for (DirectiveRules.Ending ending : DirectiveRules.Ending.values()) all.put(ending, postGame(def.block(ending.name())));
+        return Map.copyOf(all);
+    }
+
+    private static DirectiveRules.PostGame postGame(YamlSection def) {
+        String favoured = def.has("favoured") ? faction(def, "favoured") : null;
+        return new DirectiveRules.PostGame(standing(def.block("standing")), (int) def.optionalNumber("darkSalvage", 0), favoured,
+            def.optionalNumber("favouredShare", 0), def.optionalNumber("holdoutsAtMost", ReputationRules.HIGHEST),
+            works(def), voidAllies(def), def.flag("choirEverywhere"));
+    }
+
+    private static Map<String, Double> standing(YamlSection def) {
+        Map<String, Double> byFaction = new LinkedHashMap<>();
+        for (String key : def.keys()) byFaction.put(faction(def, key, key), def.optionalNumber(key, 0));
+        return Map.copyOf(byFaction);
+    }
+
+    private static String faction(YamlSection def, String key) {
+        return faction(def, key, def.text(key));
+    }
+
+    private static String faction(YamlSection def, String key, String faction) {
+        if (!ReputationRules.get().factions().containsKey(faction)) throw def.error(key, "names " + faction + ", which is not a faction");
+        return faction;
+    }
+
+    private static DirectiveRules.Works works(YamlSection def) {
+        if (!def.has("works")) return null;
+        YamlSection w = def.block("works");
+        String item = w.text("item");
+        if (!ItemCatalog.get().items.containsKey(item)) throw w.error("item", "is not an item in config/items.yaml");
+        return new DirectiveRules.Works(item, w.positiveNumber("everyHours"), w.wholeNumber("most", 1));
+    }
+
+    private static DirectiveRules.VoidAllies voidAllies(YamlSection def) {
+        if (!def.has("voidAllies")) return null;
+        YamlSection v = def.block("voidAllies");
+        return new DirectiveRules.VoidAllies(v.flag("wing"), v.wholeNumber("ships", 1), v.positiveNumber("seconds"));
+    }
+
+    private static DirectiveRules.Eldest eldest(YamlSection def) {
+        String system = def.text("system");
+        if (WellRules.get().in(system) == null) throw def.error("system", "names " + system + ", which has no well");
+        return new DirectiveRules.Eldest(system, def.positiveNumber("out"), (float) def.positiveNumber("radius"),
+            def.positiveNumber("near"), def.positiveNumber("listenSeconds"), def.positiveNumber("singEverySeconds"),
+            def.wholeNumber("harmAtMost", 0));
     }
 
     private static DirectiveRules.Relay relay(YamlSection def) {

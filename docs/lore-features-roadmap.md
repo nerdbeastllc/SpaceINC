@@ -340,8 +340,8 @@ Vega listening post, the Syndicate invoices and the Rigel reveal.
 - FOREMAN's comms, the Crab Pulsar relay, the Foundry campaign and the three ending switches. Each
   ending changes faction behaviour in the post-game.
 
-Designed in detail below ("Phase 9 in detail"). 9a and 9b built on `feature/lore` (2026-12-04),
-awaiting QA; 9c not built yet.
+Designed in detail below ("Phase 9 in detail"). 9a, 9b and 9c built on `feature/lore` (2026-12-04),
+awaiting QA.
 
 **After phase 9: Story pass 4 (Act 4, endings and the post-game).**
 
@@ -1271,8 +1271,8 @@ Herds and leviathans in flight are not saved; they appear again on arrival.
 
 ## Phase 9 in detail
 
-**Status:** designed 2026-12-04. 9a and 9b built on `feature/lore` (2026-12-04), awaiting QA; sections 9.12
-and 9.13 list where the build differs. 9c not built yet. Decisions taken with the user:
+**Status:** designed 2026-12-04. 9a, 9b and 9c built on `feature/lore` (2026-12-04), awaiting QA; sections
+9.12, 9.13 and 9.14 list where the build differs. Decisions taken with the user:
 - **Three parts, one design**, built and committed in order on `feature/lore`, each with its own QA:
   **9a FOREMAN and the Foundry**, **9b the relay and the Directive**, **9c the post-game and the
   eldest**.
@@ -1463,6 +1463,43 @@ The post-game effects are worked out from the ending on load, not saved separate
   the ending as subject).
 - **Tests:** DirectiveTest, DirectiveSavesTest and DirectiveConfigLoaderTest (new), ChoirSavesTest
   updated.
+
+### 9.14 As built: 9c
+
+- **Post-game rules** are in `config/directive.yaml` under `postgame`, one block per ending: a one-off
+  standing change as the ending is chosen, and what holds from then on. Nothing new is saved for them:
+  they are worked out from the ending each time. All of it applies in the frontier only; the core is
+  left as it was.
+- **Shut it down:** Kessler-Vance +15, Holdouts -5. Each Void outpost goes dark the first time the
+  ship comes into its system: it is gone, never rebuilt, and leaves a "DARK OUTPOST" wreck with four
+  times an outpost's salvage. The wreck expires like any other wreck. The Syndicate is picked for half of
+  frontier raids where it flies.
+- **Take command:** Holdouts -25, and Holdout standing is held at 19 or below (NEUTRAL at best) for
+  good. Void outposts are no longer raiders' bases; each is a works that makes one Void core every 2
+  hours, up to 6, handed over when the ship comes into its system (the times are saved). A Void wing of
+  three interceptors comes in 25 km from the ship 15 seconds after any non-Void raiders appear.
+- **Rewrite:** no standing change. Two Void interceptors patrol against raiders, arriving after 45
+  seconds as the Federation's do in the core. Herds graze in every frontier system, and a living-well
+  gate no longer drives them off. Harming the Choir there (killing a drifter, bleeding a leviathan)
+  brings a Void squad for the ship, if no Void raiders are already present; FOREMAN says so.
+- **Differences from the design:** taken Void outposts (Take command, Rewrite) are not drawn; the works
+  is felt only in the hold. The Void patrols and wing never answer Void raiders (the revenge squad).
+  FOREMAN's post-game lines play for Take command and Rewrite only; after Shut it down he is silent.
+- **The eldest** (config `eldest`): after any ending, a leviathan 36 km across lies 140 km beyond the
+  WR-104 well, away from the star. It never moves, is never a weapons target, has its own card and an
+  OBJECTS row, and is drawn like a leviathan, larger and paler. Within 120 km it sings every 18 seconds
+  and listens; after 120 seconds near it decides, once and for good: the wells stir after Rewrite, or
+  after any ending with choir harm at most 10; otherwise they stay closed. LEDGER speaks on meeting it
+  and on its decision. What "the wells stir" opens is left to the story pass.
+- **Map notes:** "COMMAND RELAY" under Crab once the Directive is open; "THE WELLS STIR" under every
+  known well once the eldest has so decided.
+- **Saves:** `DirectiveState` gains `works_collected`, `eldest_listened`, `eldest_decided` and
+  `wells_stir`. Older saves load with nothing collected and the eldest not yet met.
+- **Lines:** 16 recorded (FOREMAN 5, LEDGER 9, Rattle 2), in voice-script section 4.19. Story events
+  POSTGAME_ARRIVAL (subject: the ending), CHOIR_AVENGED, ELDEST_NEAR and ELDEST_DECIDED (subject STIR
+  or CLOSED).
+- **Tests:** PostGameTest, EldestTest and VoidAlliesTest (new); DirectiveConfigLoaderTest,
+  DirectiveSavesTest and the persistence fixture updated.
 
 ## Open questions
 

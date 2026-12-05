@@ -171,7 +171,15 @@ public enum StoryEvent {
     /** An ending is clicked once in the DIRECTIVE window; the subject is the ending. */
     DIRECTIVE_ARMED,
     /** An ending is confirmed; the subject is the ending. */
-    DIRECTIVE_CHOSEN;
+    DIRECTIVE_CHOSEN,
+    /** After an ending, the ship comes into a frontier system; the subject is the ending. */
+    POSTGAME_ARRIVAL,
+    /** After Rewrite, the Choir is harmed in the frontier and the Void comes for the ship. */
+    CHOIR_AVENGED,
+    /** The ship first stays near the eldest at WR-104. */
+    ELDEST_NEAR,
+    /** The eldest decides; the subject is STIR or CLOSED. */
+    ELDEST_DECIDED;
 
     /** Subjects for where something happened. */
     public static final String CORE = "CORE";

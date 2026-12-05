@@ -16,12 +16,15 @@ public final class Allies {
     public final HoldoutMilitia militia = new HoldoutMilitia();
     public final Convoys convoys = new Convoys();
     public final CampaignWing wing = new CampaignWing();
+    /** After Take command or Rewrite, the Void's ships on the company's side in the frontier. */
+    public final VoidAllies voids = new VoidAllies();
 
     public void update(GameState s, float dt) {
         escorts.update(s, dt);
         militia.update(s, dt);
         convoys.update(s, dt);
         wing.update(s, dt);
+        voids.update(s, dt);
     }
 
     /** The ship is leaving the system: what is here stays here, but escorts come along. */
@@ -30,6 +33,7 @@ public final class Allies {
         militia.clear();
         convoys.clear();
         wing.clear();
+        voids.clear();
     }
 
     /** Every allied ship in the current system. */
@@ -40,6 +44,7 @@ public final class Allies {
         all.addAll(a.militia.ships());
         all.addAll(a.convoys.ships());
         all.addAll(a.wing.ships());
+        all.addAll(a.voids.ships());
         return all;
     }
 

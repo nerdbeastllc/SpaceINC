@@ -2,6 +2,8 @@ package spaceinc.combat.hostiles;
 
 import spaceinc.combat.Wreck;
 import spaceinc.config.CombatRules;
+import spaceinc.config.DirectiveRules;
+import spaceinc.directive.PostGame;
 import spaceinc.config.FrontierRules;
 import spaceinc.config.HostileRules;
 import spaceinc.game.Difficulty;
@@ -38,7 +40,38 @@ public final class Outposts {
         if (HostileSpawner.tier(s) < FrontierRules.get().outpost().fromTier()) return null;
         if (rebuildAt.getOrDefault(s.currentSystemId, 0.0) > s.playClock.seconds()) return null;
         if (rebuildAt.containsKey(s.currentSystemId) && Settlements.holds(s, s.currentSystemId)) return null;
+        if (isTaken(s)) return null;
         return standing.computeIfAbsent(s.currentSystemId, id -> build(s, id));
+    }
+
+    /**
+     * The faction whose outpost stands, or stood until an ending took it, in the current system; null
+     * if the system has no outpost or it was destroyed.
+     */
+    public String heldBy(GameState s) {
+        if (HostileSpawner.tier(s) < FrontierRules.get().outpost().fromTier() || rebuildAt.containsKey(s.currentSystemId)) return null;
+        return owner(s, s.currentSystemId).key();
+    }
+
+    /**
+     * True if the ending has taken this system's outpost from its faction: shut down, it goes dark and
+     * leaves a great wreck; taken over or rewritten, it is no longer a raiders' base.
+     */
+    private boolean isTaken(GameState s) {
+        DirectiveRules.Ending taken = PostGame.takenOutpost(s, owner(s, s.currentSystemId).key());
+        if (taken == null) return false;
+        standing.remove(s.currentSystemId);
+        if (taken == DirectiveRules.Ending.SHUT_DOWN) goDark(s);
+        return true;
+    }
+
+    private void goDark(GameState s) {
+        String systemId = s.currentSystemId;
+        FrontierRules.Outpost rules = FrontierRules.get().outpost();
+        Wreck.Site site = new Wreck.Site(systemId, place(s, systemId), "DARK OUTPOST");
+        s.combat.wrecks.leave(site, rules.loot().salvage() * Math.max(1, PostGame.darkSalvage(s)), s.playClock.seconds());
+        neverRebuild(systemId);
+        s.setStatus("THE OUTPOST HERE HAS GONE DARK · A GREAT WRECK TO SALVAGE");
     }
 
     private Outpost build(GameState s, String systemId) {

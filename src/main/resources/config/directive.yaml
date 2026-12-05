@@ -41,3 +41,32 @@ directive:
       name: "REWRITE THE DIRECTIVE"
       now: "FOREMAN'S ORDER BECOMES: PROTECT THE FRONTIER, AND THE CHOIR WITH IT."
       becomes: "THE VOID PATROLS AGAINST RAIDERS, AND THE CHOIR GRAZES WHERE IT LIKES."
+
+  # What each ending does from then on, in the post-game (9c). standing is a one-off change as the
+  # ending is chosen. Void raids stop with every ending (9b).
+  postgame:
+    SHUT_DOWN:
+      standing: { KESSLER_VANCE: 15, HOLDOUTS: -5 }
+      darkSalvage: 4          # a Void outpost goes dark: a wreck of this many outposts' salvage
+      favoured: SYNDICATE     # picked for frontier raids this share of the time, where it flies
+      favouredShare: 0.5
+    TAKE_COMMAND:
+      standing: { HOLDOUTS: -25 }
+      holdoutsAtMost: 19      # Holdout standing never rises above this: NEUTRAL at best
+      works: { item: VOID_CORE, everyHours: 2, most: 6 }   # each Void works makes one every 2 hours, up to 6
+      voidAllies: { wing: true, ships: 3, seconds: 15 }    # a Void wing joins frontier fights near the ship
+    REWRITE:
+      standing: {}
+      voidAllies: { wing: false, ships: 2, seconds: 45 }   # Void patrols answer raiders in the frontier
+      choirEverywhere: true   # herds graze in every frontier system and at every living well; harm them there and the Void comes
+
+  # The eldest: after any ending, the oldest leviathan waits at the WR-104 well. It never moves and
+  # cannot be targeted by weapons. Staying near it, it listens; then it decides whether the wells stir.
+  eldest:
+    system: WR104
+    out: 140                # km beyond the well, away from the star
+    radius: 36              # km
+    near: 120               # km: staying this close, it listens
+    listenSeconds: 120      # staying near this long, it decides
+    singEverySeconds: 18
+    harmAtMost: 10          # the wells stir after Rewrite, or with choir harm at most this
