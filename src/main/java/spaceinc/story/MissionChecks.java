@@ -1,0 +1,78 @@
+package spaceinc.story;
+
+import spaceinc.config.CampaignRules;
+import spaceinc.config.DirectiveRules;
+import spaceinc.config.WellRules;
+import spaceinc.directive.Directive;
+import spaceinc.directive.Relay;
+import spaceinc.game.GameState;
+import spaceinc.world.GalaxyMap;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Stream;
+
+/** What the goals story missions add read from the game, kept apart so each goal stays one line. */
+final class MissionChecks {
+    static final List<String> SITES = List.of("RELAY", "ELDEST", "WELL", "HERD", "STATION");
+    static final String ANY = "ANY";
+    static final List<String> ENDINGS = Stream.concat(Stream.of(ANY),
+        Arrays.stream(DirectiveRules.Ending.values()).map(Enum::name)).toList();
+    static final String STIR = "STIR";
+    static final String CLOSED = "CLOSED";
+    /** Km from a well's centre that counts as near it. */
+    static final float WELL_KM = 60f;
+
+    private MissionChecks() {}
+
+    /** True if the ship is near a site of this kind in the system it is in. */
+    static boolean near(GameState s, String site) {
+        return switch (site) {
+            case "RELAY" -> Relay.isNear(s);
+            case "ELDEST" -> s.directive.eldest.isNear(s);
+            case "WELL" -> nearWell(s);
+            case "HERD" -> s.choir.herd() != null && s.choir.shedIn(s) >= 0.0;
+            default -> GoalChecks.inTradeRange(s, false);
+        };
+    }
+
+    private static boolean nearWell(GameState s) {
+        WellRules.Well well = s.wells.here(s);
+        return well != null && s.ship.position.distance(well.position()) <= WELL_KM;
+    }
+
+    /** True if standing with the faction is at the band or better; the target is FACTION:BAND. */
+    static boolean standingAtLeast(GameState s, String target) {
+        String[] parts = target.split(":", 2);
+        return s.story.reputation.band(parts[0]).atLeast(StandingBand.valueOf(parts[1]));
+    }
+
+    /** True if the Directive is settled, by this ending or by ANY. */
+    static boolean ending(GameState s, String target) {
+        Directive d = s.directive;
+        return d.isSettled() && (ANY.equals(target) || d.ending().name().equals(target));
+    }
+
+    /** True if the eldest has decided, either way when the target is null, else STIR or CLOSED. */
+    static boolean eldestDecided(GameState s, String target) {
+        var eldest = s.directive.eldest;
+        if (!eldest.hasDecided()) return false;
+        return target == null || eldest.wellsStir() == STIR.equals(target);
+    }
+
+    static String problemWithSystem(String target) {
+        boolean known = target != null && new GalaxyMap().systems.stream().anyMatch(n -> n.id.equals(target));
+        return known ? null : "is " + target + ", which is not a system";
+    }
+
+    static String problemWithStanding(String target) {
+        String[] parts = target == null ? new String[0] : target.split(":", 2);
+        if (parts.length != 2) return "must be FACTION:BAND, such as HOLDOUTS:FRIENDLY";
+        boolean band = Arrays.stream(StandingBand.values()).anyMatch(b -> b.name().equals(parts[1]));
+        return band ? null : "names " + parts[1] + ", which is not a standing band";
+    }
+
+    static String problemWithCampaign(String target) {
+        return target != null && CampaignRules.get().campaign(target) != null ? null : "is " + target + ", which is not a campaign";
+    }
+}

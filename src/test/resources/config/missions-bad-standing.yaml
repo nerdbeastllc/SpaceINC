@@ -1,0 +1,12 @@
+# A STANDING goal without a band.
+missions:
+  list:
+    - id: BAND
+      name: "BAND"
+      poster: OKAFOR
+      brief: "BAND"
+      lines:
+        offer: { file: vo_okafor_bounty_01, text: "Offer." }
+        done: { file: vo_okafor_bounty_02, text: "Done." }
+      steps:
+        - { id: go, goal: STANDING, target: HOLDOUTS, objective: "GO" }

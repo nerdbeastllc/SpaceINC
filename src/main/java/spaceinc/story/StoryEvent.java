@@ -179,7 +179,15 @@ public enum StoryEvent {
     /** The ship first stays near the eldest at WR-104. */
     ELDEST_NEAR,
     /** The eldest decides; the subject is STIR or CLOSED. */
-    ELDEST_DECIDED;
+    ELDEST_DECIDED,
+    /** A story mission is offered; the subject is its id. */
+    MISSION_OFFERED,
+    /** A story mission is taken, or taken up again; the subject is its id. */
+    MISSION_TAKEN,
+    /** One of a story mission's choices is made; the subject is the mission's id, a dot and the option's id. */
+    MISSION_CHOICE,
+    /** A story mission is done; the subject is its id. */
+    MISSION_DONE;
 
     /** Subjects for where something happened. */
     public static final String CORE = "CORE";

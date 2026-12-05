@@ -93,6 +93,7 @@ public final class PersistenceSavedGame {
             "combat_training", new Induction.Saved(Induction.Status.RUNNING, 1, false));
         s.story.restore(new Story.Saved(now.log(), now.said(), now.standing(), now.met(),
             new Story.Places(now.visited(), java.util.Set.of("SOL_FACTORY")), tours));
+        s.story.missions.restore(new spaceinc.story.Missions.Saved(java.util.Map.of(), java.util.Map.of("CLAIMS.rights", "HOLDOUTS")));
     }
 
     /** A frontier concern (its colony earns rank 4) with its own name and colours, holding a bounty part-way done. */

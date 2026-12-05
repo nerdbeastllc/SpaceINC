@@ -48,7 +48,11 @@ public final class Tours {
     }
 
     void heard(StoryEvent event) {
-        all.forEach(t -> t.heard(event));
+        heard(event, null);
+    }
+
+    void heard(StoryEvent event, String subject) {
+        all.forEach(t -> t.heard(event, subject));
     }
 
     /** A loaded game picks up the tour that was under way, if any. */

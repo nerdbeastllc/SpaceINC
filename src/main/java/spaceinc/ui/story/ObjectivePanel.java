@@ -3,6 +3,7 @@ package spaceinc.ui.story;
 import spaceinc.config.InductionRules;
 import spaceinc.game.GameState;
 import spaceinc.story.Induction;
+import spaceinc.story.Mission;
 import spaceinc.ui.WindowRect;
 import spaceinc.ui.hud.HudOverlay;
 
@@ -11,7 +12,8 @@ import java.util.List;
 /**
  * LEDGER's tour on the HUD, under the system panel at the top left: the offer to take it, then
  * the step the player is on, then, once the tour is complete, the next goal, until the player
- * closes the panel or reaches the goal. It shows one tour at a time: see Tours.shown.
+ * closes the panel or reaches the goal. It shows one tour at a time: see Tours.shown. A story
+ * mission on offer or under way takes the panel whenever no tour is on offer or under way.
  */
 public final class ObjectivePanel {
     static final float X = 18f;
@@ -34,6 +36,11 @@ public final class ObjectivePanel {
     }
 
     public static void draw(HudOverlay hud, GameState s) {
+        Mission mission = mission(s);
+        if (mission != null && !s.galaxyMapOpen) {
+            MissionPanel.draw(hud, s, mission);
+            return;
+        }
         if (hidden(s)) return;
         Induction tour = s.story.tours.shown();
         List<String> lines = lines(tour);
@@ -56,6 +63,8 @@ public final class ObjectivePanel {
      * click landed on the panel.
      */
     public static boolean click(GameState s, float x, float y) {
+        Mission mission = mission(s);
+        if (mission != null && !s.galaxyMapOpen) return MissionPanel.click(s, mission, x, y);
         if (hidden(s)) return false;
         Induction tour = s.story.tours.shown();
         if (!panel(lines(tour).size()).contains(x, y)) return false;
@@ -80,8 +89,16 @@ public final class ObjectivePanel {
 
     /** Where the space under the panel starts: the panel's top when it is not shown. */
     public static float bottom(GameState s) {
+        Mission mission = mission(s);
+        if (mission != null && !s.galaxyMapOpen) return MissionPanel.bottom(mission);
         if (hidden(s)) return TOP;
         return TOP + panel(lines(s.story.tours.shown()).size()).height() + 8f;
+    }
+
+    /** The story mission the panel shows: one on offer or under way, while no tour is. */
+    static Mission mission(GameState s) {
+        Induction tour = s.story.tours.shown();
+        return tour != null && tour.isActive() ? null : s.story.missions.shown();
     }
 
     private static boolean hidden(GameState s) {

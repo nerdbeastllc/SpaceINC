@@ -1,0 +1,12 @@
+# A line said by nobody the game knows.
+missions:
+  list:
+    - id: WHO
+      name: "WHO"
+      poster: OKAFOR
+      brief: "WHO"
+      lines:
+        offer: { speaker: NOBODY, file: vo_okafor_bounty_01, text: "Offer." }
+        done: { file: vo_okafor_bounty_02, text: "Done." }
+      steps:
+        - { id: go, goal: STANDING, target: "HOLDOUTS:FRIENDLY", objective: "GO" }

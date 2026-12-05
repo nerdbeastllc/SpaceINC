@@ -48,6 +48,7 @@ public final class GameLoader {
         boolean rescaled = SavedScale.rescale(st);
         StoryEvents.mute(s);
         s.story.restore(st.story);
+        s.story.missions.restore(st.missions);
         s.company.restore(st.company);
         s.company.campaigns.restore(st.campaigns);
         s.discoveries.restore(s, st.discoveries);

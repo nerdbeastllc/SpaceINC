@@ -49,6 +49,28 @@ message SaveGame {
   ChoirState choir = 21;
   // Phase 9b: the ending chosen at the relay, if any.
   DirectiveState directive = 22;
+  // Story pass 4: the story missions; unset in a save made before them, which has none taken.
+  MissionsState missions = 23;
+}
+
+// The story missions.
+message MissionsState {
+  // Each mission offered so far, by id.
+  map<string, MissionState> missions = 1;
+  // The options chosen at missions' choices, by "mission.step".
+  map<string, string> choices = 2;
+}
+
+// How far one story mission has got.
+message MissionState {
+  // OFFERED, WAITING, RUNNING or DONE; empty means it was never offered.
+  string status = 1;
+  // The step it is on, from 0.
+  int32 step = 2;
+  // A campaign stage's progress at that step.
+  int32 progress = 3;
+  // Play time when a HOLD stage's next raid may come, or negative for at once.
+  double next_raid_at = 4;
 }
 
 // The story so far.

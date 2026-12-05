@@ -129,9 +129,9 @@ public final class Induction {
     }
 
     /** An event was raised: steps waiting for one may be done, and so may the homework. */
-    void heard(StoryEvent event) {
-        if (start != null) start.heard().add(event);
-        if (waiting != null) waiting.heard().add(event);
+    void heard(StoryEvent event, String subject) {
+        if (start != null) start.hear(event, subject);
+        if (waiting != null) waiting.hear(event, subject);
     }
 
     /** One frame of play time: the step is checked, nudged or moved on. */

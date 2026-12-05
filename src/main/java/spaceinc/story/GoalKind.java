@@ -353,11 +353,98 @@ public enum GoalKind {
     /** The target story event has been raised since the step began. */
     EVENT {
         @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
-            return start.heard().contains(StoryEvent.valueOf(goal.target()));
+            return start.heard().contains(goal.target());
         }
 
         @Override public String problemWith(String target) {
-            return oneOf(target, Arrays.stream(StoryEvent.values()).map(Enum::name).toList());
+            String event = target == null ? null : target.split(":", 2)[0];
+            return oneOf(event, Arrays.stream(StoryEvent.values()).map(Enum::name).toList());
+        }
+    },
+    /** The ship is in the target system. */
+    IN_SYSTEM {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return goal.target().equals(s.currentSystemId);
+        }
+
+        @Override public String problemWith(String target) {
+            return MissionChecks.problemWithSystem(target);
+        }
+    },
+    /** The ship is near the target: the RELAY, the ELDEST, the WELL or a HERD here, or a STATION to trade with. */
+    NEAR {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return MissionChecks.near(s, goal.target());
+        }
+
+        @Override public String problemWith(String target) {
+            return oneOf(target, MissionChecks.SITES);
+        }
+    },
+    /** At least the amount of choir resin gathered gently, by staying near the Choir. */
+    GENTLE_RESIN {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return count(s, goal) - start.count() >= goal.amount();
+        }
+
+        @Override int count(GameState s, InductionRules.Goal goal) {
+            return s.choir.gentleResin();
+        }
+    },
+    /** Standing with a faction is at a band or better: the target is FACTION:BAND, such as HOLDOUTS:FRIENDLY. */
+    STANDING {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return MissionChecks.standingAtLeast(s, goal.target());
+        }
+
+        @Override public String problemWith(String target) {
+            return MissionChecks.problemWithStanding(target);
+        }
+    },
+    /** The target campaign has been won, by any ending. */
+    CAMPAIGN_WON {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.company.campaigns.hasWon(goal.target());
+        }
+
+        @Override public String problemWith(String target) {
+            return MissionChecks.problemWithCampaign(target);
+        }
+    },
+    /** The target story mission is done. */
+    MISSION_DONE {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.story.missions.isDone(goal.target());
+        }
+
+        @Override public String problemWith(String target) {
+            return target == null ? "must name a mission" : null;
+        }
+    },
+    /** The Directive is settled: by the target ending, or by ANY. */
+    ENDING {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return MissionChecks.ending(s, goal.target());
+        }
+
+        @Override public String problemWith(String target) {
+            return oneOf(target, MissionChecks.ENDINGS);
+        }
+    },
+    /** The eldest has decided: either way, or as the target says, STIR or CLOSED. */
+    ELDEST_DECIDED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return MissionChecks.eldestDecided(s, goal.target());
+        }
+
+        @Override public String problemWith(String target) {
+            return target == null ? null : oneOf(target, java.util.List.of(MissionChecks.STIR, MissionChecks.CLOSED));
+        }
+    },
+    /** The company is at least the amount in rank. */
+    RANK {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.company.rank() >= goal.amount();
         }
     };
 

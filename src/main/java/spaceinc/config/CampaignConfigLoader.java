@@ -80,7 +80,7 @@ final class CampaignConfigLoader {
         return List.copyOf(stages);
     }
 
-    private static CampaignRules.Stage stage(YamlSection st) {
+    static CampaignRules.Stage stage(YamlSection st) {
         CampaignRules.Kind kind = kind(st);
         String message = st.has("message") ? st.text("message") : "";
         int pay = (int) st.optionalNumber("pay", 0);
@@ -106,7 +106,7 @@ final class CampaignConfigLoader {
         }
     }
 
-    private static CampaignRules.Outcome outcome(YamlSection def) {
+    static CampaignRules.Outcome outcome(YamlSection def) {
         Map<String, List<String>> withdraw = new LinkedHashMap<>();
         if (def.has("withdraw")) {
             YamlSection w = def.block("withdraw");
@@ -131,7 +131,7 @@ final class CampaignConfigLoader {
         return Map.copyOf(result);
     }
 
-    private static Map<String, Double> standing(YamlSection def) {
+    static Map<String, Double> standing(YamlSection def) {
         if (!def.has("standing")) return Map.of();
         YamlSection standing = def.block("standing");
         Map<String, Double> result = new LinkedHashMap<>();
@@ -161,7 +161,7 @@ final class CampaignConfigLoader {
         return knownSystem(def, key, def.text(key));
     }
 
-    private static String knownSystem(YamlSection def, String key, String system) {
+    static String knownSystem(YamlSection def, String key, String system) {
         boolean known = new GalaxyMap().systems.stream().anyMatch(n -> n.id.equals(system));
         if (!known) throw def.error(key, "names " + system + ", which is not a system");
         return system;

@@ -2,6 +2,7 @@ package spaceinc.story;
 
 import spaceinc.config.CommsRules;
 import spaceinc.config.InductionRules;
+import spaceinc.config.MissionRules;
 import spaceinc.config.StoryRules;
 import spaceinc.config.TipRules;
 
@@ -19,6 +20,8 @@ public final class Story {
     public final Tours tours;
     /** The induction, the first of the tours. */
     public final Induction induction;
+    /** The story missions; saved apart from the rest of the story. */
+    public final Missions missions = new Missions(MissionRules.get());
     final Set<String> visited = new LinkedHashSet<>();
     /** Fabrication yards the ship has found, by station id. */
     final Set<String> found = new LinkedHashSet<>();
@@ -61,6 +64,7 @@ public final class Story {
         found.clear();
         found.addAll(saved.found());
         tours.restore(saved.tours());
+        missions.restore(Missions.Saved.NONE);
         nextRumourAt = 0.0;
     }
 

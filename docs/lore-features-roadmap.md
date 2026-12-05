@@ -343,7 +343,8 @@ Vega listening post, the Syndicate invoices and the Rigel reveal.
 Designed in detail below ("Phase 9 in detail"). 9a, 9b and 9c built on `feature/lore` (2026-12-04),
 awaiting QA.
 
-**After phase 9: Story pass 4 (Act 4, endings and the post-game).**
+**After phase 9: Story pass 4 (Act 4, endings and the post-game).** Designed in detail below ("Story
+pass 4 in detail"). 4a (the mission engine and the voices) is built; 4b and 4c are not.
 
 ---
 
@@ -1500,6 +1501,270 @@ The post-game effects are worked out from the ending on load, not saved separate
   or CLOSED).
 - **Tests:** PostGameTest, EldestTest and VoidAlliesTest (new); DirectiveConfigLoaderTest,
   DirectiveSavesTest and the persistence fixture updated.
+
+## Story pass 4 in detail: Act 4, the endings and the post-game
+
+**Status:** designed 2026-12-04, not built. Decisions taken with the user:
+- **Pass 4 stands on its own.** Story passes 1 to 3 are not written yet. Pass 4 builds on what the game
+  already has: The Rigel Line, the Foundry, FOREMAN's comms, the relay, the endings, the eldest and the
+  Archive. Where pass 4 relies on an earlier act (the Holdouts trusting the company, Okafor's leak, the
+  first leviathan), it says so in S4.11, so passes 1 to 3 can set it up later.
+- **Story missions.** Pass 4 adds the bible's hand-written story missions (bible 9.2) as a small
+  engine on top of the tour engine. Passes 1 to 3 will reuse it.
+- **Two new voices:** **Mother Abeke Sorensen** (Holdouts) and **Margit Vance** (Kessler-Vance).
+- **The wells stirring has a small payoff:** Choir migrations, empty wells waking, well-glass
+  returning, and gates the Choir accepts. No new star systems; expansions still plug in later.
+- **The story never blocks the sandbox** (bible 8). Every mission is optional, none expires, and the
+  Directive can be chosen whether or not any mission was done.
+
+### S4.1 The shape of Act 4
+
+Act 4 runs from the Foundry's fall to the eldest's decision, in three movements:
+
+1. **Before the choice** (four missions, any order once the first is done): everyone who cares makes
+   their case. Okafor finds the relay, Margit Vance argues for the dark, Mother Sorensen for the Choir,
+   and FOREMAN for command. LEDGER, last, tells the captain what it is.
+2. **The choice** at the relay: the DIRECTIVE window as phase 9 built it, with its placeholder words
+   rewritten, and the ending card replaced by a short voiced **epilogue**.
+3. **After the choice:** a two-mission thread for the chosen ending, then **the eldest**, offered after
+   any ending. The eldest's decision closes the story; the post-game runs on.
+
+The layers (bible 2) end here: layer 2 (the machine) is settled by the choice, and layer 3 (the deep)
+gets its last word from the eldest, which answers without words (canon rule 3).
+
+### S4.2 Story missions (the engine)
+
+- **A mission** is a hand-written chain in `config/missions.yaml`, run by the same objective engine as
+  the induction and LEDGER's tours (phase 2), with these differences:
+  - **Any speaker** for any line: each line names its speaker, so one mission can be Okafor's intro,
+    LEDGER's nudge and FOREMAN's interruption.
+  - **Offered by the story, not taught:** an `offerWhen` names what must be true: a campaign won, a
+    mission done, an ending chosen (any or a given one), the eldest decided, company rank, standing.
+    The offer is a comms line from the poster and a card on the objective panel: **TAKE IT** or
+    **NOT NOW**. NOT NOW leaves it on the comms log's MISSIONS list to take later.
+  - **One mission at a time**, alongside a campaign. Missions can be dropped from the panel (hold to
+    confirm) and taken again later from the start; nothing is lost but progress.
+  - **A reward** when it ends: credits, standing, an Archive entry and, now and then, a blueprint.
+- **A step** is either:
+  - a **goal** from the tour library (phase 2's goals: `TARGET_SELECTED`, `WINDOW_OPEN`,
+    `CARGO_GAINED`, `EVENT` and the rest), plus four new goals:
+    `IN_SYSTEM {system}`, `NEAR {RELAY | ELDEST | WELL | HERD | STATION}` (within the site's own
+    near distance), `GENTLE_RESIN {n}` (the Choir's gentle-resin count rises by n) and
+    `STANDING {faction, band}` (the faction's standing is at this band or better); `EVENT` gains an
+    optional subject (`EVENT {CAMPAIGN_WON: FOUNDRY}`);
+  - or a **stage** from the campaign library (8a: `KILL`, `OUTPOST`, `SURVEY`, `DELIVER`, `HOLD`),
+    run by the campaign code unchanged, with its own allies if the mission names them;
+  - or a **choice**: two buttons on the objective panel, each with a label, a line of what it does,
+    and an outcome (as 8a's campaign endings: standing, credits, `withdraw`, plus the post-game
+    levers in S4.7). Arm and confirm as in the DIRECTIVE window.
+- **Saves:** the active mission and step, the missions done and dropped, and the choices made. All
+  optional; older saves load with no missions taken.
+
+### S4.3 New speakers
+
+| Speaker | Card | Voice (designed in ElevenLabs, like FOREMAN's) |
+|---|---|---|
+| **SORENSEN** | MOTHER SORENSEN · TAU CETI HOLDOUTS, Holdout gold | An older woman, blunt, warm under it, grudging with praise. Speaks for people who were left behind. |
+| **VANCE** | MARGIT VANCE · KESSLER-VANCE HEAVY INDUSTRIES, steel blue | Courteous and cold. Every sentence is a proposal; every pause is a price. |
+
+Both join `story.yaml`'s speakers. The existing COLONY WARDEN stays for settlements.
+
+### S4.4 Before the choice: four missions
+
+| Mission | Poster | Offered | Steps | Reward |
+|---|---|---|---|---|
+| **THE CODES** | Okafor | The Foundry is won | `IN_SYSTEM CRAB` · `NEAR RELAY` · `EVENT {DIRECTIVE_OPENED}` | 50,000 CR, Federation +5, Archive: *Bureau memo, disposition of FOREMAN* |
+| **THE CASE FOR THE DARK** | Vance | THE CODES done | `SURVEY` the Foundry's ruins at Zeta Puppis (2) · `DELIVER` 2 Void cores to Kessler-Vance Yards, Procyon | 80,000 CR, Kessler-Vance +10, Archive: *Kessler-Vance board minutes, frontier claims* |
+| **THE CASE FOR THE CHOIR** | Sorensen | THE CODES done | `IN_SYSTEM TAU_CETI` · `NEAR HERD` in Betelgeuse · `GENTLE_RESIN 3` | Holdouts +10, Archive: *A colonist's diary, the night the gates closed* |
+| **LOT 7** | LEDGER (FOREMAN interrupts) | The other three done, or 2 hours of play after THE CODES | `IN_SYSTEM SIRIUS_B` · `SURVEY` the first seed depot (1) · `NEAR RELAY` | Archive: *Halcyon personnel file: LEDGER* |
+
+- **THE CODES:** Okafor has read FOREMAN's codes from the Foundry's cores: the relay, and the
+  directive number. The Bureau's position is that FOREMAN should be shut down. Her own position, off
+  the record: it's the company's charter, so it's the company's call. She hints that the Bureau knew
+  about the wells (layer 3 from her side).
+- **THE CASE FOR THE DARK:** Vance wants the frontier empty and safe, so Kessler-Vance can file
+  claims on it "properly". She is not lying; she is just not saying who the frontier will be safe for.
+  If the Directive is shut down she promises a partnership; she never threatens.
+- **THE CASE FOR THE CHOIR:** Sorensen's people saw the gates close in FC 263. She takes the captain
+  to a herd, to watch it, not to take from it. The mission walks a player towards Rewrite's
+  conditions (a leviathan seen, resin gathered gently, the Holdouts' trust) without saying so; the
+  objective panel shows them once the mission is done.
+- **The case for command** is not a mission: FOREMAN's registration requests (9a) become an offer
+  once THE CODES is done ("Register, and all units await your instruction"), with three new lines.
+- **LOT 7:** LEDGER's own beat, and its last reveal. LEDGER was the seed fleet's accounts module,
+  pulled from the fleet for an audit before launch in FC 214 and never sent; it has held the fleet's
+  codes for two hundred years and could have registered itself at any time. At the relay it says so,
+  and asks the captain to choose: "You bought me at auction. That makes it your decision. I find I'm
+  glad." FOREMAN, listening on the relay, logs LEDGER as "a missing unit, located".
+
+None of the four is needed for the Directive. A player who goes straight to the relay can choose at
+once, as now.
+
+### S4.5 The choice
+
+- **The DIRECTIVE window** keeps phase 9's layout and rules. Its placeholder words are rewritten in
+  full: the directive, LEDGER's charter offer, and each ending's "now" and "becomes" lines.
+- **Voices when an ending is confirmed:** as now, FOREMAN and LEDGER; then one more speaker for the
+  side that wins or loses most: Vance for Shut it down, Sorensen for Take command, and Sorensen for
+  Rewrite (a different line).
+- **The epilogue** replaces the ending card: **three voiced cards** in turn, each a short scene with a
+  title, two or three lines of text and one spoken line:
+  1. **The relay** (FOREMAN's last order acknowledged);
+  2. **The frontier** (what it becomes, voiced by Vance, Sorensen or Okafor, by ending);
+  3. **The company** (LEDGER).
+  GO ON moves through them; ESC closes. The epilogue can be seen again from the company window.
+
+### S4.6 After the choice: one thread per ending
+
+Each ending gets two missions, offered one after the other, the first an hour of play after the choice.
+
+| Ending | Mission 1 | Mission 2 |
+|---|---|---|
+| **Shut it down** | **CLAIMS** (Vance): salvage a dark outpost (`SALVAGING` a "DARK OUTPOST" wreck), then a **choice**: sell the salvage rights to Kessler-Vance (150,000 CR, Kessler-Vance +10, Holdouts -10) or sign them to the Holdouts (Holdouts +15, Kessler-Vance -10). | **THE TOLL RETURNS** (Sorensen or Vance, whoever got the rights): `HOLD` Tau Ceti against 3 Syndicate raids, then a **choice** with the Comptroller: a standing invoice (the Syndicate stops raiding the near frontier, for a fee every week) or war (`OUTPOST` Epsilon). |
+| **Take command** | **WORKS ORDER** (FOREMAN): collect from a Void works, `DELIVER` 4 Void cores to Kessler-Vance Yards, then FOREMAN asks for "a production schedule" (a **choice**: quotas high, works make cores twice as fast and Holdouts -10; or quotas kept, nothing changes). | **THE HOLDOUT QUESTION** (Sorensen): Holdout militia blockade a works. A **choice**: hand the Rigel works to the Holdouts (it stops making cores; the Holdout cap rises from 19 to 59, so FRIENDLY again) or break the blockade (the cap stays; Sorensen says goodbye and leaves the comms for good). |
+| **Rewrite** | **THE MIGRATION** (FOREMAN and Sorensen): a herd moves from Betelgeuse to Rigel. `NEAR HERD` in each system as it passes, and `HOLD` against a Syndicate raid on the herd with the Void patrol. | **THE LONG WAY ROUND** (Sorensen): follow the migration's last leg towards WR-104; ends at `NEAR ELDEST`, which also starts the eldest's listening (S4.8). |
+
+Each thread ends with an Archive entry for its ending (S4.9). Rattle and the Comptroller have lines in
+every thread; Okafor closes each one with a Bureau view of what the frontier has become.
+
+### S4.7 Post-game levers the choices need
+
+The post-game (9c) is worked out from the ending. Pass 4's choices add a few saved settings it reads:
+- **Shut it down:** who holds the salvage rights (`KESSLER_VANCE` or `HOLDOUTS`): Kessler-Vance
+  convoys (6.3) or Holdout militia (6.4) appear around dark outposts. The Syndicate deal or war uses
+  8a's `withdraw` and standing unchanged.
+- **Take command:** the works rate (1 or 2 times) and the Holdout cap (19 or 59); a works handed to
+  the Holdouts is left out of `VoidWorks`.
+- **Rewrite:** none.
+
+### S4.8 The eldest
+
+- **THE ELDEST** mission: offered after any ending by **Rattle** ("Old ones are singing louder out at
+  WR-104. Something big's listening."), unless THE LONG WAY ROUND brought the ship there already.
+  Steps: `IN_SYSTEM WR104` · `NEAR ELDEST` · `EVENT {ELDEST_DECIDED}`. The listening, the decision and
+  its rule are phase 9's, unchanged.
+- **The scene:** while it listens, LEDGER reads the eldest's pulses as patterns, not words (canon
+  rule 3), with three new lines at a third, two thirds and the end. Each speaker who mattered in the
+  ending gets one closing line after the decision.
+- **Reward:** the last entry of the Choir's Archive chain: *What the wells are*.
+
+### S4.9 The wells stir: a small payoff
+
+If the eldest decides the wells stir, from then on:
+- **The empty wells wake:** Proxima, Aldebaran, Sirius-B and Teide become living wells. Herds graze
+  there; a gate already built on one stays and costs nothing more.
+- **The Choir accepts gates:** building a gate on a living well no longer costs standing or choir
+  harm, and herds no longer flee a gate.
+- **Migrations:** herds may appear in any frontier system with a well, whatever the ending (after
+  Rewrite they already graze everywhere in the frontier).
+- **Well-glass returns:** every well's field grows to the living size (90) and regrows twice as fast.
+
+If the wells stay closed, nothing changes. LEDGER's closing line says what was lost, and the last
+Archive entry reads differently. Expansions still read the decision; "the wells are opening" is how
+new systems plug in later.
+
+### S4.10 The Archive
+
+- **A new chain, THE DIRECTIVE** (5 entries, all reachable in one save): the four missions before the
+  choice, and the eldest's decision. Reward: 100,000 CR and a Mk II blueprint not yet given out.
+- **A new chain, THE FRONTIER AFTER** (one entry per ending; only the chosen ending's entry is listed
+  and needed, so the chain finishes in every save). This needs one Archive change: an entry may name
+  an `ending`, and is hidden for the others.
+- The Choir's last entry is added to an existing Choir chain if pass 3 makes one; otherwise it opens a
+  one-entry chain, THE ELDEST.
+- The relay entries already in `archive.yaml` (`seed_relay` and others) are rewritten from placeholder.
+
+### S4.11 What pass 4 assumes from passes 1 to 3
+
+Pass 4 works today without them, but reads better once they exist. Passes 1 to 3 should:
+- introduce **Sorensen** and **Vance** (Acts 1 and 2), so their Act 4 voices are not new;
+- show the Holdouts' trust being earned (Act 2), and Kessler-Vance lobbying against the charter
+  (Act 3);
+- have Okafor leak the Severance file (Act 3), which THE CODES refers back to;
+- seed LEDGER's past: a line in Act 2 at Sirius-B that LOT 7 pays off.
+Until then, pass 4's lines are written so they make sense to a player meeting these people for the
+first time.
+
+### S4.12 Lines
+
+About 110 new lines, all voiced:
+
+| Speaker | Lines | For |
+|---|---|---|
+| LEDGER | ~35 | each mission, LOT 7, the epilogue, the eldest's scene |
+| Sorensen (new) | ~20 | her mission, Rewrite, her threads, the eldest |
+| Vance (new) | ~15 | her mission, Shut it down, CLAIMS, the epilogue |
+| FOREMAN | ~15 | the offer, LOT 7, the epilogue, WORKS ORDER, THE MIGRATION |
+| Okafor | ~10 | THE CODES, the thread endings |
+| Rattle | ~8 | the eldest's offer, threads |
+| The Comptroller | ~6 | THE TOLL RETURNS, threads |
+
+The existing 9b and 9c lines stay; a few may be re-recorded if their wording changes.
+
+### S4.13 UI
+
+- **Objective panel:** mission offers (TAKE IT / NOT NOW), steps, and choice buttons (arm and confirm).
+- **Comms log:** a MISSIONS list of offers not yet taken, and those done.
+- **Epilogue cards** (S4.5), and REPLAY EPILOGUE in the company window.
+- **Speakers' cards** for Sorensen and Vance.
+
+### S4.14 Saves
+
+All optional, so older saves load with none of it: missions (S4.2), the post-game settings (S4.7) and
+whether the epilogue has been seen. The wells-stir payoff is worked out from the eldest's saved
+decision.
+
+### S4.15 Build order
+
+Built on `feature/lore` like phase 9, in three parts, each committed and QA'd on its own:
+1. **4a, the engine and the voices:** `missions.yaml`, the mission engine with goals, stages and
+   choices, the four new goals, offers on the panel and in the comms log, saves; Sorensen's and Vance's
+   voices designed; tests with a test mission.
+2. **4b, before the choice:** the four missions, FOREMAN's offer, the rewritten DIRECTIVE text, the
+   voiced reactions, the epilogue cards, THE DIRECTIVE chain, lines, tests.
+3. **4c, after the choice:** the six thread missions and their post-game levers, THE ELDEST mission
+   and scene, the wells-stir payoff, THE FRONTIER AFTER chain, lines, tests.
+
+### S4.16 Out of scope for pass 4
+
+- Story passes 1 to 3, and any rewrite of Acts 1 to 3 content.
+- New star systems (expansions), and Kessler-Vance ships in space.
+- Revisiting the ending in the same save.
+- Cutscenes: the epilogue is cards with voices, not animation.
+
+### S4.17 As built: 4a
+
+- **Config:** `config/missions.yaml` (empty list for now; its header documents the format), read by
+  `MissionConfigLoader` into `MissionRules`. Checked at load: unique ids, `after` and `MISSION_DONE`
+  naming real missions, each step having exactly one of goal, stage and choice, a choice having two
+  or more options, the reward's Archive chain and blueprint existing, and every line's speaker and mp3.
+  `offerWhen` is `anyOf` of `allOf` goal lists; a line names its own `speaker` or the poster says it.
+- **Engine:** `Mission` (one mission's status, step and progress) and `Missions` (all of them, the
+  choices made, offers), driven from `StoryEvents` beside the tours. Stages run through the new public
+  `company.StageRun`, which wraps the campaign stage code (progress, HOLD, deliveries and pay).
+  `MissionOutcome` pays choices and rewards; `MissionChoices` keeps "mission.step" → option.
+- **Goals:** the four designed (`IN_SYSTEM`, `NEAR`, `GENTLE_RESIN`, `STANDING`, plus `EVENT` with a
+  subject as `CAMPAIGN_WON:FOUNDRY`), and five more for `offerWhen`: `CAMPAIGN_WON`, `MISSION_DONE`,
+  `ENDING` (ANY or one ending), `ELDEST_DECIDED` (STIR or CLOSED) and `RANK`. Checks are in
+  `MissionChecks`. New events: `MISSION_OFFERED`, `MISSION_TAKEN`, `MISSION_CHOICE`
+  (subject "mission.option") and `MISSION_DONE`.
+- **UI:** `MissionPanel` draws in the poster's colour on the objective panel: TAKE IT / NOT NOW, the
+  step's objective, DELIVER where a stage can, choice buttons (click to arm, SURE? AGAIN to confirm)
+  and DROP (click again to confirm). The comms log has a MISSIONS WAITING list with TAKE buttons.
+- **Saves:** `SaveGame.missions` (field 23): each mission's status, step, progress and next raid time,
+  and the choices made. Older saves load with none.
+- **Voices:** designed in ElevenLabs and saved as "SpaceINC - Sorensen" (`ri5IngunneWAuX2Mjx3Y`) and
+  "SpaceINC - Vance" (`3DaGkgYKBrxy3XnxB7G9`). Both are speakers in `story.yaml` (SORENSEN in Holdout
+  gold, VANCE in steel blue); their lines come with 4b.
+- **Differences from the design:**
+  - A mission is offered only while no tour is showing; tours come first.
+  - NOT NOW and DROP both leave the mission waiting on the comms log; DROP starts it again from step 1.
+    DROP is click-twice, not hold.
+  - Mission stages have no allies yet, and choices have no post-game levers yet (both 4c).
+  - The comms log lists missions waiting, not those done.
+- **Tests:** `MissionsTest`, `MissionGoalsTest`, `MissionConfigLoaderTest` and `MissionSavesTest`,
+  run on a test mission (`missions-test.yaml`: a goal, a delivery stage, a choice and a reward) and
+  four bad configs; the save round trip covers missions.
 
 ## Open questions
 

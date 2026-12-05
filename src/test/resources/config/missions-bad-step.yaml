@@ -1,0 +1,18 @@
+# A step with both a goal and a choice.
+missions:
+  list:
+    - id: BAD
+      name: "BAD"
+      poster: OKAFOR
+      brief: "BAD"
+      lines:
+        offer: { file: vo_okafor_bounty_01, text: "Offer." }
+        done: { file: vo_okafor_bounty_02, text: "Done." }
+      steps:
+        - id: both
+          goal: IN_SYSTEM
+          target: VEGA
+          objective: "GO"
+          choice:
+            - { id: A, label: "A", text: "A" }
+            - { id: B, label: "B", text: "B" }

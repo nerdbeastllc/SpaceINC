@@ -1,0 +1,23 @@
+# Story missions (story pass 4, docs/lore-features-roadmap.md "Story pass 4 in detail"): hand-written
+# chains of steps, offered by the story and told by any speaker. One runs at a time, alongside a
+# campaign; none expires, and one put off with NOT NOW waits in the comms log (L) to be taken later.
+#
+# A mission:
+#   id, name, poster (the speaker who offers it), brief (shown on the panel while it is on offer)
+#   after:     a mission that must be done first (optional)
+#   offerWhen: { anyOf: [ { allOf: [goals] }, ... ] }: offered once every goal of one choice is met
+#              (optional: with none, as soon as "after" is done). MINUTES_PASSED counts from "after".
+#   lines:     offer and done, and optionally take, drop and resume. A line is { file, text } and may
+#              name its own speaker; otherwise the poster says it.
+#   reward:    credits, standing { FACTION: n }, archive (an entry id), blueprint (an item id)
+#   steps:     each has an id, optional start, nudge and done lines, nudgeSeconds, and exactly one of:
+#     goal:   a goal from the tour library (see config/tours/fabrication.yaml), with objective text;
+#             missions add IN_SYSTEM, NEAR (RELAY, ELDEST, WELL, HERD, STATION), GENTLE_RESIN,
+#             STANDING (target FACTION:BAND), CAMPAIGN_WON, MISSION_DONE, ENDING (ANY or an ending),
+#             ELDEST_DECIDED (STIR, CLOSED or none) and RANK; EVENT may name a subject, EVENT:SUBJECT.
+#     stage:  a campaign stage (config/campaigns.yaml): KILL, OUTPOST, SURVEY, DELIVER or HOLD.
+#     choice: two or more options { id, label, text, credits, standing, withdraw, said }, with objective
+#             text; the first click arms an option and the second chooses it.
+# The missions themselves come with story pass 4b and 4c.
+missions:
+  list: []

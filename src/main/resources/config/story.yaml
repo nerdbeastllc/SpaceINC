@@ -20,6 +20,9 @@ comms:
     # FOREMAN speaks from Act 3 (company rank 4) on. burst: each line starts with a data burst.
     FOREMAN:     { name: "FOREMAN", title: "HALCYON COMBINE // SEED FLEET COORDINATION", faction: VOID, color: [0.70, 0.72, 0.76],
                    burst: true }
+    # Story pass 4 (4a): mission posters for Act 4. Their lines come with 4b.
+    SORENSEN:    { name: "MOTHER SORENSEN", title: "TAU CETI HOLDOUTS", faction: HOLDOUTS, color: [0.98, 0.70, 0.30] }
+    VANCE:       { name: "MARGIT VANCE", title: "KESSLER-VANCE HEAVY INDUSTRIES", faction: KESSLER_VANCE, color: [0.55, 0.70, 0.90] }
   # What is said when something happens. Each pool is one speaker's lines; a speaker says one
   # line from the first of their pools that fits. A pool with a subject fits only events about it
   # (a faction, CORE or FRONTIER, or FACTION_BAND for a change of standing); a once pool is said

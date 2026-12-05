@@ -236,7 +236,7 @@ public class UiController {
     private boolean tryCompanyClick(float cx, float cy) {
         return CompanyCard.click(s, cx, cy) || ContractsWindow.click(s, cx, cy) || ArchiveWindow.click(s, cx, cy)
             || spaceinc.ui.company.GateWindow.click(s, cx, cy) || spaceinc.ui.story.DirectiveWindow.click(s, cx, cy)
-            || spaceinc.ui.story.EndingCard.click(s, cx, cy);
+            || spaceinc.ui.story.EndingCard.click(s, cx, cy) || spaceinc.ui.story.CommsLogWindow.click(s, cx, cy);
     }
 
     /** The build menu and the refinery and factory windows, which are under all other windows. */

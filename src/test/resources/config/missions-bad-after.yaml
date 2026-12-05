@@ -1,0 +1,13 @@
+# A mission after one that does not exist.
+missions:
+  list:
+    - id: LATE
+      name: "LATE"
+      poster: OKAFOR
+      brief: "LATE"
+      after: NOWHERE
+      lines:
+        offer: { file: vo_okafor_bounty_01, text: "Offer." }
+        done: { file: vo_okafor_bounty_02, text: "Done." }
+      steps:
+        - { id: go, goal: IN_SYSTEM, target: VEGA, objective: "GO" }

@@ -87,10 +87,10 @@ class GoalKindTest {
     void anEventGoalWaitsForTheEvent() {
         InductionRules.Goal sold = goal(GoalKind.EVENT, "ITEM_SOLD", 1.0);
         StepStart start = StepStart.of(s, sold);
-        start.heard().add(StoryEvent.HANGAR_STORED);
+        start.hear(StoryEvent.HANGAR_STORED, null);
         assertFalse(GoalKind.EVENT.met(s, sold, start));
 
-        start.heard().add(StoryEvent.ITEM_SOLD);
+        start.hear(StoryEvent.ITEM_SOLD, null);
         assertTrue(GoalKind.EVENT.met(s, sold, start));
     }
 

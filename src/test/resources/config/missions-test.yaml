@@ -1,0 +1,46 @@
+# Two missions for the engine's tests, told with recordings that already exist.
+missions:
+  list:
+    - id: FIRST
+      name: "THE TEST"
+      poster: OKAFOR
+      brief: "A TEST OF THE MISSION ENGINE"
+      lines:
+        offer: { file: vo_okafor_bounty_01, text: "Offer." }
+        take: { file: vo_okafor_contract_complete_01, text: "Take." }
+        drop: { file: vo_okafor_contract_failed_01, text: "Drop." }
+        resume: { file: vo_okafor_contract_failed_02, text: "Resume." }
+        done: { file: vo_okafor_bounty_02, text: "Done." }
+      reward: { credits: 5000, standing: { HOLDOUTS: 3 }, archive: severance_terms, blueprint: BP_RAILGUN_MK2 }
+      steps:
+        - id: go
+          goal: IN_SYSTEM
+          target: VEGA
+          objective: "GO TO VEGA"
+          start: { speaker: LEDGER, file: vo_ledger_load_game_01, text: "Start." }
+          done: { speaker: LEDGER, file: vo_ledger_load_game_02, text: "Step done." }
+        - id: bring
+          stage: { kind: DELIVER, item: VOID_CORE, count: 3, station: SOL_MARKET, pay: 1000, text: "BRING VOID CORES TO SOL" }
+        - id: decide
+          objective: "PAY OR REFUSE"
+          choice:
+            - { id: PAY, label: "PAY", text: "COSTS 2,000 CR. THE BUREAU IS PLEASED.", credits: -2000, standing: { FEDERATION: 5 },
+                said: { file: vo_okafor_contract_complete_02, text: "Paid." } }
+            - { id: REFUSE, label: "REFUSE", text: "THE BUREAU IS NOT PLEASED.", standing: { FEDERATION: -5 } }
+    - id: SECOND
+      name: "THE SEQUEL"
+      poster: LEDGER
+      brief: "WHAT COMES AFTER"
+      after: FIRST
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: MINUTES_PASSED, amount: 1 }
+      lines:
+        offer: { file: vo_ledger_load_game_03, text: "Offer." }
+        done: { file: vo_ledger_load_game_04, text: "Done." }
+      steps:
+        - id: wait
+          goal: EVENT
+          target: "CAMPAIGN_WON:LANTERN"
+          objective: "WIN LANTERN"

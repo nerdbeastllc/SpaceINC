@@ -121,7 +121,7 @@ class InductionTest {
         tour.update(s, 0.1);
         assertEquals(index("HANGAR_STORE") + 1, tour.stepNumber());
 
-        tour.heard(StoryEvent.HANGAR_STORED);
+        tour.heard(StoryEvent.HANGAR_STORED, null);
         tour.update(s, 0.1);
 
         assertEquals(index("HANGAR_STORE") + 2, tour.stepNumber());
@@ -137,11 +137,11 @@ class InductionTest {
 
         assertEquals(Induction.Status.HOMEWORK, tour.status());
         assertEquals(file(RULES.lines().graduate()), said().getLast());
-        tour.heard(StoryEvent.ITEM_SOLD);
+        tour.heard(StoryEvent.ITEM_SOLD, null);
         tour.update(s, 0.1);
         assertEquals(Induction.Status.HOMEWORK, tour.status());
 
-        tour.heard(StoryEvent.STRUCTURE_COMPLETE);
+        tour.heard(StoryEvent.STRUCTURE_COMPLETE, null);
         tour.update(s, 0.1);
         assertEquals(Induction.Status.DONE, tour.status());
     }

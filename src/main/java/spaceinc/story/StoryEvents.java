@@ -17,7 +17,8 @@ public final class StoryEvents {
     public static void raise(GameState s, StoryEvent event, String subject) {
         Story story = s.story;
         if (story.muted) return;
-        story.tours.heard(event);
+        story.tours.heard(event, subject);
+        story.missions.heard(s, event, subject);
         s.company.contracts.heard(s, event, subject);
         s.company.campaigns.heard(s, event, subject);
         if (subject != null) story.reputation.meet(subject);
@@ -59,7 +60,10 @@ public final class StoryEvents {
         s.company.settle(s);
         raise(s, greeting);
         if (greeting == StoryEvent.NEW_GAME) story.induction.offer(s);
-        else story.tours.resume(s);
+        else {
+            story.tours.resume(s);
+            story.missions.resume(s);
+        }
     }
 
     /** One frame: what changed is noticed, standing drifts, rumours come round and the comms card moves on. */
@@ -74,6 +78,7 @@ public final class StoryEvents {
             story.reputation.drift(dt);
             rumours(s, now);
             story.tours.update(s, dt);
+            story.missions.update(s, dt, story.tours.anyActive());
             story.tips.notice(s);
             s.company.update(s);
         }
