@@ -75,7 +75,7 @@ final class ItemConfigLoader {
         catalog.droneCombat = root.has("droneCombat")
             ? DroneCombatConfigLoader.read(root.block("droneCombat"), catalog.weapons.keySet()) : DroneCombatRules.DEFAULT;
         catalog.threat = root.has("threat")
-            ? ThreatConfigLoader.read(root.block("threat"), catalog.hostiles.hulls().keySet(), catalog.weapons.keySet())
+            ? ThreatConfigLoader.read(root.block("threat"), catalog.hostiles.hulls().keySet())
             : ThreatRules.DEFAULT;
         catalog.structureCombat = root.has("structureCombat")
             ? StructureCombatConfigLoader.read(root.block("structureCombat"), catalog.items.keySet())

@@ -322,8 +322,12 @@ public class HudOverlay {
         return bodyCardHeight(sel, hasMiners);
     }
 
-    /** A planet, moon or asteroid: its ores, the mining button, and for a planet or moon its survey. */
+    /**
+     * An allied ship's card; else a planet, moon or asteroid: its ores, the mining button, and for a
+     * planet or moon its survey.
+     */
     private static float bodyCardHeight(TargetInfo sel, boolean hasMiners) {
+        if (sel.ally != null) return AllyCard.HEIGHT;
         float mining = 128f + sel.deposits.size() * 20f + (hasMiners ? 32f : 0f);
         return sel.body ? mining + BodyCard.HEIGHT : mining;
     }
@@ -359,6 +363,10 @@ public class HudOverlay {
 
     /** A site, or a planet, moon or asteroid: its ores, then what a scan or survey says of it. */
     private void drawSceneryCard(Pos origin, TargetInfo sel, GameState s) {
+        if (sel.ally != null) {
+            AllyCard.draw(this, s, origin);
+            return;
+        }
         boolean hasMiners = FleetCommand.hasMiners(s);
         if (sel.site != null) {
             if (!sel.deposits.isEmpty()) drawMiningSection(origin, sel, s);

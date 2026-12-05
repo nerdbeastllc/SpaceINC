@@ -113,7 +113,7 @@ final class CompanyConfigLoader {
             try {
                 return CompanyRules.Type.valueOf(def.text("type"));
             } catch (IllegalArgumentException e) {
-                throw def.error("type", "must be DELIVERY, CONSTRUCTION, BOUNTY, OUTPOST, SURVEY or SALVAGE");
+                throw def.error("type", "must be DELIVERY, CONSTRUCTION, BOUNTY, OUTPOST, SURVEY, SALVAGE or ESCORT");
             }
         }
 

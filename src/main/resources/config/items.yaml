@@ -271,10 +271,6 @@ threat:
   patrol:
     responseSeconds: 90
     ships: 2
-    speed: 34
-    weapon: MOD_AUTOCANNON
-    accuracy: 0.8
-    damageShare: 0.6
     contractCredits: 20000
     contractHours: 2
 

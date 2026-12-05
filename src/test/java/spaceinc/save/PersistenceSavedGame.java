@@ -2,6 +2,7 @@ package spaceinc.save;
 
 import spaceinc.combat.Wreck;
 import spaceinc.combat.allies.DroneOrder;
+import spaceinc.combat.allies.EscortHire;
 import spaceinc.combat.hostiles.Hostile;
 import spaceinc.combat.hostiles.Outposts;
 import spaceinc.combat.threat.DistressCall;
@@ -145,6 +146,7 @@ public final class PersistenceSavedGame {
         threat.pending.put("VEGA", new PendingRaid(42.5, 63.0, 1.25));
         s.combat.heat.add("SOL", 27.5);
         s.combat.patrol.contractUntil.put("SOL", 9000.0);
+        s.combat.allies.escorts.restore(new EscortHire.Saved("ORBIS", 7200.0, 1));
         threat.pending.put("SIRIUS", new PendingRaid(12.0, 80.0, 2.5, "SYNDICATE"));
         threat.demands.put("VEGA", new TributeDemand("SYNDICATE", 1500, 33.5));
         threat.tributeUntil.put(ThreatDirector.tributeKey("CENTAURI", "SYNDICATE"), 6600.0);

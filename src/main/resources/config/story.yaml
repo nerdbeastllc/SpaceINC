@@ -475,6 +475,80 @@ comms:
         once: true
         lines:
           - { file: vo_ledger_holdout_goods_01, text: "Holdout goods. Made by hand, by people who stayed when everyone else left. The core pays well for that kind of story." }
+    ESCORT_HIRED:
+      - speaker: LEDGER
+        once: true
+        lines:
+          - { file: vo_ledger_first_escort_01, text: "Escorts hired. Real warships, on our side, for money. I could get used to this." }
+      - speaker: LEDGER
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_ledger_escort_hired_01, text: "Escorts are with us. Try not to lead them anywhere too interesting." }
+    ESCORT_ARRIVED:
+      - speaker: LEDGER
+        cooldownMinutes: 5
+        lines:
+          - { file: vo_ledger_escort_arrived_01, text: "Our escorts came through the gate behind us. Loyal, punctual, and billing by the hour." }
+    ESCORT_ENDED:
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_escort_ended_01, text: "The escort contract's up. They're peeling off. Nice people. Expensive people." }
+    ALLY_LOST:
+      - speaker: LEDGER
+        subject: ESCORT
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_ledger_escort_lost_01, text: "We've lost an escort. Somebody's going to have to write to somebody about that." }
+      - speaker: LEDGER
+        subject: FREIGHTER
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_ledger_freighter_lost_01, text: "A freighter's gone. Crew, cargo, all of it. Keep the rest alive." }
+    MILITIA_RESPONDING:
+      - speaker: LEDGER
+        once: true
+        lines:
+          - { file: vo_ledger_militia_first_01, text: "The Holdouts are launching. They don't like raiders any more than we do. Possibly less." }
+      - speaker: LEDGER
+        cooldownMinutes: 4
+        lines:
+          - { file: vo_ledger_militia_responding_01, text: "Militia boats coming up from the Long Table. Friends in useful places." }
+    CONVOY_SPOTTED:
+      - speaker: LEDGER
+        subject: CONTRACT
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_ledger_convoy_contract_01, text: "Our convoy's forming up. Stay close. Freighters fly like furniture." }
+      - speaker: LEDGER
+        subject: NONE
+        cooldownMinutes: 10
+        lines:
+          - { file: vo_ledger_convoy_spotted_01, text: "A convoy's setting out. If raiders come for it, the owners will remember who helped." }
+    CONVOY_ATTACKED:
+      - speaker: LEDGER
+        subject: CONTRACT
+        cooldownMinutes: 1
+        lines:
+          - { file: vo_ledger_convoy_attacked_01, text: "Raiders on the convoy. That's our pay they're shooting at." }
+      - speaker: LEDGER
+        subject: NONE
+        cooldownMinutes: 3
+        lines:
+          - { file: vo_ledger_convoy_attacked_02, text: "Someone's going after the convoy. We could help. Helping is good for business." }
+    CONVOY_DELIVERED:
+      - speaker: LEDGER
+        subject: CONTRACT
+        lines:
+          - { file: vo_ledger_convoy_delivered_01, text: "Convoy delivered. Every hull that made it is money in the bank." }
+      - speaker: LEDGER
+        subject: NONE
+        cooldownMinutes: 5
+        lines:
+          - { file: vo_ledger_convoy_delivered_02, text: "The convoy made it through. Its owners will have noticed whose ship was nearby." }
+    CONVOY_LOST:
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_convoy_lost_01, text: "We lost the convoy. All of it. I'll file that under lessons." }
 
 reputation:
   # Standing runs from -100 to 100. These are the lowest standings of the bands above HOSTILE.

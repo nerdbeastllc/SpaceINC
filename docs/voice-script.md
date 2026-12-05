@@ -823,3 +823,25 @@ Recorded 2026-12-04 with Eleven v3, one take each, LEDGER's usual settings.
 | vo_ledger_station_refused_01 | A station's owners are hostile and refuse to trade (quiet 5 min after) | They won't trade with us. Our standing with the owners is, shall we say, a matter of record. | Wry, a little embarrassed. |
 | vo_ledger_station_refused_02 | A station's owners are hostile and refuse to trade (quiet 5 min after) | Docking, yes. Market, no. We've upset the management. Some bridge-building may be needed. | Wry, a little embarrassed. |
 | vo_ledger_holdout_goods_01 | Holdout goods are bought for the first time (once) | Holdout goods. Made by hand, by people who stayed when everyone else left. The core pays well for that kind of story. | Warm, respectful, then dry. |
+
+### 4.12 Allies, escorts and convoys (phase 6, 15 lines)
+
+Recorded 2026-12-04 with Eleven v3, one take each, LEDGER's usual settings.
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_first_escort_01 | Escorts are hired for the first time (once) | Escorts hired. Real warships, on our side, for money. I could get used to this. | Delighted, then dry. |
+| vo_ledger_escort_hired_01 | Escorts are hired at a station (quiet 2 min after) | Escorts are with us. Try not to lead them anywhere too interesting. | Dry, businesslike. |
+| vo_ledger_escort_arrived_01 | Hired escorts follow the ship into a new system (quiet 5 min after) | Our escorts came through the gate behind us. Loyal, punctual, and billing by the hour. | Dry, amused. |
+| vo_ledger_escort_ended_01 | An escort hire runs out and the escorts leave | The escort contract's up. They're peeling off. Nice people. Expensive people. | Wistful, dry. |
+| vo_ledger_escort_lost_01 | A hired escort is destroyed (quiet 2 min after) | We've lost an escort. Somebody's going to have to write to somebody about that. | Sober, quiet. |
+| vo_ledger_freighter_lost_01 | A convoy freighter is destroyed (quiet 2 min after) | A freighter's gone. Crew, cargo, all of it. Keep the rest alive. | Urgent, sober. |
+| vo_ledger_militia_first_01 | The Holdout militia launches for the first time (once) | The Holdouts are launching. They don't like raiders any more than we do. Possibly less. | Pleased, a little awed. |
+| vo_ledger_militia_responding_01 | The Holdout militia launches against raiders at Tau Ceti (quiet 4 min after) | Militia boats coming up from the Long Table. Friends in useful places. | Warm, matter-of-fact. |
+| vo_ledger_convoy_contract_01 | An ESCORT contract's convoy sets out (quiet 2 min after) | Our convoy's forming up. Stay close. Freighters fly like furniture. | Dry, focused. |
+| vo_ledger_convoy_spotted_01 | A convoy of local traffic sets out (quiet 10 min after) | A convoy's setting out. If raiders come for it, the owners will remember who helped. | Dry, scheming. |
+| vo_ledger_convoy_attacked_01 | An ESCORT contract's convoy comes under fire (quiet 1 min after) | Raiders on the convoy. That's our pay they're shooting at. | Sharp, urgent. |
+| vo_ledger_convoy_attacked_02 | A local convoy comes under fire (quiet 3 min after) | Someone's going after the convoy. We could help. Helping is good for business. | Urgent, then dry. |
+| vo_ledger_convoy_delivered_01 | An ESCORT contract's convoy arrives | Convoy delivered. Every hull that made it is money in the bank. | Satisfied. |
+| vo_ledger_convoy_delivered_02 | A local convoy arrives (quiet 5 min after) | The convoy made it through. Its owners will have noticed whose ship was nearby. | Smug, quiet. |
+| vo_ledger_convoy_lost_01 | Every freighter of a convoy is destroyed | We lost the convoy. All of it. I'll file that under lessons. | Flat, rueful. |

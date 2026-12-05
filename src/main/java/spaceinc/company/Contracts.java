@@ -192,13 +192,34 @@ public final class Contracts {
     }
 
     private String complete(GameState s, Contract c) {
+        return complete(s, c, c.terms.pay());
+    }
+
+    private String complete(GameState s, Contract c, int pay) {
         held.remove(c);
         completed++;
-        s.credits += c.terms.pay();
+        s.credits += pay;
         CompanyRules.Poster poster = rules.poster(c.terms.poster());
         if (poster.faction() != null) StoryEvents.standing(s, poster.faction(), c.terms.standing());
         StoryEvents.raise(s, StoryEvent.CONTRACT_COMPLETED, c.terms.poster() + "_" + c.terms.size());
-        return String.format("CONTRACT COMPLETE: +%,d CR", c.terms.pay());
+        return String.format("CONTRACT COMPLETE: +%,d CR", pay);
+    }
+
+    /**
+     * An ESCORT contract's convoy is over: met if any freighter arrived, paid for those that did;
+     * failed if none did.
+     */
+    public void escorted(GameState s, int contractId, int arrived) {
+        Contract c = held.stream().filter(h -> h.terms.id() == contractId).findFirst().orElse(null);
+        if (c == null) return;
+        if (arrived <= 0) {
+            held.remove(c);
+            fail(s, c, "CONTRACT FAILED: ");
+            return;
+        }
+        c.progress = Math.min(arrived, c.terms.amount());
+        int pay = (int) Math.round((double) c.terms.pay() * c.progress / c.terms.amount());
+        s.setStatus(complete(s, c, pay));
     }
 
     private void fail(GameState s, Contract c, String what) {

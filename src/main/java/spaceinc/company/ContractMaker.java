@@ -30,12 +30,14 @@ final class ContractMaker {
      * @param outpost      true if this system can hold a raider outpost
      * @param surveys      nearby systems with sites still to identify, and how many
      * @param dataCores    true if a site somewhere still holds a data core
+     * @param convoyTo     where a convoy from this station may go: other stations here, and gates
      */
     record Place(String stationId, String systemId, boolean core, List<String> destinations,
-                 List<HostileRules.Faction> raiders, boolean outpost, Map<String, Integer> surveys, boolean dataCores) {
+                 List<HostileRules.Faction> raiders, boolean outpost, Map<String, Integer> surveys, boolean dataCores,
+                 List<String> convoyTo) {
         Place(String stationId, String systemId, boolean core, List<String> destinations,
               List<HostileRules.Faction> raiders, boolean outpost) {
-            this(stationId, systemId, core, destinations, raiders, outpost, Map.of(), false);
+            this(stationId, systemId, core, destinations, raiders, outpost, Map.of(), false, List.of());
         }
     }
 
@@ -54,6 +56,7 @@ final class ContractMaker {
             case OUTPOST -> place.outpost();
             case SURVEY -> !place.surveys().isEmpty();
             case SALVAGE -> place.dataCores();
+            case ESCORT -> !place.convoyTo().isEmpty();
             default -> true;
         };
     }
@@ -86,7 +89,15 @@ final class ContractMaker {
             case OUTPOST -> new Ask("", "", 1, place.stationId(), place.systemId(), t.fee());
             case SURVEY -> survey(t, place);
             case SALVAGE -> salvage(t, place);
+            case ESCORT -> escort(t, place);
         };
+    }
+
+    /** Freighters to see from the board's station to another station or a gate here, paid per freighter. */
+    private Ask escort(CompanyRules.Template t, Place place) {
+        String to = pick(place.convoyTo());
+        int ships = Math.max(1, (int) Math.round(between(t.amount()[0], t.amount()[1])));
+        return new Ask(to, Contract.placeName(to), ships, place.stationId(), place.systemId(), ships * t.perKill() + t.fee());
     }
 
     /** Signals to identify in a nearby system: no more than it has. */
@@ -132,6 +143,7 @@ final class ContractMaker {
             .replace("{item}", itemWords(ask))
             .replace("{structure}", ask.targetName().toLowerCase(java.util.Locale.ROOT))
             .replace("{faction}", ask.targetName())
+            .replace("{destination}", ask.targetName())
             .replace("{station}", Contract.stationName(ask.stationId()))
             .replace("{system}", ask.system())
             .replace("{company}", company);

@@ -21,7 +21,10 @@ contracts:
   #   which still has some; amount is how many (no more than are there); pay is perKill x amount + fee.
   # SALVAGE: hand in data cores, from any site, at the board's station; amount is the cores asked for;
   #   pay is their market value x markup + fee. Posted only while a site still holds one.
-  # A brief may use {amount}, {item}, {station}, {structure}, {system}, {faction} and {company}.
+  # ESCORT: see a convoy of freighters from the board's station to another station or a gate in its
+  #   system; amount is the freighters; the convoy sets out once the ship is within reach of the station.
+  #   pay is perKill x freighters + fee, scaled by the share that arrive; none arriving fails it.
+  # A brief may use {amount}, {item}, {station}, {structure}, {system}, {faction}, {destination} and {company}.
   templates:
     - id: fed_delivery_small
       poster: FEDERATION
@@ -180,6 +183,31 @@ contracts:
       briefs:
         - "Recover a data core from any old wreck and bring it to {station}. Halcyon made them to last. We'd like to know why."
         - "The Bureau's archive requests {amount} data core. Original condition preferred. Any condition accepted."
+    - id: fed_escort_small
+      poster: FEDERATION
+      type: ESCORT
+      size: SMALL
+      rank: 1
+      minutes: [30, 45]
+      amount: [2, 3]
+      perKill: 5000
+      fee: 4000
+      briefs:
+        - "{amount} freighters from {station} to {destination}. Raiders have been sniffing round the lanes. See them through."
+        - "The Bureau's freight leaves {station} for {destination} on your word. Every hull that arrives is paid for."
+        - "Convoy duty: {station} to {destination}. Nothing exciting, we hope. Bring them home anyway."
+    - id: fed_escort_large
+      poster: FEDERATION
+      type: ESCORT
+      size: LARGE
+      rank: 3
+      minutes: [30, 45]
+      amount: [3, 3]
+      perKill: 12000
+      fee: 10000
+      briefs:
+        - "Priority cargo, {station} to {destination}. It is insured. The Bureau would prefer not to find out for how much."
+        - "Three hulls of reactor parts for {destination}. The Syndicate knows the schedule. Assume they're coming."
     - id: ind_survey_small
       poster: INDEPENDENT
       type: SURVEY

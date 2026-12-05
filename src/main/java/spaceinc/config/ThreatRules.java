@@ -49,13 +49,13 @@ public record ThreatRules(Pacing pacing, HeatRules heat, Map<String, HullThreat>
      */
     public record TierThreat(double base, double cap, Map<ThreatEvent, Double> events) {}
 
-    /** How fast and with how many ships the Federation answers raiders in its core. */
-    public record Response(double seconds, int ships, float speed) {}
+    /** How fast and with how many cutters the Federation answers raiders in its core. */
+    public record Response(double seconds, int ships) {}
 
     /** What a patrol contract costs and how long it lasts; while it runs, patrols answer twice as fast. */
     public record Contract(int credits, double hours) {}
 
-    public record Patrol(Response response, DroneCombatRules.Gun gun, Contract contract) {}
+    public record Patrol(Response response, Contract contract) {}
 
     /** For a config without a "threat" block. */
     static final ThreatRules DEFAULT = new ThreatRules(
@@ -68,8 +68,7 @@ public record ThreatRules(Pacing pacing, HeatRules heat, Map<String, HullThreat>
             new TierThreat(90, 180, events(0, 25, 45, 10, 10, 10)),
             new TierThreat(160, 320, events(0, 0, 55, 20, 10, 15)),
             new TierThreat(260, 520, events(0, 0, 60, 25, 0, 15))),
-        new Patrol(new Response(90.0, 2, 34f), new DroneCombatRules.Gun("MOD_AUTOCANNON", 0.8, 0.6),
-            new Contract(20_000, 2.0)));
+        new Patrol(new Response(90.0, 2), new Contract(20_000, 2.0)));
 
     public static ThreatRules get() {
         return ItemCatalog.get().threat;

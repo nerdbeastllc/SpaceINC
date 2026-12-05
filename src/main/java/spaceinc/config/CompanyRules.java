@@ -16,7 +16,7 @@ public record CompanyRules(Contracts contracts, List<Rank> ranks, Livery livery)
 
     /** What a contract asks for. */
     public enum Type {
-        DELIVERY, CONSTRUCTION, BOUNTY, OUTPOST, SURVEY, SALVAGE;
+        DELIVERY, CONSTRUCTION, BOUNTY, OUTPOST, SURVEY, SALVAGE, ESCORT;
 
         /** True if goods are handed in at a station to meet it: a delivery, or data cores for a salvage. */
         public boolean handsIn() {

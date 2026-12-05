@@ -87,7 +87,7 @@ class ContractMakerTest {
     @Test
     void aSurveyAsksForNoMoreSignalsThanANearbySystemHolds() {
         ContractMaker.Place p = new ContractMaker.Place("X_MARKET", "X", true, List.of("X"), List.of(), false,
-            java.util.Map.of("VEGA", 1), false);
+            java.util.Map.of("VEGA", 1), false, List.of());
         CompanyRules.Template survey = template("fed_survey_small");
 
         assertTrue(maker.templatesFor(p, 1).contains(survey));
@@ -103,7 +103,7 @@ class ContractMakerTest {
     @Test
     void aSalvageWantsDataCoresOnlyWhileASiteStillHoldsThem() {
         ContractMaker.Place p = new ContractMaker.Place("X_MARKET", "X", false, List.of("X"), List.of(), false,
-            java.util.Map.of(), true);
+            java.util.Map.of(), true, List.of());
 
         assertTrue(maker.templatesFor(p, 1).contains(template("ind_salvage_small")));
         assertEquals("DATA_CORE", maker.make(template("ind_salvage_small"), p, 1, "ACME").target());

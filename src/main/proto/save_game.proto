@@ -157,6 +157,18 @@ message ThreatState {
   double next_distress_at = 14;
   // How often the player has escaped the adapting faction, less what it has forgotten.
   double adaptive_escapes = 15;
+  // The running escort hire; unset if none.
+  EscortHireState escort_hire = 16;
+}
+
+// Escorts hired from a faction, flying with the ship.
+message EscortHireState {
+  // The story faction that hired them out.
+  string faction = 1;
+  // Play time at which the hire runs out.
+  double until = 2;
+  // Escorts still alive.
+  int32 alive = 3;
 }
 
 // A raid on the player's structures in another system, waiting for the player to answer.

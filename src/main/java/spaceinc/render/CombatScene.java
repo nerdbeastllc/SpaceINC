@@ -2,7 +2,8 @@ package spaceinc.render;
 
 import spaceinc.combat.TrainingHulk;
 import spaceinc.combat.Wreck;
-import spaceinc.combat.allies.PatrolShip;
+import spaceinc.combat.allies.AlliedShip;
+import spaceinc.combat.allies.Allies;
 import spaceinc.combat.hostiles.Hostile;
 import spaceinc.combat.hostiles.HostileSpawner;
 import spaceinc.combat.hostiles.Outpost;
@@ -16,7 +17,7 @@ import org.joml.Vector4f;
 
 /**
  * Draws the hulls in a fight: the training hulk turning slowly as it drifts, hostiles,
- * Federation patrol cutters, and the wrecks tumbling where things were destroyed.
+ * allied ships in their factions' colours, and the wrecks tumbling where things were destroyed.
  */
 final class CombatScene {
     static final float HULK_SCALE = 1.6f;
@@ -30,9 +31,10 @@ final class CombatScene {
     static final float FACTION_TINT = 0.75f;
     static final float OUTPOST_SCALE = 5f;
     private static final float OUTPOST_TURN = 0.05f;
-    /** Federation blue and white, for the patrol cutters. */
-    static final Vector4f FEDERATION_TINT = new Vector4f(0.55f, 0.78f, 1.0f, 0.7f);
-    static final float PATROL_SCALE = 1.6f;
+    /** How strongly an allied hull's colour is laid over it. */
+    static final float ALLY_TINT = 0.7f;
+    static final float ALLY_SCALE = 1.6f;
+    static final float FREIGHTER_SCALE = 2.4f;
     static final Vector4f PLAYER_WRECK_TINT = new Vector4f(0.3f, 0.8f, 1.0f, 0.5f);
     /** No tint at all. Not {@code new Vector4f()}, which is (0, 0, 0, 1): fully black. */
     static final Vector4f NO_TINT = new Vector4f(0f, 0f, 0f, 0f);
@@ -73,7 +75,7 @@ final class CombatScene {
         }
         drawHostiles(s, shader, meshes);
         drawOutpost(s, shader, meshes);
-        drawPatrols(s, shader, meshes);
+        drawAllies(s, shader, meshes);
         shader.setFloat("uThrust", 0f);
         for (Wreck w : s.combat.wrecks.inSystem(s.currentSystemId)) {
             shader.setMat4("uModel", wreckModel(w, time));
@@ -128,12 +130,16 @@ final class CombatScene {
         return new Vector4f(c[0], c[1], c[2], FACTION_TINT);
     }
 
-    private static void drawPatrols(GameState s, Shader shader, Meshes meshes) {
+    /** Patrol cutters, escorts and militia as raiders in their own colours; freighters as big skiffs. */
+    private static void drawAllies(GameState s, Shader shader, Meshes meshes) {
         shader.setFloat("uThrust", 0.9f);
-        shader.setVec4("uTint", FEDERATION_TINT);
-        for (PatrolShip ship : s.combat.patrol.ships()) {
-            shader.setMat4("uModel", new Matrix4f().translate(ship.position).rotateY(ship.yaw).scale(PATROL_SCALE));
-            meshes.raider().draw();
+        for (AlliedShip ship : Allies.all(s)) {
+            float[] c = ship.hull.tint();
+            shader.setVec4("uTint", new Vector4f(c[0], c[1], c[2], ALLY_TINT));
+            boolean freighter = ship.role == AlliedShip.Role.FREIGHTER;
+            float scale = freighter ? FREIGHTER_SCALE : ALLY_SCALE;
+            shader.setMat4("uModel", new Matrix4f().translate(ship.position).rotateY(ship.yaw).scale(scale));
+            (freighter ? meshes.skiff() : meshes.raider()).draw();
         }
         shader.setVec4("uTint", NO_TINT);
     }

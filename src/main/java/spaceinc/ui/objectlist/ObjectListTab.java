@@ -1,6 +1,8 @@
 package spaceinc.ui.objectlist;
 
 import spaceinc.combat.CombatTarget;
+import spaceinc.combat.allies.AlliedShip;
+import spaceinc.combat.allies.Allies;
 import spaceinc.combat.Wreck;
 import spaceinc.discovery.Site;
 import spaceinc.game.GameState;
@@ -41,13 +43,14 @@ public enum ObjectListTab {
         }
     },
     SHIPS("SHIPS", "NO SHIPS IN THIS SYSTEM") {
-        /** The player's ship, then what there is to shoot at, then the wrecks to salvage. */
+        /** The player's ship, then what there is to shoot at, then allies, then the wrecks to salvage. */
         @Override
         public List<Row> rows(GameState s) {
             TargetInfo player = TargetInfo.forPlayerShip(s.ship);
             List<Row> rows = new ArrayList<>();
             rows.add(Row.plain(player.name, () -> player));
             for (CombatTarget t : s.combat.targets(s)) rows.add(targetRow(s, t));
+            for (AlliedShip ally : Allies.all(s)) rows.add(new Row(ally.name(), Style.PLAIN, null, () -> TargetInfo.forAlly(ally), ALLY));
             for (Wreck w : s.combat.wrecks.inSystem(s.currentSystemId)) {
                 rows.add(new Row(w.name, Style.PLAIN, null, w::toTarget, WRECK));
             }
@@ -123,6 +126,8 @@ public enum ObjectListTab {
     static final String TARGET = "(TARGET)";
     /** Shown after a hostile ship that is not locked onto. */
     static final String HOSTILE = "(HOSTILE)";
+    /** Shown after a ship on the company's side. */
+    static final String ALLY = "(ALLY)";
     /** Shown after a wreck that can be salvaged. */
     static final String WRECK = "(WRECK)";
 

@@ -86,6 +86,7 @@ public final class ContractsWindow {
         page.text("BOARD · " + ContractStations.here(s, stationId).name + " · POSTED BY " + poster, 1.35f, HudOverlay.CYAN);
         if (!ContractStations.inRange(s, stationId)) page.text("APPROACH WITHIN TRADING RANGE TO TAKE CONTRACTS.", TEXT, HudOverlay.MUTED);
         if (board.isCore()) patrolRow(page, s);
+        EscortHireRow.add(page, s, stationId);
         if (board.offers().isEmpty()) page.text("NOTHING POSTED. CHECK BACK LATER.", TEXT, HudOverlay.MUTED);
         for (ContractTerms terms : board.offers()) offerRow(page, board, terms);
         page.gap(Page.GAP);

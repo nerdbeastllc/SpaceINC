@@ -43,6 +43,7 @@ public enum PersistenceSavedPart {
     FRONTIER(s -> List.of(new TreeMap<>(s.combat.threat.tributeUntil), demands(s),
         new TreeMap<>(s.combat.heat.quietUntil()), new TreeMap<>(s.combat.outposts.standingToSave()),
         new TreeMap<>(s.combat.outposts.rebuildAt()))),
+    ESCORTS(s -> List.of(s.combat.allies.escorts.saved())),
     DEFENCE(s -> List.of(s.combat.threat.nextDistressAt, s.combat.threat.escapes, distress(s.combat.threat.distress))),
     PLAYER_WRECKS(s -> s.combat.playerWrecks.all().stream()
         .map(w -> List.of(w.systemId, vector(w.position), items(w.cargo), w.expiresAt)).toList()),

@@ -38,6 +38,7 @@ public final class CombatController {
         w.heat.update(s, dt);
         w.threat.update(s, dt);
         w.patrol.update(s, dt);
+        w.allies.update(s, dt);
         leaveWrecks(s);
         w.playerWrecks.update(s);
         w.wrecks.update(s.playClock.seconds());

@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ThreatConfigLoaderTest {
     private static final Set<String> HULLS =
         Set.of("SKIFF", "RAIDER", "GUNBOAT", "BOMBER", "INTERCEPTOR", "CARRIER", "WARLORD", "DRONE");
-    private static final Set<String> WEAPONS = Set.of("MOD_AUTOCANNON");
     private static final String BLOCK = """
         threat:
           rampHours: 6
@@ -42,16 +41,12 @@ class ThreatConfigLoaderTest {
           patrol:
             responseSeconds: 90
             ships: 2
-            speed: 34
-            weapon: MOD_AUTOCANNON
-            accuracy: 0.8
-            damageShare: 0.6
             contractCredits: 20000
             contractHours: 2
         """;
 
     private static ThreatRules read(String text) {
-        return ThreatConfigLoader.read(EconomyYaml.section(text).block("threat"), HULLS, WEAPONS);
+        return ThreatConfigLoader.read(EconomyYaml.section(text).block("threat"), HULLS);
     }
 
     @Test
@@ -67,8 +62,7 @@ class ThreatConfigLoaderTest {
     @Test
     void everyHostileHullNeedsACost() {
         String message = assertThrows(IllegalStateException.class,
-            () -> ThreatConfigLoader.read(EconomyYaml.section(BLOCK).block("threat"), Set.of("SKIFF", "RAIDER", "DREADNOUGHT"),
-                WEAPONS)).getMessage();
+            () -> ThreatConfigLoader.read(EconomyYaml.section(BLOCK).block("threat"), Set.of("SKIFF", "RAIDER", "DREADNOUGHT"))).getMessage();
         assertTrue(message.contains("DREADNOUGHT"), message);
     }
 

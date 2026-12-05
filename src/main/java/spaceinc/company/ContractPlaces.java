@@ -5,6 +5,7 @@ import spaceinc.config.FrontierRules;
 import spaceinc.config.HostileRules;
 import spaceinc.game.GameState;
 import spaceinc.world.GalaxyMap;
+import spaceinc.world.StarSystem;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +30,18 @@ final class ContractPlaces {
         nearby.addAll(node.gateLinks);
         return new ContractMaker.Place(stationId, systemId, node.isCoreFederation, List.copyOf(destinations),
             HostileRules.get().factionsIn(tier), outpost, s.discoveries.toSurvey(nearby),
-            s.discoveries.sites.holdsDataCore());
+            s.discoveries.sites.holdsDataCore(), convoyTo(s, stationId, node));
+    }
+
+    /** Where a convoy from this station may go: the other stations here (if the ship is here), and its gates. */
+    static List<String> convoyTo(GameState s, String stationId, GalaxyMap.SystemNode node) {
+        List<String> to = new ArrayList<>();
+        if (node.id.equals(s.currentSystemId)) {
+            for (StarSystem.MarketStation st : s.starSystem.marketStations) {
+                if (!st.id.equals(stationId)) to.add(st.id);
+            }
+        }
+        for (String link : node.gateLinks) to.add(Contract.GATE + link);
+        return List.copyOf(to);
     }
 }

@@ -79,6 +79,7 @@ public final class HostileSaves {
             .putAllOutpostRebuildAt(world.outposts.rebuildAt())
             .setNextDistressAt(world.threat.nextDistressAt)
             .setAdaptiveEscapes(world.threat.escapes);
+        AllySaves.addEscorts(b, world);
         DistressCall call = world.threat.distress;
         if (call != null) b.setDistress(DistressState.newBuilder().setSystemId(call.systemId)
             .setFaction(call.faction).setBudget(call.budget).setSecondsLeft(call.secondsLeft).build());
@@ -102,6 +103,7 @@ public final class HostileSaves {
         into.heat.restore(saved.getSystemHeatMap());
         into.patrol.contractUntil.clear();
         into.patrol.contractUntil.putAll(saved.getPatrolContractUntilMap());
+        AllySaves.restoreEscorts(saved, into);
         restoreFrontier(saved, into);
     }
 

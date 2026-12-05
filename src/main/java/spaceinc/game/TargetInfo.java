@@ -37,6 +37,8 @@ public class TargetInfo {
     public spaceinc.discovery.Site site;
     /** True for a planet or moon: it can be surveyed, and outposts built on it. */
     public boolean body;
+    /** A ship on the company's side: a patrol cutter, an escort, a militia boat or a freighter. */
+    public spaceinc.combat.allies.AlliedShip ally;
     private final Supplier<Vector3f> positionSupplier;
 
     /** True for a combat wreck: a target with salvage that runs out, and not a site. */
@@ -95,6 +97,16 @@ public class TargetInfo {
         TargetInfo info = new TargetInfo(target.name(), target.category(), Collections.emptyList(),
             target.faction(), target.radius(), null, null, target::position);
         info.combatTarget = target;
+        return info;
+    }
+
+    /** An allied ship, named by its hull, with its role as its class and its owner as its faction. */
+    public static TargetInfo forAlly(spaceinc.combat.allies.AlliedShip ally) {
+        String faction = ally.owner == null ? "INDEPENDENT FREIGHT"
+            : spaceinc.config.ReputationRules.get().factions().get(ally.owner).name();
+        TargetInfo info = new TargetInfo(ally.name(), ally.role.label, Collections.emptyList(), faction, ally.radius(),
+            null, null, () -> ally.position);
+        info.ally = ally;
         return info;
     }
 

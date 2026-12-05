@@ -47,6 +47,6 @@ class CompanySavesTest {
     @Test
     void aContractThisGameNoLongerKnowsIsDropped() {
         assertNull(CompanySaves.contract(ContractState.newBuilder().setPoster("NOBODY").setType("BOUNTY").setSize("SMALL").build()));
-        assertNull(CompanySaves.contract(ContractState.newBuilder().setPoster("FEDERATION").setType("ESCORT").setSize("SMALL").build()));
+        assertNull(CompanySaves.contract(ContractState.newBuilder().setPoster("FEDERATION").setType("FERRY").setSize("SMALL").build()));
     }
 }

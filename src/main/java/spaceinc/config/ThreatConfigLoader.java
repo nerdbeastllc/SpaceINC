@@ -18,13 +18,10 @@ import java.util.Set;
 final class ThreatConfigLoader {
     private ThreatConfigLoader() {}
 
-    /**
-     * @param hullKeys  the hostile hulls there are, each of which needs a cost
-     * @param weaponIds the weapon mods there are, one of which patrols carry
-     */
-    static ThreatRules read(YamlSection def, Set<String> hullKeys, Set<String> weaponIds) {
+    /** @param hullKeys the hostile hulls there are, each of which needs a cost */
+    static ThreatRules read(YamlSection def, Set<String> hullKeys) {
         return new ThreatRules(readPacing(def), readHeat(def.block("heat")), readHulls(def, hullKeys),
-            readTiers(def), readPatrol(def.block("patrol"), weaponIds));
+            readTiers(def), readPatrol(def.block("patrol")));
     }
 
     private static ThreatRules.Pacing readPacing(YamlSection def) {
@@ -98,20 +95,12 @@ final class ThreatConfigLoader {
         }
     }
 
-    private static ThreatRules.Patrol readPatrol(YamlSection def, Set<String> weaponIds) {
+    /** The patrol's timing and contract; its cutters are in config/allies.yaml. */
+    private static ThreatRules.Patrol readPatrol(YamlSection def) {
         ThreatRules.Response response = new ThreatRules.Response(def.positiveNumber("responseSeconds"),
-            def.wholeNumber("ships", 1), (float) def.positiveNumber("speed"));
-        String weapon = def.text("weapon").toUpperCase(Locale.ROOT);
-        if (!weaponIds.contains(weapon)) throw def.error("weapon", "is " + weapon + ", which is not a weapon mod");
-        DroneCombatRules.Gun gun = new DroneCombatRules.Gun(weapon, share(def, "accuracy"), share(def, "damageShare"));
+            def.wholeNumber("ships", 1));
         ThreatRules.Contract contract = new ThreatRules.Contract(def.wholeNumber("contractCredits", 0),
             def.positiveNumber("contractHours"));
-        return new ThreatRules.Patrol(response, gun, contract);
-    }
-
-    private static double share(YamlSection def, String key) {
-        double value = def.positiveNumber(key);
-        if (value > 1.0) throw def.error(key, "must be above 0 and at most 1");
-        return value;
+        return new ThreatRules.Patrol(response, contract);
     }
 }

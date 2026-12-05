@@ -1,5 +1,6 @@
 package spaceinc.combat;
 
+import spaceinc.combat.allies.Allies;
 import spaceinc.combat.allies.FederationPatrol;
 import spaceinc.combat.hostiles.Hostile;
 import spaceinc.combat.hostiles.HostileFleet;
@@ -38,6 +39,8 @@ public final class CombatWorld {
     public final SystemHeat heat = new SystemHeat();
     /** Federation ships answering raiders in the core. */
     public final FederationPatrol patrol = new FederationPatrol();
+    /** Hired escorts, the Holdout militia and convoys. */
+    public final Allies allies = new Allies();
     public final PlayerWrecks playerWrecks = new PlayerWrecks();
     /** The warning that the ship or a drone is being shot at. */
     public final AttackAlert alert = new AttackAlert();
@@ -80,5 +83,6 @@ public final class CombatWorld {
         alert.clear();
         hostiles.clear();
         patrol.clear();
+        allies.leaveSystem();
     }
 }

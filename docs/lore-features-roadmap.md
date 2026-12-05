@@ -777,6 +777,102 @@ need power or crews.
   something to survey.
 - **Lines:** 17 LEDGER lines, recorded (voice script section 4.11).
 
+## Phase 6 in detail
+
+**Status:** built on `feature/lore` (2026-12-04), awaiting QA. Section 6.9 lists where the build
+differs from the design below. Decisions taken with the user: **any FRIENDLY faction**
+hires out escorts, which follow the ship for a few hours; **in-system convoys** with a new ESCORT
+contract; **Holdout militia at Tau Ceti** at FRIENDLY standing; and **allies can be lost**: hostiles
+fight them as they fight the player's drones.
+
+### 6.1 One kind of allied ship
+
+- The Federation patrol's `PatrolShip` becomes a general **`AlliedShip`**: a hull and shield, one or two
+  guns, a faction, a role (PATROL, ESCORT, MILITIA, FREIGHTER) and what it is doing, shown on its card.
+- **Config:** a new `config/allies.yaml` lists allied hulls by faction (name, hull, shield, speed, guns),
+  and the rules for each role (response times, escort fees and hours, convoy sizes).
+- **Targeting:** allies show on the SHIPS tab, can be targeted for their card, and are drawn like
+  hostiles in their faction's colour. The player's weapons never lock on to them.
+- **Being shot:** an `AllyPrey` joins the ship, drones and structures as something hostiles hunt. A
+  hostile goes for the nearest thing it may attack, so allies draw fire away from the drones. A
+  destroyed ally leaves a wreck like a hostile does, with no loot.
+- **Fighting:** allies pick the nearest raider, as patrol cutters do now, and fire through
+  `AlliedGunnery`. The Federation patrol keeps its rules and becomes the PATROL role.
+
+### 6.2 Hired escorts
+
+- **Where:** a station's contract board offers **ESCORTS** as a service (like PATROLS on Federation
+  boards) when the company is FRIENDLY or better with the station's owner. Federation, Orbis,
+  Kessler-Vance and the Holdouts each hire out their own hull: cheap cutters, insured frigates, heavy
+  yard ships, or militia boats.
+- **Terms:** a fee for a few hours of play time (set in YAML, cheaper at ALLIED). Two ships per hire,
+  one hire at a time.
+- **Behaviour:** escorts fly in formation with the ship, follow it through gates and jumps (they arrive
+  just after it), and fight raiders that come within range of the ship or its drones. When the time
+  runs out they say goodbye and leave. If every escort is destroyed, the hire ends with no refund.
+- **Standing:** finishing a hire with ships alive is a small standing gain with that faction; losing
+  them all is a small loss.
+
+### 6.3 Convoys
+
+- **What:** now and then in a system with two or more stations, or a station and a gate, a convoy of
+  two or three freighters (owned by the stations' factions) flies between them at freighter speed.
+  Convoys exist only in the system the ship is in; leaving the system ends any convoy there.
+- **Raids:** while a convoy is under way, the threat director may send a raid at the convoy instead of
+  at the player's assets. Freighters cannot fight; they flee towards their destination.
+- **ESCORT contracts:** a new contract type. "ESCORT A CONVOY FROM X TO Y IN Z": the contract starts
+  the convoy when the player is near its start, and is met if at least one freighter arrives. Losing
+  all of them fails it. Pay scales with the number that arrive.
+- **Without a contract:** saving a convoy under attack still earns a little standing with its owner.
+
+### 6.4 Holdout militia
+
+- At **Tau Ceti**, when raiders appear and the company is FRIENDLY or better with the Holdouts,
+  militia boats launch from THE LONG TABLE and fight, as the Federation patrol does in the core. They
+  answer faster at ALLIED. Below FRIENDLY they stay home.
+
+### 6.5 LEDGER lines
+
+About 15 new lines: the first escort hired, escorts arriving and leaving, an escort lost, the
+militia answering, a convoy spotted, a convoy under attack, a convoy delivered, a convoy lost.
+
+### 6.6 Saves
+
+New optional state: the running escort hire (faction, time left, ships alive and their hulls) and any
+held ESCORT contract. Convoys, militia and patrols in flight are not saved; a convoy contract restarts
+its convoy when loaded. Old saves load with no escorts.
+
+### 6.7 Build order
+
+(1) `AlliedShip`, `allies.yaml` and the patrol moved over to it; (2) allies as prey, cards and the
+SHIPS tab; (3) escort hiring; (4) Holdout militia; (5) convoys and ESCORT contracts; (6) lines, docs
+and tests.
+
+### 6.8 Out of scope for phase 6
+
+Convoys that travel between systems, allied fleets the player commands directly, escorts in the
+player's own colours (player-built warships), and attacking allies on purpose.
+
+### 6.9 As built (2026-12-04)
+
+- **The patrol's gun and speed moved to `allies.yaml`.** The FEDERATION hull now arms patrols and
+  Federation escorts alike. The patrol block in `items.yaml` keeps only the response and the contract.
+- **Convoys run only in the core.** They need two or more stations or gates in the system, and only
+  the core has gates. ESCORT contracts are Federation templates (fed_escort_small and
+  fed_escort_large), so they too are posted only in the core. A gate is named "THE X GATE".
+- **An ESCORT contract's amount is its freighter count.** The pay is scaled by how many freighters
+  arrive, and the contract fails if none do. Its convoy sets out once the ship is within 40 km of the
+  start station. If the ship leaves the system, the convoy is let go and sets out again on its return.
+- **Local convoys are raided by chance** (40%, 25 to 50 s after setting out) by the system tier's
+  raiders. If one is attacked and still arrives, the station's owner gains standing.
+- **Escorts respawn at full hull** after a jump or a load. The save keeps only the faction, the end
+  time and how many are still alive. Patrols, militia and convoys in flight are not saved.
+- **The militia answers only raiders at Tau Ceti.** It launches from THE LONG TABLE.
+- **Allies are picked from the SHIPS tab, not by clicking in 3D.** They have a target card showing
+  faction, state and hull, plus the minutes of hire left for an escort.
+- **Allied wrecks carry no salvage.**
+- **15 LEDGER lines** were recorded (voice script section 4.12).
+
 ## Open questions
 
 1. **Comms card position:** top-left under the threat line, or bottom-left above the cargo bar?

@@ -8,6 +8,8 @@ import java.util.Locale;
 
 /** A contract the company has accepted, and how far it has got. */
 public final class Contract {
+    /** How a gate is named as a convoy's destination: "GATE:" and the system it leads to. */
+    public static final String GATE = "GATE:";
     public final ContractTerms terms;
     /** Units delivered or kills made so far. */
     int progress;
@@ -58,7 +60,14 @@ public final class Contract {
             case OUTPOST -> "DESTROY THE RAIDER OUTPOST IN " + t.systemId();
             case SURVEY -> "SURVEY OR SCAN " + t.amount() + (t.amount() == 1 ? " BODY OR SIGNAL IN " : " BODIES OR SIGNALS IN ") + t.target();
             case SALVAGE -> "RECOVER " + itemName(t.target()) + " FOR " + stationName(t.stationId());
+            case ESCORT -> "ESCORT " + t.amount() + " FREIGHTERS FROM " + stationName(t.stationId()) + " TO " + placeName(t.target());
         };
+    }
+
+    /** A convoy's destination: a station by name, or "THE CENTAURI GATE" for "GATE:CENTAURI". */
+    static String placeName(String key) {
+        if (!key.startsWith(GATE)) return stationName(key);
+        return "THE " + key.substring(GATE.length()).replace('_', ' ') + " GATE";
     }
 
     static String itemName(String id) {

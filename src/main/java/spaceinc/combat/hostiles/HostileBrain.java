@@ -1,5 +1,7 @@
 package spaceinc.combat.hostiles;
 
+import spaceinc.combat.allies.AlliedShip;
+import spaceinc.combat.allies.Allies;
 import spaceinc.combat.defence.StructureDefense;
 import spaceinc.config.HostileRules;
 import spaceinc.drones.Drone;
@@ -89,14 +91,22 @@ public final class HostileBrain {
         return shipAllowed ? new ShipPrey(s.ship) : null;
     }
 
-    /** The nearest drone, or a working structure if this is a raider and one is nearer; null if neither. */
+    /**
+     * The nearest drone, or for a raider the nearest working structure or allied ship if that is
+     * nearer; null if there is none.
+     */
     static Prey nearestAsset(GameState s, Hostile h) {
         Drone drone = nearestDrone(s, h.position);
-        PlayerStructure structure = h.mode != Hostile.Mode.SIGHTING ? StructureDefense.nearestWorking(s, h.position) : null;
-        if (structure == null) return drone == null ? null : new DronePrey(drone);
-        boolean structureNearer = drone == null
-            || structure.position.distance(h.position) < drone.position.distance(h.position);
-        return structureNearer ? new StructurePrey(structure) : new DronePrey(drone);
+        Prey best = drone == null ? null : new DronePrey(drone);
+        if (h.mode == Hostile.Mode.SIGHTING) return best;
+        PlayerStructure structure = StructureDefense.nearestWorking(s, h.position);
+        if (structure != null) best = nearer(h, best, new StructurePrey(structure));
+        AlliedShip ally = Allies.nearest(s, h.position);
+        return ally == null ? best : nearer(h, best, new AllyPrey(ally));
+    }
+
+    private static Prey nearer(Hostile h, Prey best, Prey other) {
+        return best == null || other.position().distance(h.position) < best.position().distance(h.position) ? other : best;
     }
 
     /** Whether this hostile's temper lets it turn on the player's ship. */

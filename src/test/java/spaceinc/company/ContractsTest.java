@@ -1,5 +1,7 @@
 package spaceinc.company;
 
+import spaceinc.combat.allies.AlliedShip;
+import spaceinc.combat.allies.Convoy;
 import spaceinc.config.CompanyRules;
 import spaceinc.game.GameState;
 import spaceinc.story.CommsMessage;
@@ -255,5 +257,69 @@ class ContractsTest {
 
         assertFalse(board.offers().contains(before.get(0)));
         assertTrue(board.offers().containsAll(before.subList(1, before.size())));
+    }
+
+    private ContractTerms escortTerms() {
+        String gate = Contract.GATE + s.starSystem.jumpGates.get(0).targetSystemId;
+        return terms(7, "FEDERATION", CompanyRules.Type.ESCORT, gate, 2, "SOL");
+    }
+
+    @Test
+    void anEscortContractsConvoySetsOutWhenTheShipIsAtItsStart() {
+        hold(escortTerms());
+        dock();
+
+        s.combat.allies.convoys.update(s, 0.1f);
+
+        assertEquals(1, s.combat.allies.convoys.running().size());
+        Convoy convoy = s.combat.allies.convoys.running().get(0);
+        assertEquals(7, convoy.contractId);
+        assertEquals(2, convoy.freighters().size());
+    }
+
+    @Test
+    void aConvoyThatArrivesPaysTheContract() {
+        hold(escortTerms());
+        dock();
+        s.combat.allies.convoys.update(s, 0.1f);
+        Convoy convoy = s.combat.allies.convoys.running().get(0);
+        int before = s.credits;
+
+        for (AlliedShip ship : convoy.freighters()) ship.position.set(convoy.to.position().get());
+        s.combat.allies.convoys.update(s, 0.1f);
+
+        assertTrue(contracts.held().isEmpty());
+        assertEquals(1, contracts.completed());
+        assertEquals(before + 10_000, s.credits);
+    }
+
+    @Test
+    void halfAConvoyEarnsHalfThePay() {
+        hold(escortTerms());
+        int before = s.credits;
+
+        contracts.escorted(s, 7, 1);
+
+        assertEquals(before + 5_000, s.credits);
+    }
+
+    @Test
+    void aConvoyLostEntirelyFailsTheContract() {
+        hold(escortTerms());
+        double standing = federation();
+
+        contracts.escorted(s, 7, 0);
+
+        assertTrue(contracts.held().isEmpty());
+        assertEquals(0, contracts.completed());
+        assertTrue(federation() < standing);
+    }
+
+    @Test
+    void anEscortContractNamesItsGate() {
+        String goal = Contract.goal(escortTerms());
+
+        assertTrue(goal.startsWith("ESCORT 2 FREIGHTERS FROM "), goal);
+        assertTrue(goal.endsWith(" GATE"), goal);
     }
 }

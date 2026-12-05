@@ -87,7 +87,25 @@ public enum StoryEvent {
     /** A station refused to trade because its owner is hostile; the subject is the owner. */
     STATION_REFUSED,
     /** Goods were bought at a station; the subject is the station's owner, such as HOLDOUTS. */
-    GOODS_BOUGHT;
+    GOODS_BOUGHT,
+    /** An allied ship was destroyed; the subject is its role, such as ESCORT or FREIGHTER. */
+    ALLY_LOST,
+    /** Escorts were hired; the subject is the faction that hired them out. */
+    ESCORT_HIRED,
+    /** Escorts came through a gate with the ship; the subject is their faction. */
+    ESCORT_ARRIVED,
+    /** A hire ran out with escorts alive, and they left; the subject is their faction. */
+    ESCORT_ENDED,
+    /** The Holdout militia launched against raiders. */
+    MILITIA_RESPONDING,
+    /** A convoy set out in the ship's system; the subject is CONTRACT for one the company escorts, else NONE. */
+    CONVOY_SPOTTED,
+    /** Raiders went for a convoy; the subject is CONTRACT or NONE. */
+    CONVOY_ATTACKED,
+    /** A convoy arrived with at least one freighter; the subject is CONTRACT or NONE. */
+    CONVOY_DELIVERED,
+    /** Every freighter of a convoy was lost; the subject is CONTRACT or NONE. */
+    CONVOY_LOST;
 
     /** Subjects for where something happened. */
     public static final String CORE = "CORE";
