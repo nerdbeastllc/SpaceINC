@@ -1031,7 +1031,7 @@ Old saves load with none.
 
 ## Phase 8 in detail
 
-**Status:** designed 2026-12-04. 8a and 8b built on feature/lore (2026-12-04), awaiting QA; 8c not built. Decisions taken with the user:
+**Status:** designed 2026-12-04. 8a, 8b and 8c built on feature/lore (2026-12-04), awaiting QA; sections 8.11 to 8.13 list where the build differs. Decisions taken with the user:
 - **Three parts, one design.** Phase 8 is built and committed in three parts on `feature/lore`:
   **8a campaigns**, **8b wells and player gates**, **8c the Choir**. Each part gets its own QA.
 - **Two authored campaigns** open at rank 4: Operation Lantern against the Syndicate and The Rigel
@@ -1234,6 +1234,37 @@ Herds and leviathans in flight are not saved; they appear again on arrival.
 - **Herds leaving a living well** is left to 8c: it can check for a gate on the well, so nothing is
   saved for it now.
 - **Lines:** 7 recorded lines (voice script section 4.15): 6 for LEDGER and 1 for Rattle.
+
+### 8.13 As built: 8c (2026-12-04)
+
+- **Config:** `config/choir.yaml` (`ChoirConfigLoader`) holds herd chances by tier, herd size,
+  speeds, hull, harvesting and the costs of hunting. The code is in `spaceinc.choir`.
+- **Herds:** on arrival, a herd of 3 to 6 drifters grazes at a random place in the asteroid belt,
+  by chance per tier (none in the core, 25% in tier 2, 75% in tier 3, always in 4 and 5). A living
+  well's system always has a herd unless a company gate stands on the well; building one while the
+  herd is there sends it fleeing, at no extra cost. Herds are made afresh on each arrival.
+- **Leviathans:** one each in Betelgeuse III, Rigel III and WR104 III. On arrival it is up or down
+  at random. Up, it circles its world at 1.7 radii for 5 minutes, then sinks for 2.5 minutes;
+  rising and sinking take 20 seconds.
+- **Targets:** drifters and leviathans are combat targets (shown as CHOIR in the object list and
+  with faction CHOIR), so they can be picked, locked and ordered attacked by combat drones. T
+  (lock nearest) never picks them, and raiders do not hunt them. **A first pick only selects one;
+  picking it again locks on**, so that reading its card does not start a hunt while weapons are free.
+- **Target card:** that the sensors hear it singing, the herd's mood or the leviathan's phase and
+  hull, how long until resin sheds (or how near to come), and that hunting it costs standing.
+- **Singing:** a new `CHOIR` sound cue (`audio/sfx/choir.wav`, a soft synthesised placeholder) plays
+  from the nearest creature every 45 seconds, quieter with distance like combat sounds.
+- **Gentle harvest:** 50 seconds within 45 km of a grazing herd sheds 1 resin; 40 seconds within
+  160 km of a leviathan that is up sheds 2. Resin goes straight into the hold, like kill drops.
+- **Hunting:** a hit scatters the herd for 25 seconds. A kill pays 12 resin, costs 4 Holdout and
+  5 Driftborn standing and 1 choir harm, and the herd flees and stays away from that system for
+  2 hours of play. Each 2500 hull damage to a leviathan sheds 5 resin for 3 Holdout and 4 Driftborn
+  standing and 1 harm; below half its hull it dives and stays down for 4 hours of play. It rises
+  again with its hull whole. The choir harm tally is the one in `Wells`.
+- **Choir resin:** a new good, `CHOIR_RESIN`, listed at 900 CR; Sirius wants it, so pays 25% more.
+- **Saves:** `ChoirState` (save field 21) keeps, by system, until when a herd stays away and a
+  leviathan stays down. Herds and leviathans themselves are not saved.
+- **Lines:** 9 recorded lines (voice script section 4.16): 6 for LEDGER and 3 for Rattle.
 
 ## Open questions
 

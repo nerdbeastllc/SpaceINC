@@ -329,6 +329,7 @@ public class HudOverlay {
      */
     private static float bodyCardHeight(TargetInfo sel, boolean hasMiners) {
         if (sel.ally != null) return AllyCard.HEIGHT;
+        if (ChoirCard.shows(sel)) return ChoirCard.HEIGHT;
         float mining = 128f + sel.deposits.size() * 20f + (hasMiners ? 32f : 0f);
         return sel.body ? mining + BodyCard.HEIGHT : mining;
     }
@@ -366,6 +367,10 @@ public class HudOverlay {
     private void drawSceneryCard(Pos origin, TargetInfo sel, GameState s) {
         if (sel.ally != null) {
             AllyCard.draw(this, s, origin);
+            return;
+        }
+        if (ChoirCard.shows(sel)) {
+            ChoirCard.draw(this, s, origin);
             return;
         }
         boolean hasMiners = FleetCommand.hasMiners(s);

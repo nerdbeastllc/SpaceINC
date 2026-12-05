@@ -58,14 +58,16 @@ public final class CombatWorld {
         for (Hostile h : hostiles.all()) {
             if (!h.isDestroyed()) here.add(h);
         }
+        here.addAll(s.choir.here(s));
         return here;
     }
 
-    /** The target nearest the ship here, or null when there is none. */
+    /** The target nearest the ship here, or null when there is none. The Choir is never the nearest: it is locked onto on purpose. */
     public CombatTarget nearestTarget(GameState s) {
         CombatTarget best = null;
         float bestDistance = Float.MAX_VALUE;
         for (CombatTarget t : targets(s)) {
+            if (t.isChoir()) continue;
             float d = t.position().distance(s.ship.position);
             if (d < bestDistance) {
                 bestDistance = d;

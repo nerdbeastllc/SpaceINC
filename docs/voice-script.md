@@ -952,3 +952,26 @@ Recorded 2026-12-04 with Eleven v3, one take each, in the usual voices.
 | File | Plays when | Line | Direction |
 |---|---|---|---|
 | vo_rattle_living_gate_01 | Building a jump gate on a living well begins | You're building on a singing well? The Choir sang there before your Federation had a name. Don't expect the Driftborn at your door any time soon. | Angry, disappointed. |
+
+### 4.16 The Choir (phase 8c, 9 lines)
+
+Recorded 2026-12-04 with Eleven v3, one take each, in the usual voices.
+
+#### LEDGER (6 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_first_drifter_01 | A herd of Choir drifters grazes in the system the ship arrives in for the first time (once) | Contacts in the belt. Not ships, not rocks. The sensors say they're singing. The Driftborn call them the Choir. I'll file them under wildlife, I suppose. | Puzzled, then quietly charmed. |
+| vo_ledger_first_leviathan_01 | A leviathan is up out of its gas giant for the first time (once) | Something just rose out of that gas giant. It's several kilometres long. I checked twice. Please don't ask me what it weighs. | Awed, trying to stay dry. |
+| vo_ledger_choir_resin_01 | Staying near the Choir leaves resin in the hold for the first time (once) | They shed resin as they go. The clinics on Sirius pay very well for it. Free money, and nobody gets hurt. My favourite kind. | Pleased, warm. |
+| vo_ledger_drifter_killed_01 | The player kills a drifter (quiet 20 min after) | Drifter down. The resin's worth a lot. The Holdouts and the Driftborn will hear of it, and they'll put a price on it too. | Uneasy, businesslike. |
+| vo_ledger_drifter_killed_02 | The player kills a drifter (quiet 20 min after) | The herd's gone quiet. I didn't know silence could show up on sensors. | Subdued. |
+| vo_ledger_leviathan_dived_01 | A leviathan hurt badly dives into its gas giant (quiet 30 min after) | It's diving. It won't come up again for hours. We taught it something today, and I don't think it was good. | Quiet, regretful. |
+
+#### Rattle (3 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_rattle_drifter_killed_01 | The player kills a drifter for the first time (once) | You shot a singer. Out here we don't do that. The Choir was here before the gates, and it'll be here after you. | Cold, angry, low. |
+| vo_rattle_drifter_killed_02 | The player kills a drifter (quiet 60 min after) | Another singer gone. The Driftborn have long memories, company. | Flat, bitter. |
+| vo_rattle_leviathan_hurt_01 | The player's weapons make a leviathan bleed resin for the first time (once) | That's an old one you're cutting. Every Driftborn crew in the sector just heard it scream. Stop. | Urgent, furious. |

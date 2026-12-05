@@ -228,6 +228,8 @@ public class GameState {
     public final spaceinc.structures.Settlements settlements = new spaceinc.structures.Settlements();
     /** Wells, their well-glass, and the choir harm tally. */
     public final spaceinc.wells.Wells wells = new spaceinc.wells.Wells();
+    /** Drifters and leviathans here, and which herds fled and leviathans dived elsewhere. */
+    public final spaceinc.choir.Choir choir = new spaceinc.choir.Choir();
     public String currentSystemId = "SOL";
     public Peril peril = Peril.NONE;
     /** A one-way jump the player has asked for once and must ask for again. */

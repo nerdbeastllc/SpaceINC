@@ -47,14 +47,28 @@ public final class CombatKeys {
         return true;
     }
 
-    /** Selects something picked from the world or the object list; something to shoot at is locked onto too. */
+    /**
+     * Selects something picked from the world or the object list; something to shoot at is locked onto
+     * too. The Choir is only selected at first: picking it again locks on.
+     */
     public static void select(GameState s, TargetInfo picked) {
-        if (picked.combatTarget != null) {
+        if (picked.combatTarget != null && !needsSecondPick(s, picked.combatTarget)) {
             lockOn(s, picked.combatTarget);
+            return;
+        }
+        if (picked.combatTarget != null) {
+            s.selectedTarget = picked;
+            s.setStatus(picked.name + ": NOT HOSTILE. PICK AGAIN TO LOCK ON");
             return;
         }
         s.selectedTarget = picked;
         s.setStatus("TARGET LOCKED: " + picked.name);
+    }
+
+    /** True for a drifter or leviathan that is not selected yet: a first pick only selects it. */
+    static boolean needsSecondPick(GameState s, CombatTarget target) {
+        if (!target.isChoir()) return false;
+        return s.selectedTarget == null || s.selectedTarget.combatTarget != target;
     }
 
     /** Locks onto a target and selects it, so its card shows. */

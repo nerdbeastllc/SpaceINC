@@ -143,7 +143,19 @@ public enum StoryEvent {
     /** Building a jump gate begins; subject EMPTY or LIVING (either end living). */
     GATE_BEGUN,
     /** A jump gate is finished and its far end appears; subject EMPTY or LIVING. */
-    GATE_FINISHED;
+    GATE_FINISHED,
+    /** A herd of Choir drifters grazes in the system the ship arrived in. */
+    CHOIR_HERD_FOUND,
+    /** A leviathan is up out of its gas giant here. */
+    CHOIR_LEVIATHAN_RISEN,
+    /** Staying near the Choir left resin in the hold. */
+    CHOIR_RESIN_SHED,
+    /** The player killed a drifter. */
+    CHOIR_DRIFTER_KILLED,
+    /** The player's weapons made a leviathan bleed resin. */
+    CHOIR_LEVIATHAN_HURT,
+    /** A leviathan hurt badly dived into its gas giant. */
+    CHOIR_LEVIATHAN_DIVED;
 
     /** Subjects for where something happened. */
     public static final String CORE = "CORE";

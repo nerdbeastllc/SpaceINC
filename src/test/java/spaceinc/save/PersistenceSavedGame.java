@@ -281,6 +281,7 @@ public final class PersistenceSavedGame {
         s.nextStructureId = 8;
         s.wells.restore(new Wells.Saved(List.of("PROXIMA", "RIGEL"), 10,
             java.util.Map.of("RIGEL", new GlassField.Saved(12, 45.5))));
+        s.choir.restore(new spaceinc.choir.Choir.Saved(java.util.Map.of("RIGEL", 9000.0), java.util.Map.of("BETELGEUSE", 18000.0)));
     }
 
     /** A colony on Venus, its needs part-way timed, with another landing on its way to Vega. */

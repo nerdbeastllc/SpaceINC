@@ -760,6 +760,45 @@ comms:
       - speaker: LEDGER
         lines:
           - { file: vo_ledger_gate_finished_01, text: "The gate is live. Two systems, one jump, no xenon. Halcyon dreamed of this and went bankrupt. We just did it." }
+    CHOIR_HERD_FOUND:
+      - speaker: LEDGER
+        once: true
+        lines:
+          - { file: vo_ledger_first_drifter_01, text: "Contacts in the belt. Not ships, not rocks. The sensors say they're singing. The Driftborn call them the Choir. I'll file them under wildlife, I suppose." }
+    CHOIR_LEVIATHAN_RISEN:
+      - speaker: LEDGER
+        once: true
+        lines:
+          - { file: vo_ledger_first_leviathan_01, text: "Something just rose out of that gas giant. It's several kilometres long. I checked twice. Please don't ask me what it weighs." }
+    CHOIR_RESIN_SHED:
+      - speaker: LEDGER
+        once: true
+        lines:
+          - { file: vo_ledger_choir_resin_01, text: "They shed resin as they go. The clinics on Sirius pay very well for it. Free money, and nobody gets hurt. My favourite kind." }
+    CHOIR_DRIFTER_KILLED:
+      - speaker: RATTLE
+        once: true
+        lines:
+          - { file: vo_rattle_drifter_killed_01, text: "You shot a singer. Out here we don't do that. The Choir was here before the gates, and it'll be here after you." }
+      - speaker: RATTLE
+        cooldownMinutes: 60
+        lines:
+          - { file: vo_rattle_drifter_killed_02, text: "Another singer gone. The Driftborn have long memories, company." }
+      - speaker: LEDGER
+        cooldownMinutes: 20
+        lines:
+          - { file: vo_ledger_drifter_killed_01, text: "Drifter down. The resin's worth a lot. The Holdouts and the Driftborn will hear of it, and they'll put a price on it too." }
+          - { file: vo_ledger_drifter_killed_02, text: "The herd's gone quiet. I didn't know silence could show up on sensors." }
+    CHOIR_LEVIATHAN_HURT:
+      - speaker: RATTLE
+        once: true
+        lines:
+          - { file: vo_rattle_leviathan_hurt_01, text: "That's an old one you're cutting. Every Driftborn crew in the sector just heard it scream. Stop." }
+    CHOIR_LEVIATHAN_DIVED:
+      - speaker: LEDGER
+        cooldownMinutes: 30
+        lines:
+          - { file: vo_ledger_leviathan_dived_01, text: "It's diving. It won't come up again for hours. We taught it something today, and I don't think it was good." }
 
 reputation:
   # Standing runs from -100 to 100. These are the lowest standings of the bands above HOSTILE.

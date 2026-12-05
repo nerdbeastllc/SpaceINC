@@ -131,6 +131,7 @@ public enum ObjectListTab {
     static final String TARGET = "(TARGET)";
     /** Shown after a hostile ship that is not locked onto. */
     static final String HOSTILE = "(HOSTILE)";
+    static final String CHOIR = "(CHOIR)";
     /** Shown after a ship on the company's side. */
     static final String ALLY = "(ALLY)";
     /** Shown after a wreck that can be salvaged. */
@@ -153,8 +154,13 @@ public enum ObjectListTab {
     }
 
     private static Row targetRow(GameState s, CombatTarget t) {
-        String note = s.combat.lock.isOn(t) ? LOCKED : t.isHostile() ? HOSTILE : TARGET;
-        return new Row(t.name(), Style.PLAIN, null, () -> TargetInfo.forCombatTarget(t), note);
+        return new Row(t.name(), Style.PLAIN, null, () -> TargetInfo.forCombatTarget(t), targetNote(s, t));
+    }
+
+    private static String targetNote(GameState s, CombatTarget t) {
+        if (s.combat.lock.isOn(t)) return LOCKED;
+        if (t.isChoir()) return CHOIR;
+        return t.isHostile() ? HOSTILE : TARGET;
     }
 
     /** A player's structure, named as its info panel names it, with a note while it is unfinished. */

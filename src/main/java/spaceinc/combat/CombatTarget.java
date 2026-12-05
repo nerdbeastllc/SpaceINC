@@ -25,4 +25,9 @@ public interface CombatTarget extends Mover {
     default boolean isHostile() {
         return false;
     }
+
+    /** True for a drifter or leviathan: it is locked onto only on purpose, never as the nearest target. */
+    default boolean isChoir() {
+        return false;
+    }
 }

@@ -9,7 +9,7 @@ import spaceinc.render.fx.CombatFx;
  * config/items.yaml, so the placeholder sounds can be replaced without code changes.
  */
 public enum SoundCue {
-    LASER, CANNON, RAILGUN, MISSILE, SHIELD_HIT, HULL_HIT, EXPLOSION, INTERCEPT, ALARM;
+    LASER, CANNON, RAILGUN, MISSILE, SHIELD_HIT, HULL_HIT, EXPLOSION, INTERCEPT, ALARM, CHOIR;
 
     /** The sound a weapon makes when it fires. */
     public static SoundCue ofWeapon(WeaponSpec weapon) {

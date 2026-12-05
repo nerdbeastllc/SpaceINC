@@ -390,6 +390,7 @@ sounds:
     EXPLOSION:  { file: explosion.wav,  volume: 0.8 }
     INTERCEPT:  { file: intercept.wav,  volume: 0.5 }
     ALARM:      { file: alarm.wav,      volume: 0.6 }
+    CHOIR:      { file: choir.wav,      volume: 0.5 }
 
 drones:
   MINING:
@@ -1061,6 +1062,9 @@ goods:
   # Void goods: dropped by destroyed Void ships.
   VOID_CORE: { name: "VOID CORE", code: "VCOR", category: GOODS, massKg: 8.0, volumeM3: 0.40,
                description: "Void ships. FOREMAN's processors, still warm. Valuable, and slightly alive." }
+  # Choir goods: shed by drifters and leviathans, or cut from them.
+  CHOIR_RESIN: { name: "CHOIR RESIN", code: "CRES", category: GOODS, massKg: 2.0, volumeM3: 0.20,
+                 description: "The Choir. Amber, faintly warm, and it hums when it is cold. Sirius clinics pay best for it." }
   # Outpost goods: only gas harvesters produce them.
   METALLIC_HYDROGEN: { name: "METALLIC HYDROGEN", code: "MHYD", category: GOODS, massKg: 6.0, volumeM3: 0.60,
                        description: "Gas harvesters on gas giants. Squeezed from the deep layers. Federation reactors burn it by the tonne." }
@@ -1079,6 +1083,7 @@ market:
   - { item: DATA_CORE,        sell: 2500 }
   - { item: VOID_CORE,        sell: 6000 }
   - { item: ORE_WELL_GLASS,   sell: 320 }
+  - { item: CHOIR_RESIN,      sell: 900 }
   - { item: HOLDOUT_PRESERVES, sell: 180 }
   - { item: HOLDOUT_TOOLS,     sell: 420 }
   - { item: FRONTIER_TEXTILES, sell: 260 }

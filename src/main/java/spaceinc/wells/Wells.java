@@ -73,7 +73,7 @@ public final class Wells {
         return choirHarm;
     }
 
-    void harm(int by) {
+    public void harm(int by) {
         choirHarm += by;
     }
 

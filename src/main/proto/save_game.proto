@@ -44,6 +44,9 @@ message SaveGame {
   repeated LandingState landings = 19;
   // Wells known, well-glass fields and the choir harm tally; unset in a save made before wells.
   WellsState wells = 20;
+  // Until when (seconds of play) herds that fled stay away and leviathans that dived stay down, by
+  // system; unset in a save made before the Choir.
+  ChoirState choir = 21;
 }
 
 // The story so far.
@@ -307,6 +310,11 @@ message WellsState {
   repeated string known = 1;
   int32 choir_harm = 2;
   map<string, GlassFieldState> glass = 3;
+}
+
+message ChoirState {
+  map<string, double> fled_until = 1;
+  map<string, double> dived_until = 2;
 }
 
 message GlassFieldState {
