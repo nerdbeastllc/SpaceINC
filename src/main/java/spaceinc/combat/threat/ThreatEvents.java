@@ -104,6 +104,21 @@ public final class ThreatEvents {
         CombatSounds.alarm(s);
     }
 
+    /**
+     * A campaign calls a raid of one faction on the current system, warned this many seconds ahead.
+     *
+     * @return false if a raid is already coming here
+     */
+    public static boolean callRaid(GameState s, HostileRules.Faction faction, double warningSeconds) {
+        if (s.combat.threat.pending.containsKey(s.currentSystemId)) return false;
+        PendingRaid raid = new PendingRaid(warningSeconds, EncounterBudget.budget(s), raidAngle(s), faction.key());
+        s.combat.threat.pending.put(s.currentSystemId, raid);
+        s.setStatus(raid.countdown());
+        StoryEvents.raise(s, StoryEvent.RAID_INCOMING, faction.key());
+        CombatSounds.alarm(s);
+        return true;
+    }
+
     /** The raid's squad arrives from its bearing. */
     static void launch(GameState s, PendingRaid raid) {
         Vector3f target = raidTarget(s);

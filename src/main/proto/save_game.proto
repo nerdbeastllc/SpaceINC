@@ -451,6 +451,25 @@ message CompanyState {
   int32 completed = 5;
   int32 next_id = 6;
   repeated ContractState contracts = 7;
+  // Campaigns: the one held, and those won. Absent in a save made before campaigns.
+  CampaignState campaign = 8;
+}
+
+// The company's campaigns.
+message CampaignState {
+  // The id of the campaign held, or empty.
+  string active = 1;
+  // The stage under way, counting from 0 through the campaign's stages then its ending's.
+  int32 stage = 2;
+  int32 progress = 3;
+  // The ending chosen, or empty.
+  string ending = 4;
+  // Campaigns won: an id, with ":" and the ending's id if it had a choice.
+  repeated string won = 5;
+  // Campaigns whose offer has been made on comms.
+  repeated string offered = 6;
+  // Play time from which a HOLD stage may call its next raid, or negative for at once.
+  double next_raid_at = 7;
 }
 
 // A contract the company holds.

@@ -153,7 +153,7 @@ public final class SaveManager {
             .setCombat(HostileSaves.addTo(WreckSaves.toProto(state.combat.wrecks, state.playClock), state.combat))
             .setDistanceScale(StarSystemConfig.distanceScale())
             .setStory(StorySaves.toProto(state.story.saved()))
-            .setCompany(CompanySaves.toProto(state.company.saved()))
+            .setCompany(CampaignSaves.addTo(CompanySaves.toProto(state.company.saved()), state.company.campaigns.saved()))
             .setDiscoveries(DiscoverySaves.toProto(state.discoveries.saved()));
         SettlementSaves.addLandings(builder, state.settlements);
         for (Map.Entry<String, ShipInventory> entry : state.stationHangars.entrySet()) {
@@ -316,6 +316,7 @@ public final class SaveManager {
         state.combat = proto.getCombat();
         state.story = StorySaves.fromProto(proto.getStory());
         state.company = CompanySaves.fromProto(proto);
+        state.campaigns = CampaignSaves.fromProto(proto);
         state.discoveries = DiscoverySaves.fromProto(proto);
         state.landings.addAll(SettlementSaves.landings(proto));
         state.distanceScale = (proto.getDistanceScale() > 0f)
@@ -490,6 +491,7 @@ public final class SaveManager {
         /** Comms and reputation; a new game's for a save made before them. */
         public spaceinc.story.Story.Saved story = spaceinc.story.Story.Saved.NEW_GAME;
         public spaceinc.company.Company.Saved company = spaceinc.company.Company.Saved.NONE;
+        public spaceinc.company.Campaigns.Saved campaigns = spaceinc.company.Campaigns.Saved.NONE;
         public spaceinc.discovery.Discoveries.Saved discoveries = spaceinc.discovery.Discoveries.Saved.NONE;
         /** Colonists on their way to found settlements. */
         public final List<spaceinc.structures.Settlements.Landing> landings = new ArrayList<>();

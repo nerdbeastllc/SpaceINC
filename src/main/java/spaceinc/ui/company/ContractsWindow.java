@@ -15,7 +15,7 @@ import java.util.Locale;
 
 /**
  * The contracts window (H, or CONTRACTS on a Trade Exchange's card): the company and its rank,
- * the board of the station it was opened at, and the contracts the company holds.
+ * its campaign, the board of the station it was opened at, and the contracts the company holds.
  */
 public final class ContractsWindow {
     static final float WIDTH = 900f;
@@ -63,6 +63,7 @@ public final class ContractsWindow {
     static Page page(GameState s) {
         Page page = new Page((s.winWidth - WIDTH) * 0.5f, TOP, WIDTH).gap(34f);
         company(page, s);
+        CampaignSection.add(page, s);
         board(page, s);
         held(page, s);
         return page;

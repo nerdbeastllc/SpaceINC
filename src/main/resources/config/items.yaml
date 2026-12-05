@@ -345,6 +345,8 @@ frontier:
     salvage: 400
     quietHours: 3             # heat stays at its floor this long after it falls
     respawnHours: [3, 6]
+    # Who holds the outpost where the lore says so; elsewhere one of the factions flying the tier.
+    owners: { ALDEBARAN: SYNDICATE, EPSILON: SYNDICATE, RIGEL: VOID }
   drops:                      # by tier from 1 to 5
     modChance: [0.15, 0.2, 0.25, 0.32, 0.4]
     blueprintChance: [0, 0, 0, 0.01, 0.03]
@@ -1054,6 +1056,9 @@ goods:
                        description: "Tau Ceti. Hand-forged, built to be mended. A Holdout tool outlasts its owner, on purpose." }
   FRONTIER_TEXTILES: { name: "FRONTIER TEXTILES", code: "TEXT", category: GOODS, massKg: 4.0,
                        description: "Tau Ceti. Woven from Tau Ceti E's grass fibre. Every bolt has the weaver's mark." }
+  # Void goods: dropped by destroyed Void ships.
+  VOID_CORE: { name: "VOID CORE", code: "VCOR", category: GOODS, massKg: 8.0, volumeM3: 0.40,
+               description: "Void ships. FOREMAN's processors, still warm. Valuable, and slightly alive." }
   # Outpost goods: only gas harvesters produce them.
   METALLIC_HYDROGEN: { name: "METALLIC HYDROGEN", code: "MHYD", category: GOODS, massKg: 6.0, volumeM3: 0.60,
                        description: "Gas harvesters on gas giants. Squeezed from the deep layers. Federation reactors burn it by the tonne." }
@@ -1070,6 +1075,7 @@ market:
   - { item: ORE_SALVAGE,      sell: 45 }
   - { item: ORE_HALCYON_SALVAGE, sell: 140 }
   - { item: DATA_CORE,        sell: 2500 }
+  - { item: VOID_CORE,        sell: 6000 }
   - { item: HOLDOUT_PRESERVES, sell: 180 }
   - { item: HOLDOUT_TOOLS,     sell: 420 }
   - { item: FRONTIER_TEXTILES, sell: 260 }

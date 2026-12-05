@@ -8,18 +8,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The ships on the company's side besides its own: hired escorts, the Holdout militia and convoy
- * freighters, along with the Federation patrol, which keeps its own place in the combat world.
+ * The ships on the company's side besides its own: hired escorts, the Holdout militia, convoy
+ * freighters and a campaign's wing, along with the Federation patrol, which keeps its own place in the combat world.
  */
 public final class Allies {
     public final EscortHire escorts = new EscortHire();
     public final HoldoutMilitia militia = new HoldoutMilitia();
     public final Convoys convoys = new Convoys();
+    public final CampaignWing wing = new CampaignWing();
 
     public void update(GameState s, float dt) {
         escorts.update(s, dt);
         militia.update(s, dt);
         convoys.update(s, dt);
+        wing.update(s, dt);
     }
 
     /** The ship is leaving the system: what is here stays here, but escorts come along. */
@@ -27,6 +29,7 @@ public final class Allies {
         escorts.leaveSystem();
         militia.clear();
         convoys.clear();
+        wing.clear();
     }
 
     /** Every allied ship in the current system. */
@@ -36,6 +39,7 @@ public final class Allies {
         all.addAll(a.escorts.ships());
         all.addAll(a.militia.ships());
         all.addAll(a.convoys.ships());
+        all.addAll(a.wing.ships());
         return all;
     }
 

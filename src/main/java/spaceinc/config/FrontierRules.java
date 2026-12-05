@@ -4,6 +4,7 @@ import spaceinc.combat.Hitpoints;
 import spaceinc.combat.weapons.WeaponSpec;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * The "frontier" block of config/items.yaml: what the smarter hostiles of the outer systems
@@ -49,9 +50,10 @@ public record FrontierRules(Tactics tactics, Ambush ambush, Tribute tribute, Out
      * @param loot         what destroying it pays
      * @param quietHours   hours of play its system's heat stays at the floor after it is destroyed
      * @param respawnHours hours of play before it is rebuilt: [least, most]
+     * @param owners       the faction holding a system's outpost, by system id, where the lore fixes it
      */
     public record Outpost(int fromTier, Hitpoints.Capacity capacity, List<String> guns, double accuracy, double distanceKm,
-                   double guardKm, OutpostLoot loot, double quietHours, List<Double> respawnHours) {
+                   double guardKm, OutpostLoot loot, double quietHours, List<Double> respawnHours, Map<String, String> owners) {
         /** Its batteries' reach: the longest of its guns. */
         double reach() {
             return guns.stream().map(id -> ItemCatalog.get().weapons.get(id)).filter(w -> w != null)
@@ -87,7 +89,7 @@ public record FrontierRules(Tactics tactics, Ambush ambush, Tribute tribute, Out
         new Ambush(60.0, 80.0, 0.0, 3),
         new Tribute(0.05, 1000, 60.0, 60.0),
         new Outpost(6, new Hitpoints.Capacity(4000.0, 8000.0), List.of(), 0.8, 220.0, 120.0,
-            new OutpostLoot(30_000, 400), 3.0, List.of(3.0, 6.0)),
+            new OutpostLoot(30_000, 400), 3.0, List.of(3.0, 6.0), Map.of()),
         new Drops(List.of(0.0), List.of(0.0), List.of()));
 
     public static FrontierRules get() {

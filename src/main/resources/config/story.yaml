@@ -340,6 +340,10 @@ comms:
           - { file: vo_ledger_contract_expiring_03, text: "Gentle reminder: a deadline approaches. The less gentle reminder is in five minutes." }
     RANK_UP:
       - speaker: LEDGER
+        subject: RANK_5
+        lines:
+          - { file: vo_ledger_rank_power_01, text: "Frontier Power. We can build gates now. Actual gates. Nobody has done that in a hundred and fifty years." }
+      - speaker: LEDGER
         subject: RANK_4
         lines:
           - { file: vo_ledger_rank_frontier_01, text: "Frontier Concern. People live under our charter now. That isn't a business any more, it's a responsibility. I've updated the ledger accordingly." }
@@ -641,6 +645,90 @@ comms:
         lines:
           - { file: vo_warden_raided_01, text: "Raiders in the sky again. We're in the shelters. Whatever you can do, do it now." }
           - { file: vo_warden_raided_02, text: "We've got raiders overhead. Our boats are going up. Yours would be welcome." }
+    CAMPAIGN_OFFERED:
+      - speaker: OKAFOR
+        subject: RIGEL_LINE
+        lines:
+          - { file: vo_okafor_rigel_offered_01, text: "Okafor here. The Bureau has authorised a campaign against the Void at Rigel. I put your name forward. Please don't make me regret it." }
+      - speaker: COMPTROLLER
+        subject: LANTERN
+        lines:
+          - { file: vo_comptroller_lantern_offered_01, text: "I hear the frontier towns are shopping for someone to break my tolls. Do read the invoice before you accept." }
+      - speaker: LEDGER
+        once: true
+        lines:
+          - { file: vo_ledger_campaign_offered_01, text: "Somebody wants a company that can run a campaign. That's us now, apparently. It's in the contracts window." }
+    CAMPAIGN_ACCEPTED:
+      - speaker: OKAFOR
+        subject: RIGEL_LINE
+        lines:
+          - { file: vo_okafor_rigel_accepted_01, text: "Good. Federation cutters will fly with you where the fighting is. Bring them back if you can." }
+      - speaker: COMPTROLLER
+        subject: LANTERN
+        lines:
+          - { file: vo_comptroller_lantern_accepted_01, text: "So you took the job. Bold. Every ship you burn goes on your account." }
+      - speaker: LEDGER
+        cooldownMinutes: 5
+        lines:
+          - { file: vo_ledger_campaign_accepted_01, text: "Campaign accepted. No deadline, no excuses, and a lot of people watching." }
+    CAMPAIGN_STAGE:
+      - speaker: OKAFOR
+        subject: RIGEL_LINE
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_okafor_rigel_stage_01, text: "Stage logged, payment released. The Director read your report. He said, huh. From him, that's high praise." }
+      - speaker: COMPTROLLER
+        subject: LANTERN
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_comptroller_lantern_stage_01, text: "Another of my collectors, gone. You are becoming an expensive habit." }
+      - speaker: LEDGER
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_ledger_campaign_stage_01, text: "Stage done, and paid. On to the next one." }
+          - { file: vo_ledger_campaign_stage_02, text: "That's another stage. The map is starting to look different." }
+    CAMPAIGN_CHOICE:
+      - speaker: LEDGER
+        subject: LANTERN
+        lines:
+          - { file: vo_ledger_lantern_choice_01, text: "This is where it ends, one way or another. War, or a deal. I've run the numbers on both. Neither is cheap." }
+      - speaker: COMPTROLLER
+        subject: LANTERN
+        lines:
+          - { file: vo_comptroller_lantern_choice_01, text: "You've reached Aegir. Let's be civilised. Half a million credits, and my people leave your frontier alone. Or we do this the loud way." }
+    CAMPAIGN_WON:
+      - speaker: LEDGER
+        subject: LANTERN_WAR
+        lines:
+          - { file: vo_ledger_lantern_war_01, text: "The Syndicate is out of Aldebaran and Proxima. For good. The frontier towns are turning their lights back on." }
+      - speaker: LEDGER
+        subject: LANTERN_DEAL
+        lines:
+          - { file: vo_ledger_lantern_deal_01, text: "Deal signed. The Comptroller gets paid, the frontier gets quiet, and Kessler-Vance gets furious. Everyone wins. Mostly us." }
+      - speaker: LEDGER
+        subject: RIGEL_LINE
+        lines:
+          - { file: vo_ledger_rigel_line_won_01, text: "The Rigel outpost is gone and the Void is pulling back. First time anyone's made it blink." }
+      - speaker: OKAFOR
+        subject: RIGEL_LINE
+        lines:
+          - { file: vo_okafor_rigel_won_01, text: "The Rigel Line holds. You did what three Federation task forces couldn't. I'll make sure that's in the record." }
+      - speaker: COMPTROLLER
+        subject: LANTERN_WAR
+        lines:
+          - { file: vo_comptroller_lantern_war_01, text: "You've burned my outpost at Aegir. Fine. The Syndicate will remember this. We always collect." }
+      - speaker: COMPTROLLER
+        subject: LANTERN_DEAL
+        lines:
+          - { file: vo_comptroller_lantern_deal_01, text: "A pleasure doing business. Your towns are off the books. Try not to make me regret my generosity." }
+    CAMPAIGN_ABANDONED:
+      - speaker: OKAFOR
+        subject: RIGEL_LINE
+        lines:
+          - { file: vo_okafor_rigel_abandoned_01, text: "You're pulling out of Rigel? I understand. The Bureau won't." }
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_campaign_abandoned_01, text: "Campaign abandoned. Somebody believed we'd finish that. Noted." }
 
 reputation:
   # Standing runs from -100 to 100. These are the lowest standings of the bands above HOSTILE.

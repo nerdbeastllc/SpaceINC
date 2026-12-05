@@ -253,7 +253,7 @@ ranks:
   - { name: "LICENSED CONTRACTOR", needs: [ { contracts: 1, structures: 1 }, { netWorth: 500000 } ] }
   - { name: "CHARTER COMPANY", needs: [ { contracts: 10, netWorth: 2000000 } ], jumpTankShare: 0.75 }
   - { name: "FRONTIER CONCERN", needs: [ { settlements: 1 } ] }
-  - { name: "FRONTIER POWER" }
+  - { name: "FRONTIER POWER", needs: [ { campaigns: 1 } ] }
   - { name: "SOVEREIGN CHARTER" }
 
 # The company's livery, chosen at rank 2: hull colour, then trim, red, green and blue.

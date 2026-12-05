@@ -891,3 +891,43 @@ uses the library voice "John North - Warm Northerner" (see section 2.2).
 | vo_warden_unhappy_01 | A settlement's mood falls below 30 (quiet 20 min after) | People are talking about going home, Captain. Hungry and scared doesn't make for patient. | Weary, blunt. |
 | vo_warden_unhappy_02 | A settlement's mood falls below 30 (quiet 20 min after) | I can't hold them much longer. Send supplies, or send word that you've forgotten us. | Pleading, proud. |
 | vo_warden_colony_01 | A settlement is raised to a colony | The council voted. We're a colony under your charter now. Our taxes, your protection. That's the deal. | Formal, warm. |
+
+### 4.14 Campaigns (phase 8a, 21 lines)
+
+Recorded 2026-12-04 with Eleven v3, one take each, in the usual voices.
+
+#### LEDGER (10 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_campaign_offered_01 | A campaign is offered at rank 4 for the first time (once) | Somebody wants a company that can run a campaign. That's us now, apparently. It's in the contracts window. | Surprised, then dry. |
+| vo_ledger_campaign_accepted_01 | A campaign is accepted (quiet 5 min after) | Campaign accepted. No deadline, no excuses, and a lot of people watching. | Brisk, a little nervous. |
+| vo_ledger_campaign_stage_01 | A campaign stage is done (quiet 2 min after) | Stage done, and paid. On to the next one. | Satisfied, businesslike. |
+| vo_ledger_campaign_stage_02 | A campaign stage is done (quiet 2 min after) | That's another stage. The map is starting to look different. | Quietly pleased. |
+| vo_ledger_lantern_choice_01 | Operation Lantern reaches its choice of ending | This is where it ends, one way or another. War, or a deal. I've run the numbers on both. Neither is cheap. | Serious, measured. |
+| vo_ledger_lantern_war_01 | Operation Lantern is won by war | The Syndicate is out of Aldebaran and Proxima. For good. The frontier towns are turning their lights back on. | Proud, a little moved. |
+| vo_ledger_lantern_deal_01 | Operation Lantern is won by the deal | Deal signed. The Comptroller gets paid, the frontier gets quiet, and Kessler-Vance gets furious. Everyone wins. Mostly us. | Smug. |
+| vo_ledger_rigel_line_won_01 | The Rigel Line is won | The Rigel outpost is gone and the Void is pulling back. First time anyone's made it blink. | Awed, then proud. |
+| vo_ledger_campaign_abandoned_01 | A campaign is abandoned | Campaign abandoned. Somebody believed we'd finish that. Noted. | Flat, disappointed. |
+| vo_ledger_rank_power_01 | The company reaches rank 5, FRONTIER POWER | Frontier Power. We can build gates now. Actual gates. Nobody has done that in a hundred and fifty years. | Awed, delighted. |
+
+#### Officer Okafor (5 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_okafor_rigel_offered_01 | The Rigel Line is offered | Okafor here. The Bureau has authorised a campaign against the Void at Rigel. I put your name forward. Please don't make me regret it. | Official, a little hopeful. |
+| vo_okafor_rigel_accepted_01 | The Rigel Line is accepted | Good. Federation cutters will fly with you where the fighting is. Bring them back if you can. | Relieved, serious. |
+| vo_okafor_rigel_stage_01 | A stage of the Rigel Line is done (quiet 2 min after) | Stage logged, payment released. The Director read your report. He said, huh. From him, that's high praise. | Dry, amused. |
+| vo_okafor_rigel_won_01 | The Rigel Line is won | The Rigel Line holds. You did what three Federation task forces couldn't. I'll make sure that's in the record. | Warm, proud. |
+| vo_okafor_rigel_abandoned_01 | The Rigel Line is abandoned | You're pulling out of Rigel? I understand. The Bureau won't. | Tired, disappointed. |
+
+#### The Comptroller (6 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_comptroller_lantern_offered_01 | Operation Lantern is offered | I hear the frontier towns are shopping for someone to break my tolls. Do read the invoice before you accept. | Silky, threatening. |
+| vo_comptroller_lantern_accepted_01 | Operation Lantern is accepted | So you took the job. Bold. Every ship you burn goes on your account. | Cold, amused. |
+| vo_comptroller_lantern_stage_01 | A stage of Operation Lantern is done (quiet 2 min after) | Another of my collectors, gone. You are becoming an expensive habit. | Irritated, controlled. |
+| vo_comptroller_lantern_choice_01 | Operation Lantern reaches its choice of ending | You've reached Aegir. Let's be civilised. Half a million credits, and my people leave your frontier alone. Or we do this the loud way. | Smooth, dangerous. |
+| vo_comptroller_lantern_war_01 | Operation Lantern is won by war | You've burned my outpost at Aegir. Fine. The Syndicate will remember this. We always collect. | Cold fury. |
+| vo_comptroller_lantern_deal_01 | Operation Lantern is won by the deal | A pleasure doing business. Your towns are off the books. Try not to make me regret my generosity. | Pleased, silky. |

@@ -123,7 +123,19 @@ public enum StoryEvent {
     /** A settlement was raised to a colony; the subject is its name. */
     COLONY_RAISED,
     /** A colony paid its hourly tax; the subject is its name. */
-    COLONY_INCOME;
+    COLONY_INCOME,
+    /** A campaign is offered to the company; the subject is the campaign's id. */
+    CAMPAIGN_OFFERED,
+    /** The company took on a campaign; the subject is its id. */
+    CAMPAIGN_ACCEPTED,
+    /** A campaign's stage was done; the subject is the campaign's id. */
+    CAMPAIGN_STAGE,
+    /** A campaign's stages are done and how it ends must be chosen; the subject is its id. */
+    CAMPAIGN_CHOICE,
+    /** A campaign was won; the subject is its id, and its ending's after an underscore if it had a choice. */
+    CAMPAIGN_WON,
+    /** The company gave up a campaign; the subject is its id. */
+    CAMPAIGN_ABANDONED;
 
     /** Subjects for where something happened. */
     public static final String CORE = "CORE";

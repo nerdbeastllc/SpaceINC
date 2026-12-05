@@ -32,6 +32,7 @@ final class RankText {
         if (need.settlements() > 0) {
             parts.add("SETTLEMENTS " + Math.min(now.settlements(), need.settlements()) + " / " + need.settlements());
         }
+        if (need.campaigns() > 0) parts.add("CAMPAIGNS " + Math.min(now.campaigns(), need.campaigns()) + " / " + need.campaigns());
         return String.join(", ", parts);
     }
 

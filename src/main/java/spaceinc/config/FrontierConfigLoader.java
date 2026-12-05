@@ -4,7 +4,9 @@ import spaceinc.combat.Hitpoints;
 import spaceinc.combat.hostiles.Outpost;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -14,7 +16,7 @@ final class FrontierConfigLoader {
     private FrontierConfigLoader() {}
 
     /** What the block's names are checked against. */
-    record Known(Set<String> hulls, Set<String> weapons, Set<String> items) {}
+    record Known(Set<String> hulls, Set<String> weapons, Set<String> items, Set<String> factions) {}
 
     static FrontierRules read(YamlSection def, Known known) {
         return new FrontierRules(readTactics(def.block("tactics"), known), readAmbush(def.block("ambush")),
@@ -53,7 +55,20 @@ final class FrontierConfigLoader {
         FrontierRules.OutpostLoot loot = new FrontierRules.OutpostLoot(def.wholeNumber("bounty", 0), def.wholeNumber("salvage", 0));
         return new FrontierRules.Outpost(tier(def, "fromTier"), capacity, List.copyOf(guns), share(def, "accuracy"),
             def.positiveNumber("distanceKm"), def.positiveNumber("guardKm"), loot, def.positiveNumber("quietHours"),
-            List.of((double) respawn[0], (double) respawn[1]));
+            List.of((double) respawn[0], (double) respawn[1]), owners(def, known));
+    }
+
+    /** The optional "owners" block: system id to the hostile faction that holds its outpost. */
+    private static Map<String, String> owners(YamlSection def, Known known) {
+        if (!def.has("owners")) return Map.of();
+        YamlSection owners = def.block("owners");
+        Map<String, String> result = new LinkedHashMap<>();
+        for (String systemId : owners.keys()) {
+            String faction = owners.text(systemId);
+            if (!known.factions().contains(faction)) throw owners.error(systemId, "is " + faction + ", which is not a hostile faction");
+            result.put(systemId, faction);
+        }
+        return Map.copyOf(result);
     }
 
     private static FrontierRules.Drops readDrops(YamlSection def, Known known) {

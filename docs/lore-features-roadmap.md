@@ -1029,6 +1029,181 @@ Old saves load with none.
   Sorensen does not speak, as her voice has not been made.
 - **Names** come from a Holdout list in `settlements.yaml` (HOLDFAST, NEW SEVERN, and so on).
 
+## Phase 8 in detail
+
+**Status:** designed 2026-12-04. 8a built on feature/lore (2026-12-04), awaiting QA; 8b and 8c not built. Decisions taken with the user:
+- **Three parts, one design.** Phase 8 is built and committed in three parts on `feature/lore`:
+  **8a campaigns**, **8b wells and player gates**, **8c the Choir**. Each part gets its own QA.
+- **Two authored campaigns** open at rank 4: Operation Lantern against the Syndicate and The Rigel
+  Line against the Void. Finishing either earns rank 5, FRONTIER POWER. The Foundry waits for phase 9.
+- **A player gate needs a well at each end.** Building on a living well has costs.
+- **Drifters can be hunted; leviathans can be hurt but never killed.**
+
+### 8.1 Campaigns (8a)
+
+A campaign is a chain of **stages** written in a new `campaigns.yaml`. Each stage is one objective
+in one system, reusing the contract and objective engines from phases 2 and 3:
+- kill N ships of a faction, destroy an outpost, survey or salvage, escort a convoy, or hold a
+  system (no raider outpost standing, and survive N raids there).
+
+How it runs:
+- **Offered** by a poster's comms (Okafor for the Federation, the Comptroller for the Syndicate)
+  once the company is rank 4. It shows in the company window as a third tab, CAMPAIGNS, with the
+  stage list, the current stage and its system.
+- **One campaign at a time.** It does not use a contract slot.
+- **No deadline per stage.** Raiders come every 20 to 60 minutes, so stages are not timed. A
+  campaign can be abandoned, at a standing cost with its poster.
+- **Allies join:** during a stage, the campaign's allies fly with the ship in that system, using
+  phase 6 allies. Federation patrols join in tiers 1 to 3, Holdout militia in Holdout space, and
+  hired escorts as usual.
+- **Pay** comes per stage (credits) and at the end (credits, standing, a blueprint).
+- **The map changes when it ends.** A destroyed outpost on a campaign's list is **never rebuilt**,
+  and a faction can be **pushed back**: its raids stop in the systems the campaign names.
+
+**Operation Lantern** (Syndicate, about 5 stages, Aldebaran → Proxima → Epsilon Eridani):
+- Break the Aldebaran "toll", escort a Holdout convoy through Proxima, destroy the Aldebaran outpost,
+  then face the Comptroller at AEGIR in Epsilon.
+- **The last stage is a choice** made on a comms card:
+  - **War:** destroy the Epsilon outpost. The Syndicate is pushed out of Aldebaran and Proxima, and
+    its standing is fixed at HOSTILE.
+  - **Deal:** pay a large sum. Tribute ends for good and the Syndicate's standing rises to
+    NEUTRAL, but Kessler-Vance standing drops (they armed the Syndicate).
+
+**The Rigel Line** (Void, about 6 stages, Proxima → Rigel):
+- Survey Rigel's half-built Halcyon works, hold Proxima against two Void raids with Federation and
+  Holdout help, salvage a Void core for the Archive, then destroy the Rigel outpost.
+- At the end, Void raids stop in tier 3 systems, and the Rigel outpost is never rebuilt.
+- FOREMAN's first message plays at the last stage, addressed to "Halcyon Combine field personnel".
+  This is a text-only line until FOREMAN's voice is designed.
+
+**Rank 5:** `company.yaml` gives FRONTIER POWER a `campaigns: 1` need.
+
+### 8.2 Wells (8b)
+
+- **Where:** each well is a fixed point in a system, listed in a new `wells.yaml`. It is drawn as a
+  faint lens, like a gate without a target.
+  - **Empty wells:** under every core gate (the core counts as one), plus Proxima, Aldebaran,
+    Sirius-B and Teide.
+  - **Living wells:** Betelgeuse, Rigel, Zeta Puppis and WR-104. The Choir uses these.
+- **Well-glass** floats near every well as a small field of shards. The ship mines the shards as it
+  mines asteroids. The fields regrow slowly and are larger at living wells.
+- **The galaxy map** shows a well marker on each system with a known well. A well is known once the
+  ship has been in its system.
+
+### 8.3 Player gates (8b)
+
+- **Building:** at rank 5, target a well and choose JUMP GATE from the Build menu, then pick the far
+  end from the wells already known. Neither well may hold a gate already.
+- **Cost:** a large fee, well-glass and parts, delivered by builders like a station, for example
+  60 well-glass, 80 structural beams, 40 power conduits, 20 computer cores and 2,000,000 CR.
+  The amounts live in YAML.
+- **When it is finished,** a gate appears at both wells. The two systems are gate-linked from then
+  on: gates are free to use, convoys can route through them, and contracts treat the systems as
+  linked. A gate can be attacked and knocked out like other structures; while knocked out it does
+  not work.
+- **On a living well:**
+  - Holdout and Driftborn standing drop when building starts.
+  - The well's Choir herds leave that system.
+  - A **choir harm** tally rises. It is saved for the endings in phase 9.
+- **LEDGER** says so before the build is confirmed: building on a living well needs a second click.
+
+### 8.4 The Choir (8c)
+
+- **Drifters** (tens of metres) graze in groups of 3 to 6 in asteroid belts in the frontier, mostly
+  in tier 3 and above. They drift slowly, scatter from gunfire and regroup.
+- **Leviathans** (kilometres long) live in the gas giants of Betelgeuse, Rigel and WR-104. One rises
+  out of the atmosphere now and then, follows a slow path around its world, and sinks again.
+- **Not hostile.** The Choir is not a combat faction. Targets show as CHOIR, and raiders ignore them.
+  (FOREMAN hunts them in story pass 3, not here.)
+- **Singing:** the ship's sensors pick up the Choir as a sound cue and a line on the target card.
+
+Harvesting:
+- **Gently:** staying near a herd or a leviathan for a while leaves **choir resin** shed in its wake,
+  collected like loot. There is no cost.
+- **Hunting drifters:** a drifter can be shot and killed for much more resin. Each kill costs
+  Holdout and Driftborn standing, adds to the choir harm tally, and makes nearby herds flee the system
+  for a time.
+- **Hurting a leviathan:** weapons make it shed resin faster, at a larger standing cost. Below a
+  hull threshold it dives into its gas giant and does not rise again for hours. It cannot be killed.
+
+### 8.5 Trade goods
+
+- **Well-glass:** needed for gates. Prized in the core.
+- **Choir resin:** medical and luxury use. Sells highest in Sirius.
+- **Void cores:** dropped by destroyed Void ships, and needed by one Rigel Line stage.
+
+### 8.6 Lines and comms
+
+- **LEDGER, about 30 lines:** campaign offered, stage done, campaign won, the Lantern choice; the first
+  well, well-glass, a gate begun and finished, a living well warning; the first drifter, the first
+  leviathan, resin, a drifter killed, a leviathan diving.
+- **Okafor, about 6 lines** for The Rigel Line, and **the Comptroller, about 6 lines** for Operation
+  Lantern and its choice.
+- **Rattle, 2 or 3 lines** on hunting the Choir. The Driftborn call them the Choir.
+- **FOREMAN:** one text-only line at the end of The Rigel Line.
+
+### 8.7 UI
+
+- **Company window:** a CAMPAIGNS tab with the offer, the stages and an ABANDON button.
+- **HUD objective line:** the current campaign stage, as the induction shows its steps.
+- **Galaxy map:** well markers, player gate links drawn like core links, and the campaign's systems
+  outlined.
+- **Target cards:** well (empty or living, glass nearby, linked to), drifter and leviathan.
+
+### 8.8 Saves
+
+All new state is optional, so old saves load with none of it:
+- the campaign held, its stage, its progress and choice, and campaigns finished;
+- pushed-back factions and outposts never to be rebuilt;
+- known wells, player gates (both ends, hull, offline) and the choir harm tally;
+- regrowing well-glass fields, and leviathans diving (until when).
+
+Herds and leviathans in flight are not saved; they appear again on arrival.
+
+### 8.9 Build order
+
+1. **8a:** `campaigns.yaml` and its loader, stages on the objective engine, the CAMPAIGNS tab, the
+   two campaigns, map changes at the end, rank 5, lines, saves and tests. Commit.
+2. **8b:** `wells.yaml`, wells in systems and on the map, well-glass fields, the JUMP GATE structure,
+   gate links in `GalaxyMap`, the living-well costs, lines, saves and tests. Commit.
+3. **8c:** drifters and leviathans, harvesting and hunting, the choir harm tally, lines, saves and
+   tests. Commit.
+
+### 8.10 Out of scope for phase 8
+
+- The Foundry campaign and FOREMAN's voice (phase 9).
+- Generated campaigns.
+- Gates to systems beyond the current map.
+- Choir standing as its own faction, and the Choir speaking.
+- Kessler-Vance as ships in space.
+
+### 8.11 As built: 8a (2026-12-04)
+
+- **Config:** both campaigns are in `config/campaigns.yaml` (`CampaignConfigLoader` checks every
+  faction, hull, system, item and station). Rank 5, FRONTIER POWER, needs one campaign won.
+- **Outpost owners are pinned.** Owners used to come from a hash of the system id, which made
+  Aldebaran's outpost a Scavenger one. `frontier.outpost.owners` in `items.yaml` now fixes Aldebaran
+  and Epsilon as Syndicate and Rigel as the Void; other systems still use the hash.
+- **HOLD stages call their own raids.** The Void flies no tier 3 hulls, so the threat director would
+  rarely send them. While the ship is in the stage's system a HOLD stage calls a raid of its faction
+  (`ThreatEvents.callRaid`) and, once one is driven off, waits `holdGapSeconds` before the next. A
+  raid only counts once it has arrived.
+- **The map changes without new save state.** A withdrawal sets that faction's tribute in the system
+  to "paid until for ever", which stops its raids and its tribute there. An outpost destroyed for a
+  campaign gets a rebuild time of for ever. Both use maps that are already saved.
+- **Void cores** drop from the Void at the chance in `campaigns.yaml`, and sell for 6,000 CR.
+- **Allies:** the campaign's wing (allied role CAMPAIGN WING) arrives 30 km from the ship
+  `allySeconds` after raiders show up in the stage's system, and leaves once they are gone. It is
+  not saved.
+- **UI:** campaigns are a section of the contracts window (H), not a tab of their own, with ACCEPT,
+  ABANDON (asks twice), DELIVER and the choice of ending. The contract panel shows the campaign
+  first, and the galaxy map marks the stage's system with a gold frame.
+- **No ESCORT stage.** The kinds are KILL, OUTPOST, SURVEY, DELIVER and HOLD.
+- **FOREMAN's message on the Rigel Line is status text only.** It is not voiced (FOREMAN speaks in
+  phase 9).
+- **Lines:** 21 recorded lines (voice script section 4.14): LEDGER, Okafor for the Rigel Line and
+  the Comptroller for Lantern.
+
 ## Open questions
 
 1. **Comms card position:** top-left under the threat line, or bottom-left above the cargo bar?

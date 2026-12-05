@@ -88,7 +88,13 @@ public record CompanyRules(Contracts contracts, List<Rank> ranks, Livery livery)
     }
 
     /** What earns a rank: every part at once. */
-    public record Need(int contracts, int structures, double netWorth, int settlements) {}
+    public record Need(int contracts, int structures, double netWorth, int settlements, int campaigns) {
+        /** True if it asks for nothing at all. */
+        public boolean isEmpty() {
+            boolean counts = contracts <= 0 && structures <= 0 && settlements <= 0 && campaigns <= 0;
+            return counts && netWorth <= 0;
+        }
+    }
 
     /**
      * The company's name and colours.

@@ -49,6 +49,7 @@ public final class GameLoader {
         StoryEvents.mute(s);
         s.story.restore(st.story);
         s.company.restore(st.company);
+        s.company.campaigns.restore(st.campaigns);
         s.discoveries.restore(s, st.discoveries);
         s.settlements.restore(st.landings);
         // Set before the system is loaded, so that its bodies are built where they were.

@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FrontierConfigLoaderTest {
     private static final FrontierConfigLoader.Known KNOWN = new FrontierConfigLoader.Known(
-        Set.of("DRONE", "SKIFF"), Set.of("MOD_RAILGUN", "MOD_AUTOCANNON"), Set.of("BP_RAILGUN_MK2"));
+        Set.of("DRONE", "SKIFF"), Set.of("MOD_RAILGUN", "MOD_AUTOCANNON"), Set.of("BP_RAILGUN_MK2"), Set.of("SCAVENGERS"));
     private static final String FRONTIER = """
         frontier:
           tactics: { scrambleKm: 25, shieldRegen: 0.1, regroupShield: 0.3, rejoinShield: 0.7, reinforceAt: 0.5, droneHull: DRONE }

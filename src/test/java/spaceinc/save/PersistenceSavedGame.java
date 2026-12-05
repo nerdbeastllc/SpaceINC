@@ -9,6 +9,7 @@ import spaceinc.combat.threat.DistressCall;
 import spaceinc.combat.threat.PendingRaid;
 import spaceinc.combat.threat.ThreatDirector;
 import spaceinc.combat.threat.TributeDemand;
+import spaceinc.company.Campaigns;
 import spaceinc.company.Company;
 import spaceinc.company.ContractTerms;
 import spaceinc.config.CompanyRules;
@@ -96,8 +97,10 @@ public final class PersistenceSavedGame {
     private static void addCompany(GameState s) {
         ContractTerms bounty = new ContractTerms(41, "fed_bounty_small", "FEDERATION", CompanyRules.Type.BOUNTY,
             CompanyRules.Size.SMALL, "SCAVENGERS", 4, "SOL_MARKET", "SOL", 14_000, 3.0, 40.0, "Pests.");
-        s.company.restore(new Company.Saved(4, "ACME HAULAGE", 5, true, 12, 57,
+        s.company.restore(new Company.Saved(5, "ACME HAULAGE", 5, true, 12, 57,
             List.of(Company.contract(bounty, 6000.0, 2, true))));
+        s.company.campaigns.restore(new Campaigns.Saved("LANTERN", 3, 2, "WAR", List.of("RIGEL_LINE"),
+            List.of("LANTERN", "RIGEL_LINE"), 4100.0));
     }
 
     /** Vega's post salvaged and half stripped, its entry read, a chain paid with a blueprint still owed, two bodies surveyed. */

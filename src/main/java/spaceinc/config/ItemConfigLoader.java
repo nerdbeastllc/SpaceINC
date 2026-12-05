@@ -81,7 +81,8 @@ final class ItemConfigLoader {
             ? StructureCombatConfigLoader.read(root.block("structureCombat"), catalog.items.keySet())
             : StructureCombatRules.DEFAULT;
         catalog.frontier = root.has("frontier") ? FrontierConfigLoader.read(root.block("frontier"),
-            new FrontierConfigLoader.Known(catalog.hostiles.hulls().keySet(), catalog.weapons.keySet(), catalog.items.keySet()))
+            new FrontierConfigLoader.Known(catalog.hostiles.hulls().keySet(), catalog.weapons.keySet(), catalog.items.keySet(),
+                catalog.hostiles.factions().keySet()))
             : FrontierRules.DEFAULT;
         catalog.defence = root.has("defence") ? DefenceConfigLoader.read(root.block("defence"),
             new DefenceConfigLoader.Known(catalog.hostiles.hulls().keySet(), catalog.weapons.keySet(),

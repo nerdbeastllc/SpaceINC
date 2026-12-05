@@ -1,5 +1,6 @@
 package spaceinc.combat.hostiles;
 
+import spaceinc.config.CampaignRules;
 import spaceinc.config.FrontierRules;
 import spaceinc.config.HostileRules;
 import spaceinc.config.ItemCatalog;
@@ -13,7 +14,8 @@ import java.util.Random;
 /**
  * What a kill leaves beyond its wreck: now and then a weapon or shield mod, more often in
  * the outer tiers, and there, rarely, a blueprint for a Mk II mod. Both go straight into
- * the ship's hold. Swarm drones carry nothing.
+ * the ship's hold, along with what a faction's ships carry of their own (a Void core, say). Swarm
+ * drones carry nothing.
  */
 public final class KillDrops {
     /** Mk II mods only turn up in systems of this tier and above. */
@@ -29,6 +31,8 @@ public final class KillDrops {
         List<String> found = new ArrayList<>();
         if (random.nextDouble() < drops.modChance(tier)) found.add(mod(tier, random));
         if (random.nextDouble() < drops.blueprintChance(tier)) found.add(blueprint(random));
+        CampaignRules.Drop own = CampaignRules.get().drops().get(h.faction.key());
+        if (own != null && random.nextDouble() < own.chance()) found.add(own.item());
         found.removeIf(id -> id == null);
         return found;
     }

@@ -22,7 +22,7 @@ import java.util.Map;
  * The faction outposts, one in each system of the outpost tier and above, always in the
  * same place for a system. Destroying one pays a bounty wherever it is, leaves a wreck
  * and a blueprint, and keeps the system quiet for hours, until the faction rebuilds it; it is never
- * rebuilt while a settlement of the company stands in the system.
+ * rebuilt while a settlement of the company stands in the system, nor once a campaign has destroyed it.
  */
 public final class Outposts {
     /** What a standing outpost had taken, kept from a save until the player comes back to it. */
@@ -51,8 +51,10 @@ public final class Outposts {
         return outpost;
     }
 
-    /** The faction that holds a system: one of those flying its tier, the same each time. */
+    /** The faction that holds a system: the one the config names, else one of those flying its tier, the same each time. */
     static HostileRules.Faction owner(GameState s, String systemId) {
+        String fixed = FrontierRules.get().outpost().owners().get(systemId);
+        if (fixed != null) return HostileRules.get().faction(fixed);
         List<HostileRules.Faction> here = HostileRules.get().factionsIn(HostileSpawner.tier(s));
         if (here.isEmpty()) return HostileRules.get().firstFaction();
         return here.get(Math.floorMod(systemId.hashCode(), here.size()));
@@ -107,6 +109,13 @@ public final class Outposts {
         Map<String, Saved> all = new HashMap<>(saved);
         standing.forEach((id, o) -> all.put(id, new Saved(o.hitpoints().shieldDamage(), o.hitpoints().hullDamage(), o.warlordCalled)));
         return all;
+    }
+
+    /** A destroyed outpost that is never rebuilt, as a campaign leaves it. */
+    public void neverRebuild(String systemId) {
+        rebuildAt.put(systemId, Double.POSITIVE_INFINITY);
+        standing.remove(systemId);
+        saved.remove(systemId);
     }
 
     public Map<String, Double> rebuildAt() {

@@ -16,6 +16,7 @@ public final class Company {
 
     public final CompanyRules rules;
     public final Contracts contracts;
+    public final Campaigns campaigns;
     public final CompanyRank ranking;
     private String name;
     private int livery = NO_LIVERY;
@@ -29,6 +30,7 @@ public final class Company {
     public Company(CompanyRules rules, Random random) {
         this.rules = rules;
         this.contracts = new Contracts(rules.contracts(), random);
+        this.campaigns = new Campaigns(spaceinc.config.CampaignRules.get());
         this.ranking = new CompanyRank(rules.ranks());
         this.name = rules.livery().defaultName();
     }
@@ -117,9 +119,10 @@ public final class Company {
         if (canChooseLivery() && livery != NO_LIVERY) liveryOffered = true;
     }
 
-    /** Once a second or so: contracts run out, and the company may rank up. */
+    /** Once a second or so: contracts run out, campaigns move on, and the company may rank up. */
     public void update(GameState s) {
         contracts.update(s);
+        campaigns.update(s);
         ranking.update(s, contracts.completed());
         if (offerLivery()) {
             s.storyWindows.companyCardOpen = true;

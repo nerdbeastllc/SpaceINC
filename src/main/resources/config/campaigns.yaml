@@ -1,0 +1,83 @@
+# Campaigns: chains of stages against one faction across several systems, offered from company rank
+# "rank" and held one at a time. See docs/lore-features-roadmap.md, "Phase 8 in detail".
+#
+# A stage is one objective in one system. Its kind is one of:
+#   KILL:    destroy "count" ships of "faction" in "system".
+#   OUTPOST: destroy the raider outpost in "system". An outpost destroyed for a campaign is never rebuilt.
+#   SURVEY:  survey bodies or identify signals in "system", "count" of them.
+#   DELIVER: hand in "count" of "item" at "station", from the contracts window, within trading range.
+#   HOLD:    with the ship in "system", "count" raids of "faction" come in one after another; each one
+#            driven off counts.
+# Stages have no deadline. "pay" is credits paid when a stage is done; "message" is shown when it starts.
+# A campaign's "allies" fly with the ship against raiders in a stage's system: hull (allies.yaml) and ships.
+# "outcome" changes the map when the campaign ends: "withdraw" stops a faction's raids and tribute in the
+# systems listed, for good; "standing" moves standing. A campaign with "endings" asks the player to choose
+# one after its stages: each ending may cost credits, add stages, and has its own outcome.
+campaigns:
+  rank: 4                    # the company rank from which campaigns are offered
+  abandonStanding: 8         # standing lost with the poster when a campaign is abandoned
+  allySeconds: 20            # how long the campaign's allies take to arrive once raiders show up
+  holdGapSeconds: 90         # time between the raids of a HOLD stage
+  holdWarningSeconds: 45     # warning before each of them
+  # What a faction's ships drop besides the usual: an item, now and then.
+  drops:
+    VOID: { item: VOID_CORE, chance: 0.3 }
+  list:
+    - id: LANTERN
+      name: "OPERATION LANTERN"
+      poster: HOLDOUTS         # who asks for it: standing is lost with them if it is abandoned
+      against: SYNDICATE
+      brief: "The Crimson Syndicate taxes every hull from Aldebaran to Epsilon Eridani. The frontier towns want the lights back on. Break the toll, then settle with the Comptroller: by guns or by contract."
+      allies: { HOLDOUTS: 2 }
+      pay: 120000
+      standing: { HOLDOUTS: 10 }
+      blueprint: BP_RAILGUN_MK2
+      stages:
+        - { kind: KILL, system: ALDEBARAN, faction: SYNDICATE, count: 4, pay: 15000,
+            text: "BREAK THE ALDEBARAN TOLL" }
+        - { kind: HOLD, system: PROXIMA, faction: SYNDICATE, count: 2, pay: 20000,
+            text: "HOLD PROXIMA AGAINST THE SYNDICATE'S COLLECTORS" }
+        - { kind: OUTPOST, system: ALDEBARAN, pay: 25000,
+            text: "DESTROY THE SYNDICATE'S ALDEBARAN TOLL STATION" }
+        - { kind: KILL, system: EPSILON, faction: SYNDICATE, count: 5, pay: 25000,
+            text: "FIGHT THROUGH TO AEGIR FREE PORT",
+            message: "THE COMPTROLLER IS WATCHING YOUR APPROACH TO AEGIR" }
+      endings:
+        - id: WAR
+          label: "WAR"
+          text: "DESTROY THE SYNDICATE'S OUTPOST AT EPSILON. THE SYNDICATE LEAVES ALDEBARAN AND PROXIMA FOR GOOD."
+          stages:
+            - { kind: OUTPOST, system: EPSILON, pay: 40000, text: "DESTROY THE SYNDICATE OUTPOST AT AEGIR" }
+          outcome:
+            withdraw: { SYNDICATE: [ALDEBARAN, PROXIMA] }
+            standing: { SYNDICATE: -40, FEDERATION: 10 }
+        - id: DEAL
+          label: "DEAL"
+          text: "PAY THE COMPTROLLER 500,000 CR. THE SYNDICATE STOPS RAIDING AND TAXING ALDEBARAN, PROXIMA AND EPSILON."
+          cost: 500000
+          outcome:
+            withdraw: { SYNDICATE: [ALDEBARAN, PROXIMA, EPSILON] }
+            standing: { SYNDICATE: 40, KESSLER_VANCE: -15 }
+
+    - id: RIGEL_LINE
+      name: "THE RIGEL LINE"
+      poster: FEDERATION
+      against: VOID
+      brief: "The Bureau wants the Void stopped short of Proxima, and it wants to know what it is fighting. Survey Rigel's half-built works, hold the line, bring back a Void core, then burn their outpost."
+      allies: { FEDERATION: 2, HOLDOUTS: 2 }
+      pay: 150000
+      standing: { FEDERATION: 15, HOLDOUTS: 10 }
+      blueprint: BP_PULSE_LASER_MK2
+      stages:
+        - { kind: SURVEY, system: RIGEL, count: 2, pay: 20000,
+            text: "SURVEY THE HALF-BUILT HALCYON WORKS AT RIGEL" }
+        - { kind: HOLD, system: PROXIMA, faction: VOID, count: 2, pay: 30000,
+            text: "HOLD PROXIMA AGAINST THE VOID" }
+        - { kind: DELIVER, item: VOID_CORE, count: 1, station: CENTAURI_MARKET, pay: 20000,
+            text: "BRING A VOID CORE TO THE BUREAU AT ALPHA CENTAURI" }
+        - { kind: OUTPOST, system: RIGEL, pay: 40000,
+            text: "DESTROY THE VOID OUTPOST AT RIGEL",
+            message: "HALCYON BAND: \"HALCYON COMBINE FIELD PERSONNEL, THIS SITE IS UNDER PREPARATION. STATE YOUR REGISTRATION.\"" }
+      outcome:
+        withdraw: { VOID: [RIGEL] }
+        standing: { FEDERATION: 10 }

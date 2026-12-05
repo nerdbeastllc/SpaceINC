@@ -1,13 +1,15 @@
 package spaceinc.ui.company;
 
+import spaceinc.company.Campaigns;
 import spaceinc.company.Contract;
 import spaceinc.game.GameState;
 import spaceinc.ui.hud.HudOverlay;
 import spaceinc.ui.story.ObjectivePanel;
 
+import java.util.ArrayList;
 import java.util.List;
 
-/** The contracts the company holds, on the HUD under LEDGER's tour panel: one line each, with progress and time left. */
+/** The company's campaign stage and the contracts it holds, on the HUD under LEDGER's tour panel: one line each. */
 public final class ContractPanel {
     static final float X = 18f;
     static final float WIDTH = 560f;
@@ -19,20 +21,36 @@ public final class ContractPanel {
     private ContractPanel() {}
 
     public static void draw(HudOverlay hud, GameState s) {
-        List<Contract> held = s.company.contracts.held();
-        if (held.isEmpty() || s.galaxyMapOpen) return;
+        List<String> lines = lines(s);
+        if (lines.isEmpty() || s.galaxyMapOpen) return;
         float top = ObjectivePanel.bottom(s);
-        float height = PAD * 2f + LINE * (held.size() + 1);
+        float height = PAD * 2f + LINE * (lines.size() + 1);
         hud.drawRect(X, top, WIDTH, height, new HudOverlay.Rgba(0.03f, 0.05f, 0.09f, 0.88f));
         hud.drawRect(X, top, 4f, height, EDGE);
         hud.drawText(X + PAD + 4f, top + PAD, 1.3f, "CONTRACTS · H", EDGE);
         float y = top + PAD + LINE;
         int chars = (int) ((WIDTH - PAD * 2f - 6f) / (6f * TEXT));
-        for (Contract c : held) {
-            String line = c.objective() + " · " + timeLeft(s, c);
+        for (String line : lines) {
             hud.drawText(X + PAD + 4f, y, TEXT, line.length() > chars ? line.substring(0, chars) : line, HudOverlay.WHITE);
             y += LINE;
         }
+    }
+
+    /** The campaign's stage, if one is held, then each contract with its progress and time left. */
+    static List<String> lines(GameState s) {
+        List<String> lines = new ArrayList<>();
+        String campaign = campaignLine(s);
+        if (!campaign.isEmpty()) lines.add(campaign);
+        for (Contract c : s.company.contracts.held()) lines.add(c.objective() + " · " + timeLeft(s, c));
+        return lines;
+    }
+
+    /** "CAMPAIGN: BREAK THE ALDEBARAN TOLL · 1 / 4 · ALDEBARAN", or the choice it waits on; empty when none is held. */
+    static String campaignLine(GameState s) {
+        Campaigns campaigns = s.company.campaigns;
+        if (campaigns.active() == null) return "";
+        if (campaigns.atChoice()) return "CAMPAIGN: CHOOSE HOW " + campaigns.active().name() + " ENDS";
+        return "CAMPAIGN: " + campaigns.objective() + " · " + campaigns.current().system();
     }
 
     /** "41 MIN", "8 H 20 MIN", or "<1 MIN" in the last minute. */

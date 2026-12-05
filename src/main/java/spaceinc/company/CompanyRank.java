@@ -100,18 +100,18 @@ public final class CompanyRank {
     }
 
     /** What the company has done so far, as the ranks measure it. */
-    public record Progress(int contracts, int structures, double netWorth, int settlements) {
+    public record Progress(int contracts, int structures, double netWorth, int settlements, int campaigns) {
         public static Progress of(GameState s, int contracts) {
             int built = 0;
             for (PlayerStructure ps : s.playerStructures) {
                 if (!ps.proto) built++;
             }
-            return new Progress(contracts, built, NetWorth.of(s), Settlements.all(s).size());
+            return new Progress(contracts, built, NetWorth.of(s), Settlements.all(s).size(), s.company.campaigns.won().size());
         }
 
         public boolean meets(CompanyRules.Need need) {
-            return contracts >= need.contracts() && structures >= need.structures() && netWorth >= need.netWorth()
-                && settlements >= need.settlements();
+            boolean business = contracts >= need.contracts() && structures >= need.structures() && netWorth >= need.netWorth();
+            return business && settlements >= need.settlements() && campaigns >= need.campaigns();
         }
     }
 }

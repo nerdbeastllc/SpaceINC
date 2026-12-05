@@ -1,0 +1,16 @@
+# A campaign with a stage of a kind that does not exist, for CampaignConfigLoaderTest.
+campaigns:
+  rank: 4
+  abandonStanding: 8
+  allySeconds: 20
+  holdGapSeconds: 90
+  holdWarningSeconds: 45
+  list:
+    - id: BAD
+      name: "BAD"
+      poster: HOLDOUTS
+      against: SYNDICATE
+      brief: "Bad."
+      pay: 1
+      stages:
+        - { kind: ESCORT, system: ALDEBARAN, text: "ESCORT SOMEONE" }

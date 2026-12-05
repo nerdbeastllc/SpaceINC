@@ -19,6 +19,7 @@ public final class StoryEvents {
         if (story.muted) return;
         story.tours.heard(event);
         s.company.contracts.heard(s, event, subject);
+        s.company.campaigns.heard(s, event, subject);
         if (subject != null) story.reputation.meet(subject);
         double now = s.playClock.seconds();
         story.comms.react(event, subject, now);
