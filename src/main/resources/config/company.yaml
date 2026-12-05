@@ -16,6 +16,7 @@ contracts:
   # DELIVERY: picks are items; amount is the goods' market value to ask for; pay is value x markup + fee.
   # CONSTRUCTION: picks are structure types; pay is the parts' market value x markup + fee.
   # BOUNTY: amount is the kills asked for, of a faction that raids the board's system; pay is perKill x kills + fee.
+  #   Raiders turn up only every 20 to 60 minutes, so a bounty allows at least 8 hours (480 minutes).
   # OUTPOST: destroy the raider outpost in the board's system; pay is the fee.
   # SURVEY: identify signals or survey planets and moons in the board's system or one gate-linked to it,
   #   which still has some; amount is how many (no more than are there); pay is perKill x amount + fee.
@@ -82,7 +83,7 @@ contracts:
       type: BOUNTY
       size: SMALL
       rank: 1
-      minutes: [30, 45]
+      minutes: [480, 600]
       amount: [3, 5]
       perKill: 3000
       fee: 2000
@@ -94,7 +95,7 @@ contracts:
       type: BOUNTY
       size: LARGE
       rank: 2
-      minutes: [50, 75]
+      minutes: [600, 840]
       amount: [8, 12]
       perKill: 3500
       fee: 10000
@@ -142,7 +143,7 @@ contracts:
       type: BOUNTY
       size: SMALL
       rank: 1
-      minutes: [30, 45]
+      minutes: [480, 600]
       amount: [3, 5]
       perKill: 3500
       fee: 2000

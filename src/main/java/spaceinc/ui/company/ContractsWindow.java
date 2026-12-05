@@ -112,11 +112,12 @@ public final class ContractsWindow {
         page.gap(4f);
     }
 
-    /** "PAY 12,400 CR · STANDING +3 · 45 MIN · LARGE". */
+    /** "PAY 12,400 CR · STANDING +3 · 45 MIN · LARGE", or "... · 8 H 20 MIN" for a longer contract. */
     static String terms(ContractTerms t) {
         String standing = t.standing() > 0 ? String.format(" · STANDING +%.0f", t.standing()) : "";
         String size = t.size() == CompanyRules.Size.LARGE ? " · LARGE" : "";
-        return String.format(Locale.ROOT, "PAY %,d CR%s · %.0f MIN%s", t.pay(), standing, t.minutes(), size);
+        String time = ContractPanel.duration(Math.round(t.minutes()));
+        return String.format(Locale.ROOT, "PAY %,d CR%s · %s%s", t.pay(), standing, time, size);
     }
 
     private static void held(Page page, GameState s) {

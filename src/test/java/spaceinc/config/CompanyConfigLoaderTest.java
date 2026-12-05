@@ -3,6 +3,7 @@ package spaceinc.config;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,6 +35,16 @@ class CompanyConfigLoaderTest {
             assertFalse(t.briefs().isEmpty(), t.id());
         }
         assertTrue(ids.contains("ind_outpost"));
+    }
+
+    /** Raiders come every 20 to 60 minutes, so a bounty must leave time to meet enough of them. */
+    @Test
+    void everyBountyAllowsAtLeastEightHours() {
+        List<CompanyRules.Template> bounties = rules.contracts().templates().stream()
+            .filter(t -> t.type() == CompanyRules.Type.BOUNTY).toList();
+
+        assertFalse(bounties.isEmpty());
+        for (CompanyRules.Template t : bounties) assertTrue(t.minutes()[0] >= 480.0, t.id());
     }
 
     @Test

@@ -35,10 +35,17 @@ public final class ContractPanel {
         }
     }
 
-    /** "41 MIN", or "<1 MIN" in the last minute. */
+    /** "41 MIN", "8 H 20 MIN", or "<1 MIN" in the last minute. */
     static String timeLeft(GameState s, Contract c) {
         double seconds = c.deadline() - s.playClock.seconds();
         if (seconds < 60.0) return "<1 MIN";
-        return (long) Math.floor(seconds / 60.0) + " MIN";
+        return duration((long) Math.floor(seconds / 60.0));
+    }
+
+    /** Whole minutes as "41 MIN", "8 H" or "8 H 20 MIN". */
+    static String duration(long minutes) {
+        if (minutes < 60) return minutes + " MIN";
+        long rest = minutes % 60;
+        return minutes / 60 + " H" + (rest == 0 ? "" : " " + rest + " MIN");
     }
 }
