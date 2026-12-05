@@ -873,6 +873,162 @@ player's own colours (player-built warships), and attacking allies on purpose.
 - **Allied wrecks carry no salvage.**
 - **15 LEDGER lines** were recorded (voice script section 4.12).
 
+## Phase 7 in detail
+
+**Status:** built on `feature/lore` (2026-12-04), awaiting QA. Section 7.11 lists where the build
+differs from the design below. Decisions taken with the user:
+- **Secured** means three things: the company has a working surface outpost on the body, the system
+  has no standing hostile outpost, and the company is FRIENDLY or better with the Holdouts.
+- **Needs** are supplies and safety, which set a simple 0-100 mood.
+- Settlements go on **frontier MARGINAL and HABITABLE worlds**.
+- **Founding the first settlement** raises the company to rank 4, FRONTIER CONCERN. Colonies need
+  rank 4.
+
+### 7.1 The ladder
+
+Each step builds on phase 5. A body moves along the ladder **surveyed → outpost → settlement →
+colony**, and a body holds only one settlement.
+
+- **Where:** surveyed frontier bodies (outside the core) of MARGINAL or HABITABLE habitability. In
+  today's `bodies.yaml` these are Tau Ceti F, Vega II, Proxima B, Rigel II and Zeta Puppis II.
+  - Tau Ceti E is the Holdouts' own home and is never offered.
+  - Core worlds are already settled.
+- **Secured:** the three conditions above. The settlement's card lists any that are missing, for
+  example "NEEDS: A WORKING OUTPOST ON THIS WORLD".
+  - In tier 3 and above, this means destroying the system's raider outpost first.
+  - Once a settlement stands, the faction **stops rebuilding** that outpost. The settlement keeps the
+    system secured, unless the settlement itself is lost (7.5).
+
+### 7.2 Founding a settlement
+
+- **How:** with a secured body targeted and the ship near it, the Build menu offers **SETTLEMENT**.
+  - Founding costs a fee (credits plus a few goods: hull plates and preserves, set in YAML).
+  - It sends word to the Holdouts.
+- **Arrival:** after a few minutes, a small Holdout colony convoy arrives at the body from the
+  system's edge. It reuses phase 6's convoy freighters and can be raided.
+  - If the freighters land, the settlement stands.
+  - If every freighter is lost, the fee is lost and the Holdouts are unhappy.
+- **On the world:** a settlement is a structure on the body, as an outpost is. It has its own
+  model: a cluster of domes.
+- **Rank:** the first settlement founded makes the company **FRONTIER CONCERN** (rank 4). This adds
+  a `settlements` need to `company.yaml`.
+
+### 7.3 What a settlement does
+
+- **Produces** Holdout goods (preserves, tools, textiles) into its own store, a few units a minute,
+  scaled by mood. A HABITABLE world produces more than a MARGINAL one.
+  - The ship or hauler drones collect from the store, as for outposts.
+- **Defends itself:** while mood is above a threshold, it launches militia boats against raiders in
+  its system, as the phase 6 militia does at Tau Ceti. One militia code drives both.
+- **Raises Holdout standing** a little each hour while its mood is good.
+
+### 7.4 Colonies
+
+- **Raising:** at rank 4, a settlement whose mood has stayed good for a while can be raised to a
+  **colony under the company's charter**, from its card, for a larger fee.
+- **Pays income:** credits every hour of play, scaled by mood, as a tax. LEDGER reports it.
+- **Bigger:** it raises more militia, produces more, and needs more.
+- **Has opinions:** a colony speaks on comms as its own speaker, an elected **colony warden**, for
+  example "HOLDFAST WARDEN". It thanks the company, complains, and asks for things.
+
+### 7.5 Needs and mood
+
+- **Supplies:** each settlement or colony wants a short list of goods delivered every few hours.
+  - The list is set in YAML per level. For example, a settlement wants hull plates and volatile ices
+    (water), and a colony also wants metallic hydrogen.
+  - Deliveries are made from the card, or by hauler drones on a route ending at it.
+  - Each delivered need lifts mood. Each one left unmet when it falls due lowers mood.
+- **Safety:** each raid on the system lowers mood, and more if the settlement takes damage. Each
+  raider destroyed near it lifts mood a little.
+- **Mood 0-100:**
+  - Mood scales production and income.
+  - Below a threshold the settlement stops its militia and **complains on comms**.
+  - At 0 a colony falls back to a settlement, and a settlement **leaves**: the colonists go home and
+    the body is free again.
+- **Damage:** a settlement can be attacked as structures are. Destroyed, it is lost, at a large
+  standing cost with the Holdouts.
+
+### 7.6 Lines and comms
+
+- **About 15 LEDGER lines:**
+  - founding, the colony convoy landing or lost, the first settlement (rank 4), raising a colony;
+  - mood falling, a settlement leaving or destroyed, a need met, income paid.
+- **About 8 lines from the colony warden,** a new speaker with a designed voice:
+  - thanks, a supply request, a complaint about raids, a plea when mood is low.
+- **Mother Sorensen** speaks once when the first settlement is founded, if her voice exists by then.
+
+### 7.7 UI
+
+- **Settlement card:**
+  - level, mood bar, store, and the next need with when it is due;
+  - buttons: FOUND, DELIVER, COLLECT, RAISE TO COLONY.
+- **Object list:** settlements show on the STRUCTURES tab, marked SETTLEMENT or COLONY.
+- **Galaxy map:** a small marker on each system with a settlement.
+- **Company window:** a SETTLEMENTS list with each one's mood and income.
+
+### 7.8 Saves
+
+New optional state, saved per settlement:
+- body, level, mood, store and hitpoints;
+- when each need is next due;
+- any colony convoy in flight, saved as "landing at".
+
+Old saves load with none.
+
+### 7.9 Build order
+
+1. `settlements.yaml`, the secured check and the founding flow, with the convoy reused from phase 6.
+2. Production, store and collecting.
+3. Needs, mood and deliveries.
+4. The shared militia.
+5. Colonies and income.
+6. Rank 4, then UI, saves, lines and tests.
+
+### 7.10 Out of scope for phase 7
+
+- Population numbers and housing.
+- Settlements in the core.
+- Player-chosen settlement names (a name is picked from a Holdout list).
+- Treaties.
+- Colonies of other factions.
+- Kessler-Vance lobbying against the charter (story pass 3).
+
+### 7.11 As built (2026-12-04)
+
+- **Founding needs rank 3** (CHARTERED), so the climb to FRONTIER CONCERN stays in order. A rank the
+  company already holds now counts as earned, so a later rank's needs are checked on their own.
+- **The fee:** 50,000 CR, 20 hull plates and 10 Holdout preserves from the hold. Colonists set out
+  90 s later in two Holdout freighters, 300 km out from the body. If none land, Holdout standing
+  drops by 4. A landing in flight is saved and flies again when the ship is back in that system.
+- **The secured check shows on the status line** when SETTLEMENT is chosen from the Build menu, for
+  example "NEEDS: FRIENDLY STANDING WITH THE HOLDOUTS". It is not shown on the body's card.
+- **A settlement is a player structure** with 6,000 hull. Raiders knock it out rather than destroy
+  it: it goes offline, its mood drops by 30 once, and builders repair it as any other structure.
+  Each hit it takes costs 0.5 mood.
+- **Needs are taken from the settlement's own store** when they fall due. A settlement needs 10 hull
+  plates every 2 hours and 20 volatile ices every 90 minutes; a colony also needs 10 metallic hydrogen
+  every 3 hours. A need met lifts mood by 8, one missed lowers it by 12. The card's DELIVER button
+  tops the store up from the hold, within 80 km. Hauler routes were not changed for settlements.
+- **Safety:** a raid starting in the system lowers mood by 6; driving it off while the settlement still
+  works lifts mood by 4. This replaces "each raider destroyed lifts mood".
+- **Production:** 2 goods a minute (4 for a colony), times 1.5 on a HABITABLE world, scaled by mood,
+  into a store of 60 (120). Only its own goods count toward the store limit. The card's INVENTORY
+  button opens the store; there is no separate COLLECT button.
+- **Colonies:** raised from the card at rank 4, after 30 minutes at mood 70 or more, for 150,000 CR,
+  40 hull plates and 20 metallic hydrogen. A colony pays up to 20,000 CR an hour, scaled by mood.
+  At mood 0 it falls back to a settlement at mood 30; a settlement at mood 0 is abandoned and costs
+  15 Holdout standing.
+- **One militia:** the Tau Ceti militia still launches at FRIENDLY standing. Elsewhere, the working
+  settlement in the system with the most militia launches its own boats (2, or 3 for a colony) while
+  its mood is 40 or more. Settlement militia does not depend on Holdout standing.
+- **A hostile outpost destroyed in a settled system is not rebuilt.**
+- **No company-window list.** Settlements appear on the STRUCTURES tab as "NAME (SETTLEMENT)" or
+  "(COLONY)", on their target card, and as a marker on the galaxy map.
+- **Lines:** 15 LEDGER lines and 8 from the colony warden (voice script section 4.13). The warden uses
+  the ElevenLabs library voice "John North - Warm Northerner" rather than a designed voice. Mother
+  Sorensen does not speak, as her voice has not been made.
+- **Names** come from a Holdout list in `settlements.yaml` (HOLDFAST, NEW SEVERN, and so on).
+
 ## Open questions
 
 1. **Comms card position:** top-left under the threat line, or bottom-left above the cargo bar?

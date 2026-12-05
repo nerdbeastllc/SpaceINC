@@ -2,21 +2,30 @@ package spaceinc.combat.allies;
 
 import spaceinc.combat.hostiles.Hostile;
 import spaceinc.config.AllyRules;
+import spaceinc.config.SettlementRules;
 import spaceinc.game.GameState;
 import spaceinc.story.StandingBand;
 import spaceinc.story.StoryEvent;
 import spaceinc.story.StoryEvents;
+import spaceinc.structures.PlayerStructure;
+import spaceinc.structures.Settlements;
 import spaceinc.world.StarSystem;
+
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 /**
- * The Holdouts defend their own system: while the company is FRIENDLY or better with them, militia
- * boats launch from their station a while after raiders appear, faster at ALLIED. Never saved.
+ * Holdout militia defending a system a while after raiders appear: at Tau Ceti, from their station,
+ * while the company is FRIENDLY or better with them (faster at ALLIED); and anywhere the company has
+ * a settlement in good enough spirits, from the settlement. Never saved.
  */
 public final class HoldoutMilitia {
+    /** Where the militia launches from, and how many boats. */
+    record Base(Vector3f at, int ships) {}
+
     private final List<AlliedShip> ships = new ArrayList<>();
     /** Seconds until the militia launches, or negative when it has not been called. */
     private double launchesIn = -1.0;
@@ -35,24 +44,37 @@ public final class HoldoutMilitia {
         launchesIn = -1.0;
     }
 
-    /** True if the militia would answer raiders here now. */
+    /** True if militia would answer raiders here now. */
     public static boolean defends(GameState s) {
-        AllyRules.Militia rules = AllyRules.get().militia();
-        return rules.systemId().equals(s.currentSystemId)
-            && s.story.reputation.band(rules.faction()).atLeast(StandingBand.FRIENDLY);
+        return base(s) != null;
     }
 
-    /** Seconds the militia takes to launch: less at ALLIED. */
+    /** The Holdout station at Tau Ceti for a friend of theirs, else the keenest settlement here, else null. */
+    static Base base(GameState s) {
+        AllyRules.Militia rules = AllyRules.get().militia();
+        if (rules.systemId().equals(s.currentSystemId) && s.story.reputation.band(rules.faction()).atLeast(StandingBand.FRIENDLY)) {
+            StarSystem.MarketStation station = station(s, rules.stationId());
+            if (station != null) return new Base(station.position, rules.ships());
+        }
+        PlayerStructure best = null;
+        for (PlayerStructure ps : Settlements.all(s)) {
+            if (willDefend(s, ps) && (best == null || ps.settlement.rules().militia() > best.settlement.rules().militia())) best = ps;
+        }
+        return best == null ? null : new Base(best.position, best.settlement.rules().militia());
+    }
+
+    private static boolean willDefend(GameState s, PlayerStructure ps) {
+        return ps.systemId.equals(s.currentSystemId) && ps.isWorking() && ps.settlement.rules().militia() > 0
+            && ps.settlement.mood >= SettlementRules.get().mood().militia();
+    }
+
+    /** Seconds the militia takes to launch: less for an ally of the Holdouts. */
     static double responseSeconds(GameState s) {
         AllyRules.Militia rules = AllyRules.get().militia();
         return s.story.reputation.band(rules.faction()) == StandingBand.ALLIED ? rules.alliedSeconds() : rules.seconds();
     }
 
     public void update(GameState s, float dt) {
-        if (!AllyRules.get().militia().systemId().equals(s.currentSystemId)) {
-            clear();
-            return;
-        }
         if (ships.isEmpty()) call(s, dt);
         for (AlliedShip ship : List.copyOf(ships)) fly(s, ship, dt);
         AlliedFlight.removeLost(s, ships);
@@ -61,7 +83,8 @@ public final class HoldoutMilitia {
 
     private void call(GameState s, float dt) {
         boolean raiders = s.combat.hostiles.all().stream().anyMatch(Hostile::isThreat);
-        if (!raiders || !defends(s)) {
+        Base base = raiders ? base(s) : null;
+        if (base == null) {
             launchesIn = -1.0;
             return;
         }
@@ -72,15 +95,12 @@ public final class HoldoutMilitia {
             return;
         }
         launchesIn -= dt;
-        if (launchesIn <= 0.0) launch(s);
+        if (launchesIn <= 0.0) launch(s, base);
     }
 
-    private void launch(GameState s) {
+    private void launch(GameState s, Base base) {
         launchesIn = -1.0;
-        AllyRules.Militia rules = AllyRules.get().militia();
-        StarSystem.MarketStation station = station(s, rules.stationId());
-        if (station == null) return;
-        ships.addAll(AlliedFlight.arrive(rules.faction(), AlliedShip.Role.MILITIA, rules.ships(), station.position));
+        ships.addAll(AlliedFlight.arrive(AllyRules.get().militia().faction(), AlliedShip.Role.MILITIA, base.ships(), base.at()));
         s.setStatus("HOLDOUT MILITIA LAUNCHED: " + ships.size() + " BOATS");
     }
 

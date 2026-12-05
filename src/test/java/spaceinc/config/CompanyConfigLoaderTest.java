@@ -37,12 +37,14 @@ class CompanyConfigLoaderTest {
     }
 
     @Test
-    void sixRanksTheFirstThreeEarnable() {
+    void sixRanksTheFirstFourEarnable() {
         assertEquals(6, rules.ranks().size());
         assertEquals("SOLE TRADER", rules.ranks().get(0).name());
         assertTrue(rules.ranks().get(1).earnable());
         assertTrue(rules.ranks().get(2).earnable());
-        assertFalse(rules.ranks().get(3).earnable());
+        assertTrue(rules.ranks().get(3).earnable());
+        assertEquals(1, rules.ranks().get(3).needs().get(0).settlements());
+        assertFalse(rules.ranks().get(4).earnable());
     }
 
     @Test

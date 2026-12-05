@@ -3,6 +3,7 @@ package spaceinc.combat.allies;
 import spaceinc.config.AllyRules;
 import spaceinc.config.StationRules;
 import spaceinc.game.GameState;
+import spaceinc.structures.Settlements;
 import spaceinc.world.StarSystem;
 
 import org.joml.Vector3f;
@@ -19,12 +20,14 @@ public final class Convoy {
     /** Km from its destination at which a freighter has arrived. */
     static final float ARRIVED = 5f;
     static final String GATE = "GATE:";
+    /** The key prefix of a world a colony convoy lands on. */
+    static final String BODY = "BODY:";
 
     /** A station or gate a convoy sets out from or makes for. */
     public record Endpoint(String key, String name, Supplier<Vector3f> position) {
         /** The station's owner, a story faction key; null for a gate or an unlisted station. */
         String owner() {
-            return key.startsWith(GATE) ? null : StationRules.get().owner(key);
+            return key.startsWith(GATE) || key.startsWith(BODY) ? null : StationRules.get().owner(key);
         }
     }
 
@@ -59,6 +62,8 @@ public final class Convoy {
     boolean raided;
     boolean attacked;
     boolean heardAttack;
+    /** For a colony convoy, the settlement its colonists are founding; null for any other. */
+    Settlements.Landing landing;
 
     Convoy(Route route, int ships, int contractId, double raidAt) {
         this.from = route.from();

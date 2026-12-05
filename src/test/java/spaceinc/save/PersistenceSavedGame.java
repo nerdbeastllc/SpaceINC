@@ -35,7 +35,10 @@ import spaceinc.story.Induction;
 import spaceinc.story.Story;
 import spaceinc.story.StoryEvent;
 import spaceinc.story.StoryEvents;
+import spaceinc.structures.Settlement;
+import spaceinc.structures.Settlements;
 import spaceinc.structures.StructureType;
+import spaceinc.config.SettlementRules;
 import spaceinc.testsupport.TestGames;
 
 import org.joml.Vector3f;
@@ -89,11 +92,11 @@ public final class PersistenceSavedGame {
             new Story.Places(now.visited(), java.util.Set.of("SOL_FACTORY")), tours));
     }
 
-    /** A charter company with its own name and colours, holding a bounty part-way done. */
+    /** A frontier concern (its colony earns rank 4) with its own name and colours, holding a bounty part-way done. */
     private static void addCompany(GameState s) {
         ContractTerms bounty = new ContractTerms(41, "fed_bounty_small", "FEDERATION", CompanyRules.Type.BOUNTY,
             CompanyRules.Size.SMALL, "SCAVENGERS", 4, "SOL_MARKET", "SOL", 14_000, 3.0, 40.0, "Pests.");
-        s.company.restore(new Company.Saved(3, "ACME HAULAGE", 5, true, 12, 57,
+        s.company.restore(new Company.Saved(4, "ACME HAULAGE", 5, true, 12, 57,
             List.of(Company.contract(bounty, 6000.0, 2, true))));
     }
 
@@ -265,8 +268,24 @@ public final class PersistenceSavedGame {
         mine.yields.put("ORE_WOLFRAMITE", 14);
         mine.produced = 0.5;
         mine.made = 33;
-        s.playerStructures.addAll(List.of(unfinished, finished, battery, array, mine));
-        s.nextStructureId = 6;
+        s.playerStructures.addAll(List.of(unfinished, finished, battery, array, mine, colony(s)));
+        s.nextStructureId = 7;
+    }
+
+    /** A colony on Venus, its needs part-way timed, with another landing on its way to Vega. */
+    private static PlayerStructure colony(GameState s) {
+        PlayerStructure colony = new PlayerStructure("PSTRUCT_6", "SOL",
+            StructureType.SETTLEMENT, new Vector3f(-70f, 0f, 30f));
+        colony.proto = false;
+        colony.body = "VENUS";
+        colony.bodyAngle = 2.5f;
+        colony.settlement = new Settlement("HOLDFAST", true);
+        colony.settlement.restore(SettlementRules.Level.COLONY, 72.5, 1200.0, 5000.0, 3);
+        colony.settlement.dueAt.put("SUB_HULL_PLATE", 6000.0);
+        colony.settlement.dueAt.put("VOLATILE_ICES", 7000.0);
+        colony.settlement.dueAt.put("METALLIC_HYDROGEN", 8000.0);
+        s.settlements.restore(List.of(new Settlements.Landing("VEGA", "VEGA II", 0.75f, 4400.0)));
+        return colony;
     }
 
     public static ShipInventory.CargoItem stack(String itemId, int count, int col, int row) {

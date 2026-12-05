@@ -4,6 +4,7 @@ import spaceinc.game.GameState;
 import spaceinc.ui.hud.HudOverlay;
 import spaceinc.config.ItemCatalog;
 import spaceinc.items.ShipInventory;
+import spaceinc.structures.Settlements;
 import spaceinc.structures.StructureType;
 
 import java.util.Map;
@@ -13,8 +14,8 @@ import java.util.Map;
  */
 public final class BuildOverlay {
     static final float MODAL_W = 600f;
-    static final float MODAL_H = 600f;
     static final float ROW_H = 70f;
+    static final float MODAL_H = 52f + StructureType.values().length * (ROW_H + 8f);
 
     private BuildOverlay() {}
 
@@ -50,6 +51,7 @@ public final class BuildOverlay {
     }
 
     private static String formatCost(StructureType t) {
+        if (t == StructureType.SETTLEMENT) return "FOUNDING: " + Settlements.costText();
         int total = 0;
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<String, Integer> e : t.cost.entrySet()) {

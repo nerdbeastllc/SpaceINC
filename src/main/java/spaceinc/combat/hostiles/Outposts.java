@@ -8,6 +8,7 @@ import spaceinc.game.Difficulty;
 import spaceinc.game.GameState;
 import spaceinc.story.StoryEvent;
 import spaceinc.story.StoryEvents;
+import spaceinc.structures.Settlements;
 import spaceinc.world.BodyClearance;
 
 import org.joml.Vector3f;
@@ -20,7 +21,8 @@ import java.util.Map;
 /**
  * The faction outposts, one in each system of the outpost tier and above, always in the
  * same place for a system. Destroying one pays a bounty wherever it is, leaves a wreck
- * and a blueprint, and keeps the system quiet for hours, until the faction rebuilds it.
+ * and a blueprint, and keeps the system quiet for hours, until the faction rebuilds it; it is never
+ * rebuilt while a settlement of the company stands in the system.
  */
 public final class Outposts {
     /** What a standing outpost had taken, kept from a save until the player comes back to it. */
@@ -35,6 +37,7 @@ public final class Outposts {
     public Outpost here(GameState s) {
         if (HostileSpawner.tier(s) < FrontierRules.get().outpost().fromTier()) return null;
         if (rebuildAt.getOrDefault(s.currentSystemId, 0.0) > s.playClock.seconds()) return null;
+        if (rebuildAt.containsKey(s.currentSystemId) && Settlements.holds(s, s.currentSystemId)) return null;
         return standing.computeIfAbsent(s.currentSystemId, id -> build(s, id));
     }
 

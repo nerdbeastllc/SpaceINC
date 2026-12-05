@@ -132,6 +132,14 @@ Design these now so the cast sounds like one world, but there are no phase 1 lin
 - **Settings:** stability 90%, similarity 80%, style 0%.
 - **Note:** the game will add its own distortion. Do not process it in ElevenLabs.
 
+#### Colony warden (`warden`)
+
+- **Who:** the elected warden of each Holdout settlement and colony (phase 7). Gruff, warm, plain-spoken.
+- **Voice name:** `SpaceINC - Warden`
+- **Voice:** the ElevenLabs library voice "John North - Warm Northerner" (id `7rQX8r6PVq3gfJ8rZzyE`), used
+  as is. Replace it with a designed voice later if the warden should sound more like the Holdouts.
+- **Settings:** Eleven v3 defaults.
+
 ---
 
 ## 3. Pronunciation
@@ -845,3 +853,41 @@ Recorded 2026-12-04 with Eleven v3, one take each, LEDGER's usual settings.
 | vo_ledger_convoy_delivered_01 | An ESCORT contract's convoy arrives | Convoy delivered. Every hull that made it is money in the bank. | Satisfied. |
 | vo_ledger_convoy_delivered_02 | A local convoy arrives (quiet 5 min after) | The convoy made it through. Its owners will have noticed whose ship was nearby. | Smug, quiet. |
 | vo_ledger_convoy_lost_01 | Every freighter of a convoy is destroyed | We lost the convoy. All of it. I'll file that under lessons. | Flat, rueful. |
+
+### 4.13 Settlements and colonies (phase 7, 23 lines)
+
+Recorded 2026-12-04 with Eleven v3, one take each. LEDGER uses the usual settings; the colony warden
+uses the library voice "John North - Warm Northerner" (see section 2.2).
+
+#### LEDGER (15 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_first_settlement_01 | A settlement is founded for the first time (once) | We've founded a settlement. Well, paid for one. The Holdouts do the actual living there, which seems fair. | Pleased, then dry. |
+| vo_ledger_settlement_founded_01 | A settlement is founded (quiet 5 min after) | Settlement charter filed. The colonists are packing. Keep the sky clear until they land. | Brisk, businesslike. |
+| vo_ledger_colony_convoy_01 | A colony convoy sets out for a new settlement (quiet 2 min after) | Colony convoy inbound. Two freighters of Holdouts and everything they own. No pressure. | Dry, tense. |
+| vo_ledger_colonists_landed_01 | Colonists land and the settlement is built (quiet 5 min after) | They're down. Domes up, kettles on. We have neighbours now, and they owe us. | Warm, then dry. |
+| vo_ledger_colonists_lost_01 | Every freighter of a colony convoy is destroyed | The colony convoy is gone. Families, seed stock, all of it. The Holdouts will remember who promised them a safe sky. | Sober, quiet. |
+| vo_ledger_rank_frontier_01 | The company reaches rank 4, FRONTIER CONCERN | Frontier Concern. People live under our charter now. That isn't a business any more, it's a responsibility. I've updated the ledger accordingly. | Proud, a little moved. |
+| vo_ledger_colony_raised_01 | A settlement is raised to a colony | A colony, under our charter. Taxes, opinions and a warden who calls. Congratulations, we're a government. Sort of. | Proud, wry. |
+| vo_ledger_colony_income_01 | A colony pays its hourly income (quiet 2 h after) | The colony's tax came in. Paid on time, which is more than the Federation ever managed. | Smug. |
+| vo_ledger_colony_income_02 | A colony pays its hourly income (quiet 2 h after) | Charter tax received. Happy colonists pay better. I'm told that's true of people generally. | Dry. |
+| vo_ledger_settlement_supplied_01 | A settlement's need is met from its store (quiet 20 min after) | Supplies taken in at the settlement. Full stores make for good tempers. | Matter-of-fact. |
+| vo_ledger_need_missed_01 | A settlement's need falls due and the store is short (quiet 15 min after) | The settlement went without. They noticed. So did their mood. | Mild reproach. |
+| vo_ledger_settlement_unhappy_01 | A settlement's mood falls below 30 (quiet 20 min after) | Our settlers are unhappy. Supplies and safety, Captain. It isn't complicated. It's just expensive. | Concerned, dry. |
+| vo_ledger_settlement_left_01 | A settlement at mood 0 is abandoned | The settlers have packed up and gone home. I've closed the account. It's the quietest entry I've ever written. | Rueful, quiet. |
+| vo_ledger_colony_revoked_01 | A colony at mood 0 falls back to a settlement | The colony has revoked our charter. They're a settlement again, and they aren't speaking to us. Fix it. | Sharp, worried. |
+| vo_ledger_settlement_raided_01 | Raiders attack a settlement in the current system (quiet 10 min after) | Raiders in a settled system. Our people are down there. Let's earn their rent. | Urgent, steady. |
+
+#### The colony warden (8 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_warden_landed_01 | Colonists land and the settlement is built (quiet 5 min after) | This is the warden. We're down, and we're staying. Thank you, Captain. Don't make us regret it. | Warm, gruff. |
+| vo_warden_supplied_01 | A settlement's need is met from its store (quiet 30 min after) | Warden here. The supplies came. The children ate well tonight. That's the whole report. | Quietly grateful. |
+| vo_warden_need_missed_01 | A settlement's need falls due and the store is short (quiet 20 min after) | Warden here. The supply run never came. We're rationing again. I'd like to know why. | Tired, pointed. |
+| vo_warden_raided_01 | Raiders attack a settlement in the current system (quiet 10 min after) | Raiders in the sky again. We're in the shelters. Whatever you can do, do it now. | Urgent, controlled. |
+| vo_warden_raided_02 | Raiders attack a settlement in the current system (quiet 10 min after) | We've got raiders overhead. Our boats are going up. Yours would be welcome. | Urgent, dry. |
+| vo_warden_unhappy_01 | A settlement's mood falls below 30 (quiet 20 min after) | People are talking about going home, Captain. Hungry and scared doesn't make for patient. | Weary, blunt. |
+| vo_warden_unhappy_02 | A settlement's mood falls below 30 (quiet 20 min after) | I can't hold them much longer. Send supplies, or send word that you've forgotten us. | Pleading, proud. |
+| vo_warden_colony_01 | A settlement is raised to a colony | The council voted. We're a colony under your charter now. Our taxes, your protection. That's the deal. | Formal, warm. |

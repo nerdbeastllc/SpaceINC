@@ -5,7 +5,8 @@ import java.util.Map;
 
 /**
  * Player-built static structures from the [B] Build Menu: placed in space, or (outposts) built on a
- * surveyed planet or moon.
+ * surveyed planet or moon. A settlement is founded,
+ * not built: Holdout colonists bring it.
  */
 public enum StructureType {
     PLAYER_STATION("PLAYER BASE STATION", 3.6f, "HUB WITH HANGAR & DOCKING",
@@ -28,7 +29,8 @@ public enum StructureType {
             "SUB_POWER_CONDUIT", 16, "SUB_THERMAL_RADIATOR", 12)),
     GAS_HARVESTER("GAS HARVESTER", 2.2f, "SKIMS GOODS FROM A SURVEYED GAS OR ICE GIANT",
         entries("SUB_STRUCTURAL_BEAM", 36, "SUB_HULL_PLATE", 32, "SUB_AUTOMATION_EQUIP", 12,
-            "SUB_POWER_CONDUIT", 20, "SUB_THERMAL_RADIATOR", 16));
+            "SUB_POWER_CONDUIT", 20, "SUB_THERMAL_RADIATOR", 16)),
+    SETTLEMENT("SETTLEMENT", 2.6f, "HOLDOUT COLONISTS ON A SECURED FRONTIER WORLD", Map.of());
 
     public final String displayName;
     public final float radius;
@@ -44,6 +46,11 @@ public enum StructureType {
 
     /** True for an outpost: built on a planet or moon rather than placed in space. */
     public boolean onSurface() {
+        return this == SURFACE_MINE || this == GAS_HARVESTER || this == SETTLEMENT;
+    }
+
+    /** True for a surface mine or gas harvester: an outpost that produces from its body. */
+    public boolean isOutpost() {
         return this == SURFACE_MINE || this == GAS_HARVESTER;
     }
 

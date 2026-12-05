@@ -88,7 +88,7 @@ public record CompanyRules(Contracts contracts, List<Rank> ranks, Livery livery)
     }
 
     /** What earns a rank: every part at once. */
-    public record Need(int contracts, int structures, double netWorth) {}
+    public record Need(int contracts, int structures, double netWorth, int settlements) {}
 
     /**
      * The company's name and colours.

@@ -224,6 +224,8 @@ public class GameState {
     public final spaceinc.discovery.Discoveries discoveries = new spaceinc.discovery.Discoveries();
     /** Surface mines and gas harvesters: what they produce, and news of them. */
     public final spaceinc.structures.Outposts outposts = new spaceinc.structures.Outposts();
+    /** Holdout settlements and colonies, and colonists on their way to them. */
+    public final spaceinc.structures.Settlements settlements = new spaceinc.structures.Settlements();
     public String currentSystemId = "SOL";
     public Peril peril = Peril.NONE;
     /** A one-way jump the player has asked for once and must ask for again. */

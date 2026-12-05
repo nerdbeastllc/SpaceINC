@@ -62,6 +62,7 @@ public enum PersistenceSavedPart {
     LOGISTICS_PICKUP_BLOCKED(s -> new java.util.TreeSet<>(s.logisticsPickupBlocked)),
     COMPANY(s -> List.of(s.company.rank(), s.company.name(), s.company.livery(), s.company.contracts.completed(),
         s.company.contracts.held().stream().map(c -> List.of(c.terms, c.progress(), c.deadline(), c.warned())).toList())),
+    LANDINGS(s -> List.copyOf(s.settlements.landings())),
     DISCOVERIES(s -> List.of(new TreeMap<>(s.discoveries.saved().sites()), s.discoveries.saved().archive()));
 
     private final Function<GameState, Object> values;
@@ -159,7 +160,14 @@ public enum PersistenceSavedPart {
 
     static Object structure(PlayerStructure ps) {
         return List.of(ps.id, ps.systemId, ps.type, vector(ps.position), ps.proto,
-            new TreeMap<>(ps.delivered), items(ps.inventory), structureCombat(ps));
+            new TreeMap<>(ps.delivered), items(ps.inventory), structureCombat(ps), settlement(ps));
+    }
+
+    private static Object settlement(PlayerStructure ps) {
+        var people = ps.settlement;
+        if (people == null) return "-";
+        return List.of(people.name, people.habitable, people.level, people.mood, new TreeMap<>(people.dueAt),
+            people.contentSince, people.nextHourAt, people.hitsSeen);
     }
 
     private static Object structureCombat(PlayerStructure ps) {

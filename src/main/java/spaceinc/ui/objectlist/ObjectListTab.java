@@ -154,6 +154,9 @@ public enum ObjectListTab {
 
     /** A player's structure, named as its info panel names it, with a note while it is unfinished. */
     private static Row structureRow(PlayerStructure ps) {
+        if (ps.settlement != null) {
+            return new Row(ps.settlement.name, Style.PLAIN, null, () -> TargetInfo.forStructure(ps), "(" + ps.settlement.level + ")");
+        }
         return new Row(ps.type.displayName, Style.PLAIN, null, () -> TargetInfo.forStructure(ps),
             ps.proto ? UNFINISHED : null);
     }

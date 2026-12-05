@@ -1,5 +1,7 @@
 package spaceinc.render;
 
+import spaceinc.config.AllyRules;
+import spaceinc.config.SettlementRules;
 import spaceinc.drones.Drone;
 import spaceinc.drones.DroneType;
 import spaceinc.game.GameState;
@@ -14,6 +16,7 @@ import spaceinc.world.StarSystemConfig;
 
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -315,6 +318,8 @@ public class SceneRenderer {
                 renderProtoMesh(ps.position, scale, 0.30f, 0.85f, 1.00f, 0.85f, s);
             } else if (ps.offline) {
                 renderProtoMesh(ps.position, scale, 0.85f, 0.22f, 0.18f, 0.55f, s);
+            } else if (ps.settlement != null) {
+                renderSettlement(ps, scale);
             } else {
                 shipShader.use();
                 shipShader.setMat4("uModel", new Matrix4f().translate(ps.position).scale(scale));
@@ -326,6 +331,21 @@ public class SceneRenderer {
                 }
             }
         }
+    }
+
+    /** A settlement: a few small domes round its site, in the Holdouts' colours. */
+    private void renderSettlement(PlayerStructure ps, float scale) {
+        float[] tint = AllyRules.get().hull(SettlementRules.get().faction()).tint();
+        shipShader.use();
+        shipShader.setVec4("uTint", new Vector4f(tint[0], tint[1], tint[2], 0.7f));
+        int domes = ps.settlement.level == SettlementRules.Level.COLONY ? 5 : 3;
+        for (int i = 0; i < domes; i++) {
+            double angle = i * Math.PI * 2.0 / domes;
+            Vector3f at = new Vector3f((float) Math.cos(angle), 0f, (float) Math.sin(angle)).mul(scale * 1.6f).add(ps.position);
+            shipShader.setMat4("uModel", new Matrix4f().translate(at).scale(scale * 0.55f));
+            stationMesh.draw();
+        }
+        shipShader.setVec4("uTint", CombatScene.NO_TINT);
     }
 
     private void renderProtoMesh(Vector3f pos, float scale, float r, float g, float b, float alpha, GameState s) {

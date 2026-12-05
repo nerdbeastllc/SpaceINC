@@ -107,6 +107,7 @@ public final class Outposts {
         for (PlayerStructure ps : s.playerStructures) {
             if (ps.body == null) continue;
             if (ps.systemId.equals(s.currentSystemId)) follow(s, ps);
+            if (!ps.type.isOutpost()) continue;
             noteFinished(s, ps);
             if (ps.isWorking()) produce(s, ps, dt);
         }

@@ -1,0 +1,66 @@
+# Settlements and colonies (phase 7). Holdout colonists settle a surveyed frontier world that the
+# company has secured: a working outpost on it, no raider outpost standing in its system, and the
+# "faction" FRIENDLY or better. A settlement produces Holdout goods, wants supplies, raises militia
+# and has a mood (0 to 100). At "colony.rank", a contented settlement can be raised to a colony,
+# which pays the company an hourly income.
+faction: HOLDOUTS
+foundRank: 3                  # the least company rank that may found a settlement
+habitability: [MARGINAL, HABITABLE]
+excluded:                     # worlds that are already somebody's home
+  - { system: TAU_CETI, body: "TAU CETI E" }
+names: ["HOLDFAST", "NEW SEVERN", "LANTERN", "SECOND CHANCE", "THE COMMONS", "STAYWELL",
+        "ORCHARD", "KEEPSAKE", "FAR HEARTH", "TALLY"]
+
+found:
+  credits: 50000
+  goods: { SUB_HULL_PLATE: 20, HOLDOUT_PRESERVES: 10 }   # taken from the ship's cargo
+  waitSeconds: 90             # from founding until the colony convoy comes in
+  ships: 2                    # freighters in the colony convoy
+  startKm: 300                # how far out from the world the convoy comes in
+  lostStanding: 4             # Holdout standing lost when every colonist freighter is destroyed
+
+colony:
+  rank: 4                     # the least company rank that may raise a colony
+  credits: 150000
+  goods: { SUB_HULL_PLATE: 40, METALLIC_HYDROGEN: 20 }
+  mood: 70                    # the settlement's mood must have stayed at least this ...
+  minutes: 30                 # ... for this long
+
+mood:
+  start: 60
+  militia: 40                 # below this, it launches no militia
+  complain: 30                # crossing below this, its warden complains
+  needMet: 8                  # a need delivered when due
+  needMissed: 12              # a need not delivered when due
+  raid: 6                     # raiders appear in its system
+  defended: 4                 # those raiders are all gone and it still stands
+  hit: 0.5                    # each hit it takes
+  knockedOut: 30              # its hull is lost
+  good: 60                    # at or above this, Holdout standing rises "standingPerHour"
+  standingPerHour: 0.5
+  leftStanding: 15            # Holdout standing lost when a settlement's colonists leave
+
+# perMinute: Holdout goods made a minute at mood 100 (scaled down by mood), times habitableShare on a
+# HABITABLE world; store: produced goods it holds; militia: boats it launches; income: credits an
+# hour at mood 100; needs: an item, how many, and every how many hours of play.
+levels:
+  SETTLEMENT:
+    perMinute: 2
+    store: 60
+    militia: 2
+    income: 0
+    goods: { HOLDOUT_PRESERVES: 3, HOLDOUT_TOOLS: 1, FRONTIER_TEXTILES: 2 }
+    needs:
+      - { item: SUB_HULL_PLATE, count: 10, everyHours: 2 }
+      - { item: VOLATILE_ICES, count: 20, everyHours: 1.5 }
+  COLONY:
+    perMinute: 4
+    store: 120
+    militia: 3
+    income: 20000
+    goods: { HOLDOUT_PRESERVES: 3, HOLDOUT_TOOLS: 2, FRONTIER_TEXTILES: 2 }
+    needs:
+      - { item: SUB_HULL_PLATE, count: 20, everyHours: 2 }
+      - { item: VOLATILE_ICES, count: 30, everyHours: 1.5 }
+      - { item: METALLIC_HYDROGEN, count: 10, everyHours: 3 }
+habitableShare: 1.5

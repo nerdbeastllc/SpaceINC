@@ -251,7 +251,7 @@ ranks:
   - { name: "SOLE TRADER" }
   - { name: "LICENSED CONTRACTOR", needs: [ { contracts: 1, structures: 1 }, { netWorth: 500000 } ] }
   - { name: "CHARTER COMPANY", needs: [ { contracts: 10, netWorth: 2000000 } ], jumpTankShare: 0.75 }
-  - { name: "FRONTIER CONCERN" }
+  - { name: "FRONTIER CONCERN", needs: [ { settlements: 1 } ] }
   - { name: "FRONTIER POWER" }
   - { name: "SOVEREIGN CHARTER" }
 

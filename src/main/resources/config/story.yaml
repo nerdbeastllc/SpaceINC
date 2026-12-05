@@ -16,6 +16,7 @@ comms:
                    intro: { file: vo_okafor_first_contact_01, text: "This is Officer Dalia Okafor, Bureau of Frontier Affairs. Welcome to the registry, SpaceINC. Do try to stay in it." } }
     COMPTROLLER: { name: "THE COMPTROLLER", title: "CRIMSON SYNDICATE", faction: SYNDICATE, color: [1.00, 0.36, 0.42] }
     RATTLE:      { name: "RATTLE", title: "DRIFTBORN SCAVENGER", faction: SCAVENGERS, color: [1.00, 0.62, 0.30] }
+    WARDEN:      { name: "COLONY WARDEN", title: "HOLDOUT SETTLERS", faction: HOLDOUTS, color: [0.96, 0.80, 0.46] }
   # What is said when something happens. Each pool is one speaker's lines; a speaker says one
   # line from the first of their pools that fits. A pool with a subject fits only events about it
   # (a faction, CORE or FRONTIER, or FACTION_BAND for a change of standing); a once pool is said
@@ -338,6 +339,10 @@ comms:
           - { file: vo_ledger_contract_expiring_02, text: "A contract is running short on time. Unlike me, it can't be rebooted." }
           - { file: vo_ledger_contract_expiring_03, text: "Gentle reminder: a deadline approaches. The less gentle reminder is in five minutes." }
     RANK_UP:
+      - speaker: LEDGER
+        subject: RANK_4
+        lines:
+          - { file: vo_ledger_rank_frontier_01, text: "Frontier Concern. People live under our charter now. That isn't a business any more, it's a responsibility. I've updated the ledger accordingly." }
       - speaker: OKAFOR
         subject: RANK_2
         lines:
@@ -515,6 +520,11 @@ comms:
           - { file: vo_ledger_militia_responding_01, text: "Militia boats coming up from the Long Table. Friends in useful places." }
     CONVOY_SPOTTED:
       - speaker: LEDGER
+        subject: COLONY
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_ledger_colony_convoy_01, text: "Colony convoy inbound. Two freighters of Holdouts and everything they own. No pressure." }
+      - speaker: LEDGER
         subject: CONTRACT
         cooldownMinutes: 2
         lines:
@@ -547,8 +557,90 @@ comms:
           - { file: vo_ledger_convoy_delivered_02, text: "The convoy made it through. Its owners will have noticed whose ship was nearby." }
     CONVOY_LOST:
       - speaker: LEDGER
+        subject: COLONY
+        lines:
+          - { file: vo_ledger_colonists_lost_01, text: "The colony convoy is gone. Families, seed stock, all of it. The Holdouts will remember who promised them a safe sky." }
+      - speaker: LEDGER
         lines:
           - { file: vo_ledger_convoy_lost_01, text: "We lost the convoy. All of it. I'll file that under lessons." }
+    SETTLEMENT_FOUNDED:
+      - speaker: LEDGER
+        once: true
+        lines:
+          - { file: vo_ledger_first_settlement_01, text: "We've founded a settlement. Well, paid for one. The Holdouts do the actual living there, which seems fair." }
+      - speaker: LEDGER
+        cooldownMinutes: 5
+        lines:
+          - { file: vo_ledger_settlement_founded_01, text: "Settlement charter filed. The colonists are packing. Keep the sky clear until they land." }
+    COLONISTS_LANDED:
+      - speaker: LEDGER
+        cooldownMinutes: 5
+        lines:
+          - { file: vo_ledger_colonists_landed_01, text: "They're down. Domes up, kettles on. We have neighbours now, and they owe us." }
+      - speaker: WARDEN
+        cooldownMinutes: 5
+        lines:
+          - { file: vo_warden_landed_01, text: "This is the warden. We're down, and we're staying. Thank you, Captain. Don't make us regret it." }
+    COLONY_RAISED:
+      - speaker: LEDGER
+        lines:
+          - { file: vo_ledger_colony_raised_01, text: "A colony, under our charter. Taxes, opinions and a warden who calls. Congratulations, we're a government. Sort of." }
+      - speaker: WARDEN
+        lines:
+          - { file: vo_warden_colony_01, text: "The council voted. We're a colony under your charter now. Our taxes, your protection. That's the deal." }
+    COLONY_INCOME:
+      - speaker: LEDGER
+        cooldownMinutes: 120
+        lines:
+          - { file: vo_ledger_colony_income_01, text: "The colony's tax came in. Paid on time, which is more than the Federation ever managed." }
+          - { file: vo_ledger_colony_income_02, text: "Charter tax received. Happy colonists pay better. I'm told that's true of people generally." }
+    SETTLEMENT_SUPPLIED:
+      - speaker: LEDGER
+        cooldownMinutes: 20
+        lines:
+          - { file: vo_ledger_settlement_supplied_01, text: "Supplies taken in at the settlement. Full stores make for good tempers." }
+      - speaker: WARDEN
+        cooldownMinutes: 30
+        lines:
+          - { file: vo_warden_supplied_01, text: "Warden here. The supplies came. The children ate well tonight. That's the whole report." }
+    SETTLEMENT_NEED_MISSED:
+      - speaker: LEDGER
+        cooldownMinutes: 15
+        lines:
+          - { file: vo_ledger_need_missed_01, text: "The settlement went without. They noticed. So did their mood." }
+      - speaker: WARDEN
+        cooldownMinutes: 20
+        lines:
+          - { file: vo_warden_need_missed_01, text: "Warden here. The supply run never came. We're rationing again. I'd like to know why." }
+    SETTLEMENT_UNHAPPY:
+      - speaker: LEDGER
+        cooldownMinutes: 20
+        lines:
+          - { file: vo_ledger_settlement_unhappy_01, text: "Our settlers are unhappy. Supplies and safety, Captain. It isn't complicated. It's just expensive." }
+      - speaker: WARDEN
+        cooldownMinutes: 20
+        lines:
+          - { file: vo_warden_unhappy_01, text: "People are talking about going home, Captain. Hungry and scared doesn't make for patient." }
+          - { file: vo_warden_unhappy_02, text: "I can't hold them much longer. Send supplies, or send word that you've forgotten us." }
+    SETTLEMENT_LEFT:
+      - speaker: LEDGER
+        subject: SETTLEMENT
+        lines:
+          - { file: vo_ledger_settlement_left_01, text: "The settlers have packed up and gone home. I've closed the account. It's the quietest entry I've ever written." }
+      - speaker: LEDGER
+        subject: COLONY
+        lines:
+          - { file: vo_ledger_colony_revoked_01, text: "The colony has revoked our charter. They're a settlement again, and they aren't speaking to us. Fix it." }
+    SETTLEMENT_RAIDED:
+      - speaker: LEDGER
+        cooldownMinutes: 10
+        lines:
+          - { file: vo_ledger_settlement_raided_01, text: "Raiders in a settled system. Our people are down there. Let's earn their rent." }
+      - speaker: WARDEN
+        cooldownMinutes: 10
+        lines:
+          - { file: vo_warden_raided_01, text: "Raiders in the sky again. We're in the shelters. Whatever you can do, do it now." }
+          - { file: vo_warden_raided_02, text: "We've got raiders overhead. Our boats are going up. Yours would be welcome." }
 
 reputation:
   # Standing runs from -100 to 100. These are the lowest standings of the bands above HOSTILE.

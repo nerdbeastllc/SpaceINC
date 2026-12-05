@@ -31,6 +31,10 @@ public final class StructureCard {
     private StructureCard() {}
 
     static void draw(HudOverlay hud, GameState s, HudOverlay.Pos card, PlayerStructure ps) {
+        if (ps.settlement != null) {
+            SettlementCard.draw(hud, s, card, ps);
+            return;
+        }
         hud.drawText(card.x + 14f, card.y + 78f, 1.35f, status(ps), statusColor(ps));
         hud.drawText(card.x + 14f, card.y + 96f, 1.2f, condition(s, ps), HudOverlay.MUTED);
         float y = card.y + BUTTON_Y;
@@ -76,7 +80,7 @@ public final class StructureCard {
         return line.toString();
     }
 
-    private static void button(HudOverlay hud, HudOverlay.Pos at, float width, String label, HudOverlay.Rgba accent) {
+    static void button(HudOverlay hud, HudOverlay.Pos at, float width, String label, HudOverlay.Rgba accent) {
         hud.drawRect(at.x, at.y, width, BUTTON_H, BUTTON_FILL);
         hud.drawRect(at.x, at.y, width, 1.5f, accent);
         hud.drawText(at.x + 10f, at.y + 9f, 1.25f, label, HudOverlay.WHITE);
@@ -84,6 +88,7 @@ public final class StructureCard {
 
     /** @return true if the click was on one of the card's buttons */
     public static boolean click(GameState s, HudOverlay.Pos card, PlayerStructure ps, HudOverlay.Pos at) {
+        if (ps.settlement != null) return SettlementCard.click(s, card, ps, at);
         float y = card.y + BUTTON_Y;
         if (InventoryUiController.hitRect(at.x, at.y, card.x + INVENTORY_X, y, INVENTORY_W, BUTTON_H)) {
             StorageWindow.showStructure(s, ps);

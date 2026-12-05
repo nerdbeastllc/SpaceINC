@@ -688,6 +688,7 @@ public class HudOverlay {
             if (!isInsideMap(nx, ny, panel)) continue;
             drawMapSystemLabel(node, i, nx, ny, boxHalf, s.currentSystemId);
             ThreatTierLabel.drawHeat(this, s.combat.heat.of(node.id), nx - 58, ny + boxHalf + 50);
+            SettlementMark.draw(this, s, node.id, nx - 58, ny + boxHalf + 64);
         }
     }
 

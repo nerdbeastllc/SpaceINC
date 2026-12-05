@@ -9,6 +9,7 @@ import spaceinc.config.HostileRules;
 import spaceinc.game.GameState;
 import spaceinc.story.StoryEvent;
 import spaceinc.story.StoryEvents;
+import spaceinc.structures.Settlements;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +24,7 @@ public final class Convoys {
     /** Subjects for what LEDGER hears about a convoy. */
     static final String CONTRACT = "CONTRACT";
     static final String NONE = "NONE";
+    static final String COLONY = "COLONY";
     /** Km from the convoy at which its raiders come in. */
     static final float RAID_DISTANCE = 80f;
 
@@ -48,6 +50,7 @@ public final class Convoys {
 
     public void update(GameState s, float dt) {
         startContracts(s);
+        ColonyConvoys.start(s, this);
         startTraffic(s, dt);
         for (Convoy c : List.copyOf(running)) {
             c.fly(dt);
@@ -81,7 +84,7 @@ public final class Convoys {
         if (ends.size() < 2) return;
         if (nextIn < 0.0) nextIn = wait(s);
         nextIn -= dt;
-        if (nextIn > 0.0 || running.stream().anyMatch(c -> c.contractId == 0)) return;
+        if (nextIn > 0.0 || hasTraffic()) return;
         nextIn = wait(s);
         AllyRules.Convoys rules = AllyRules.get().convoys();
         Random random = s.combat.random;
@@ -92,9 +95,19 @@ public final class Convoys {
         start(s, new Convoy(new Convoy.Route(ends.get(first), ends.get(second)), ships, 0, raidAt));
     }
 
-    private void start(GameState s, Convoy c) {
+    /** A convoy of the system's own (not a contract's, not colonists) is already under way. */
+    private boolean hasTraffic() {
+        return running.stream().anyMatch(c -> c.contractId == 0 && c.landing == null);
+    }
+
+    boolean isLanding(Settlements.Landing landing) {
+        return running.stream().anyMatch(c -> landing.equals(c.landing));
+    }
+
+    void start(GameState s, Convoy c) {
         running.add(c);
-        s.setStatus("CONVOY SETTING OUT: " + c.setOut + " FREIGHTERS FROM " + c.from.name() + " TO " + c.to.name());
+        if (c.landing != null) s.setStatus("COLONY CONVOY INBOUND: " + c.setOut + " HOLDOUT FREIGHTERS FOR " + c.to.name());
+        else s.setStatus("CONVOY SETTING OUT: " + c.setOut + " FREIGHTERS FROM " + c.from.name() + " TO " + c.to.name());
         StoryEvents.raise(s, StoryEvent.CONVOY_SPOTTED, subject(c));
     }
 
@@ -103,14 +116,14 @@ public final class Convoys {
         return (every[0] + s.combat.random.nextDouble() * (every[1] - every[0])) * 60.0;
     }
 
-    private static double raidTime(GameState s) {
+    static double raidTime(GameState s) {
         double[] after = AllyRules.get().convoys().raidAfter();
         return after[0] + s.combat.random.nextDouble() * (after[1] - after[0]);
     }
 
     /** Raiders come in near the convoy, once, when its time comes. */
     private static void raid(GameState s, Convoy c) {
-        if (c.raided || c.raidAt < 0.0 || c.age < c.raidAt || c.isOver()) return;
+        if (!raidDue(c)) return;
         c.raided = true;
         List<HostileRules.Faction> raiders = HostileRules.get().factionsIn(HostileSpawner.tier(s));
         HostileRules.Faction faction = raiders.isEmpty() ? HostileRules.get().firstFaction()
@@ -118,6 +131,11 @@ public final class Convoys {
         HostileSpawner.Party party = new HostileSpawner.Party(faction, AllyRules.get().convoys().raid(), Hostile.Mode.RAID, 0.0);
         HostileSpawner.arriveAt(s, party, HostileSpawner.pointAround(s, c.centre(), RAID_DISTANCE));
         s.setStatus("RAIDERS INBOUND ON THE CONVOY TO " + c.to.name());
+    }
+
+    private static boolean raidDue(Convoy c) {
+        boolean planned = !c.raided && c.raidAt >= 0.0;
+        return planned && c.age >= c.raidAt && !c.isOver();
     }
 
     /** LEDGER hears once that the convoy is under fire. */
@@ -130,20 +148,38 @@ public final class Convoys {
     /** Every freighter has arrived or been lost: the contract is settled, and LEDGER hears how it went. */
     private void end(GameState s, Convoy c) {
         running.remove(c);
-        if (c.arrived > 0) {
-            s.setStatus("CONVOY DELIVERED: " + c.arrived + " OF " + c.setOut + " FREIGHTERS REACHED " + c.to.name());
-            if (c.attacked && c.contractId == 0 && c.owner() != null) {
-                StoryEvents.standing(s, c.owner(), AllyRules.get().convoys().savedStanding());
-            }
-            StoryEvents.raise(s, StoryEvent.CONVOY_DELIVERED, subject(c));
-        } else {
+        if (c.landing != null) {
+            endLanding(s, c);
+            return;
+        }
+        if (c.arrived > 0) delivered(s, c);
+        else {
             s.setStatus("CONVOY LOST: NO FREIGHTER REACHED " + c.to.name());
             StoryEvents.raise(s, StoryEvent.CONVOY_LOST, subject(c));
         }
         if (c.contractId != 0) s.company.contracts.escorted(s, c.contractId, c.arrived);
     }
 
+    /** Colonists who came through settle; if none did, LEDGER hears the colony convoy was lost. */
+    private static void endLanding(GameState s, Convoy c) {
+        if (c.arrived <= 0) StoryEvents.raise(s, StoryEvent.CONVOY_LOST, COLONY);
+        s.settlements.landed(s, c.landing, c.arrived);
+    }
+
+    private static void delivered(GameState s, Convoy c) {
+        s.setStatus("CONVOY DELIVERED: " + c.arrived + " OF " + c.setOut + " FREIGHTERS REACHED " + c.to.name());
+        if (savedByPlayer(c)) StoryEvents.standing(s, c.owner(), AllyRules.get().convoys().savedStanding());
+        StoryEvents.raise(s, StoryEvent.CONVOY_DELIVERED, subject(c));
+    }
+
+    /** A local convoy that came under fire and still got through owes the player some thanks. */
+    private static boolean savedByPlayer(Convoy c) {
+        boolean local = c.contractId == 0 && c.owner() != null;
+        return local && c.attacked;
+    }
+
     static String subject(Convoy c) {
+        if (c.landing != null) return COLONY;
         return c.contractId == 0 ? NONE : CONTRACT;
     }
 }

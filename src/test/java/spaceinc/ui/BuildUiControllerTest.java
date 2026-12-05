@@ -64,7 +64,7 @@ class BuildUiControllerTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = StructureType.class, names = {"SURFACE_MINE", "GAS_HARVESTER"}, mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(value = StructureType.class, names = {"SURFACE_MINE", "GAS_HARVESTER", "SETTLEMENT"}, mode = EnumSource.Mode.EXCLUDE)
     void choosingAStructureStartsPlacingIt(StructureType type) {
         chooseRow(type.ordinal());
 

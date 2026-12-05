@@ -46,6 +46,10 @@ public final class BuildUiController {
 
     /** An outpost is built on the targeted body at once; anything else is placed with the cursor. */
     private void choose(StructureType t) {
+        if (t == StructureType.SETTLEMENT) {
+            foundSettlement();
+            return;
+        }
         if (t.onSurface()) {
             s.setStatus(Outposts.place(s, t));
             if (s.selectedTarget != null && s.selectedTarget.playerStructure != null) s.buildMenuOpen = false;
@@ -55,6 +59,13 @@ public final class BuildUiController {
         s.placingStructureType = t;
         updatePlacementCursor((float) s.lastMouseX, (float) s.lastMouseY);
         s.setStatus("CLICK IN SPACE TO PLACE " + t.displayName + " (R-CLICK / ESC CANCEL)");
+    }
+
+    /** Founds a settlement on the targeted world; the menu closes once colonists are on their way. */
+    private void foundSettlement() {
+        int before = s.settlements.landings().size();
+        s.setStatus(s.settlements.found(s));
+        if (s.settlements.landings().size() > before) s.buildMenuOpen = false;
     }
 
     public void updatePlacementCursor(float xpos, float ypos) {

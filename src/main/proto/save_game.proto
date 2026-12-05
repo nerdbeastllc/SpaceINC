@@ -40,6 +40,8 @@ message SaveGame {
   CompanyState company = 17;
   // Sites found and salvaged, and the Archive. Missing in older saves, which have found nothing.
   DiscoveryState discoveries = 18;
+  // Colonists on their way to found settlements.
+  repeated LandingState landings = 19;
 }
 
 // The story so far.
@@ -291,6 +293,30 @@ message PlayerStructureState {
   map<string, int32> yields = 17;
   double produced = 18;
   int64 made = 19;
+  // A settlement or colony's people; unset for any other structure.
+  SettlementState settlement = 20;
+}
+
+// A settlement's people: its name, level (SETTLEMENT or COLONY), mood 0 to 100, when each need falls
+// due by item, when it became content enough for a colony (negative if not), its next hourly tick, and
+// the hits it has taken so far.
+message SettlementState {
+  string name = 1;
+  bool habitable = 2;
+  string level = 3;
+  double mood = 4;
+  map<string, double> due_at = 5;
+  double content_since = 6;
+  double next_hour_at = 7;
+  int32 hits_seen = 8;
+}
+
+// Holdout colonists on their way to found a settlement on a world.
+message LandingState {
+  string system_id = 1;
+  string body = 2;
+  float angle = 3;
+  double sets_out_at = 4;
 }
 
 message RefineryGraphState {

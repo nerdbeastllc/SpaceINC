@@ -44,6 +44,8 @@ public class PlayerStructure {
     public double produced;
     /** For an outpost, units produced so far, which picks the next item. */
     public long made;
+    /** For a settlement, its people: level, mood and needs; null for anything else. */
+    public Settlement settlement;
 
     public PlayerStructure(String id, String systemId, StructureType type, Vector3f position) {
         this.id = id;

@@ -29,6 +29,9 @@ final class RankText {
         if (need.contracts() > 0) parts.add("CONTRACTS " + Math.min(now.contracts(), need.contracts()) + " / " + need.contracts());
         if (need.structures() > 0) parts.add("STRUCTURES " + Math.min(now.structures(), need.structures()) + " / " + need.structures());
         if (need.netWorth() > 0) parts.add("NET WORTH " + money(Math.min(now.netWorth(), need.netWorth())) + " / " + money(need.netWorth()));
+        if (need.settlements() > 0) {
+            parts.add("SETTLEMENTS " + Math.min(now.settlements(), need.settlements()) + " / " + need.settlements());
+        }
         return String.join(", ", parts);
     }
 

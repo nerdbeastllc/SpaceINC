@@ -104,8 +104,26 @@ public enum StoryEvent {
     CONVOY_ATTACKED,
     /** A convoy arrived with at least one freighter; the subject is CONTRACT or NONE. */
     CONVOY_DELIVERED,
-    /** Every freighter of a convoy was lost; the subject is CONTRACT or NONE. */
-    CONVOY_LOST;
+    /** Every freighter of a convoy was lost; the subject is CONTRACT, NONE or COLONY. */
+    CONVOY_LOST,
+    /** A settlement was founded and its colonists are on their way; the subject is the world. */
+    SETTLEMENT_FOUNDED,
+    /** A colony convoy landed and the settlement stands; the subject is the world. */
+    COLONISTS_LANDED,
+    /** Raiders appeared in a settlement's system; the subject is SETTLEMENT or COLONY. */
+    SETTLEMENT_RAIDED,
+    /** A settlement's need was met when it fell due; the subject is SETTLEMENT or COLONY. */
+    SETTLEMENT_SUPPLIED,
+    /** A settlement's need fell due and was not met; the subject is SETTLEMENT or COLONY. */
+    SETTLEMENT_NEED_MISSED,
+    /** A settlement's mood fell low; the subject is SETTLEMENT or COLONY. */
+    SETTLEMENT_UNHAPPY,
+    /** A settlement's colonists went home (SETTLEMENT), or a colony fell back to one (COLONY). */
+    SETTLEMENT_LEFT,
+    /** A settlement was raised to a colony; the subject is its name. */
+    COLONY_RAISED,
+    /** A colony paid its hourly tax; the subject is its name. */
+    COLONY_INCOME;
 
     /** Subjects for where something happened. */
     public static final String CORE = "CORE";

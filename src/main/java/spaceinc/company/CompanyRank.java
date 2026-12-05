@@ -6,6 +6,7 @@ import spaceinc.game.GameState;
 import spaceinc.story.StoryEvent;
 import spaceinc.story.StoryEvents;
 import spaceinc.structures.PlayerStructure;
+import spaceinc.structures.Settlements;
 
 import java.util.List;
 
@@ -83,11 +84,14 @@ public final class CompanyRank {
         StoryEvents.raise(s, StoryEvent.RANK_UP, SUBJECT + rank);
     }
 
-    /** The highest rank whose needs are met, climbing only while each rank in turn is earned. */
+    /**
+     * The highest rank whose needs are met, climbing only while each rank in turn is earned; a rank
+     * the company already holds counts as earned, as rank is never lost.
+     */
     int earned(GameState s, int contracts) {
         Progress now = Progress.of(s, contracts);
         int reached = 1;
-        for (int i = 1; i < ranks.size() && met(ranks.get(i), now); i++) reached = i + 1;
+        for (int i = 1; i < ranks.size() && (i < rank || met(ranks.get(i), now)); i++) reached = i + 1;
         return reached;
     }
 
@@ -96,17 +100,18 @@ public final class CompanyRank {
     }
 
     /** What the company has done so far, as the ranks measure it. */
-    public record Progress(int contracts, int structures, double netWorth) {
+    public record Progress(int contracts, int structures, double netWorth, int settlements) {
         public static Progress of(GameState s, int contracts) {
             int built = 0;
             for (PlayerStructure ps : s.playerStructures) {
                 if (!ps.proto) built++;
             }
-            return new Progress(contracts, built, NetWorth.of(s));
+            return new Progress(contracts, built, NetWorth.of(s), Settlements.all(s).size());
         }
 
         public boolean meets(CompanyRules.Need need) {
-            return contracts >= need.contracts() && structures >= need.structures() && netWorth >= need.netWorth();
+            return contracts >= need.contracts() && structures >= need.structures() && netWorth >= need.netWorth()
+                && settlements >= need.settlements();
         }
     }
 }

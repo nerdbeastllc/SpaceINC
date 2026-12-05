@@ -87,7 +87,12 @@ public class TargetInfo {
 
     public static TargetInfo forStructure(PlayerStructure ps) {
         String cat = ps.proto ? "PROTO STRUCTURE (UNDER CONSTRUCTION)" : ps.type.description;
-        TargetInfo info = new TargetInfo(ps.type.displayName, cat, Collections.emptyList(), "PLAYER EMPIRE",
+        String name = ps.type.displayName;
+        if (ps.settlement != null) {
+            name = ps.settlement.name;
+            cat = ps.settlement.level.name() + " ON " + ps.body + " · HOLDOUT COLONISTS";
+        }
+        TargetInfo info = new TargetInfo(name, cat, Collections.emptyList(), "PLAYER EMPIRE",
             ps.type.radius, null, null, () -> ps.position);
         info.playerStructure = ps;
         return info;

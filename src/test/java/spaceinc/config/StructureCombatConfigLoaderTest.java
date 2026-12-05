@@ -17,7 +17,7 @@ class StructureCombatConfigLoaderTest {
         structureCombat:
           hulls: { PLAYER_STATION: [0, 8000], ORBITAL_FACTORY: [0, 5000], STORAGE_DEPOT: [0, 5000],
                    WEAPON_BATTERY: [0, 3000], SHIELD_ARRAY: [6000, 2000], SURFACE_MINE: [0, 3000],
-                   GAS_HARVESTER: [0, 3000] }
+                   GAS_HARVESTER: [0, 3000], SETTLEMENT: [0, 6000] }
           weaponSlots: 4
           accuracy: 0.75
           shieldRegen: 40

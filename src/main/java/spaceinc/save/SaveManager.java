@@ -155,6 +155,7 @@ public final class SaveManager {
             .setStory(StorySaves.toProto(state.story.saved()))
             .setCompany(CompanySaves.toProto(state.company.saved()))
             .setDiscoveries(DiscoverySaves.toProto(state.discoveries.saved()));
+        SettlementSaves.addLandings(builder, state.settlements);
         for (Map.Entry<String, ShipInventory> entry : state.stationHangars.entrySet()) {
             builder.putStationHangars(entry.getKey(), buildInventoryProto(entry.getValue().items));
         }
@@ -316,6 +317,7 @@ public final class SaveManager {
         state.story = StorySaves.fromProto(proto.getStory());
         state.company = CompanySaves.fromProto(proto);
         state.discoveries = DiscoverySaves.fromProto(proto);
+        state.landings.addAll(SettlementSaves.landings(proto));
         state.distanceScale = (proto.getDistanceScale() > 0f)
             ? proto.getDistanceScale() : StarSystemConfig.baseDistanceScale();
         if (proto.hasShip()) applyShipProto(proto.getShip(), state);
@@ -489,6 +491,8 @@ public final class SaveManager {
         public spaceinc.story.Story.Saved story = spaceinc.story.Story.Saved.NEW_GAME;
         public spaceinc.company.Company.Saved company = spaceinc.company.Company.Saved.NONE;
         public spaceinc.discovery.Discoveries.Saved discoveries = spaceinc.discovery.Discoveries.Saved.NONE;
+        /** Colonists on their way to found settlements. */
+        public final List<spaceinc.structures.Settlements.Landing> landings = new ArrayList<>();
         /** The distance scale the game was saved at; a new game is made at the current one. */
         public float distanceScale = StarSystemConfig.distanceScale();
         public final List<MarketDemand.Glut> marketGluts = new ArrayList<>();
