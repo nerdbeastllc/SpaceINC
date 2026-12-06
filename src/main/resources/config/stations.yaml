@@ -44,3 +44,11 @@ stations:
     wants: [SUBCOMPONENT, ELEMENT, MOD_UTILITY]
     sells: { HOLDOUT_PRESERVES: 110, HOLDOUT_TOOLS: 260, FRONTIER_TEXTILES: 160 }
     sellsOnly: true
+  TEIDE_MARKET:
+    name: "THE DRIFT"
+    owner: SCAVENGERS
+    system: TEIDE
+    place: { planet: 2, angle: 4.0 }
+    wants: [DATA_CORE, ORE_SALVAGE, ORE_HALCYON_SALVAGE, DRONE]
+    sells: { ORE_HALCYON_SALVAGE: 110, ORE_SALVAGE: 35, SUB_HULL_PLATE: 260, EL_XE: 190, EL_O: 14 }
+    sellsOnly: true

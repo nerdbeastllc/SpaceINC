@@ -1846,6 +1846,201 @@ parts, each committed and QA'd on its own:
   pass.
 - A Kessler-Vance presence in space beyond its station.
 
+## Story pass 2 in detail: Act 2, the frontier
+
+**Status:** designed 2026-12-05, not built. Rank 4 decided with the user: the settlement and the reveal (S2.6).
+
+Act 2 runs from THE CHARTER (rank 3) to the layer 2 reveal in Rigel (bible 8, "Act 2: The Charter").
+The player leaves the core for the first time and meets the near frontier:
+- the Holdouts at Tau Ceti, and Mother Sorensen;
+- the Driftborn at the Drift;
+- Vega's dead listening post;
+- the seed fleet's graveyard at Sirius-B;
+- the Syndicate's first invoice.
+
+It ends when LEDGER sees a Void outpost built from Halcyon parts and says what it is.
+
+**All of pass 2 is STORY only,** like pass 1. It is mostly YAML: six missions on the engine from pass
+4a and the goals added in pass 1b, with one new goal and one new station. It also sets up what pass 4
+expects of Act 2 (S4.11):
+- **Sorensen is introduced.**
+- **The Holdouts' trust is earned.**
+- **LEDGER has a line at Sirius-B** that LOT 7 later pays off.
+
+### S2.1 Rules carried over from pass 1
+
+- **Nothing makes the player wait while air runs out.** No mission has a timer. Every step is
+  something to do. The comms card never stops play.
+- **Each mission is offered after something the player has done.** It never asks for a skill they
+  have not been shown. Where a step needs a new skill, its objective names the keys, as THE
+  PAPERWORK does for the gate.
+- **The danger rises a tier at a time.** The first missions go to tier 2 systems (Tau Ceti, the
+  Drift, Vega), then tier 3 (Sirius-B, Aldebaran). Rigel (tier 4, the Void) comes only at the
+  finale, and the finale needs **a scan, not a fight**: the outpost is read from scan range, and the
+  player can jump out.
+- **The sandbox is never blocked.** Every mission can be put off with NOT NOW. None is needed except
+  the finale, and only for rank 4 (S2.6).
+
+### S2.2 The first blind jump
+
+The first frontier trip is the most dangerous thing a new player has done: the drive empties the
+xenon tank, and Tau Ceti has no gate back. So THE LONG TABLE teaches it as THE PAPERWORK taught the
+gate.
+
+1. **Get ready:** `DRIVE_READY`, a new goal: the xenon tank is full **and** a spare unit is in the hold.
+   - Objective: `FILL THE XENON TANK AND CARRY ONE SPARE UNIT · THE DRIVE EMPTIES THE TANK · THE SPARE
+     GETS YOU HOME`.
+   - LEDGER's start line says why, and where xenon comes from: buy it, or refine gas.
+2. **Jump:** `IN_SYSTEM TAU_CETI`.
+   - Objective: `M FOR THE MAP · CLICK TAU CETI · THE DRIVE JUMPS AT ONCE`.
+   - The drive already asks twice before a jump with no spare xenon, so step 1 also keeps that
+     warning from being the player's first sight of the drive.
+
+**A fix to pass 1 found while designing this:** clicking a star on the map is a **drive** jump (it
+uses `JumpController.useDrive`). THE PAPERWORK's objective and LEDGER's nudge say "M FOR THE MAP ·
+CLICK ALPHA CENTAURI · J AT THE SOL GATE". A player who follows that burns the xenon tank on a core
+trip that should be free. Both are rewritten to select the Sol gate to Alpha Centauri, fly to it,
+and press J. LEDGER's nudge is recorded again. This ships with 2a.
+
+### S2.3 The missions
+
+Six missions in `missions.yaml`, after Act 1's.
+
+| Mission | Poster | Offered | Steps | Reward |
+|---|---|---|---|---|
+| **THE LONG TABLE** | Sorensen | THE CHARTER done | `DRIVE_READY`; jump to Tau Ceti; fly to the Long Table (NEAR STATION); bring 10 hull plates (DELIVER to `TAU_CETI_MARKET`) for the Holdouts' new depot; hold Tau Ceti against 2 Syndicate raids with the Holdout militia (HOLD) | 25,000 CR, HOLDOUTS +10, entry 1 |
+| **THE DRIFT** | Rattle | THE LONG TABLE and HALCYON GEAR done | Jump to Teide; fly to the Drift (NEAR STATION, S2.5); salvage the Halcyon hauler Rattle's people found (`SITE_SALVAGED teide_hauler`) | SCAVENGERS +10, entry 2 |
+| **THE LISTENING POST** | Okafor | THE LONG TABLE done | Jump to Vega; salvage the listening post (`SITE_SALVAGED vega_listening_post`) | 30,000 CR, FEDERATION +5, entry 3 |
+| **SALVAGE RIGHTS** | Vance | THE LONG TABLE and THE UNDERBID done | Jump to Sirius-B; find the graveyard (`SITE_FOUND sirius_b_graveyard`) and salvage it; then a **choice**: SELL the fleet logs to Kessler-Vance (60,000 CR, KESSLER_VANCE +10) or KEEP them (LEDGER asks you to; a Mk II blueprint) | entry 4 |
+| **THE FIRST INVOICE** | Comptroller | THE LONG TABLE done, and the Syndicate has asked for tribute anywhere (`EVENT TRIBUTE_DEMANDED`) | A statement of account. **Choice:** PAY ON ACCOUNT (-15,000 CR, SYNDICATE +10) or CONTEST it (SYNDICATE -10, then destroy 3 Syndicate ships in Aldebaran: KILL, 20,000 CR) | entry 5 |
+| **SITE PREPARATION** | LEDGER | THE LISTENING POST and SALVAGE RIGHTS done | Jump to Rigel; scan the Halcyon structure there (`SITE_FOUND rigel_site_prep`). The Void are near it; the scan can be done from 40 km and the player may jump out at once | 50,000 CR, entry 6; needed for rank 4 (S2.6) |
+
+- **The existing sites carry the old chains along.** Teide, Vega, Sirius-B and Rigel already hold
+  sites whose entries belong to THE SEVERANCE INQUIRY and SEED FLEET LOGS. The missions send the
+  player to them, so those chains advance too. Each mission also gives its own entry of a new chain
+  (S2.4).
+- **The layers are hinted at, one step further than in Act 1:**
+  - **Rattle at the Drift:** the singing is "louder out here".
+  - **Okafor at Vega:** some lines of the log are blacked out, and "I didn't black them out". This
+    sets up her leak in Act 3.
+  - **LEDGER at Sirius-B:** it knows the hull numbers before the scan shows them, and does not say
+    how. This is the seed LOT 7 pays off.
+  - **Sorensen at the Long Table:** her grandmother "watched the gates close" (the line pass 4
+    repeats, now earned).
+- **SITE PREPARATION is the reveal.** On the scan, LEDGER says: "That's FOREMAN. That's... my
+  department." Its done line points to Act 3: whatever is building out here is still following
+  orders.
+- **Sorensen points to the settlement.** THE LONG TABLE's done line says the Holdouts will send
+  families to a world the company makes safe. That leads to rank 4's settlement need, using phase 7
+  as built.
+
+### S2.4 THE ARCHIVE: THE QUIET YEARS
+
+A new chain of six entries, one per mission, about FC 270 to 400: the years the frontier was cut off.
+1. A Holdout ledger of the first winter on Tau Ceti E.
+2. A Driftborn crew list, the first to call themselves that.
+3. A Bureau circular classifying the Vega log (signed by Okafor's predecessor).
+4. The seed fleet's last roll call, with one unit marked "returned to Sol for audit".
+5. The Syndicate's founding articles, written as a company charter.
+6. A Void work order for Rigel, in Halcyon's format, dated last week.
+
+It pays 75,000 CR and a Mk II blueprint not yet given out, chosen when it is built.
+
+### S2.5 New systems
+
+Three small pieces:
+1. **`DRIVE_READY`:** a new goal, met when the xenon tank is full and the hold has a spare xenon unit
+   (`ShipTanks.spareUnits`).
+2. **THE DRIFT, a station at Teide** (`stations.yaml`, placed as the Long Table is).
+   - It is owned by SCAVENGERS, and wants salvage and data cores.
+   - It sells Halcyon salvage and spare parts cheaply.
+   - It refuses to trade while the Driftborn are hostile, as any station does.
+   - It gives the bible's "floating market of patched hulks" a place in the game, and gives THE DRIFT
+     a station to fly to.
+3. **The pass 1 gate-jump fix** (S2.2).
+
+Everything else uses what pass 1 built: `SITE_FOUND`, `SITE_SALVAGED`, `CONTRACTS_DONE`, rank needs
+that name a mission, and mission rewards.
+
+### S2.6 Rank 4 (decided: the settlement and the reveal)
+
+Today rank 4, FRONTIER CONCERN, needs **one settlement**. Two things hang on rank 4:
+- **Campaigns** are offered from it, including THE RIGEL LINE against the Void.
+- **FOREMAN starts to speak** from it (Act 3).
+
+So the reveal must come before rank 4, or FOREMAN talks to a player who has not been told what he is.
+
+- **Chosen (2026-12-05):** in STORY, rank 4 needs the settlement **and** SITE PREPARATION. This is the same
+  pattern as rank 3 and THE CHARTER: `{ settlements: 1, mission: SITE_PREPARATION, ready: "LEDGER
+  HAS SOMETHING TO SHOW YOU IN RIGEL" }`.
+  - FREE PLAY keeps the settlement alone.
+  - A save already at rank 4 counts SITE PREPARATION as done when it loads, as pass 1 does for the
+    charter.
+- **Not chosen:** rank 4 from SITE PREPARATION alone, as the bible's Act 2 finale says, with
+  settlements left to Act 3. This is closer to the bible. But it drops a need the game already
+  teaches, and makes rank 4 easier in STORY than in FREE PLAY.
+
+### S2.7 Lines
+
+About 32 new lines, recorded with Eleven v3. No new voice is needed.
+
+| Speaker | Lines |
+|---|---|
+| Sorensen | 6: THE LONG TABLE, with her grandmother and the families |
+| Rattle | 4: THE DRIFT, with the singing |
+| Okafor | 4: THE LISTENING POST, with the blacked-out lines |
+| Vance | 4: SALVAGE RIGHTS, and each choice |
+| Comptroller | 4: THE FIRST INVOICE, and each choice |
+| LEDGER | 10: the drive teaching and its nudge, the THE PAPERWORK nudge re-recorded, Sirius-B, the KEEP choice, the reveal, the chain's completion |
+
+### S2.8 Build order
+
+On `feature/lore`, in two parts, each committed and QA'd on its own:
+1. **2a, out of the core:**
+   - The pass 1 gate-jump fix.
+   - `DRIVE_READY`.
+   - The Drift station.
+   - THE LONG TABLE, THE DRIFT and THE LISTENING POST.
+   - THE QUIET YEARS chain (all six entries; three can be unlocked in 2a).
+   - Their lines.
+   - Tests: no Act 2 mission before THE CHARTER or in FREE PLAY, `DRIVE_READY`, each mission's
+     steps, the Drift's trading.
+2. **2b, the machine:**
+   - SALVAGE RIGHTS, THE FIRST INVOICE and SITE PREPARATION.
+   - The rank 4 rule and its old-save rule.
+   - The rest of the lines.
+   - Tests: the choices and their standing, the reveal, and rank 4 in STORY and in FREE PLAY.
+
+**As built (2a):**
+- **The gate-jump fix:** THE PAPERWORK's jump step now says to left click the gate to Alpha Centauri,
+  use Go to and press J. Okafor's take line and LEDGER's nudge were re-recorded to match.
+- **New goals:** `DRIVE_READY` (`JumpController.canJumpAndReturn`: the tank can be filled and one
+  spare unit is left, so a half tank needs two units) and `CARGO_HELD` (at least an amount of an item
+  in the hold).
+- **THE DRIFT** is `TEIDE_MARKET` (owner SCAVENGERS, Teide II). It wants data cores, salvage and
+  drones, and sells only Halcyon salvage, salvage, hull plates, xenon and oxygen. Selling xenon lets
+  THE DRIFT skip a drive step.
+- **THE LONG TABLE delivers 20 iron, not 10 hull plates.** Hull plates cannot be bought in the core,
+  and iron can be bought or refined. Its steps: `CARGO_HELD EL_FE 20`, `DRIVE_READY`, `IN_SYSTEM
+  TAU_CETI`, `NEAR STATION`, a DELIVER stage (3,000 CR), then a HOLD stage of 2 Syndicate raids.
+- **THE DRIFT:** after THE LONG TABLE, offered once HALCYON GEAR is done. `IN_SYSTEM TEIDE`, `NEAR
+  STATION`, `SITE_SALVAGED teide_hauler`.
+- **THE LISTENING POST:** after THE LONG TABLE. `DRIVE_READY`, `IN_SYSTEM VEGA`, `SITE_SALVAGED
+  vega_listening_post`.
+- **THE QUIET YEARS** (`quiet_years`) has all six entries. It pays 75,000 CR and
+  `BP_AUTOCANNON_MK2`, which no other reward gave. Entries 4 to 6 are unlocked by 2b's missions, and
+  `DiscoveryConfigLoaderTest` lists them as pending until then. Its CHAIN_COMPLETE line comes in 2b.
+- **Lines:** 14 new and 2 re-recorded (voice script 4.21).
+- **Tests:** `ActTwoMissionsTest` (13).
+
+### S2.9 Out of scope for pass 2
+
+- Act 3 (pass 3): Kessler-Vance arming the Syndicate, Okafor's leak, the first leviathan, player
+  gates.
+- FOREMAN speaking: from rank 4, as built.
+- The Orbis loan, which is still left for a later pass.
+- New combat: the HOLD and KILL stages use the threat engine as it is.
+
 ## Story pass 4 in detail: Act 4, the endings and the post-game
 
 **Status:** designed 2026-12-04; built on `feature/lore` in three parts, 4a, 4b and 4c (2026-12-05),

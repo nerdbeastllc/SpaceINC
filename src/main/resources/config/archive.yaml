@@ -182,6 +182,61 @@ chains:
           - "The Combine is granted the right to open, keep and govern the frontier wells on the Federation's behalf, and is charged with the fleet that does so, for as long as the fleet runs."
           - "This charter may not be revoked while any part of the Combine survives. Annex: the parts of the Combine are listed as one survey office, one seed fleet, and one accounts module."
 
+  # Story pass 2: one entry for each Act 2 mission (config/missions.yaml). The years the frontier was
+  # cut off, about FC 270 to 400.
+  - id: quiet_years
+    name: "THE QUIET YEARS"
+    reward: { credits: 75000, blueprint: BP_AUTOCANNON_MK2 }
+    entries:
+      - id: quiet_first_winter
+        title: "The first winter"
+        date: "FC 271"
+        source: "Tau Ceti Holdouts, ledger of the Long Table"
+        hint: "MOTHER SORENSEN at TAU CETI needs iron for a depot."
+        text:
+          - "Day one after the gates. Mouths: four hundred and twelve. Stores: ninety days, if nobody grows. Somebody will grow. Every chair at the table is to be kept, whoever sat in it last."
+          - "Day ninety. Mouths: three hundred and eighty. The table is longer. We added the chairs of the ones who left, so that nobody forgets they had one."
+      - id: quiet_crew_list
+        title: "A crew list, unsigned"
+        date: "FC 284"
+        source: "Salvage crew roster, found in a hull at the Drift, Teide"
+        hint: "RATTLE has found a Halcyon hauler at TEIDE."
+        text:
+          - "Crew, for the season: eleven. Ship: whatever floats. Port of call: none. Owner: none. Employer: none. If asked who we work for, say the drift."
+          - "Somebody wrote it with a capital D the next season. It stuck."
+      - id: quiet_vega_circular
+        title: "Circular 77, Vega"
+        date: "FC 296"
+        source: "Bureau of Frontier Affairs, internal circular"
+        hint: "OKAFOR wants the log of the listening post at VEGA."
+        text:
+          - "The log of the Vega listening post is classified in full. Staff are reminded that the post heard nothing after the closure, and that anything it heard is not to be discussed."
+          - "Signed for the Bureau by Officer E. Okafor, records. The family resemblance, in the signature at least, is strong."
+      - id: quiet_roll_call
+        title: "Last roll call"
+        date: "FC 263"
+        source: "Halcyon seed fleet, coordination log"
+        hint: "MARGIT VANCE wants the rights to a graveyard at SIRIUS B."
+        text:
+          - "Roll call of the seed fleet before the gates close. Units present: four hundred and six. Units lost: thirty. Units absent: one, LG-0001, accounts, returned to Sol for audit."
+          - "Coordination notes the absence. Coordination will keep the books open until the unit returns."
+      - id: quiet_articles
+        title: "Articles of association"
+        date: "FC 302"
+        source: "The Crimson Syndicate, as written by its founders"
+        hint: "THE COMPTROLLER will send a bill once the SYNDICATE asks for tribute."
+        text:
+          - "The undersigned form a company to provide protection to the frontier, for a fee. As there is no other company, this one will do. Shares are held by those who hold the guns."
+          - "Article 9: the company keeps accounts. Every debt is recorded. No debt is ever forgiven, only paid."
+      - id: quiet_work_order
+        title: "Work order, Rigel"
+        date: "FC 413"
+        source: "Halcyon Combine work order, in the Combine's own format"
+        hint: "LEDGER has something to show you at RIGEL."
+        text:
+          - "Site preparation, Rigel. Priority: as before. Authority: the charter. Work to continue until the charter holder arrives to inspect it."
+          - "The date is last week. The Combine has been dissolved for a hundred and fifty years."
+
   - id: the_directive
     name: "THE DIRECTIVE"
     reward: { credits: 100000, blueprint: BP_SHIELD_GEN_MK2 }

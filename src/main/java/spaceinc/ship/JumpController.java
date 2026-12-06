@@ -73,6 +73,11 @@ public final class JumpController {
         return !destination.isCoreFederation && spareAfterTopUp(s) == 0;
     }
 
+    /** True if the drive can jump out and back: the tank can be filled, and a spare unit is left for the return. */
+    public static boolean canJumpAndReturn(GameState s) {
+        return spareAfterTopUp(s) >= 1;
+    }
+
     /** Spare xenon left once the jump has filled a part-empty tank, losing what was in it. */
     private static int spareAfterTopUp(GameState s) {
         int spare = ShipTanks.spareUnits(ShipTanks.Tank.XENON, s.ship.inventory);

@@ -8,6 +8,7 @@ import spaceinc.game.GameState;
 import spaceinc.game.TargetInfo;
 import spaceinc.items.ModSlotType;
 import spaceinc.items.ShipInventory;
+import spaceinc.ship.JumpController;
 import spaceinc.structures.RefineryController;
 
 import java.util.Arrays;
@@ -514,6 +515,22 @@ public enum GoalKind {
     RANK_READY {
         @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
             return s.company.ranking.ready(s, (int) goal.amount());
+        }
+    },
+    /** The jump drive can jump out and back: a full xenon tank, or one that can be filled, and a spare unit after. */
+    DRIVE_READY {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return JumpController.canJumpAndReturn(s);
+        }
+    },
+    /** The hold has at least the amount of the target item id, however long it has been there. */
+    CARGO_HELD {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return cargo(s, goal.target()) >= goal.amount();
+        }
+
+        @Override public String problemWith(String target) {
+            return target == null ? "must name an item" : null;
         }
     };
 

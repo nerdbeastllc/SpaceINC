@@ -1098,7 +1098,7 @@ Recorded with Eleven v3. The prologue's two lines are with Okafor's and LEDGER's
 | File | Plays when | Line | Direction |
 |---|---|---|---|
 | vo_okafor_paperwork_offer_01 | THE PAPERWORK offered: the first structure is built | Captain, Okafor, Bureau of Frontier Affairs. Your licence came with paperwork, and the paperwork came to me. Pop over to Alpha Centauri. It's a short trip, and the gate is free. | Friendly, official. |
-| vo_okafor_paperwork_take_01 | THE PAPERWORK taken | Lovely. Open the map, pick Alpha Centauri and jump at the Sol gate. I'll put the kettle on. | Warm. |
+| vo_okafor_paperwork_take_01 | THE PAPERWORK taken | Lovely. Find the Alpha Centauri gate, fly up to it and press J. I'll put the kettle on. | Warm. (Re-recorded in 2a: the old line sent the player to the map, which uses the drive.) |
 | vo_okafor_paperwork_charter_01 | THE PAPERWORK: the ship reaches the Bureau | Welcome to the Bureau. Now, that crate of yours had a Halcyon charter in it. Never revoked, mostly because nobody could find the form. | Friendly, a little too candid; lower for the last sentence. |
 | vo_okafor_paperwork_done_01 | THE PAPERWORK done | There. One contract done and one file opened. Welcome to the registry, properly this time. | Pleased, official. |
 | vo_okafor_charter_offer_01 | THE CHARTER offered: 10 contracts and 2,000,000 CR net worth | Captain, Okafor. Ten contracts and a respectable balance. Someone upstairs has noticed. Come to the Bureau, and bring a pen. | Dry, official. |
@@ -1128,9 +1128,48 @@ Recorded with Eleven v3. The prologue's two lines are with Okafor's and LEDGER's
 
 | File | Plays when | Line | Direction |
 |---|---|---|---|
-| vo_ledger_paperwork_nudge_01 | THE PAPERWORK: no jump after two minutes | A reminder. M for the map, click Alpha Centauri, then J at the Sol gate. The gates are free. I checked twice. | Patient, dry. |
+| vo_ledger_paperwork_nudge_01 | THE PAPERWORK: no jump after two minutes | A reminder. Left click the Alpha Centauri gate, use Go to, and press J when we're close. The gates are free. I checked twice. | Patient, dry. (Re-recorded in 2a.) |
 | vo_ledger_paperwork_charter_01 | THE PAPERWORK: the contract step begins | A charter. I would very much like to read that charter. In the meantime, the Bureau's board has contracts. Pick one we can finish. | Intrigued, then businesslike. |
 | vo_ledger_gear_manifest_01 | HALCYON GEAR: the tug is salvaged | The tug's manifest. One survey ship. One accounts unit, for disposal. That serial number is mine. | Flat, then quietly unsettled. |
 | vo_ledger_underbid_done_01 | THE UNDERBID done | Kessler-Vance didn't bid on Lot 7, by the way. I checked. I would like to know why. | Thoughtful. |
 | vo_ledger_charter_done_01 | THE CHARTER done: rank 3 | Charter Company. We may now go where the gates only go one way. I suggest we pack more air. | Dry, pleased. |
 | vo_ledger_chain_sold_as_seen_01 | The SOLD AS SEEN chain is complete (once) | So that's what Lot 7 was. A ship, a licence, and a company nobody wanted to admit still existed. I'd say we got a bargain. | Reflective, wry. |
+
+### 4.21 Act 2, out of the core (story pass 2a, 14 lines)
+
+Recorded with Eleven v3. Two Act 1 lines were re-recorded with them (4.20).
+
+#### Mother Sorensen (5 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_sorensen_table_offer_01 | THE LONG TABLE offered: THE CHARTER is done | This is Mother Sorensen, Tau Ceti. I hear the Federation gave you a charter. Good. Then you can bring us twenty iron for a new depot, and see the far side of the gates. | Firm, measured. |
+| vo_sorensen_table_take_01 | THE LONG TABLE taken | Twenty iron, and enough xenon to get home. We feed whoever comes. We don't fetch them. | Plain, unbending. |
+| vo_sorensen_table_arrived_01 | THE LONG TABLE: the ship reaches the Long Table | Welcome to the Long Table. My great-grandmother kept the ledger of our first winter here. She watched the gates close from this very room. | Warmer; proud, quiet. |
+| vo_sorensen_table_raids_01 | THE LONG TABLE: the hold begins | The Syndicate will hear a new depot went up. They always do. Stay a while, and help my militia see them off. | Weary, steady. |
+| vo_sorensen_table_done_01 | THE LONG TABLE done | The depot stands, and the raiders went home hungry. Make a world safe out here, and my people will send families to it. That's a promise, not a favour. | Grateful, then firm. |
+
+#### Rattle (4 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_rattle_drift_offer_01 | THE DRIFT offered | Scrap-boss! You've got a drive now, eh? My lot found a Halcyon hauler out at Teide. Come to the Drift. Bring nothing. We've got everything, mostly in bits. | Excited. |
+| vo_rattle_drift_take_01 | THE DRIFT taken | Click Teide on your map and the drive does the rest. The Drift sells xenon, so you'll get home. Probably. | Cheerful. |
+| vo_rattle_drift_singing_01 | THE DRIFT: the ship reaches the Drift | Hear that? No? The singing's louder out here. Old ones put their ears to the hull and swear by it. | Hushed, half joking. |
+| vo_rattle_drift_done_01 | THE DRIFT done | Kept working after we stripped it, that hauler. Halcyon gear does that. Welcome to the Drift, scrap-boss. Proper welcome. | Proud. |
+
+#### Okafor (3 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_okafor_post_offer_01 | THE LISTENING POST offered | Captain, Okafor. The Bureau has a listening post at Vega that's been quiet for a hundred and fifty years. I'd like its log. Officially, for the archive. | Official, a slight weight on "officially". |
+| vo_okafor_post_take_01 | THE LISTENING POST taken | Thank you. Vega has no gate back, so take a spare xenon. The Bureau won't pay for a rescue. I've checked. | Dry. |
+| vo_okafor_post_done_01 | THE LISTENING POST done | Some lines of the log are blacked out. I didn't black them out, Captain. Somebody at the Bureau did, long before me. I'd like to know who. | Troubled, low. |
+
+#### LEDGER (2 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_table_drive_01 | THE LONG TABLE: the drive step begins | Tau Ceti has no gate back. The jump drive takes us there on a full tank of xenon, and a spare unit brings us home. Buy the spare, please. I would like to come home. | Practical, a little anxious at the end. |
+| vo_ledger_table_nudge_01 | THE LONG TABLE: no jump two minutes after the drive is ready | The drive is ready. M for the map, then click Tau Ceti. No gate this time. That is rather the point of the drive. | Dry. |
+
