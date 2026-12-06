@@ -3,6 +3,7 @@ package spaceinc.config;
 import spaceinc.story.StoryEvent;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Reads config/story.yaml and rejects mistakes at startup. */
@@ -16,7 +17,12 @@ final class StoryConfigLoader {
     static StoryRules read(YamlSection root) {
         ReputationRules reputation = ReputationConfigLoader.read(root.block("reputation"));
         CommsRules comms = CommsConfigLoader.read(root.block("comms"), reputation.factions().keySet());
-        return new StoryRules(comms, reputation);
+        return new StoryRules(comms, reputation, prologue(root, comms));
+    }
+
+    private static List<StoryCard> prologue(YamlSection root, CommsRules comms) {
+        if (!root.has("prologue")) return List.of();
+        return root.blocks("prologue").stream().map(card -> StoryCard.read(card, comms.speakers().keySet())).toList();
     }
 
     /** The named numbers under a key, such as { FEDERATION: 1, SCAVENGERS: -3 }. */

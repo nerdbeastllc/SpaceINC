@@ -81,6 +81,14 @@ public final class Comms {
         if (!silent.contains(line.speaker())) waiting.addLast(CommsMessage.of(line, now));
     }
 
+    /** Puts a line on the card at once, cutting off the one showing, such as a card of the prologue. */
+    public void sayNow(CommsRules.Line line, double now) {
+        showing = CommsMessage.of(line, now);
+        shownFor = 0.0;
+        log.add(showing);
+        voice.say(showing.resource());
+    }
+
     /** A speaker leaves the comms for good: nothing more of theirs is queued. */
     public void silence(String speaker) {
         silent.add(speaker);

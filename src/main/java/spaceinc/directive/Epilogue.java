@@ -1,5 +1,6 @@
 package spaceinc.directive;
 
+import spaceinc.config.StoryCard;
 import spaceinc.config.DirectiveRules;
 import spaceinc.game.GameState;
 import spaceinc.ui.story.StoryWindowState;
@@ -14,15 +15,15 @@ public final class Epilogue {
     private Epilogue() {}
 
     /** The cards for the ending chosen, or none before one is. */
-    public static List<DirectiveRules.EpilogueCard> cards(GameState s) {
+    public static List<StoryCard> cards(GameState s) {
         Directive d = s.directive;
         return d.isSettled() ? d.rules.epilogue(d.ending()) : List.of();
     }
 
     /** The card showing, or null when the epilogue is closed. */
-    public static DirectiveRules.EpilogueCard showing(GameState s) {
+    public static StoryCard showing(GameState s) {
         int card = s.storyWindows.epilogueCard;
-        List<DirectiveRules.EpilogueCard> cards = cards(s);
+        List<StoryCard> cards = cards(s);
         return card >= 0 && card < cards.size() ? cards.get(card) : null;
     }
 
@@ -39,7 +40,7 @@ public final class Epilogue {
     }
 
     static void show(GameState s, int card) {
-        List<DirectiveRules.EpilogueCard> cards = cards(s);
+        List<StoryCard> cards = cards(s);
         if (card >= cards.size()) return;
         StoryWindowState w = s.storyWindows;
         w.closeAll();

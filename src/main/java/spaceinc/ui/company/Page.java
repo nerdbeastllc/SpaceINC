@@ -88,6 +88,11 @@ public final class Page {
         hud.drawText(textX, r.y() + 8f, 1.2f, b.label(), b.edge());
     }
 
+    /** Where the button with this label is, or null if there is none. */
+    public WindowRect buttonRect(String label) {
+        return buttons.stream().filter(b -> b.label().equals(label)).map(Button::rect).findFirst().orElse(null);
+    }
+
     /** Runs the button under the point. @return true if there was one */
     public boolean press(GameState s, float px, float py) {
         for (Button b : buttons) {

@@ -51,6 +51,11 @@ public final class StoryEvents {
      * offered the induction, and a loaded one carries on with the tour that was under way.
      */
     public static void begin(GameState s, StoryEvent greeting) {
+        begin(s, greeting, true);
+    }
+
+    /** As {@link #begin(GameState, StoryEvent)}, but with no greeting said when greet is false, as when the prologue says it. */
+    public static void begin(GameState s, StoryEvent greeting, boolean greet) {
         Story story = s.story;
         story.muted = false;
         story.watch.settle(s);
@@ -58,7 +63,7 @@ public final class StoryEvents {
         story.supplies.settle();
         story.tips.settle();
         s.company.settle(s);
-        raise(s, greeting);
+        if (greet) raise(s, greeting);
         if (greeting == StoryEvent.NEW_GAME) story.induction.offer(s);
         else {
             story.tours.resume(s);

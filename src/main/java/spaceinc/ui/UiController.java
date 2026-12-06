@@ -14,6 +14,7 @@ import spaceinc.save.SaveManager;
 import spaceinc.ship.JumpController;
 import spaceinc.ship.StationRepair;
 import spaceinc.ship.WarpDrive;
+import spaceinc.story.Prologue;
 import spaceinc.story.StoryEvent;
 import spaceinc.story.StoryEvents;
 import spaceinc.structures.PlayerStructure;
@@ -47,6 +48,7 @@ import spaceinc.ui.company.ContractsButton;
 import spaceinc.ui.company.ContractsWindow;
 import spaceinc.ui.story.CommsLogWindow;
 import spaceinc.ui.story.ObjectivePanel;
+import spaceinc.ui.story.PrologueCard;
 import spaceinc.ui.story.StoryKeys;
 import spaceinc.world.GalaxyMap;
 import spaceinc.world.StarSystem;
@@ -199,14 +201,21 @@ public class UiController {
             handleLeftRelease(clickX, clickY);
             return;
         }
-        if (action != GLFW_PRESS) return;
-        if (s.legal.isOpen()) { quitUnless(LegalController.click(s, clickX, clickY)); return; }
-        if (s.atTitle) { quitUnless(TitleMenu.click(s, clickX, clickY)); return; }
-        if (s.peril != Peril.NONE) { SurvivalUiController.click(s, clickX, clickY); return; }
+        if (action != GLFW_PRESS || clicksAScreenInFront(clickX, clickY)) return;
         windowLayouts.mousePressed(s);
         if (tryModalClicks(clickX, clickY, mods)) return;
         if (s.galaxyMapOpen) { GalaxyMapController.click(s, clickX, clickY); return; }
         pickWorldTarget(clickX, clickY);
+    }
+
+    /** The agreement, the main menu, the prologue and the survival screens take clicks before the game. */
+    private boolean clicksAScreenInFront(float clickX, float clickY) {
+        if (s.legal.isOpen()) quitUnless(LegalController.click(s, clickX, clickY));
+        else if (s.atTitle) quitUnless(TitleMenu.click(s, clickX, clickY));
+        else if (PrologueCard.isOpen(s)) PrologueCard.click(s, clickX, clickY);
+        else if (s.peril != Peril.NONE) SurvivalUiController.click(s, clickX, clickY);
+        else return false;
+        return true;
     }
 
     /** Closes the game if a menu says the player chose to leave it. */
@@ -615,9 +624,7 @@ public class UiController {
     }
 
     public void handleKeyPress(int key, int mods) {
-        if (s.legal.isOpen()) { LegalController.key(s, key); return; }
-        if (s.atTitle) { handleTitleKey(key); return; }
-        if (takesTypedKey(key)) return;
+        if (keysAScreenInFront(key) || takesTypedKey(key)) return;
         if (s.peril != Peril.NONE) return;
         if (key == GLFW_KEY_ESCAPE) { handleEscape(); return; }
         if (s.pauseMenuOpen) { SaveMenu.key(s, key); return; }
@@ -628,6 +635,20 @@ public class UiController {
     /** The developer console and the company card's name field take keys before the game does. */
     private boolean takesTypedKey(int key) {
         return s.console.takesKey(s, key) || CompanyCard.key(s, key);
+    }
+
+    /** The agreement, the main menu and the prologue take keys before the game. */
+    private boolean keysAScreenInFront(int key) {
+        if (s.legal.isOpen()) LegalController.key(s, key);
+        else if (s.atTitle) handleTitleKey(key);
+        else if (PrologueCard.isOpen(s)) handlePrologueKey(key);
+        else return false;
+        return true;
+    }
+
+    /** While the prologue shows, ESC skips it and every other key is ignored. */
+    private void handlePrologueKey(int key) {
+        if (key == GLFW_KEY_ESCAPE) Prologue.skip(s);
     }
 
     /** On the main menu the only key goes back from a screen to the menu. */

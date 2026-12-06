@@ -241,7 +241,7 @@ public class GameState {
 
     /** The game stands still behind the menus and the license, rescue and game over screens. */
     public boolean isPaused() {
-        return atTitle || pauseMenuOpen || peril != Peril.NONE || legal.isOpen();
+        return atTitle || pauseMenuOpen || peril != Peril.NONE || legal.isOpen() || storyWindows.prologueCard >= 0;
     }
 
     /** Ends any drag of cargo, returning part of a split stack to where it came from. */

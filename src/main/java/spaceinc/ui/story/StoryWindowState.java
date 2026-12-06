@@ -32,11 +32,15 @@ public final class StoryWindowState {
     public String directiveArmed;
     /** The epilogue card shown once an ending is chosen, by index; -1 when closed. */
     public int epilogueCard = -1;
+    /** The prologue card shown at the start of a STORY game, by index; -1 when closed. */
+    public int prologueCard = -1;
+    /** The prologue is being seen for the first time, not replayed: skipping it still greets the player. */
+    public boolean prologueFirst;
 
     /** True if any of these windows is open. */
     public boolean anyOpen() {
         return logOpen || factionsOpen || contractsOpen || companyCardOpen || archiveOpen || gateFrom != null
-            || directiveOpen || epilogueCard >= 0;
+            || directiveOpen || epilogueCard >= 0 || prologueCard >= 0;
     }
 
     /** True while the player is typing on the company card, so keys do not fly the ship. */
@@ -56,5 +60,7 @@ public final class StoryWindowState {
         directiveOpen = false;
         directiveArmed = null;
         epilogueCard = -1;
+        prologueCard = -1;
+        prologueFirst = false;
     }
 }

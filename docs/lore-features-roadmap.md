@@ -1626,7 +1626,7 @@ locked out:
 
 ## Story pass 1 in detail: the prologue and Act 1
 
-**Status:** designed 2026-12-05, not built. Decisions taken with the user:
+**Status:** designed 2026-12-05; 1a (the prologue) built 2026-12-05, 1b (Act 1) not built. Decisions taken with the user:
 - **A new player comes first.** Nothing in pass 1 asks for a skill the player has not been shown,
   and nothing makes them wait while the world runs.
 - **The prologue is two cards.** Few names, with the lore left for later.
@@ -1786,6 +1786,22 @@ parts, each committed and QA'd on its own:
    - The new-game line moved.
    - Tests: the prologue pauses the world (oxygen does not fall while it shows), SKIP, ESC, the
      replay, and old saves.
+
+   **As built (1a):**
+   - `config.StoryCard` is the card for both the prologue and the epilogue (it replaced
+     `DirectiveRules.EpilogueCard`). `ui.story.StoryCardPage` draws either one, and the cards are
+     in story.yaml under `prologue:`.
+   - `story.Prologue` holds the logic (start, next, skip, replay). `ui.story.PrologueCard` draws it
+     over a dimmed screen and takes every click and key while it shows; ESC skips.
+   - While it shows, the game is paused (`GameState.isPaused`). Each card's line plays at once
+     (`Comms.sayNow`), cutting off the line before it.
+   - It plays only on a STORY new game started by the player, from the title screen or after the
+     game is over (`GameLoader.newGame(s, mode, true)`). FREE PLAY, loaded games and old saves never
+     see it. The plain `newGame` that tests use has no prologue.
+   - Card 2 says `vo_ledger_new_game_01`, which left the NEW_GAME pool. If the player skips before
+     card 2 the first time, the NEW_GAME greeting is said as before. A replay greets nobody.
+   - The PROLOGUE replay button is on the company line of the contracts window, in STORY only.
+   - Tests: `ui.story.PrologueCardTest`.
 2. **1b, Act 1:**
    - The four missions.
    - The rank rule and rank reward, and the old-save rule.

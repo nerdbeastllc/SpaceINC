@@ -79,6 +79,6 @@ public final class ModeMenu {
     /** Starts the game in this mode, closing the menu. */
     static void start(GameState s, GameMode mode) {
         s.menuSubMode = null;
-        GameLoader.newGame(s, mode);
+        GameLoader.newGame(s, mode, true);
     }
 }

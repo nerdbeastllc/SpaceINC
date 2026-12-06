@@ -72,6 +72,7 @@ public final class ContractsWindow {
     private static void company(Page page, GameState s) {
         Company c = s.company;
         if (c.canChooseLivery()) page.button(0, "COMPANY", HudOverlay.GOLD, CompanyCard::open);
+        if (s.mode.hasStory()) page.button(c.canChooseLivery() ? 1 : 0, "PROLOGUE", HudOverlay.CYAN, spaceinc.story.Prologue::replay);
         page.text(c.name() + " · RANK " + c.rank() + " " + c.rankName(), 1.45f, HudOverlay.GOLD);
         if (s.directive.isSettled()) {
             page.button(0, "EPILOGUE", HudOverlay.CYAN, spaceinc.directive.Epilogue::replay);

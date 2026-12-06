@@ -26,7 +26,7 @@ public final class SurvivalUiController {
 
     private static void clickGameOver(GameState s, float x, float y) {
         if (SurvivalLayout.contains(SurvivalLayout.newGameButton(s), x, y)) {
-            GameLoader.newGame(s);
+            GameLoader.newGame(s, s.mode, true);
             return;
         }
         if (SurvivalLayout.contains(SurvivalLayout.mainMenuButton(s), x, y)) {

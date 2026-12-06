@@ -1,5 +1,6 @@
 package spaceinc.directive;
 
+import spaceinc.config.StoryCard;
 import spaceinc.config.DirectiveRules;
 import spaceinc.config.DirectiveRules.Ending;
 import spaceinc.game.GameState;
@@ -45,8 +46,8 @@ class EpilogueTest {
         Map<Ending, String> frontier = Map.of(Ending.SHUT_DOWN, "VANCE", Ending.TAKE_COMMAND, "SORENSEN", Ending.REWRITE, "OKAFOR");
 
         for (Ending ending : Ending.values()) {
-            List<DirectiveRules.EpilogueCard> cards = rules.epilogue(ending);
-            assertEquals(List.of("THE RELAY", "THE FRONTIER", "THE COMPANY"), cards.stream().map(DirectiveRules.EpilogueCard::title).toList());
+            List<StoryCard> cards = rules.epilogue(ending);
+            assertEquals(List.of("THE RELAY", "THE FRONTIER", "THE COMPANY"), cards.stream().map(StoryCard::title).toList());
             assertEquals("FOREMAN", cards.get(0).said().speaker());
             assertEquals(frontier.get(ending), cards.get(1).said().speaker());
             assertEquals("LEDGER", cards.get(2).said().speaker());

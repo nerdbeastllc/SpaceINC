@@ -10,6 +10,7 @@ import spaceinc.save.SaveManager;
 import spaceinc.save.SavedScale;
 import spaceinc.ship.Ship;
 import spaceinc.story.StoryEvent;
+import spaceinc.story.Prologue;
 import spaceinc.story.StoryEvents;
 
 import java.util.List;
@@ -39,14 +40,24 @@ public final class GameLoader {
         newGame(s, s.mode);
     }
 
-    /** A new game in the mode chosen on the title screen. */
+    /** A new game in a mode, with no prologue. */
     public static void newGame(GameState s, GameMode mode) {
+        newGame(s, mode, false);
+    }
+
+    /**
+     * A new game in the mode chosen on the title screen, or again after the game is over. With the
+     * prologue asked for, a STORY game opens with it, and LEDGER's greeting is its last card.
+     */
+    public static void newGame(GameState s, GameMode mode, boolean withPrologue) {
         SaveManager.LoadedState st = new SaveManager.LoadedState();
         st.mode = mode;
         st.credits = ItemCatalog.get().economy.startingCredits();
         st.shipItems = new ShipInventory().items;
         apply(s, st);
-        StoryEvents.begin(s, StoryEvent.NEW_GAME);
+        boolean prologue = withPrologue && Prologue.plays(s);
+        StoryEvents.begin(s, StoryEvent.NEW_GAME, !prologue);
+        if (prologue) Prologue.start(s);
         s.gameName = AutosaveFiles.unusedGameName();
         s.setStatus("STARTED A NEW GAME");
     }

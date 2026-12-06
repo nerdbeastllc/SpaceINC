@@ -2,6 +2,20 @@
 # Names, factions and lines follow docs/universe-bible.md; the lines are recorded as in
 # docs/voice-script.md, each as audio/voice/<speaker>/<file>.mp3.
 
+# Story pass 1: the prologue, shown once at the start of a STORY game (and again from the company
+# window). Each card opens with its line said at once; the game is paused while it shows.
+prologue:
+  - title: "LOT 7"
+    text:
+      - "A Federation auction. The last lots of a company that went bust a long time ago."
+      - "You bid on Lot 7."
+    said: { speaker: OKAFOR, file: vo_okafor_prologue_lot7_01, text: "Lot 7. One survey ship, one mining licence near Sol, one crate of sundries. Sold, to the only bidder." }
+  - title: "THE CRATE"
+    text:
+      - "The tug leaves you and your ship at your licence in Sol."
+      - "In the crate is an old company AI. You switch it on."
+    said: { speaker: LEDGER, file: vo_ledger_new_game_01, text: "Good morning. According to my records, it is FC 263 and you are not authorised personnel. I'll assume one of those is wrong." }
+
 comms:
   cardSeconds: 7            # least time a comms card stays up; a voice line keeps it up longer
   logSize: 100              # messages kept in the comms log
@@ -31,7 +45,6 @@ comms:
     NEW_GAME:
       - speaker: LEDGER
         lines:
-          - { file: vo_ledger_new_game_01, text: "Good morning. According to my records, it is FC 263 and you are not authorised personnel. I'll assume one of those is wrong." }
           - { file: vo_ledger_new_game_02, text: "Hello. I've been in storage since Halcyon folded. You're the first person to switch me on, which makes you my favourite person by default." }
           - { file: vo_ledger_new_game_03, text: "Welcome aboard. The previous owner left you a ship, an empty hold and me. I'd start with me. I'm the only one that talks back." }
           - { file: vo_ledger_new_game_04, text: "Boot sequence complete. Welcome, Captain. I prepared a welcome speech, but it was mostly figures, so I'll just say hello." }

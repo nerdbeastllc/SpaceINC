@@ -173,7 +173,7 @@ its lines at random, with a cooldown so lines don't repeat back to back.
 
 | File | Plays when | Line | Direction |
 |---|---|---|---|
-| vo_ledger_new_game_01 | New game (once) | Good morning. According to my records, it is FC 263 and you are not authorised personnel. I'll assume one of those is wrong. | Booting up. Slight pause after "Good morning." |
+| vo_ledger_new_game_01 | Prologue, card 2 (THE CRATE), STORY only | Good morning. According to my records, it is FC 263 and you are not authorised personnel. I'll assume one of those is wrong. | Booting up. Slight pause after "Good morning." |
 | vo_ledger_new_game_02 | New game (once) | Hello. I've been in storage since Halcyon folded. You're the first person to switch me on, which makes you my favourite person by default. | Warm, faintly flattered. |
 | vo_ledger_new_game_03 | New game (once) | Welcome aboard. The previous owner left you a ship, an empty hold and me. I'd start with me. I'm the only one that talks back. | Dry. Slight pause before "I'd start with me." |
 | vo_ledger_new_game_04 | New game (once) | Boot sequence complete. Welcome, Captain. I prepared a welcome speech, but it was mostly figures, so I'll just say hello. | Flat, as if shelving a report. |
@@ -310,6 +310,7 @@ Said once a game, only when the game is calm (config/tips.yaml).
 
 | File | Plays when | Line | Direction |
 |---|---|---|---|
+| vo_okafor_prologue_lot7_01 | Prologue, card 1 (LOT 7), STORY only | Lot 7. One survey ship, one mining licence near Sol, one crate of sundries. Sold, to the only bidder. | Tired, official: an auctioneer at the end of a long day. |
 | vo_okafor_first_contact_01 | First time the Federation talks to you (once) | This is Officer Dalia Okafor, Bureau of Frontier Affairs. Welcome to the registry, SpaceINC. Do try to stay in it. | Friendly, official. |
 | vo_okafor_patrol_response_01 | A Federation patrol answers a raid | Okafor here. A patrol is on its way to you. Hold on, and keep your paperwork handy. | Hurried, reassuring. |
 | vo_okafor_patrol_response_02 | A Federation patrol answers a raid | Bureau of Frontier Affairs. Patrol dispatched. Please try to be alive when they get there. | Brisk, genuinely concerned. |

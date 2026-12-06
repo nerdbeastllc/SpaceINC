@@ -251,6 +251,7 @@ public class HudOverlay {
         spaceinc.ui.story.DirectiveWindow.draw(this, s);
         spaceinc.ui.story.EndingCard.draw(this, s);
         CompanyCard.draw(this, s);
+        spaceinc.ui.story.PrologueCard.draw(this, s);
         drawMarketModal(s);
         drawSplitDialog(s);
         drawDraggedItems(s);

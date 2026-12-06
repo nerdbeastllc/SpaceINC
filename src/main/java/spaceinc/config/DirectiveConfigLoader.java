@@ -25,10 +25,10 @@ final class DirectiveConfigLoader {
             postGames(def.block("postgame")), eldest(def.block("eldest")));
     }
 
-    private static Map<DirectiveRules.Ending, List<DirectiveRules.EpilogueCard>> epilogues(YamlSection def) {
-        Map<DirectiveRules.Ending, List<DirectiveRules.EpilogueCard>> all = new EnumMap<>(DirectiveRules.Ending.class);
+    private static Map<DirectiveRules.Ending, List<StoryCard>> epilogues(YamlSection def) {
+        Map<DirectiveRules.Ending, List<StoryCard>> all = new EnumMap<>(DirectiveRules.Ending.class);
         for (DirectiveRules.Ending ending : DirectiveRules.Ending.values()) {
-            List<DirectiveRules.EpilogueCard> cards = new ArrayList<>();
+            List<StoryCard> cards = new ArrayList<>();
             for (YamlSection card : def.blocks(ending.name())) cards.add(card(card));
             if (cards.isEmpty()) throw def.error(ending.name(), "needs at least one epilogue card");
             all.put(ending, List.copyOf(cards));
@@ -36,11 +36,8 @@ final class DirectiveConfigLoader {
         return Map.copyOf(all);
     }
 
-    private static DirectiveRules.EpilogueCard card(YamlSection def) {
-        YamlSection said = def.block("said");
-        String speaker = said.text("speaker");
-        if (!CommsRules.get().speakers().containsKey(speaker)) throw said.error("speaker", "is " + speaker + ", which is not a speaker");
-        return new DirectiveRules.EpilogueCard(def.text("title"), def.texts("text"), CommsConfigLoader.line(speaker, said));
+    private static StoryCard card(YamlSection def) {
+        return StoryCard.read(def, CommsRules.get().speakers().keySet());
     }
 
     private static Map<DirectiveRules.Ending, DirectiveRules.PostGame> postGames(YamlSection def) {

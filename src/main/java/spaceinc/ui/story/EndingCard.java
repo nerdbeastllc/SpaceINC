@@ -1,6 +1,5 @@
 package spaceinc.ui.story;
 
-import spaceinc.config.DirectiveRules;
 import spaceinc.directive.Epilogue;
 import spaceinc.game.GameState;
 import spaceinc.ui.company.Page;
@@ -8,10 +7,7 @@ import spaceinc.ui.hud.HudOverlay;
 
 /** The epilogue once an ending is chosen: one card at a time, each a short scene with a spoken line. */
 public final class EndingCard {
-    static final float WIDTH = 720f;
-    static final float TOP = 140f;
     static final String HINT = "ESC TO CLOSE";
-    static final float TEXT = 1.3f;
 
     private EndingCard() {}
 
@@ -34,24 +30,12 @@ public final class EndingCard {
         return ending + " · " + (s.storyWindows.epilogueCard + 1) + " / " + Epilogue.cards(s).size();
     }
 
-    /** "MARGIT VANCE: THE FRONTIER IS OPEN FOR BUSINESS...": who speaks on the card, and what they say. */
-    static String said(GameState s, DirectiveRules.EpilogueCard card) {
-        String who = s.story.comms.speaker(card.said().speaker()).name();
-        return (who + ": " + card.said().text()).toUpperCase(java.util.Locale.ROOT);
-    }
-
     static Page page(GameState s) {
-        DirectiveRules.EpilogueCard card = Epilogue.showing(s);
         boolean last = s.storyWindows.epilogueCard == Epilogue.cards(s).size() - 1;
-        Page page = new Page((s.winWidth - WIDTH) * 0.5f, TOP, WIDTH).gap(34f);
+        Page page = StoryCardPage.open(s);
         page.button(0, last ? "CLOSE" : "GO ON", HudOverlay.GREEN, Epilogue::next);
-        page.text(card.title(), 1.6f, HudOverlay.GOLD).gap(Page.GAP);
-        for (String text : card.text()) {
-            for (String line : TextWrap.lines(text, page.chars(TEXT, false))) page.text(line, TEXT, HudOverlay.WHITE);
-        }
-        page.gap(Page.GAP);
-        for (String line : TextWrap.lines(said(s, card), page.chars(TEXT, false))) page.text(line, TEXT, HudOverlay.MUTED);
-        if (last) page.gap(Page.GAP).text("THE GAME IS SAVED. PLAY GOES ON.", TEXT, HudOverlay.CYAN);
+        StoryCardPage.fill(page, s, Epilogue.showing(s));
+        if (last) page.gap(Page.GAP).text("THE GAME IS SAVED. PLAY GOES ON.", StoryCardPage.TEXT, HudOverlay.CYAN);
         return page;
     }
 }
