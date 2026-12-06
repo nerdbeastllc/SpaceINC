@@ -1208,4 +1208,42 @@ Recorded with Eleven v3.
 | vo_ledger_prep_done_01 | SITE PREPARATION done | Site preparation, on schedule, for a company that ended a hundred and fifty years ago. Whatever is building out here is still following orders. And we hold the charter. | Grave, steadying at the end. |
 | vo_ledger_chain_quiet_years_01 | The QUIET YEARS chain is complete (once) | A hundred and fifty quiet years. Everyone out here kept their books, and nobody closed them. Neither, it seems, did I. | Reflective. |
 
+### 4.23 Act 3, the Holdouts and the guns (story pass 3a, 14 lines)
+
+Recorded with Eleven v3.
+
+#### Mother Sorensen (4 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_sorensen_compact_offer_01 | THE COMPACT offered | Mother Sorensen. You did right by us at the Table, and you've Holdout families under your charter now. My people want it written down. Come and sign. | Warm, plain-spoken. |
+| vo_sorensen_compact_take_01 | THE COMPACT taken | Come to the Long Table. We don't sign things over the radio. | Firm, a smile in it. |
+| vo_sorensen_compact_sign_01 | THE COMPACT: SIGN chosen | Signed. Holdouts and a company, at one table. My great-grandmother would have had words. Good ones, mostly. | Wry, moved. |
+| vo_sorensen_compact_done_01 | THE COMPACT done | Our militia will answer when your people call. Mind you answer when ours do. | Steady, a reminder. |
+
+#### Okafor (3 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_okafor_guns_offer_01 | THE NEW GUNS offered | Captain, Okafor. A patrol cutter traded shots with the Syndicate at Aldebaran. Their guns were new. Too new. There's a freighter out there that was carrying them, and I'd like to know who built them. | Troubled, measured. |
+| vo_okafor_guns_take_01 | THE NEW GUNS taken | Officially, the Bureau is looking into it. Unofficially, you are. Scan the freighter, strip it, and bring me serial numbers. | Low, confiding. |
+| vo_okafor_guns_done_01 | THE NEW GUNS done | Kessler-Vance. Well. I'll file it, and someone above me will lose it. Keep a copy, Captain. Keep two. | Tired, dry. |
+
+#### Margit Vance (5 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_vance_hearing_offer_01 | THE HEARING offered | Captain, Margit Vance. Kessler-Vance has petitioned the Bureau to revoke the Halcyon charter. Nothing personal. The hearing is at Alpha Centauri. Do come. | Pleasant, steel underneath. |
+| vo_vance_hearing_take_01 | THE HEARING taken | Splendid. Bring whatever you think will help. I'll bring the lawyers. | Amused. |
+| vo_vance_hearing_serials_01 | THE HEARING: SERIALS chosen | Well played. I'd have done the same. The petition is withdrawn, and I'll be having words at Procyon. | Cool, conceding. |
+| vo_vance_hearing_settle_01 | THE HEARING: SETTLE chosen | Partners, then. I did say I'd rather it were you. | Satisfied. |
+| vo_vance_hearing_done_01 | THE HEARING done | The charter stands. For now. Don't take it personally, Captain. Kessler-Vance never does. | Smooth, final. |
+
+#### LEDGER (2 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_guns_serials_01 | THE NEW GUNS: the freighter is stripped | Serial numbers on the crates. Kessler-Vance Heavy Industries, Procyon yards. The manifest says agricultural equipment. It's quite a farm. | Dry, reading aloud. |
+| vo_ledger_hearing_charter_01 | THE HEARING: CHARTER chosen | This charter may not be revoked while any part of the Combine survives. The annex lists one accounts module. I'm a part. | Formal, then quietly pleased. |
+
 

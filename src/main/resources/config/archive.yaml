@@ -237,6 +237,61 @@ chains:
           - "Site preparation, Rigel. Priority: as before. Authority: the charter. Work to continue until the charter holder arrives to inspect it."
           - "The date is last week. The Combine has been dissolved for a hundred and fifty years."
 
+  # Story pass 3: one entry for each Act 3 mission (config/missions.yaml). The parts of the Severance
+  # inquiry that were never published; severance_inquiry holds what was.
+  - id: classified_annex
+    name: "THE CLASSIFIED ANNEX"
+    reward: { credits: 150000, faction: HOLDOUTS, standing: 10 }
+    entries:
+      - id: annex_compact
+        title: "The Long Table compact"
+        date: "FC 413"
+        source: "Tau Ceti Holdouts, minutes of the Long Table"
+        hint: "MOTHER SORENSEN wants your friendship with the Holdouts written down."
+        text:
+          - "Agreed at the Long Table, before the whole of it: the Holdouts and the company will answer each other's calls. It is the first thing we have signed with an outsider since the gates closed."
+          - "Objections recorded: four. Abstentions: one, on the grounds that the company's accountant is a machine. Overruled, on the grounds that so is the kettle."
+      - id: annex_survey_12
+        title: "Survey 12, Betelgeuse"
+        date: "FC 241"
+        source: "Federation acoustic survey, Gate Century"
+        hint: "RATTLE says the singing is real, out at BETELGEUSE."
+        text:
+          - "Recorded in the outer atmosphere: a structured signal, repeating, in several voices answering one another. Duration of the recording: eleven hours. It did not stop."
+          - "Filed as instrument fault. A note on the file, in pencil: it is not a fault."
+      - id: annex_export_licence
+        title: "Export licence 4471"
+        date: "FC 412"
+        source: "Kessler-Vance Heavy Industries, Procyon yards, export desk"
+        hint: "OKAFOR wants to know who built the Syndicate's new guns."
+        text:
+          - "Goods: agricultural equipment, heavy, two hundred crates. Destination: farming co-operatives, Aldebaran. Payment: received in full, in advance, by the Comptroller's office."
+          - "There are no farms in Aldebaran. The desk has been told this. The desk has been told not to ask."
+      - id: annex_a
+        title: "Classified annex A"
+        date: "FC 265"
+        source: "Federation inquiry into the Severance, annex not for publication"
+        hint: "OKAFOR has a file she is not supposed to have."
+        text:
+          - "Each gate was seeded on a living well. Each well fell silent as its gate was built. The closure followed the silence by days, in the same order. The Severance was not an accident of physics. It was an answer."
+          - "Recommendation: the finding is to be published as natural instability. The Choir is to be described, if at all, as wildlife."
+      - id: annex_petition
+        title: "Petition to revoke"
+        date: "FC 413"
+        source: "Bureau of Frontier Affairs, hearings register"
+        hint: "MARGIT VANCE wants the charter revoked."
+        text:
+          - "Petitioner: Kessler-Vance Heavy Industries. Respondent: the holder of the Halcyon charter. Grounds: the charter is obsolete, and its holder is a mining company with ideas."
+          - "Outcome: as entered by the clerk, below. Officer Okafor's note: the hearing ran long, and somebody brought biscuits."
+      - id: annex_gate_spec
+        title: "Gate specification, site selection"
+        date: "FC 198"
+        source: "Halcyon Combine engineering standard, gate siting"
+        hint: "LEDGER would like to see what a gate of your own is built on."
+        text:
+          - "Wells showing biological activity are preferred. They hold a gate more steadily, and need less glass. Where a choice exists, choose the living well."
+          - "Approved for the Combine by FOREMAN, seed fleet coordination. Reviewed by the accounts module: no comment recorded."
+
   - id: the_directive
     name: "THE DIRECTIVE"
     reward: { credits: 100000, blueprint: BP_SHIELD_GEN_MK2 }

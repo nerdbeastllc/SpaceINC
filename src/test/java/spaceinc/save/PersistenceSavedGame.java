@@ -93,10 +93,10 @@ public final class PersistenceSavedGame {
             "combat_training", new Induction.Saved(Induction.Status.RUNNING, 1, false));
         s.story.restore(new Story.Saved(now.log(), now.said(), now.standing(), now.met(),
             new Story.Places(now.visited(), java.util.Set.of("SOL_FACTORY")), tours));
-        // A company past rank 4 has signed THE CHARTER and done SITE PREPARATION (an older save gets them counted as done on load).
+        // A company at rank 5 has signed THE CHARTER, done SITE PREPARATION and answered THE HEARING (an older save gets them counted as done on load).
         spaceinc.story.Mission.Saved done = new spaceinc.story.Mission.Saved(spaceinc.story.Mission.Status.DONE, 0, 0, -1.0);
         s.story.missions.restore(new spaceinc.story.Missions.Saved(
-            java.util.Map.of("THE_CHARTER", done, "SITE_PREPARATION", done),
+            java.util.Map.of("THE_CHARTER", done, "SITE_PREPARATION", done, "THE_HEARING", done),
             java.util.Map.of("CLAIMS.rights", "HOLDOUTS")));
     }
 

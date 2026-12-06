@@ -2062,6 +2062,201 @@ On `feature/lore`, in two parts, each committed and QA'd on its own:
 - The Orbis loan, which is still left for a later pass.
 - New combat: the HOLD and KILL stages use the threat engine as it is.
 
+## Story pass 3 in detail: Act 3, the Reach
+
+**Status:** designed 2026-12-06, not built. Rank 5 decided with the user: a campaign and THE HEARING (S3.6).
+
+Act 3 runs from the reveal at Rigel (rank 4) to the Foundry (bible 8, "Act 3: The Reach"). The
+company becomes a power. The bible's beats are:
+- an alliance with the Holdouts;
+- Kessler-Vance arming the Syndicate, and lobbying to revoke the charter;
+- the first leviathan at Betelgeuse: the Choir is real;
+- Okafor leaking the classified Severance file: **layer 3**, the gates were built on living wells;
+- FOREMAN asking for the registration code (built in 9a);
+- the first player-built jump gate, on an empty well or a living one;
+- the finale: a Void campaign through Rigel and Zeta Puppis to the Foundry.
+
+**Most of Act 3 is already in the game as systems.** Settlements (phase 7), the three campaigns (8a and
+9a), wells and gates (8b), the Choir (8c) and FOREMAN's registration requests (9a) all exist. Pass 3
+does not add new mechanics for them. It adds six missions that **tie them into a story**, and sets up
+what pass 4 expects of Act 3 (S4.11):
+- **Okafor leaks the Severance file**, which THE CODES refers back to;
+- **Kessler-Vance lobbies against the charter**;
+- **the first leviathan**, so CASE FOR THE CHOIR in Act 4 is a second visit, not a first.
+
+**All of pass 3 is STORY only,** like passes 1 and 2. It is mostly YAML: six missions, one new goal,
+one new site, and an Archive chain.
+
+### S3.1 Rules carried over from passes 1 and 2
+
+- **Nothing makes the player wait while air runs out.** No mission has a timer.
+- **Each mission is offered after something the player has done,** and names any new keys.
+- **The danger rises a tier at a time.** Act 3 goes to tier 3 (Aldebaran, Betelgeuse) and uses the
+  campaigns for tiers 4 and 5. No mission sends the player into the Void's space: the campaigns do
+  that, with allies.
+- **The sandbox is never blocked.** Every mission can be put off. None is needed except THE HEARING,
+  for rank 5 (S3.6).
+- **The campaigns stay campaigns.** Operation Lantern, the Rigel Line and the Foundry are offered by
+  the campaign board as built. Pass 3 does not wrap them in missions. Its missions run alongside them.
+
+### S3.2 The shape of Act 3
+
+Three threads, which can run in any order once rank 4 is reached:
+
+1. **The Holdouts and the guns:** THE COMPACT (Sorensen), then THE NEW GUNS (Okafor), then THE
+   HEARING (Vance). The company signs with the Holdouts, finds Kessler-Vance weapons on Syndicate
+   ships, and has to defend the charter against Kessler-Vance's petition.
+2. **The Choir and the file:** THE SONG (Rattle), then THE SEVERANCE FILE (Okafor). The player sees a
+   leviathan rise, then Okafor leaks the file, and LEDGER reads it beside Betelgeuse's living well.
+3. **The gate:** THE FIRST GATE (LEDGER), from rank 5, once the file has been read. The player builds
+   a gate knowing what a living well is.
+
+The finale is the Foundry campaign, as built. Winning it offers THE CODES, which opens Act 4.
+
+### S3.3 The missions
+
+Six missions in `missions.yaml`, after Act 2's.
+
+| Mission | Poster | Offered | Steps | Reward |
+|---|---|---|---|---|
+| **THE COMPACT** | Sorensen | SITE PREPARATION done | Reach FRIENDLY with the Holdouts (`STANDING HOLDOUTS:FRIENDLY`); fly to the Long Table (`IN_SYSTEM TAU_CETI`, `NEAR STATION`); **choice** with one option, SIGN THE COMPACT | HOLDOUTS +15, entry 1 |
+| **THE SONG** | Rattle | SITE PREPARATION done | Jump to Betelgeuse; find the Singing Shoal (`SITE_FOUND betelgeuse_song`, which exists); find the herd (`NEAR HERD`); stay until a leviathan rises (`EVENT CHOIR_LEVIATHAN_RISEN`) | SCAVENGERS +10, entry 2 |
+| **THE NEW GUNS** | Okafor | THE COMPACT done | Destroy 3 Syndicate ships at Aldebaran (KILL); salvage the Syndicate freighter they were escorting (`SITE_SALVAGED aldebaran_kv_freighter`, a new hidden wreck); LEDGER reads the serial numbers: Kessler-Vance | 40,000 CR, FEDERATION +5, entry 3 |
+| **THE SEVERANCE FILE** | Okafor | THE SONG and THE NEW GUNS done | Fly to the Bureau at Alpha Centauri (`NEAR STATION`), where Okafor hands over the file off the record; jump to Betelgeuse and fly to its living well (`NEAR WELL`), where LEDGER reads the file against the well | entry 4; layer 3 |
+| **THE HEARING** | Vance | THE NEW GUNS done | Fly to the Bureau (`NEAR STATION`), where Kessler-Vance's petition to revoke the charter is heard; **choice** (below) | entry 5 |
+| **THE FIRST GATE** | LEDGER | THE SEVERANCE FILE done and rank 5 | Build a jump gate (`GATES_BUILT 1`, new). The objective says that an empty well is safe and a living well is the Choir's. FOREMAN notices it when it is done | 100,000 CR, entry 6 |
+
+**THE HEARING's choice:**
+- **THE SERIALS:** show the Bureau the Kessler-Vance serial numbers. The petition is withdrawn in
+  embarrassment. KESSLER_VANCE -20, FEDERATION +5. Vance: "Well played. I'd have done the same."
+- **THE CHARTER:** let LEDGER read the charter aloud. It "may not be revoked while any part of the
+  Combine survives", and its annex lists "one accounts module". LEDGER: "I'm a part." The petition
+  fails on the wording. KESSLER_VANCE -5. This pays off SOLD AS SEEN's last entry.
+- **SETTLE:** give Kessler-Vance a share of the frontier salvage, and the petition is dropped.
+  KESSLER_VANCE +15, HOLDOUTS -10, SCAVENGERS -5. Vance: "Partners, then. I did say I'd rather it
+  were you."
+
+Each option ends the mission; none changes later missions. Pass 4's CASE FOR THE DARK reads well
+after any of them.
+
+**The layers are hinted at, then told:**
+- **Rattle at Betelgeuse:** the singing he talked about at the Drift is real, and he goes quiet.
+- **Okafor's file:** the Federation found that every gate was seeded on a living well, and that the
+  wells went quiet as the gates were built. The Severance was the Choir closing them. The Bureau
+  published "natural instability". She leaks it because of the blacked-out lines at Vega.
+- **LEDGER at the well:** it checks the file against its own readings and agrees. It also notes
+  that Halcyon's gate specification preferred living wells. LEDGER does not know whether it helped
+  choose them.
+- **FOREMAN at the first gate:** "Unregistered gate construction detected. Halcyon Combine field
+  personnel are reminded that site selection is a Combine function."
+
+### S3.4 THE ARCHIVE: THE CLASSIFIED ANNEX
+
+A new chain of six entries, one per mission. It holds the parts of the Severance inquiry that were never
+published. The existing SEVERANCE INQUIRY chain holds what was published.
+1. **The Long Table compact:** the Holdouts' first written agreement with an outsider since FC 263.
+2. **Survey 12, Betelgeuse:** a Federation acoustic survey from the Gate Century that recorded the
+   singing and filed it as "instrument fault".
+3. **Kessler-Vance export licence:** weapons shipped to "agricultural co-operatives" in Aldebaran.
+4. **Classified annex A:** "Each gate was seeded on a living well. Each well fell silent as its gate
+   was built. Recommend the finding be published as natural instability."
+5. **Petition to revoke:** Kessler-Vance's petition, with the Bureau's note on how it ended.
+6. **Halcyon gate specification, site selection:** "Wells showing biological activity are preferred.
+   They hold a gate more steadily." Signed off by FOREMAN, for the Combine.
+
+It pays 150,000 CR and HOLDOUTS +10. (A chain's reward can be credits, a blueprint and standing, and
+every Mk II blueprint has been given out already.)
+
+### S3.5 New systems
+
+Three small pieces:
+1. **`GATES_BUILT`:** a new goal, met when the company has at least the amount of finished jump
+   gates. It is a count, not an event, so a gate built before the mission is offered still counts.
+2. **`aldebaran_kv_freighter`:** a new hidden WRECK site at Aldebaran, a Syndicate freighter with
+   Kessler-Vance crates. It has no entry of its own (THE NEW GUNS gives one), like `sol_halcyon_tug`.
+3. **The rank 5 rule** (S3.6).
+
+Everything else uses what exists: `STANDING`, `NEAR WELL`, `NEAR HERD`, `EVENT
+CHOIR_LEVIATHAN_RISEN`, `SITE_FOUND` and the KILL stage.
+
+### S3.6 Rank 5 (decided: a campaign and THE HEARING)
+
+Today rank 5, FRONTIER POWER, needs **one campaign won**: any of them, so Operation Lantern alone
+earns it. Rank 5 unlocks jump gates, and the Foundry waits for the Rigel Line. The options for
+STORY are:
+
+- **Chosen (2026-12-06), option A: a campaign and THE HEARING.** `{ campaigns: 1, mission: THE_HEARING, ready:
+  "KESSLER-VANCE WANTS YOUR CHARTER REVOKED" }`. The company cannot be a Frontier Power while its
+  charter is in question. This follows the pattern of ranks 3 and 4: the numbers, then a story beat.
+- **Not chosen, option B: the Rigel Line.** Rank 5 needs THE RIGEL LINE, not just any campaign. This is closer to
+  the bible, where the Void campaign is the finale and earns rank 5. But Operation Lantern would then
+  not count, and it needs a new kind of need (a named campaign).
+- **Not chosen, option C: no change.** Any campaign makes rank 5, and the missions are all optional.
+
+Under A and B, FREE PLAY keeps one campaign alone, and a save already at rank 5 counts the mission as
+done when it loads (as for ranks 3 and 4).
+
+### S3.7 Lines
+
+About 34 new lines, recorded with Eleven v3. No new voice is needed.
+
+| Speaker | Lines |
+|---|---|
+| Sorensen | 4: THE COMPACT, and the signing |
+| Rattle | 5: THE SONG, the herd, the leviathan rising |
+| Okafor | 8: THE NEW GUNS and THE SEVERANCE FILE, with the leak |
+| Vance | 5: THE HEARING, and each choice |
+| LEDGER | 10: the serial numbers, the file at the well, THE CHARTER option, THE FIRST GATE, the chain's completion |
+| FOREMAN | 2: the gate noticed, and its site-selection reminder |
+
+### S3.8 Build order
+
+On `feature/lore`, in two parts, each committed and QA'd on its own:
+1. **3a, the Holdouts and the guns:**
+   - `aldebaran_kv_freighter`.
+   - THE COMPACT, THE NEW GUNS and THE HEARING.
+   - The rank 5 rule and its old-save rule.
+   - THE CLASSIFIED ANNEX chain (all six entries; three can be unlocked in 3a).
+   - Their lines.
+   - Tests: no Act 3 mission before SITE PREPARATION or in FREE PLAY, each mission's steps, each of
+     THE HEARING's choices, rank 5 in STORY and in FREE PLAY.
+2. **3b, the Choir and the gate:**
+   - `GATES_BUILT`.
+   - THE SONG, THE SEVERANCE FILE and THE FIRST GATE.
+   - The rest of the lines, and the chain's completion.
+   - Tests: the leviathan step, the file read at the well, a gate built before or after the offer.
+
+**As built (3a):**
+- **`aldebaran_kv_freighter`** in `discoveries.yaml`: a hidden WRECK at Aldebaran, "SYNDICATE FREIGHTER",
+  12,000 CR and a data core in its loot. It has no Archive entry of its own; the entry comes from the
+  mission.
+- **THE COMPACT** (Sorensen): after SITE PREPARATION. `STANDING HOLDOUTS:FRIENDLY`, `IN_SYSTEM
+  TAU_CETI`, `NEAR STATION`, then a one-option choice, SIGN. HOLDOUTS +15 and `annex_compact`.
+- **THE NEW GUNS** (Okafor): after THE COMPACT. `IN_SYSTEM ALDEBARAN`, `SITE_FOUND` then
+  `SITE_SALVAGED aldebaran_kv_freighter`, with LEDGER reading the serials as the salvage's done line.
+  40,000 CR, FEDERATION +5 and `annex_export_licence`. **Deviation:** the design's KILL stage is
+  dropped. Operation Lantern (WAR or DEAL) can withdraw the Syndicate from Aldebaran, which would
+  leave the stage with nothing to kill.
+- **THE HEARING** (Vance): after THE NEW GUNS. `IN_SYSTEM CENTAURI`, `NEAR STATION`, then the choice:
+  SERIALS (KESSLER_VANCE -20, FEDERATION +5), CHARTER (KESSLER_VANCE -5, said by LEDGER) or SETTLE
+  (KESSLER_VANCE +15, HOLDOUTS -10, SCAVENGERS -5). `annex_petition`. **Deviation:** because it
+  follows THE NEW GUNS, rank 5 in STORY in effect needs THE COMPACT and THE NEW GUNS as well.
+- **Rank 5** in `company.yaml`: `{ campaigns: 1, mission: THE_HEARING, ready: "KESSLER-VANCE WANTS YOUR
+  CHARTER REVOKED" }`. FREE PLAY ignores the mission. A save already at rank 5 gets THE HEARING
+  counted as done on load, through the same settle rule as ranks 3 and 4.
+- **THE CLASSIFIED ANNEX** in `archive.yaml`: six entries, 150,000 CR and HOLDOUTS +10 for the set (a
+  chain reward cannot give items, so the design's well-glass became credits). `annex_survey_12`,
+  `annex_a` and `annex_gate_spec` wait for 3b; `DiscoveryConfigLoaderTest` allows them as PENDING_3B.
+- 14 lines, in the voice script's section 4.23. Tests in `ActThreeMissionsTest`.
+
+### S3.9 Out of scope for pass 3
+
+- New campaign mechanics: Operation Lantern, the Rigel Line and the Foundry stay as built.
+- Kessler-Vance ships in space. Kessler-Vance arms the Syndicate, but its own ships are not added.
+- The Orbis loan, which is still left for a later pass.
+- Changes to pass 4. CASE FOR THE CHOIR stays as written. After THE SONG it reads as a second visit,
+  which it can carry.
+
 ## Story pass 4 in detail: Act 4, the endings and the post-game
 
 **Status:** designed 2026-12-04; built on `feature/lore` in three parts, 4a, 4b and 4c (2026-12-05),

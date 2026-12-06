@@ -256,7 +256,7 @@ ranks:
   - { name: "CHARTER COMPANY", jumpTankShare: 0.75,
       needs: [ { contracts: 10, netWorth: 2000000, mission: THE_CHARTER, ready: "OKAFOR HAS A CHARTER FOR YOU" } ] }
   - { name: "FRONTIER CONCERN", needs: [ { settlements: 1, mission: SITE_PREPARATION, ready: "LEDGER HAS SOMETHING TO SHOW YOU IN RIGEL" } ] }
-  - { name: "FRONTIER POWER", needs: [ { campaigns: 1 } ] }
+  - { name: "FRONTIER POWER", needs: [ { campaigns: 1, mission: THE_HEARING, ready: "KESSLER-VANCE WANTS YOUR CHARTER REVOKED" } ] }
   - { name: "SOVEREIGN CHARTER" }
 
 # The company's livery, chosen at rank 2: hull colour, then trim, red, green and blue.

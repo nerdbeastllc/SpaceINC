@@ -120,6 +120,15 @@ sites:
     loot: { credits: 14000, items: { DATA_CORE: 1 } }
     strip: 800
     entry: severance_patrol
+  - id: aldebaran_kv_freighter
+    system: ALDEBARAN
+    kind: WRECK
+    name: "SYNDICATE FREIGHTER"
+    description: "A Syndicate freighter, shot up and left. Its crates are stencilled AGRICULTURAL EQUIPMENT."
+    hidden: true
+    place: { planet: 1, angle: 120, out: 1.2 }
+    loot: { credits: 12000, items: { DATA_CORE: 1 } }
+    strip: 600
   - id: proxima_marker
     system: PROXIMA
     kind: DATA_CACHE

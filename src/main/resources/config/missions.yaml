@@ -364,6 +364,101 @@ missions:
           objective: "FIND THE SIGNAL NEAR RIGEL II · HOLD V WITHIN 40 KM TO SCAN · THEN LEAVE IF YOU LIKE"
           done: { file: vo_ledger_prep_reveal_01, text: "That's FOREMAN. That's... my department." }
 
+    # ---- Act 3 (story pass 3): the Reach, alongside the campaigns ----
+    - id: THE_COMPACT
+      name: "THE COMPACT"
+      poster: SORENSEN
+      brief: "MOTHER SORENSEN WANTS THE TAU CETI HOLDOUTS' FRIENDSHIP WITH YOUR COMPANY WRITTEN DOWN, AND SIGNED AT THE LONG TABLE."
+      after: SITE_PREPARATION
+      lines:
+        offer: { file: vo_sorensen_compact_offer_01, text: "Mother Sorensen. You did right by us at the Table, and you've Holdout families under your charter now. My people want it written down. Come and sign." }
+        take: { file: vo_sorensen_compact_take_01, text: "Come to the Long Table. We don't sign things over the radio." }
+        done: { file: vo_sorensen_compact_done_01, text: "Our militia will answer when your people call. Mind you answer when ours do." }
+      reward: { standing: { HOLDOUTS: 15 }, archive: annex_compact }
+      steps:
+        - id: trust
+          goal: STANDING
+          target: HOLDOUTS:FRIENDLY
+          objective: "BE FRIENDLY WITH THE HOLDOUTS · HELP THEIR SETTLEMENTS AND MILITIA"
+        - id: tau_ceti
+          goal: IN_SYSTEM
+          target: TAU_CETI
+          objective: "GO TO TAU CETI"
+        - id: table
+          goal: NEAR
+          target: STATION
+          objective: "FLY TO THE LONG TABLE"
+        - id: sign
+          objective: "SIGN THE COMPACT"
+          choice:
+            - id: SIGN
+              label: "SIGN"
+              text: "SIGN THE COMPACT WITH THE TAU CETI HOLDOUTS. HOLDOUTS +15."
+              said: { file: vo_sorensen_compact_sign_01, text: "Signed. Holdouts and a company, at one table. My great-grandmother would have had words. Good ones, mostly." }
+
+    - id: THE_NEW_GUNS
+      name: "THE NEW GUNS"
+      poster: OKAFOR
+      brief: "THE SYNDICATE AT ALDEBARAN HAS NEW GUNS. OKAFOR WANTS TO KNOW WHO BUILT THEM, UNOFFICIALLY."
+      after: THE_COMPACT
+      lines:
+        offer: { file: vo_okafor_guns_offer_01, text: "Captain, Okafor. A patrol cutter traded shots with the Syndicate at Aldebaran. Their guns were new. Too new. There's a freighter out there that was carrying them, and I'd like to know who built them." }
+        take: { file: vo_okafor_guns_take_01, text: "Officially, the Bureau is looking into it. Unofficially, you are. Scan the freighter, strip it, and bring me serial numbers." }
+        done: { file: vo_okafor_guns_done_01, text: "Kessler-Vance. Well. I'll file it, and someone above me will lose it. Keep a copy, Captain. Keep two." }
+      reward: { credits: 40000, standing: { FEDERATION: 5 }, archive: annex_export_licence }
+      steps:
+        - id: aldebaran
+          goal: IN_SYSTEM
+          target: ALDEBARAN
+          objective: "GO TO ALDEBARAN · THE SYNDICATE FLIES HERE"
+        - id: find
+          goal: SITE_FOUND
+          target: aldebaran_kv_freighter
+          objective: "FIND THE FREIGHTER NEAR ALDEBARAN I · HOLD V NEAR IT TO SCAN"
+        - id: salvage
+          goal: SITE_SALVAGED
+          target: aldebaran_kv_freighter
+          objective: "SALVAGE THE FREIGHTER: SELECT IT AND PRESS SALVAGE ON ITS CARD"
+          done: { speaker: LEDGER, file: vo_ledger_guns_serials_01, text: "Serial numbers on the crates. Kessler-Vance Heavy Industries, Procyon yards. The manifest says agricultural equipment. It's quite a farm." }
+
+    - id: THE_HEARING
+      name: "THE HEARING"
+      poster: VANCE
+      brief: "KESSLER-VANCE HAS PETITIONED THE BUREAU TO REVOKE THE HALCYON CHARTER. THE HEARING IS AT ALPHA CENTAURI."
+      after: THE_NEW_GUNS
+      lines:
+        offer: { file: vo_vance_hearing_offer_01, text: "Captain, Margit Vance. Kessler-Vance has petitioned the Bureau to revoke the Halcyon charter. Nothing personal. The hearing is at Alpha Centauri. Do come." }
+        take: { file: vo_vance_hearing_take_01, text: "Splendid. Bring whatever you think will help. I'll bring the lawyers." }
+        done: { file: vo_vance_hearing_done_01, text: "The charter stands. For now. Don't take it personally, Captain. Kessler-Vance never does." }
+      reward: { archive: annex_petition }
+      steps:
+        - id: centauri
+          goal: IN_SYSTEM
+          target: CENTAURI
+          objective: "GO TO ALPHA CENTAURI"
+        - id: bureau
+          goal: NEAR
+          target: STATION
+          objective: "FLY TO OKAFOR'S BUREAU FOR THE HEARING"
+        - id: answer
+          objective: "ANSWER THE PETITION TO REVOKE THE CHARTER"
+          choice:
+            - id: SERIALS
+              label: "THE SERIALS"
+              text: "SHOW THE BUREAU KESSLER-VANCE'S SERIAL NUMBERS ON SYNDICATE GUNS. KESSLER-VANCE -20, FEDERATION +5."
+              standing: { KESSLER_VANCE: -20, FEDERATION: 5 }
+              said: { file: vo_vance_hearing_serials_01, text: "Well played. I'd have done the same. The petition is withdrawn, and I'll be having words at Procyon." }
+            - id: CHARTER
+              label: "THE CHARTER"
+              text: "LET LEDGER READ THE CHARTER ALOUD. IT CANNOT BE REVOKED WHILE ANY PART OF THE COMBINE SURVIVES. KESSLER-VANCE -5."
+              standing: { KESSLER_VANCE: -5 }
+              said: { speaker: LEDGER, file: vo_ledger_hearing_charter_01, text: "This charter may not be revoked while any part of the Combine survives. The annex lists one accounts module. I'm a part." }
+            - id: SETTLE
+              label: "SETTLE"
+              text: "GIVE KESSLER-VANCE A SHARE OF THE FRONTIER SALVAGE. KESSLER-VANCE +15, HOLDOUTS -10, SCAVENGERS -5."
+              standing: { KESSLER_VANCE: 15, HOLDOUTS: -10, SCAVENGERS: -5 }
+              said: { file: vo_vance_hearing_settle_01, text: "Partners, then. I did say I'd rather it were you." }
+
     - id: THE_CODES
       name: "THE CODES"
       poster: OKAFOR

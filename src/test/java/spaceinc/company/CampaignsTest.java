@@ -4,6 +4,8 @@ import spaceinc.combat.threat.ThreatDirector;
 import spaceinc.config.CampaignRules;
 import spaceinc.config.ItemCatalog;
 import spaceinc.game.GameState;
+import spaceinc.story.Mission;
+import spaceinc.story.Missions;
 import spaceinc.story.StoryEvent;
 import spaceinc.story.StoryEvents;
 import spaceinc.structures.Goods;
@@ -12,6 +14,7 @@ import spaceinc.testsupport.TestGames;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -240,9 +243,10 @@ class CampaignsTest {
         heard(s, StoryEvent.OUTPOST_DESTROYED, "VOID", 1);
         assertWon(s, "RIGEL_LINE", before + 40000 + rules.campaign("RIGEL_LINE").pay());
         assertTrue(withdrawn(s, "RIGEL", "VOID"));
+        s.story.missions.restore(new Missions.Saved(Map.of("THE_HEARING", new Mission.Saved(Mission.Status.DONE, 0, 0, 0.0)), Map.of()));
         s.company.update(s);
 
-        assertEquals(5, s.company.rank());
+        assertEquals(5, s.company.rank(), "with THE HEARING answered, as STORY asks");
         assertEquals(List.of("LANTERN", "FOUNDRY"),
             s.company.campaigns.offers(s).stream().map(CampaignRules.Campaign::id).toList(),
             "Lantern is left, and the Foundry opens");

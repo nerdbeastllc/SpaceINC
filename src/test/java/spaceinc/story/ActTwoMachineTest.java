@@ -25,6 +25,8 @@ class ActTwoMachineTest {
     static final String RIGHTS = "SALVAGE_RIGHTS";
     static final String INVOICE = "THE_FIRST_INVOICE";
     static final String PREP = "SITE_PREPARATION";
+    /** Act 3's first missions, done so they don't stand in front of the invoice once SITE PREPARATION is. */
+    static final String[] ACT_THREE = {"THE_COMPACT", "THE_NEW_GUNS", "THE_HEARING"};
     static final List<String> BEFORE = List.of("THE_PAPERWORK", "HALCYON_GEAR", "THE_UNDERBID", "THE_CHARTER",
         "THE_LONG_TABLE", "THE_DRIFT", "THE_LISTENING_POST");
 
@@ -40,6 +42,10 @@ class ActTwoMachineTest {
         StoryEvents.begin(s, StoryEvent.LOAD_GAME);
         s.story.tours.restore(Map.of());
         return s;
+    }
+
+    private static String[] withActThree(String... done) {
+        return java.util.stream.Stream.concat(java.util.Arrays.stream(done), java.util.Arrays.stream(ACT_THREE)).toArray(String[]::new);
     }
 
     private static void tick(GameState s) {
@@ -114,7 +120,7 @@ class ActTwoMachineTest {
 
     @Test
     void theInvoiceWaitsForTheSyndicateToAskForTribute() {
-        GameState s = game("SOL", 3, RIGHTS, PREP);
+        GameState s = game("SOL", 3, withActThree(RIGHTS, PREP));
         tick(s);
         assertNull(shown(s));
 
@@ -128,7 +134,7 @@ class ActTwoMachineTest {
     }
 
     private static GameState invoiceTaken() {
-        GameState s = game("ALDEBARAN", 3, RIGHTS, PREP);
+        GameState s = game("ALDEBARAN", 3, withActThree(RIGHTS, PREP));
         tick(s);
         StoryEvents.raise(s, StoryEvent.TRIBUTE_DEMANDED, "SYNDICATE");
         tick(s);
