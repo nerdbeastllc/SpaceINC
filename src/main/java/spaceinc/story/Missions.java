@@ -53,6 +53,12 @@ public final class Missions {
         return m != null && m.status() == Mission.Status.DONE;
     }
 
+    /** Counts a mission as done without offering it or paying its reward, as for an older save. */
+    public void settle(String id) {
+        Mission m = get(id);
+        if (m != null) m.settle();
+    }
+
     /** The option chosen at a mission's step, or null. */
     public String choice(String missionId, String stepId) {
         return choices.of(missionId, stepId);

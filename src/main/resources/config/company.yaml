@@ -248,10 +248,13 @@ contracts:
 # The company's ranks, lowest first. A rank is earned once any of its needs is met, all of
 # that need's parts at once, and is never lost. A rank with no needs cannot be earned yet.
 # jumpTankShare is the share of a xenon tank the jump drive uses from that rank on.
+# In STORY, a need may also name a story mission that must be done (FREE PLAY ignores it), and say
+# what the factions window shows once the rest is met: ready.
 ranks:
   - { name: "SOLE TRADER" }
   - { name: "LICENSED CONTRACTOR", needs: [ { contracts: 1, structures: 1 }, { netWorth: 500000 } ] }
-  - { name: "CHARTER COMPANY", needs: [ { contracts: 10, netWorth: 2000000 } ], jumpTankShare: 0.75 }
+  - { name: "CHARTER COMPANY", jumpTankShare: 0.75,
+      needs: [ { contracts: 10, netWorth: 2000000, mission: THE_CHARTER, ready: "OKAFOR HAS A CHARTER FOR YOU" } ] }
   - { name: "FRONTIER CONCERN", needs: [ { settlements: 1 } ] }
   - { name: "FRONTIER POWER", needs: [ { campaigns: 1 } ] }
   - { name: "SOVEREIGN CHARTER" }

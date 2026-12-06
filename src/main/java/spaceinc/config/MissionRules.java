@@ -49,7 +49,8 @@ public record MissionRules(List<Mission> missions) {
     }
 
     /** What finishing it gives: credits, standing, an Archive entry and a blueprint; archive and blueprint may be null. */
-    public record Reward(int credits, Map<String, Double> standing, String archive, String blueprint) {}
+    /** What a mission pays when done; rank is a company rank given outright, or 0 for none. */
+    public record Reward(int credits, Map<String, Double> standing, String archive, String blueprint, int rank) {}
 
     /** What a step asks: a goal from the tour library, a campaign stage, or a choice. */
     public enum StepKind { GOAL, STAGE, CHOICE }

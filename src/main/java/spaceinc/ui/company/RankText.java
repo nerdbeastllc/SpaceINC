@@ -24,8 +24,13 @@ final class RankText {
         if (!rank.earnable()) return "NEXT: " + rank.name() + " · NOT OPEN YET";
         CompanyRank.Progress now = CompanyRank.Progress.of(s, s.company.contracts.completed());
         List<String> ways = new ArrayList<>();
-        for (CompanyRules.Need need : rank.needs()) ways.add(need(need, now));
+        for (CompanyRules.Need need : rank.needs()) ways.add(waiting(s, need, now) ? need.ready() : need(need, now));
         return "NEXT: " + rank.name() + " · " + String.join(" · OR ", ways);
+    }
+
+    /** True once a need is met but for its story mission, which says something of its own while it waits. */
+    static boolean waiting(GameState s, CompanyRules.Need need, CompanyRank.Progress now) {
+        return need.ready() != null && now.meets(need) && !CompanyRank.missionDone(s, need);
     }
 
     static String need(CompanyRules.Need need, CompanyRank.Progress now) {

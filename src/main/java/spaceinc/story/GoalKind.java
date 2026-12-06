@@ -1,6 +1,7 @@
 package spaceinc.story;
 
 import spaceinc.combat.TrainingHulk;
+import spaceinc.discovery.Site;
 import spaceinc.config.InductionRules;
 import spaceinc.drones.Drone;
 import spaceinc.game.GameState;
@@ -455,6 +456,64 @@ public enum GoalKind {
     RANK {
         @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
             return s.company.rank() >= goal.amount();
+        }
+    },
+    /** The company has at least the amount of structures built. */
+    STRUCTURES {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return MissionChecks.structuresBuilt(s) >= goal.amount();
+        }
+    },
+    /** At least the amount of contracts have been completed since the step began. */
+    CONTRACTS_DONE {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return count(s, goal) - start.count() >= goal.amount();
+        }
+
+        @Override int count(GameState s, InductionRules.Goal goal) {
+            return s.company.contracts.completed();
+        }
+    },
+    /** The target tour, such as combat_training, is done or was skipped. */
+    TOUR_OVER {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return MissionChecks.tourOver(s, goal.target());
+        }
+
+        @Override public String problemWith(String target) {
+            return target == null ? "must name a tour" : null;
+        }
+    },
+    /** The scripted first contact has happened, and no hostiles are left in the system. */
+    FIRST_CONTACT_OVER {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.combat.threat.firstContactDone && s.combat.hostiles.isEmpty();
+        }
+    },
+    /** The target discovery site, by id, has been identified by a scan (or salvaged). */
+    SITE_FOUND {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return MissionChecks.siteAtLeast(s, goal.target(), Site.State.FOUND);
+        }
+
+        @Override public String problemWith(String target) {
+            return MissionChecks.problemWithSite(target);
+        }
+    },
+    /** The target discovery site, by id, has been salvaged by the ship. */
+    SITE_SALVAGED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return MissionChecks.siteAtLeast(s, goal.target(), Site.State.SALVAGED);
+        }
+
+        @Override public String problemWith(String target) {
+            return MissionChecks.problemWithSite(target);
+        }
+    },
+    /** What rank amount needs, other than a mission, is met: contracts, net worth and so on. */
+    RANK_READY {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return s.company.ranking.ready(s, (int) goal.amount());
         }
     };
 

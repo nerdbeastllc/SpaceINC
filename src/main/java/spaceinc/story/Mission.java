@@ -112,6 +112,13 @@ public final class Mission {
         begin(s, 0);
     }
 
+    /** Done, quietly: no lines and no reward. */
+    void settle() {
+        status = Status.DONE;
+        start = null;
+        run = null;
+    }
+
     /** NOT NOW on the panel: it waits in the comms log. */
     void putOff() {
         if (status == Status.OFFERED) status = Status.WAITING;

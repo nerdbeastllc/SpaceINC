@@ -1626,7 +1626,7 @@ locked out:
 
 ## Story pass 1 in detail: the prologue and Act 1
 
-**Status:** designed 2026-12-05; 1a (the prologue) built 2026-12-05, 1b (Act 1) not built. Decisions taken with the user:
+**Status:** designed 2026-12-05; built 2026-12-05 (1a, the prologue, and 1b, Act 1). Decisions taken with the user:
 - **A new player comes first.** Nothing in pass 1 asks for a skill the player has not been shown,
   and nothing makes them wait while the world runs.
 - **The prologue is two cards.** Few names, with the lore left for later.
@@ -1809,6 +1809,33 @@ parts, each committed and QA'd on its own:
    - The SOLD AS SEEN chain.
    - Lines and tests, in the way pass 4's were. Tests cover the Act 1 missions, including that none
      is offered before the first structure, and the rank rule.
+
+   **As built (1b):**
+   - **Missions** (missions.yaml, at the top of the list):
+     - THE PAPERWORK: offered at `STRUCTURES 1`. The bureau step is `NEAR STATION` at Centauri,
+       and the contract step is `CONTRACTS_DONE 1`.
+     - HALCYON GEAR: offered at `FIRST_CONTACT_OVER` plus `TOUR_OVER combat_training`. A second way
+       in is `FIRST_CONTACT_OVER` plus `RANK 2`, for saves that never saw the tour. Its steps are
+       `SITE_FOUND` then `SITE_SALVAGED` on the new hidden site `sol_halcyon_tug` (Sol, near
+       Jupiter's orbit). The site has no Archive entry of its own; the mission gives one.
+     - THE UNDERBID: SUBCONTRACT is a DELIVER stage of 20 hematite ore to Kessler-Vance Yards (600
+       CR). COMPETE is `CONTRACTS_DONE 2`.
+     - THE CHARTER: offered at `RANK_READY 3`. Its choice has one option, SIGN (a choice may now
+       have one option).
+   - **New goals:** STRUCTURES, CONTRACTS_DONE, TOUR_OVER, FIRST_CONTACT_OVER, SITE_FOUND,
+     SITE_SALVAGED and RANK_READY. A mission reward may give a `rank`.
+   - **The rank rule:**
+     - A rank need may name a `mission` and a `ready` line (company.yaml). Charter Company needs THE
+       CHARTER in STORY; FREE PLAY ignores the mission.
+     - The factions window shows "OKAFOR HAS A CHARTER FOR YOU" once the numbers are met.
+     - On load, a save that already holds a rank has the missions of its needs counted as done,
+       quietly (`CompanyRank.settle`, `Missions.settle`).
+   - **The chain:** SOLD AS SEEN (archive.yaml) pays 40,000 CR and a mining drone. LEDGER has a
+     line when it is complete.
+   - **Lines:** 22 recorded (Okafor 7, Vance 4, Rattle 5, LEDGER 6), listed in voice-script 4.20.
+   - **Tests:** `story.ActOneMissionsTest`, plus the rank lines in `ui.company.RankTextTest`.
+   - **Known:** an older save that has a structure but is below rank 3 is offered Act 1's
+     missions as new content. Only THE CHARTER is settled on load.
 
 ### S1.9 Out of scope for pass 1
 

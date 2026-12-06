@@ -36,6 +36,7 @@ final class MissionOutcome {
         s.credits += r.credits();
         r.standing().forEach((faction, by) -> StoryEvents.standing(s, faction, by));
         if (r.archive() != null) s.discoveries.archive.unlock(s, r.archive());
+        if (r.rank() > 0) s.company.ranking.reach(s, r.rank());
         String said = String.format("MISSION COMPLETE: %s", mission.name());
         if (r.credits() > 0) said += String.format(" · +%,d CR", r.credits());
         return said + give(s, r.blueprint());

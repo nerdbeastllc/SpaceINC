@@ -65,8 +65,16 @@ public final class CompanyRank {
         return share;
     }
 
-    /** Ranks a game by what it has, quietly: for a loaded or new game. */
+    /**
+     * Ranks a game by what it has, quietly: for a loaded or new game. A save that already holds a rank
+     * whose need names a story mission has that mission counted as done, as it was earned before the
+     * mission was needed.
+     */
     void settle(GameState s, int contracts) {
+        for (int i = 0; i < rank; i++) {
+            ranks.get(i).needs().stream().map(CompanyRules.Need::mission).filter(java.util.Objects::nonNull)
+                .forEach(s.story.missions::settle);
+        }
         rank = Math.max(rank, earned(s, contracts));
         nextCheck = s.playClock.seconds() + CHECK_SECONDS;
     }
@@ -76,10 +84,14 @@ public final class CompanyRank {
         double now = s.playClock.seconds();
         if (now < nextCheck) return;
         nextCheck = now + CHECK_SECONDS;
-        int earned = earned(s, contracts);
-        if (earned <= rank) return;
-        rank = earned;
-        bannerUntil = now + BANNER_SECONDS;
+        reach(s, earned(s, contracts));
+    }
+
+    /** The company is given a rank, as by a story mission, and it is announced; a lower one changes nothing. */
+    public void reach(GameState s, int number) {
+        if (number <= rank) return;
+        rank = Math.min(number, ranks.size());
+        bannerUntil = s.playClock.seconds() + BANNER_SECONDS;
         s.setStatus("COMPANY RANK " + rank + ": " + name(rank));
         StoryEvents.raise(s, StoryEvent.RANK_UP, SUBJECT + rank);
     }
@@ -91,12 +103,24 @@ public final class CompanyRank {
     int earned(GameState s, int contracts) {
         Progress now = Progress.of(s, contracts);
         int reached = 1;
-        for (int i = 1; i < ranks.size() && (i < rank || met(ranks.get(i), now)); i++) reached = i + 1;
+        for (int i = 1; i < ranks.size() && (i < rank || met(s, ranks.get(i), now)); i++) reached = i + 1;
         return reached;
     }
 
-    private static boolean met(CompanyRules.Rank rank, Progress now) {
-        return rank.needs().stream().anyMatch(now::meets);
+    private static boolean met(GameState s, CompanyRules.Rank rank, Progress now) {
+        return rank.needs().stream().anyMatch(need -> now.meets(need) && missionDone(s, need));
+    }
+
+    /** True if the need names no mission, or the game has no story, or the mission is done. */
+    public static boolean missionDone(GameState s, CompanyRules.Need need) {
+        return need.mission() == null || !s.mode.hasStory() || s.story.missions.isDone(need.mission());
+    }
+
+    /** True if one of a rank's needs is met, apart from any mission it names. */
+    public boolean ready(GameState s, int number) {
+        if (number < 1 || number > ranks.size()) return false;
+        Progress now = Progress.of(s, s.company.contracts.completed());
+        return ranks.get(number - 1).needs().stream().anyMatch(now::meets);
     }
 
     /** What the company has done so far, as the ranks measure it. */

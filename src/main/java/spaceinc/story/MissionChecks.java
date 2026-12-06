@@ -2,9 +2,11 @@ package spaceinc.story;
 
 import spaceinc.config.CampaignRules;
 import spaceinc.config.DirectiveRules;
+import spaceinc.config.DiscoveryRules;
 import spaceinc.config.WellRules;
 import spaceinc.directive.Directive;
 import spaceinc.directive.Relay;
+import spaceinc.discovery.Site;
 import spaceinc.game.GameState;
 import spaceinc.world.GalaxyMap;
 
@@ -79,6 +81,27 @@ final class MissionChecks {
         var eldest = s.directive.eldest;
         if (!eldest.hasDecided()) return false;
         return target == null || eldest.wellsStir() == STIR.equals(target);
+    }
+
+    /** Structures the company has finished building. */
+    static int structuresBuilt(GameState s) {
+        return (int) s.playerStructures.stream().filter(ps -> !ps.proto).count();
+    }
+
+    /** True if the tour with this id is done or was skipped. */
+    static boolean tourOver(GameState s, String tourId) {
+        Induction tour = s.story.tours.get(tourId);
+        return tour != null && (tour.status() == Induction.Status.DONE || tour.status() == Induction.Status.SKIPPED);
+    }
+
+    /** True if the site with this id has come at least this far: FOUND, or SALVAGED. */
+    static boolean siteAtLeast(GameState s, String siteId, Site.State state) {
+        Site site = s.discoveries.sites.site(siteId);
+        return site != null && site.state().compareTo(state) >= 0;
+    }
+
+    static String problemWithSite(String target) {
+        return target != null && DiscoveryRules.get().site(target) != null ? null : "is " + target + ", which is not a site";
     }
 
     static String problemWithSystem(String target) {

@@ -145,6 +145,43 @@ chains:
 
   # Story pass 4: one entry for each mission before the choice (config/missions.yaml), and THE ELDEST
   # mission's.
+  - id: sold_as_seen
+    name: "SOLD AS SEEN"
+    reward: { credits: 40000, blueprint: DRONE_MINING }
+    entries:
+      - id: sold_auction_record
+        title: "Lot 7, hammer price"
+        date: "FC 412"
+        source: "Federation surplus auction, Bureau of Frontier Affairs, lot register"
+        hint: "Officer OKAFOR keeps the auction's paperwork."
+        text:
+          - "Lot 7. Remaining assets of the Halcyon Combine (dissolved FC 263): one survey ship, one core mining licence (Sol, outer belt), one crate of sundries, contents not listed. Sold as seen."
+          - "Bids received: one. Reserve: waived, as no one has met it in one hundred and forty-nine years. A note from the auctioneer: the crate hums. Recommend the buyer does not ask why."
+      - id: sold_tug_manifest
+        title: "Tug manifest, outbound"
+        date: "FC 263"
+        source: "Halcyon tug HC-0417, cargo manifest"
+        hint: "RATTLE knows where an old Halcyon tug is drifting in SOL."
+        text:
+          - "Cargo: one survey ship, mothballed. One LEDGER accounts unit, serial LG-0001, pulled from the seed fleet for audit. Instruction: for disposal."
+          - "Second instruction, in another hand: do not dispose. Store with the ship. Somebody will need the books."
+      - id: sold_kv_bid
+        title: "Bid file, Lot 7 (withdrawn)"
+        date: "FC 412"
+        source: "Kessler-Vance Heavy Industries, acquisitions desk"
+        hint: "MARGIT VANCE will want a word once you are licensed."
+        text:
+          - "Recommendation: do not bid. Legal has read the Halcyon charter that comes with Lot 7. It was never revoked. Whoever buys the lot inherits its rights, and its obligations."
+          - "The obligations are not listed. Legal declines to guess. Margit Vance, in the margin: let someone else find out."
+      - id: sold_charter
+        title: "The Halcyon charter"
+        date: "FC 98"
+        source: "Charter of the Halcyon Combine, as filed with the Federation"
+        hint: "OKAFOR has a charter for you to sign, once the company is ready."
+        text:
+          - "The Combine is granted the right to open, keep and govern the frontier wells on the Federation's behalf, and is charged with the fleet that does so, for as long as the fleet runs."
+          - "This charter may not be revoked while any part of the Combine survives. Annex: the parts of the Combine are listed as one survey office, one seed fleet, and one accounts module."
+
   - id: the_directive
     name: "THE DIRECTIVE"
     reward: { credits: 100000, blueprint: BP_SHIELD_GEN_MK2 }

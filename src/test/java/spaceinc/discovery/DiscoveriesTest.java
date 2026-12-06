@@ -231,7 +231,8 @@ class DiscoveriesTest {
     @Test
     void boardsHearOfUnidentifiedSitesAndDataCores() {
         assertEquals(1, d.sites.unidentified(java.util.List.of("VEGA", "SOL")).get("VEGA"));
-        assertNull(d.sites.unidentified(java.util.List.of("SOL")).get("SOL"));
+        // Sol's one is the Halcyon tug of HALCYON GEAR; its surface site waits for a survey.
+        assertEquals(1, d.sites.unidentified(java.util.List.of("SOL")).get("SOL"));
         assertTrue(d.sites.holdsDataCore());
     }
 }

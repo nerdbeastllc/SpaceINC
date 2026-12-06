@@ -93,7 +93,10 @@ public final class PersistenceSavedGame {
             "combat_training", new Induction.Saved(Induction.Status.RUNNING, 1, false));
         s.story.restore(new Story.Saved(now.log(), now.said(), now.standing(), now.met(),
             new Story.Places(now.visited(), java.util.Set.of("SOL_FACTORY")), tours));
-        s.story.missions.restore(new spaceinc.story.Missions.Saved(java.util.Map.of(), java.util.Map.of("CLAIMS.rights", "HOLDOUTS")));
+        // A company past rank 3 has signed THE CHARTER (an older save gets it counted as done on load).
+        s.story.missions.restore(new spaceinc.story.Missions.Saved(
+            java.util.Map.of("THE_CHARTER", new spaceinc.story.Mission.Saved(spaceinc.story.Mission.Status.DONE, 0, 0, -1.0)),
+            java.util.Map.of("CLAIMS.rights", "HOLDOUTS")));
     }
 
     /** A frontier concern (its colony earns rank 4) with its own name and colours, holding a bounty part-way done. */

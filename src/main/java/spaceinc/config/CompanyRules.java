@@ -87,12 +87,22 @@ public record CompanyRules(Contracts contracts, List<Rank> ranks, Livery livery)
         }
     }
 
-    /** What earns a rank: every part at once. */
-    public record Need(int contracts, int structures, double netWorth, int settlements, int campaigns) {
+    /**
+     * What earns a rank: every part at once.
+     *
+     * @param mission in STORY, a story mission that must be done too, or null; FREE PLAY ignores it
+     * @param ready   what the factions window says once the rest is met and the mission is not yet done
+     */
+    public record Need(int contracts, int structures, double netWorth, int settlements, int campaigns,
+                       String mission, String ready) {
+        public Need(int contracts, int structures, double netWorth, int settlements, int campaigns) {
+            this(contracts, structures, netWorth, settlements, campaigns, null, null);
+        }
+
         /** True if it asks for nothing at all. */
         public boolean isEmpty() {
             boolean counts = contracts <= 0 && structures <= 0 && settlements <= 0 && campaigns <= 0;
-            return counts && netWorth <= 0;
+            return counts && netWorth <= 0 && mission == null;
         }
     }
 

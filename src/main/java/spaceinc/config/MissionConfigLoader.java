@@ -60,11 +60,12 @@ final class MissionConfigLoader {
     }
 
     private static MissionRules.Reward reward(YamlSection def) {
-        if (!def.has("reward")) return new MissionRules.Reward(0, java.util.Map.of(), null, null);
+        if (!def.has("reward")) return new MissionRules.Reward(0, java.util.Map.of(), null, null, 0);
         YamlSection r = def.block("reward");
         String archive = r.has("archive") ? archiveEntry(r) : null;
         String blueprint = r.has("blueprint") ? item(r, "blueprint") : null;
-        return new MissionRules.Reward((int) r.optionalNumber("credits", 0), CampaignConfigLoader.standing(r), archive, blueprint);
+        return new MissionRules.Reward((int) r.optionalNumber("credits", 0), CampaignConfigLoader.standing(r), archive, blueprint,
+            (int) r.optionalNumber("rank", 0));
     }
 
     private static String archiveEntry(YamlSection r) {
@@ -141,7 +142,7 @@ final class MissionConfigLoader {
             if (!ids.add(read.id())) throw o.error("id", "is " + read.id() + ", which is already an option");
             options.add(read);
         }
-        if (options.size() < 2) throw def.error("choice", "must list at least two options");
+        if (options.isEmpty()) throw def.error("choice", "must list at least one option");
         return new MissionRules.Choice(List.copyOf(options));
     }
 

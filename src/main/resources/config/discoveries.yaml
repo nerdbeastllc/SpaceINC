@@ -30,6 +30,16 @@ sites:
     place: { planet: 3, angle: 140, out: 1.08 }
     loot: { credits: 4000 }
     entry: gate_first
+  # HALCYON GEAR (story pass 1): Rattle's tip. Its Archive entry comes with the mission, not the site.
+  - id: sol_halcyon_tug
+    system: SOL
+    kind: WRECK
+    name: "HALCYON TUG"
+    description: "A Halcyon company tug, its logos sun-bleached but legible. The one that brought Lot 7 out."
+    hidden: true
+    place: { planet: 5, angle: 250, out: 0.72 }
+    loot: { credits: 6000, items: { DATA_CORE: 1 } }
+    strip: 300
   - id: centauri_bureau_cache
     system: CENTAURI
     kind: DATA_CACHE

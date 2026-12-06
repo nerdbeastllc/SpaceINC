@@ -9,15 +9,19 @@
 #              (optional: with none, as soon as "after" is done). MINUTES_PASSED counts from "after".
 #   lines:     offer and done, and optionally take, drop and resume. A line is { file, text } and may
 #              name its own speaker; otherwise the poster says it.
-#   reward:    credits, standing { FACTION: n }, archive (an entry id), blueprint (an item id)
+#   reward:    credits, standing { FACTION: n }, archive (an entry id), blueprint (an item id), rank (a
+#              company rank given outright)
 #   steps:     each has an id, optional start, nudge and done lines, nudgeSeconds, and exactly one of:
 #     goal:   a goal from the tour library (see config/tours/fabrication.yaml), with objective text;
 #             missions add IN_SYSTEM, NEAR (RELAY, ELDEST, WELL, HERD, STATION, DARK_OUTPOST),
 #             GENTLE_RESIN, STANDING (target FACTION:BAND), CAMPAIGN_WON, MISSION_DONE, ENDING (ANY or an
 #             ending; amount: at least this many minutes ago), CHOSEN (MISSION.step.OPTION),
-#             ELDEST_DECIDED (STIR, CLOSED or none) and RANK; EVENT may name a subject, EVENT:SUBJECT.
+#             ELDEST_DECIDED (STIR, CLOSED or none), RANK; for Act 1, STRUCTURES (built), CONTRACTS_DONE
+#             (since the step began), TOUR_OVER (a tour id), FIRST_CONTACT_OVER, SITE_FOUND and
+#             SITE_SALVAGED (a site id) and RANK_READY (a rank's needs met, but for its mission).
+#             EVENT may name a subject, EVENT:SUBJECT.
 #     stage:  a campaign stage (config/campaigns.yaml): KILL, OUTPOST, SURVEY, DELIVER or HOLD.
-#     choice: two or more options { id, label, text, credits, standing, withdraw, said }, with objective
+#     choice: one or more options { id, label, text, credits, standing, withdraw, said }, with objective
 #             text; the first click arms an option and the second chooses it.
 #   A step may say onlyIf: step.OPTION, to run only if that option was chosen at an earlier step.
 # Before the choice (4b): THE CODES once the Foundry falls, then the cases for the dark and for the
@@ -27,6 +31,140 @@
 # CLAIMS.rights, WORKS_ORDER.quotas and HOLDOUT_QUESTION.blockade.
 missions:
   list:
+    # ---- Act 1 (story pass 1): offered as the player's skills allow, never during a tour ----
+    - id: THE_PAPERWORK
+      name: "THE PAPERWORK"
+      poster: OKAFOR
+      brief: "OFFICER OKAFOR OF THE BUREAU OF FRONTIER AFFAIRS HAS YOUR LICENCE'S PAPERWORK. SHE WOULD LIKE A WORD AT ALPHA CENTAURI."
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: STRUCTURES, amount: 1 }
+      lines:
+        offer: { file: vo_okafor_paperwork_offer_01, text: "Captain, Okafor, Bureau of Frontier Affairs. Your licence came with paperwork, and the paperwork came to me. Pop over to Alpha Centauri. It's a short trip, and the gate is free." }
+        take: { file: vo_okafor_paperwork_take_01, text: "Lovely. Open the map, pick Alpha Centauri and jump at the Sol gate. I'll put the kettle on." }
+        done: { file: vo_okafor_paperwork_done_01, text: "There. One contract done and one file opened. Welcome to the registry, properly this time." }
+      reward: { credits: 10000, standing: { FEDERATION: 5 }, archive: sold_auction_record }
+      steps:
+        - id: jump
+          goal: IN_SYSTEM
+          target: CENTAURI
+          objective: "M FOR THE MAP · CLICK ALPHA CENTAURI · J AT THE SOL GATE TO JUMP · GATES ARE FREE"
+          nudgeSeconds: 120
+          nudge: { speaker: LEDGER, file: vo_ledger_paperwork_nudge_01, text: "A reminder. M for the map, click Alpha Centauri, then J at the Sol gate. The gates are free. I checked twice." }
+        - id: bureau
+          goal: NEAR
+          target: STATION
+          objective: "FLY TO OKAFOR'S BUREAU"
+          done: { file: vo_okafor_paperwork_charter_01, text: "Welcome to the Bureau. Now, that crate of yours had a Halcyon charter in it. Never revoked, mostly because nobody could find the form." }
+        - id: accept
+          goal: EVENT
+          target: CONTRACT_ACCEPTED
+          objective: "H FOR CONTRACTS · TAKE A CONTRACT FROM THE BUREAU'S BOARD"
+          start: { speaker: LEDGER, file: vo_ledger_paperwork_charter_01, text: "A charter. I would very much like to read that charter. In the meantime, the Bureau's board has contracts. Pick one we can finish." }
+        - id: finish
+          goal: CONTRACTS_DONE
+          amount: 1
+          objective: "FINISH THE CONTRACT"
+
+    - id: HALCYON_GEAR
+      name: "HALCYON GEAR"
+      poster: RATTLE
+      brief: "RATTLE KNOWS WHERE AN OLD HALCYON TUG IS DRIFTING IN SOL'S OUTER BELT, AND WILL SPLIT IT WITH YOU."
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: FIRST_CONTACT_OVER }
+              - { goal: TOUR_OVER, target: combat_training }
+          - allOf:
+              - { goal: FIRST_CONTACT_OVER }
+              - { goal: RANK, amount: 2 }
+      lines:
+        offer: { file: vo_rattle_gear_offer_01, text: "Oi, scrap-boss! Rattle here. There's an old tug out past your belt, Halcyon paint and all. Nobody's picked it yet. Want first go?" }
+        take: { file: vo_rattle_gear_take_01, text: "Good, good. Fly to the signal and hold V near it. Your scanner sorts out what it is. Then strip it, eh?" }
+        done: { file: vo_rattle_gear_done_01, text: "Fair split, that. You're alright, scrap-boss. Rattle remembers." }
+      reward: { standing: { SCAVENGERS: 10 }, archive: sold_tug_manifest }
+      steps:
+        - id: find
+          goal: SITE_FOUND
+          target: sol_halcyon_tug
+          objective: "FIND THE SIGNAL IN SOL'S OUTER BELT · HOLD V NEAR IT TO SCAN"
+          done: { file: vo_rattle_gear_found_01, text: "That's the one. Halcyon logos, see? Proper old. My nan said they built ships that hummed." }
+        - id: salvage
+          goal: SITE_SALVAGED
+          target: sol_halcyon_tug
+          objective: "SALVAGE THE TUG: SELECT IT AND PRESS SALVAGE ON ITS CARD"
+          start: { file: vo_rattle_gear_singing_01, text: "Old ones say the gas giants sing, out past the gates. Nobody believes them. I'd keep the tug's radio off, me." }
+          done: { speaker: LEDGER, file: vo_ledger_gear_manifest_01, text: "The tug's manifest. One survey ship. One accounts unit, for disposal. That serial number is mine." }
+
+    - id: THE_UNDERBID
+      name: "THE UNDERBID"
+      poster: VANCE
+      brief: "MARGIT VANCE OF KESSLER-VANCE HAS UNDERCUT YOUR PRICE ON A FEDERATION TENDER, AND OFFERS YOU A SUBCONTRACT."
+      after: THE_PAPERWORK
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: RANK, amount: 2 }
+      lines:
+        offer: { file: vo_vance_underbid_offer_01, text: "Captain. Margit Vance, Kessler-Vance Heavy Industries. We've taken the next Federation tender, under your price, I'm afraid. I'd like to offer you a subcontract. No hard feelings." }
+        take: { file: vo_vance_underbid_take_01, text: "Splendid. You can work for us, or against us. Either way, I'll learn something." }
+        done: { speaker: LEDGER, file: vo_ledger_underbid_done_01, text: "Kessler-Vance didn't bid on Lot 7, by the way. I checked. I would like to know why." }
+      reward: { credits: 15000, archive: sold_kv_bid }
+      steps:
+        - id: terms
+          objective: "WORK FOR KESSLER-VANCE, OR COMPETE WITH THEM"
+          choice:
+            - id: SUBCONTRACT
+              label: "SUBCONTRACT"
+              text: "DELIVER 20 HEMATITE ORE TO KESSLER-VANCE YARDS AT PROCYON, AT THEIR PRICE. KESSLER-VANCE +10."
+              standing: { KESSLER_VANCE: 10 }
+              said: { file: vo_vance_underbid_subcontract_01, text: "Twenty units of ore to our yards at Procyon, at our price. You'll find we pay on time. Eventually." }
+            - id: COMPETE
+              label: "COMPETE"
+              text: "FINISH TWO MORE CONTRACTS. FEDERATION +5, KESSLER-VANCE -5."
+              standing: { FEDERATION: 5, KESSLER_VANCE: -5 }
+              said: { file: vo_vance_underbid_compete_01, text: "Competition. How refreshing. Do try to keep up." }
+        - id: ore
+          onlyIf: terms.SUBCONTRACT
+          stage: { kind: DELIVER, item: ORE_HEMATITE, count: 20, station: PROCYON_MARKET, pay: 600, text: "BRING 20 HEMATITE ORE TO KESSLER-VANCE YARDS, PROCYON" }
+        - id: contracts
+          onlyIf: terms.COMPETE
+          goal: CONTRACTS_DONE
+          amount: 2
+          objective: "FINISH TWO MORE CONTRACTS"
+
+    - id: THE_CHARTER
+      name: "THE CHARTER"
+      poster: OKAFOR
+      brief: "OKAFOR HAS A CHARTER FOR YOU TO SIGN AT ALPHA CENTAURI."
+      after: THE_PAPERWORK
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: RANK_READY, amount: 3 }
+      lines:
+        offer: { file: vo_okafor_charter_offer_01, text: "Captain, Okafor. Ten contracts and a respectable balance. Someone upstairs has noticed. Come to the Bureau, and bring a pen." }
+        take: { file: vo_okafor_charter_take_01, text: "Good. It's only a signature. The consequences are a little longer." }
+        done: { speaker: LEDGER, file: vo_ledger_charter_done_01, text: "Charter Company. We may now go where the gates only go one way. I suggest we pack more air." }
+      reward: { credits: 50000, rank: 3, archive: sold_charter }
+      steps:
+        - id: centauri
+          goal: IN_SYSTEM
+          target: CENTAURI
+          objective: "GO TO ALPHA CENTAURI"
+        - id: bureau
+          goal: NEAR
+          target: STATION
+          objective: "FLY TO OKAFOR'S BUREAU"
+        - id: sign
+          objective: "SIGN THE HALCYON CHARTER"
+          choice:
+            - id: SIGN
+              label: "SIGN"
+              text: "THE FEDERATION RECOGNISES THE HALCYON CHARTER. YOU TAKE THE FRONTIER RISK."
+              said: { file: vo_okafor_charter_sign_01, text: "Signed. The Federation recognises the Halcyon charter, and asks you to take the frontier risk on its behalf. Between us, nobody else would." }
+
     - id: THE_CODES
       name: "THE CODES"
       poster: OKAFOR

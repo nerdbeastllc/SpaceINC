@@ -1088,3 +1088,49 @@ in the frontier, the Void avenging the Choir after Rewrite, and the eldest at WR
 |---|---|---|---|
 | vo_rattle_postgame_take_command_01 | The ship comes into a frontier system after "Take command" was chosen for the first time (once) | So you bought the machines. Fine. Don't come asking the Holdouts for a drink. | Gruff, disappointed. |
 | vo_rattle_postgame_rewrite_01 | The ship comes into a frontier system after "Rewrite the directive" was chosen for the first time (once) | Heard the Void's guarding the herds now. Never thought I'd live to say it. Don't make me regret it. | Gruff, grudgingly impressed. |
+
+### 4.20 Act 1 (story pass 1b, 22 lines)
+
+Recorded with Eleven v3. The prologue's two lines are with Okafor's and LEDGER's other lines above.
+
+#### Okafor (7 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_okafor_paperwork_offer_01 | THE PAPERWORK offered: the first structure is built | Captain, Okafor, Bureau of Frontier Affairs. Your licence came with paperwork, and the paperwork came to me. Pop over to Alpha Centauri. It's a short trip, and the gate is free. | Friendly, official. |
+| vo_okafor_paperwork_take_01 | THE PAPERWORK taken | Lovely. Open the map, pick Alpha Centauri and jump at the Sol gate. I'll put the kettle on. | Warm. |
+| vo_okafor_paperwork_charter_01 | THE PAPERWORK: the ship reaches the Bureau | Welcome to the Bureau. Now, that crate of yours had a Halcyon charter in it. Never revoked, mostly because nobody could find the form. | Friendly, a little too candid; lower for the last sentence. |
+| vo_okafor_paperwork_done_01 | THE PAPERWORK done | There. One contract done and one file opened. Welcome to the registry, properly this time. | Pleased, official. |
+| vo_okafor_charter_offer_01 | THE CHARTER offered: 10 contracts and 2,000,000 CR net worth | Captain, Okafor. Ten contracts and a respectable balance. Someone upstairs has noticed. Come to the Bureau, and bring a pen. | Dry, official. |
+| vo_okafor_charter_take_01 | THE CHARTER taken | Good. It's only a signature. The consequences are a little longer. | Wry. |
+| vo_okafor_charter_sign_01 | THE CHARTER: SIGN | Signed. The Federation recognises the Halcyon charter, and asks you to take the frontier risk on its behalf. Between us, nobody else would. | Formal, then quieter for the last sentence. |
+
+#### Vance (4 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_vance_underbid_offer_01 | THE UNDERBID offered: rank 2, after THE PAPERWORK | Captain. Margit Vance, Kessler-Vance Heavy Industries. We've taken the next Federation tender, under your price, I'm afraid. I'd like to offer you a subcontract. No hard feelings. | Polished, courteous. |
+| vo_vance_underbid_take_01 | THE UNDERBID taken | Splendid. You can work for us, or against us. Either way, I'll learn something. | Amused. |
+| vo_vance_underbid_subcontract_01 | THE UNDERBID: SUBCONTRACT | Twenty units of ore to our yards at Procyon, at our price. You'll find we pay on time. Eventually. | Businesslike; a pause before "Eventually." |
+| vo_vance_underbid_compete_01 | THE UNDERBID: COMPETE | Competition. How refreshing. Do try to keep up. | Cool, faintly amused. |
+
+#### Rattle (5 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_rattle_gear_offer_01 | HALCYON GEAR offered: after first contact and combat training | Oi, scrap-boss! Rattle here. There's an old tug out past your belt, Halcyon paint and all. Nobody's picked it yet. Want first go? | Eager. |
+| vo_rattle_gear_take_01 | HALCYON GEAR taken | Good, good. Fly to the signal and hold V near it. Your scanner sorts out what it is. Then strip it, eh? | Cheerful. |
+| vo_rattle_gear_found_01 | HALCYON GEAR: the tug is identified | That's the one. Halcyon logos, see? Proper old. My nan said they built ships that hummed. | Excited. |
+| vo_rattle_gear_singing_01 | HALCYON GEAR: the salvage step begins | Old ones say the gas giants sing, out past the gates. Nobody believes them. I'd keep the tug's radio off, me. | Conspiratorial, half joking; quieter at the end. |
+| vo_rattle_gear_done_01 | HALCYON GEAR done | Fair split, that. You're alright, scrap-boss. Rattle remembers. | Satisfied. |
+
+#### LEDGER (6 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_paperwork_nudge_01 | THE PAPERWORK: no jump after two minutes | A reminder. M for the map, click Alpha Centauri, then J at the Sol gate. The gates are free. I checked twice. | Patient, dry. |
+| vo_ledger_paperwork_charter_01 | THE PAPERWORK: the contract step begins | A charter. I would very much like to read that charter. In the meantime, the Bureau's board has contracts. Pick one we can finish. | Intrigued, then businesslike. |
+| vo_ledger_gear_manifest_01 | HALCYON GEAR: the tug is salvaged | The tug's manifest. One survey ship. One accounts unit, for disposal. That serial number is mine. | Flat, then quietly unsettled. |
+| vo_ledger_underbid_done_01 | THE UNDERBID done | Kessler-Vance didn't bid on Lot 7, by the way. I checked. I would like to know why. | Thoughtful. |
+| vo_ledger_charter_done_01 | THE CHARTER done: rank 3 | Charter Company. We may now go where the gates only go one way. I suggest we pack more air. | Dry, pleased. |
+| vo_ledger_chain_sold_as_seen_01 | The SOLD AS SEEN chain is complete (once) | So that's what Lot 7 was. A ship, a licence, and a company nobody wanted to admit still existed. I'd say we got a bargain. | Reflective, wry. |

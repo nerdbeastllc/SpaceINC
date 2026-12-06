@@ -62,7 +62,8 @@ final class CompanyConfigLoader {
     private static CompanyRules.Need need(YamlSection def) {
         CompanyRules.Need need = new CompanyRules.Need((int) def.optionalNumber("contracts", 0),
             (int) def.optionalNumber("structures", 0), def.optionalNumber("netWorth", 0), (int) def.optionalNumber("settlements", 0),
-            (int) def.optionalNumber("campaigns", 0));
+            (int) def.optionalNumber("campaigns", 0), def.has("mission") ? def.text("mission") : null,
+            def.has("ready") ? def.text("ready") : null);
         if (need.isEmpty()) {
             throw def.error("contracts", "or another need must be set");
         }

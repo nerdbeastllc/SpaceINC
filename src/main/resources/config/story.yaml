@@ -423,6 +423,11 @@ comms:
           - { file: vo_ledger_archive_unlocked_03, text: "Decryption complete. It's in the archive. Some of it is redacted. I'm choosing to be offended." }
     CHAIN_COMPLETE:
       - speaker: LEDGER
+        subject: sold_as_seen
+        once: true
+        lines:
+          - { file: vo_ledger_chain_sold_as_seen_01, text: "So that's what Lot 7 was. A ship, a licence, and a company nobody wanted to admit still existed. I'd say we got a bargain." }
+      - speaker: LEDGER
         subject: severance_inquiry
         once: true
         lines:
