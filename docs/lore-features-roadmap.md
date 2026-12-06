@@ -2027,11 +2027,32 @@ On `feature/lore`, in two parts, each committed and QA'd on its own:
   STATION`, `SITE_SALVAGED teide_hauler`.
 - **THE LISTENING POST:** after THE LONG TABLE. `DRIVE_READY`, `IN_SYSTEM VEGA`, `SITE_SALVAGED
   vega_listening_post`.
-- **THE QUIET YEARS** (`quiet_years`) has all six entries. It pays 75,000 CR and
-  `BP_AUTOCANNON_MK2`, which no other reward gave. Entries 4 to 6 are unlocked by 2b's missions, and
-  `DiscoveryConfigLoaderTest` lists them as pending until then. Its CHAIN_COMPLETE line comes in 2b.
+- **THE QUIET YEARS** (`quiet_years`) has all six entries. Entries 4 to 6 are unlocked by 2b's
+  missions. (2b changed its blueprint and added its CHAIN_COMPLETE line.)
 - **Lines:** 14 new and 2 re-recorded (voice script 4.21).
 - **Tests:** `ActTwoMissionsTest` (13).
+
+**As built (2b):**
+- **SALVAGE RIGHTS** (Vance): after THE LONG TABLE, offered once THE UNDERBID is done. `DRIVE_READY`,
+  `IN_SYSTEM SIRIUS_B`, `SITE_FOUND` then `SITE_SALVAGED sirius_b_graveyard`, then the choice. SELL
+  pays 60,000 CR and KESSLER_VANCE +10. KEEP gives `BP_TORPEDO_BAY_MK2`: a choice option may now name
+  a `blueprint`.
+- **THE FIRST INVOICE** (Comptroller): after THE LONG TABLE, offered on `EVENT
+  TRIBUTE_DEMANDED:SYNDICATE` (another faction's demand does not count). PAY ON ACCOUNT is -15,000 CR
+  and SYNDICATE +10. CONTEST is SYNDICATE -10, then a KILL stage of 3 Syndicate ships at Aldebaran
+  that pays 20,000 CR.
+- **SITE PREPARATION** (LEDGER): after THE LISTENING POST, offered once SALVAGE RIGHTS is done.
+  `DRIVE_READY`, `IN_SYSTEM RIGEL`, `SITE_FOUND rigel_site_prep` (the scan reaches 40 km), with the
+  reveal as the scan's done line. Pays 50,000 CR.
+- **Rank 4** in `company.yaml`: `{ settlements: 1, mission: SITE_PREPARATION, ready: "LEDGER HAS
+  SOMETHING TO SHOW YOU IN RIGEL" }`. FREE PLAY ignores the mission, and a save already at rank 4
+  counts SITE PREPARATION as done on load (as pass 1 does for the charter).
+- **THE QUIET YEARS** pays 75,000 CR and `BP_MISSILE_POD_MK2`, the one Mk II blueprint no reward or
+  site gives (2a had picked the autocannon, but the Sirius-B graveyard's loot already holds one).
+  LEDGER has a CHAIN_COMPLETE line for it.
+- **Lines:** 16 (voice script 4.22).
+- **Tests:** `ActTwoMachineTest` (8); `SettlementsTest` now checks rank 4 in STORY with and without
+  SITE PREPARATION, and in FREE PLAY; the save fixture has SITE PREPARATION done.
 
 ### S2.9 Out of scope for pass 2
 

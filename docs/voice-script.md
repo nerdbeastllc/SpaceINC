@@ -1173,3 +1173,39 @@ Recorded with Eleven v3. Two Act 1 lines were re-recorded with them (4.20).
 | vo_ledger_table_drive_01 | THE LONG TABLE: the drive step begins | Tau Ceti has no gate back. The jump drive takes us there on a full tank of xenon, and a spare unit brings us home. Buy the spare, please. I would like to come home. | Practical, a little anxious at the end. |
 | vo_ledger_table_nudge_01 | THE LONG TABLE: no jump two minutes after the drive is ready | The drive is ready. M for the map, then click Tau Ceti. No gate this time. That is rather the point of the drive. | Dry. |
 
+### 4.22 Act 2, the machine (story pass 2b, 16 lines)
+
+Recorded with Eleven v3.
+
+#### Margit Vance (4 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_vance_rights_offer_01 | SALVAGE RIGHTS offered | Captain, Margit Vance. Kessler-Vance has bought the salvage rights to a graveyard at Sirius B. Halcyon's first fleet, in pieces. You have the drive, and fewer lawyers. Will you do the picking? | Polished, businesslike. |
+| vo_vance_rights_take_01 | SALVAGE RIGHTS taken | Excellent. Find the graveyard and strip it, and bring me the fleet logs. Everything else, I'm told, is scrap. | Brisk. |
+| vo_vance_rights_sell_01 | SALVAGE RIGHTS: SELL chosen | A sensible captain. Kessler-Vance thanks you, and so will your accountant. | Pleased, smooth. |
+| vo_vance_rights_done_01 | SALVAGE RIGHTS done | A pleasure doing business, Captain. Whichever business it turned out to be. | Cool, knowing. |
+
+#### The Comptroller (5 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_comptroller_invoice_offer_01 | THE FIRST INVOICE offered: the Syndicate has asked for tribute | Good evening. The Comptroller, Crimson Syndicate, accounts receivable. Your company has been trading in our territory without an account. I have opened one for you. Your first invoice is attached. | Courteous, cold. |
+| vo_comptroller_invoice_take_01 | THE FIRST INVOICE taken | Thank you for your attention. You may settle by payment, or by dispute. We find both very instructive. | Precise. |
+| vo_comptroller_invoice_pay_01 | THE FIRST INVOICE: PAY ON ACCOUNT chosen | Paid in full. How refreshing. Your account is in good standing. For now. | Faintly amused. |
+| vo_comptroller_invoice_contest_01 | THE FIRST INVOICE: CONTEST chosen | Disputed. Noted. Our collectors will be waiting at Aldebaran. Do meet them. | Clipped, a threat under the manners. |
+| vo_comptroller_invoice_done_01 | THE FIRST INVOICE done | This file is closed. Another will open. Every debt is recorded, Captain. None is forgiven, only paid. | Level, final. |
+
+#### LEDGER (7 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_rights_hulls_01 | SALVAGE RIGHTS: the graveyard is found | Hulls four-oh-six, four-oh-five, four-oh-four, and on down. Before you ask, the scan hasn't read them yet. Shall we carry on? | Reciting, then quickly moving on. |
+| vo_ledger_rights_keep_01 | SALVAGE RIGHTS: KEEP chosen | Thank you. Those logs are all that's left of my colleagues. There was a blueprint filed with them. Consider it a thank-you. | Quiet, sincere. |
+| vo_ledger_prep_offer_01 | SITE PREPARATION offered | Captain. There is a signal at Rigel in a format I know, and that should not still exist. I would like to go and look. With you, I mean. I can't go anywhere without you. | Uneasy, then wry. |
+| vo_ledger_prep_take_01 | SITE PREPARATION taken | Thank you. The Void fly near it, so we only need a scan, from forty kilometres. Then we may leave as fast as you like. | Careful. |
+| vo_ledger_prep_reveal_01 | SITE PREPARATION: the scan at Rigel | That's FOREMAN. That's... my department. | Shaken; a long pause. |
+| vo_ledger_prep_done_01 | SITE PREPARATION done | Site preparation, on schedule, for a company that ended a hundred and fifty years ago. Whatever is building out here is still following orders. And we hold the charter. | Grave, steadying at the end. |
+| vo_ledger_chain_quiet_years_01 | The QUIET YEARS chain is complete (once) | A hundred and fifty quiet years. Everyone out here kept their books, and nobody closed them. Neither, it seems, did I. | Reflective. |
+
+

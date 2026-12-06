@@ -138,7 +138,8 @@ final class MissionConfigLoader {
         Set<String> ids = new HashSet<>();
         for (YamlSection o : def.blocks("choice")) {
             MissionRules.Option read = new MissionRules.Option(o.text("id"), o.text("label"), o.text("text"),
-                (int) o.optionalNumber("credits", 0), CampaignConfigLoader.outcome(o), optionalLine(o, "said", poster));
+                (int) o.optionalNumber("credits", 0), CampaignConfigLoader.outcome(o), optionalLine(o, "said", poster),
+                o.has("blueprint") ? item(o, "blueprint") : null);
             if (!ids.add(read.id())) throw o.error("id", "is " + read.id() + ", which is already an option");
             options.add(read);
         }

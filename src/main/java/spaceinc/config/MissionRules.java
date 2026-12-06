@@ -103,5 +103,5 @@ public record MissionRules(List<Mission> missions) {
      * @param said    said when it is chosen, or null
      */
     public record Option(String id, String label, String text, int credits, CampaignRules.Outcome outcome,
-                         CommsRules.Line said) {}
+                         CommsRules.Line said, String blueprint) {}
 }

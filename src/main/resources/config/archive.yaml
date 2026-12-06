@@ -186,7 +186,7 @@ chains:
   # cut off, about FC 270 to 400.
   - id: quiet_years
     name: "THE QUIET YEARS"
-    reward: { credits: 75000, blueprint: BP_AUTOCANNON_MK2 }
+    reward: { credits: 75000, blueprint: BP_MISSILE_POD_MK2 }
     entries:
       - id: quiet_first_winter
         title: "The first winter"

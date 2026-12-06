@@ -18,7 +18,7 @@ final class MissionOutcome {
     static String choose(GameState s, MissionRules.Option option) {
         s.credits += option.credits();
         apply(s, option.outcome());
-        return "CHOSEN: " + option.label();
+        return "CHOSEN: " + option.label() + give(s, option.blueprint());
     }
 
     private static void apply(GameState s, CampaignRules.Outcome outcome) {

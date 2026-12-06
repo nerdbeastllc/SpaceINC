@@ -255,7 +255,7 @@ ranks:
   - { name: "LICENSED CONTRACTOR", needs: [ { contracts: 1, structures: 1 }, { netWorth: 500000 } ] }
   - { name: "CHARTER COMPANY", jumpTankShare: 0.75,
       needs: [ { contracts: 10, netWorth: 2000000, mission: THE_CHARTER, ready: "OKAFOR HAS A CHARTER FOR YOU" } ] }
-  - { name: "FRONTIER CONCERN", needs: [ { settlements: 1 } ] }
+  - { name: "FRONTIER CONCERN", needs: [ { settlements: 1, mission: SITE_PREPARATION, ready: "LEDGER HAS SOMETHING TO SHOW YOU IN RIGEL" } ] }
   - { name: "FRONTIER POWER", needs: [ { campaigns: 1 } ] }
   - { name: "SOVEREIGN CHARTER" }
 

@@ -1,11 +1,17 @@
 package spaceinc.structures;
 
 import spaceinc.config.SettlementRules;
+import spaceinc.game.GameMode;
 import spaceinc.game.GameState;
+import spaceinc.story.Mission;
+import spaceinc.story.Missions;
 import spaceinc.testsupport.TestGames;
 import spaceinc.world.Bodies;
 
 import org.junit.jupiter.api.Test;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -109,15 +115,33 @@ class SettlementsTest {
         assertEquals(before - SettlementRules.get().found().lostStanding(), s.story.reputation.of(SettlementFixture.HOLDOUTS), 1e-6);
     }
 
-    @Test
-    void theFirstSettlementMakesAFrontierConcern() {
+    private int rankOnceSettled(GameMode mode, String... done) {
+        s.mode = mode;
+        Map<String, Mission.Saved> missions = new HashMap<>();
+        for (String id : done) missions.put(id, new Mission.Saved(Mission.Status.DONE, 0, 0, -1.0));
+        s.story.missions.restore(new Missions.Saved(missions, Map.of()));
         SettlementFixture.settled(s);
 
         s.company.update(s);
         s.playClock.restore(s.playClock.seconds() + 5.0);
         s.company.update(s);
+        return s.company.ranking.rank();
+    }
 
-        assertEquals(4, s.company.ranking.rank());
+    @Test
+    void inFreePlayTheFirstSettlementMakesAFrontierConcern() {
+        assertEquals(4, rankOnceSettled(GameMode.FREE_PLAY));
+    }
+
+    @Test
+    void inStoryTheFirstSettlementWaitsForSitePreparation() {
+        assertEquals(3, rankOnceSettled(GameMode.STORY));
+        assertTrue(s.company.ranking.ready(s, 4));
+    }
+
+    @Test
+    void inStoryTheSettlementAndSitePreparationMakeAFrontierConcern() {
+        assertEquals(4, rankOnceSettled(GameMode.STORY, "SITE_PREPARATION"));
     }
 
     @Test

@@ -26,9 +26,6 @@ class DiscoveryConfigLoaderTest {
         assertEquals(16, systems.size());
     }
 
-    /** THE QUIET YEARS entries whose missions (SALVAGE RIGHTS, THE FIRST INVOICE, SITE PREPARATION) come in story pass 2b. */
-    private static final Set<String> PENDING_2B = Set.of("quiet_roll_call", "quiet_articles", "quiet_work_order");
-
     @Test
     void everyArchiveEntryIsUnlockedBySomeSiteOrMission() {
         Set<String> unlocked = new HashSet<>();
@@ -42,14 +39,12 @@ class DiscoveryConfigLoaderTest {
         DirectiveRules.Eldest eldest = DirectiveRules.get().eldest();
         unlocked.add(eldest.stirEntry());
         unlocked.add(eldest.closedEntry());
-        int byStory = unlocked.size();
-        unlocked.addAll(PENDING_2B);
         for (DiscoveryRules.Chain chain : rules.archive().chains()) {
             chain.entries().forEach(e -> assertTrue(unlocked.contains(e.id()), e.id()));
         }
         assertEquals(8, rules.archive().chains().size());
         assertEquals(15, bySites);
-        assertEquals(32, byStory);
+        assertEquals(35, unlocked.size());
     }
 
     @Test

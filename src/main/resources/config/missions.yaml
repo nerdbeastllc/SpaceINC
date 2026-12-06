@@ -23,7 +23,7 @@
 #             amount of an item in the hold).
 #             EVENT may name a subject, EVENT:SUBJECT.
 #     stage:  a campaign stage (config/campaigns.yaml): KILL, OUTPOST, SURVEY, DELIVER or HOLD.
-#     choice: one or more options { id, label, text, credits, standing, withdraw, said }, with objective
+#     choice: one or more options { id, label, text, credits, standing, withdraw, said, blueprint }, with objective
 #             text; the first click arms an option and the second chooses it.
 #   A step may say onlyIf: step.OPTION, to run only if that option was chosen at an earlier step.
 # Before the choice (4b): THE CODES once the Foundry falls, then the cases for the dark and for the
@@ -256,6 +256,113 @@ missions:
           goal: SITE_SALVAGED
           target: vega_listening_post
           objective: "FIND THE LISTENING POST NEAR VEGA II · HOLD V NEAR IT TO SCAN · THEN SALVAGE IT"
+
+    - id: SALVAGE_RIGHTS
+      name: "SALVAGE RIGHTS"
+      poster: VANCE
+      brief: "MARGIT VANCE HAS BOUGHT THE SALVAGE RIGHTS TO HALCYON'S FIRST SEED DEPOT AT SIRIUS B, AND WANTS ITS FLEET LOGS."
+      after: THE_LONG_TABLE
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: MISSION_DONE, target: THE_UNDERBID }
+      lines:
+        offer: { file: vo_vance_rights_offer_01, text: "Captain, Margit Vance. Kessler-Vance has bought the salvage rights to a graveyard at Sirius B. Halcyon's first fleet, in pieces. You have the drive, and fewer lawyers. Will you do the picking?" }
+        take: { file: vo_vance_rights_take_01, text: "Excellent. Find the graveyard and strip it, and bring me the fleet logs. Everything else, I'm told, is scrap." }
+        done: { file: vo_vance_rights_done_01, text: "A pleasure doing business, Captain. Whichever business it turned out to be." }
+      reward: { archive: quiet_roll_call }
+      steps:
+        - id: drive
+          goal: DRIVE_READY
+          objective: "FILL THE XENON TANK AND CARRY ONE SPARE"
+        - id: jump
+          goal: IN_SYSTEM
+          target: SIRIUS_B
+          objective: "M FOR THE MAP · CLICK SIRIUS B · THE DRIVE JUMPS AT ONCE"
+        - id: find
+          goal: SITE_FOUND
+          target: sirius_b_graveyard
+          objective: "FIND THE GRAVEYARD NEAR SIRIUS B I · HOLD V NEAR IT TO SCAN"
+          done: { speaker: LEDGER, file: vo_ledger_rights_hulls_01, text: "Hulls four-oh-six, four-oh-five, four-oh-four, and on down. Before you ask, the scan hasn't read them yet. Shall we carry on?" }
+        - id: salvage
+          goal: SITE_SALVAGED
+          target: sirius_b_graveyard
+          objective: "SALVAGE THE GRAVEYARD: SELECT IT AND PRESS SALVAGE ON ITS CARD"
+        - id: logs
+          objective: "SELL THE FLEET LOGS TO KESSLER-VANCE, OR KEEP THEM"
+          choice:
+            - id: SELL
+              label: "SELL"
+              text: "HAND THE LOGS TO KESSLER-VANCE. +60,000 CR, KESSLER-VANCE +10."
+              credits: 60000
+              standing: { KESSLER_VANCE: 10 }
+              said: { file: vo_vance_rights_sell_01, text: "A sensible captain. Kessler-Vance thanks you, and so will your accountant." }
+            - id: KEEP
+              label: "KEEP"
+              text: "KEEP THE LOGS, AS LEDGER ASKS. A MK II BLUEPRINT WAS FILED WITH THEM."
+              blueprint: BP_TORPEDO_BAY_MK2
+              said: { speaker: LEDGER, file: vo_ledger_rights_keep_01, text: "Thank you. Those logs are all that's left of my colleagues. There was a blueprint filed with them. Consider it a thank-you." }
+
+    - id: THE_FIRST_INVOICE
+      name: "THE FIRST INVOICE"
+      poster: COMPTROLLER
+      brief: "THE CRIMSON SYNDICATE HAS OPENED AN ACCOUNT IN YOUR COMPANY'S NAME. THE COMPTROLLER HAS SENT THE FIRST INVOICE."
+      after: THE_LONG_TABLE
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: EVENT, target: "TRIBUTE_DEMANDED:SYNDICATE" }
+      lines:
+        offer: { file: vo_comptroller_invoice_offer_01, text: "Good evening. The Comptroller, Crimson Syndicate, accounts receivable. Your company has been trading in our territory without an account. I have opened one for you. Your first invoice is attached." }
+        take: { file: vo_comptroller_invoice_take_01, text: "Thank you for your attention. You may settle by payment, or by dispute. We find both very instructive." }
+        done: { file: vo_comptroller_invoice_done_01, text: "This file is closed. Another will open. Every debt is recorded, Captain. None is forgiven, only paid." }
+      reward: { archive: quiet_articles }
+      steps:
+        - id: terms
+          objective: "PAY THE SYNDICATE'S INVOICE, OR CONTEST IT"
+          choice:
+            - id: PAY
+              label: "PAY ON ACCOUNT"
+              text: "PAY 15,000 CR. SYNDICATE +10."
+              credits: -15000
+              standing: { SYNDICATE: 10 }
+              said: { file: vo_comptroller_invoice_pay_01, text: "Paid in full. How refreshing. Your account is in good standing. For now." }
+            - id: CONTEST
+              label: "CONTEST"
+              text: "REFUSE, AND DRIVE OFF THE COLLECTORS AT ALDEBARAN. SYNDICATE -10."
+              standing: { SYNDICATE: -10 }
+              said: { file: vo_comptroller_invoice_contest_01, text: "Disputed. Noted. Our collectors will be waiting at Aldebaran. Do meet them." }
+        - id: collectors
+          onlyIf: terms.CONTEST
+          stage: { kind: KILL, system: ALDEBARAN, faction: SYNDICATE, count: 3, pay: 20000, text: "DESTROY 3 SYNDICATE COLLECTORS AT ALDEBARAN" }
+
+    - id: SITE_PREPARATION
+      name: "SITE PREPARATION"
+      poster: LEDGER
+      brief: "LEDGER HAS PICKED UP A SIGNAL AT RIGEL IN A HALCYON FORMAT THAT SHOULD NOT STILL EXIST, AND WANTS TO SHOW YOU."
+      after: THE_LISTENING_POST
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: MISSION_DONE, target: SALVAGE_RIGHTS }
+      lines:
+        offer: { file: vo_ledger_prep_offer_01, text: "Captain. There is a signal at Rigel in a format I know, and that should not still exist. I would like to go and look. With you, I mean. I can't go anywhere without you." }
+        take: { file: vo_ledger_prep_take_01, text: "Thank you. The Void fly near it, so we only need a scan, from forty kilometres. Then we may leave as fast as you like." }
+        done: { file: vo_ledger_prep_done_01, text: "Site preparation, on schedule, for a company that ended a hundred and fifty years ago. Whatever is building out here is still following orders. And we hold the charter." }
+      reward: { credits: 50000, archive: quiet_work_order }
+      steps:
+        - id: drive
+          goal: DRIVE_READY
+          objective: "FILL THE XENON TANK AND CARRY ONE SPARE"
+        - id: rigel
+          goal: IN_SYSTEM
+          target: RIGEL
+          objective: "M FOR THE MAP · CLICK RIGEL · THE VOID FLY HERE"
+        - id: scan
+          goal: SITE_FOUND
+          target: rigel_site_prep
+          objective: "FIND THE SIGNAL NEAR RIGEL II · HOLD V WITHIN 40 KM TO SCAN · THEN LEAVE IF YOU LIKE"
+          done: { file: vo_ledger_prep_reveal_01, text: "That's FOREMAN. That's... my department." }
 
     - id: THE_CODES
       name: "THE CODES"
