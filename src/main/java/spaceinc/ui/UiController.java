@@ -413,7 +413,7 @@ public class UiController {
 
     private void processMarketBuy(Pt click, MarketCtx ctx) {
         float rowY = ctx.rowY;
-        List<MarketCatalog.MarketListing> listings = MarketCatalog.listingsFor(s.activeStation);
+        List<MarketCatalog.MarketListing> listings = MarketCatalog.listingsFor(s, s.activeStation);
         int end = Math.min(listings.size(), ctx.scroll + ctx.visRows);
         for (int i = ctx.scroll; i < end; i++) {
             MarketCatalog.MarketListing ml = listings.get(i);
@@ -597,7 +597,7 @@ public class UiController {
     private int marketMaxScroll() {
         if (s.activeStation == null || s.marketMode == null) return 0;
         int total = "BUY".equals(s.marketMode)
-            ? MarketCatalog.listingsFor(s.activeStation).size()
+            ? MarketCatalog.listingsFor(s, s.activeStation).size()
             : s.getHangarFor(s.activeStation).items.size();
         return Math.max(0, total - marketVisRows(s.marketH));
     }

@@ -274,7 +274,8 @@ full script is in `docs/voice-script.md` section 4.5. No other speaker is needed
 - A rank-up is a moment: a comms message from LEDGER or Okafor and a banner.
 - **Company name and livery** are picked at rank 2: a colour pair used on structures and drones.
 
-**After phase 3: Story pass 1 (Prologue and Act 1).** A first-launch prologue, LEDGER waking up, the
+**After phase 3: Story pass 1 (Prologue and Act 1).** Designed in detail below ("Story pass 1 in
+detail"), for STORY mode, after the two game modes ("Game modes in detail"). A first-launch prologue, LEDGER waking up, the
 Okafor contract chain, the Kessler-Vance underbid, the scripted first contact with Rattle, and the
 charter at the end of Act 1.
 
@@ -1501,6 +1502,306 @@ The post-game effects are worked out from the ending on load, not saved separate
   or CLOSED).
 - **Tests:** PostGameTest, EldestTest and VoidAlliesTest (new); DirectiveConfigLoaderTest,
   DirectiveSavesTest and the persistence fixture updated.
+
+## Game modes in detail: STORY and FREE PLAY
+
+**Status:** designed and built on `feature/lore` (2026-12-05), awaiting QA. M.6 lists where the
+build differs. Story pass 1 depends on it. Decisions taken with the user:
+- **Two modes.** STORY has everything. FREE PLAY has the induction and every game system, but not
+  the plot.
+- **Plot only.** FREE PLAY takes out the story: the prologue and epilogue, the story missions,
+  FOREMAN's reveal, the Directive and the endings. The characters who react to what the player does
+  stay: LEDGER, Okafor, the Comptroller, Rattle and the Colony Warden. So do lines from them that hint
+  at the lore (Rattle's singing, Okafor's tone): they are flavour, not plot.
+- **Fixed per save.** The mode is chosen on NEW GAME and kept for that save, as the ending is.
+- **Older saves load as STORY.** They were made with the lore on, and nothing they have is taken away.
+
+### M.1 Choosing a mode
+
+NEW GAME on the title screen opens a card with two choices:
+
+| Button | Line under it |
+|---|---|
+| **STORY** | "Build a company and find out what happened to the frontier. With characters, missions and an ending." |
+| **FREE PLAY** | "Build a company in the frontier. Every system, no plot, no ending." |
+
+- STORY starts with the prologue (S1.3), then the world and the induction's offer.
+- FREE PLAY goes straight to the world and the induction's offer.
+- The induction and the later tours run the same in both modes.
+- The save list and the pause menu show the save's mode.
+
+### M.2 What each mode has
+
+| In both modes | STORY only |
+|---|---|
+| The induction, combat training, the fabrication course and LEDGER's tips | The prologue (S1.3) and the epilogue cards |
+| Comms reactions from LEDGER, Okafor, the Comptroller, Rattle and the Colony Warden | Story missions (pass 1 and pass 4), and the offers and missions waiting in the comms log |
+| Reputation and standing | FOREMAN's voice: registration requests, the relay, and his campaign-stage lines |
+| Contracts, and company rank 1 to 5 | The Crab Pulsar relay, the Directive, the three endings and the post-game |
+| Signals, surveys and sites, with their loot | The Archive: its window, entries and chain rewards |
+| Planets, stations and trade goods | The eldest and the wells stirring |
+| Allies, convoys and settlements | Margit Vance and Mother Sorensen, who speak only in the story |
+| Campaigns (Lantern, the Rigel Line, the Foundry), with their stage text and rewards | Rank 6, Sovereign Charter |
+| Wells, well-glass, player jump gates and the Choir | |
+
+The Void is the same hostile faction in both modes: FOREMAN's swarms. In FREE PLAY it never speaks,
+so the reveal that it is Halcyon's seed fleet never happens.
+
+### M.3 Gaps FREE PLAY fills
+
+Taking the plot out leaves a few gaps in the game systems. FREE PLAY fills them so that nothing is
+locked out:
+- **Mk II blueprints.** Today they come from campaigns, the Archive's chain rewards and rare drops
+  in tiers 4 and 5. Without the Archive, the Beam Laser Mk II and Shield Generator Mk II would come
+  only from drops. In FREE PLAY the fabrication yards sell all seven Mk II blueprints, priced from
+  600,000 to 1,200,000 CR, alongside the dearer subcomponent blueprints. STORY is unchanged.
+- **Rank 3.** In STORY it comes from THE CHARTER (S1.5). In FREE PLAY it keeps today's rule: 10
+  contracts and 2,000,000 CR net worth.
+- **The top rank is 5** (Frontier Power, from a campaign). Rank 6 needs an ending, so FREE PLAY's
+  rank card shows rank 5 as the last.
+- **No ending.** FREE PLAY never ends. Winning the Foundry campaign pays its reward and nothing more:
+  no FOREMAN, and no relay.
+- **The Choir harm tally** is still counted, but only Rewrite reads it, so it does nothing in FREE
+  PLAY. Building a gate on a living well still costs Holdout and Driftborn standing, because those
+  factions care about the Choir in both modes.
+
+### M.4 Saves
+
+- A new field in the save: `game_mode`, STORY or FREE_PLAY. A save without it is STORY.
+- The mode never changes after NEW GAME. There is no option to change it.
+
+### M.5 Build notes
+
+- **One check.** `GameState.mode` holds the mode, and one helper (`Lore.isOn(s)`) is what every
+  story feature asks. In FREE PLAY:
+  - `Missions.update` offers nothing.
+  - The relay, the Directive and the eldest are never placed or targeted.
+  - The prologue and the epilogue never open.
+  - The Archive never unlocks, and its window is not shown.
+  - FOREMAN's registration and campaign-stage lines are not raised.
+- **Silent speakers.** FREE PLAY silences FOREMAN, VANCE and SORENSEN with `Comms.silence`, the hook
+  built in 4c for Mother Sorensen leaving. Their game-event lines then fall away on their own.
+- **The fabrication market** gains the Mk II blueprints, marked for FREE PLAY only.
+- **The rank rule** reads the mode for rank 3 and rank 6.
+- **Tests:**
+  - A FREE PLAY game offers no missions, places no relay, unlocks no Archive entries, and hears
+    nothing from FOREMAN, Vance or Sorensen.
+  - Its yard sells the Mk II blueprints.
+  - Rank 3 by the numbers, and a top rank of 5.
+  - The mode survives a save, and an old save loads as STORY.
+  - STORY is unchanged.
+
+### M.6 As built (2026-12-05)
+
+- **The mode** is `game.GameMode` (STORY or FREE_PLAY), held in `GameState.mode`. Every story
+  feature asks `s.mode.hasStory()`; there is no separate `Lore` helper.
+- **NEW GAME** opens `ui.menu.ModeMenu`: STORY and FREE PLAY, two lines under each, and BACK (or ESC)
+  to the menu. NEW GAME on the game-over screen starts a new game in the same mode as the one that
+  ended. The pause menu shows the mode under its buttons.
+- **The save** has `game_mode` (field 24). A save without it, or with a name it does not know, loads as
+  STORY.
+- **Off in FREE PLAY:**
+  - No mission is updated or offered (`Missions.update`).
+  - No relay is in the Crab system (`Relay.isHere`), and the Directive never opens
+    (`Directive.isOpen`). With no ending, there is no epilogue, eldest or post-game.
+  - FOREMAN never takes notice (`Foreman.speaks`).
+  - FOREMAN, Vance and Sorensen are silenced every frame (`story.FreePlay`, using `Comms.silence`).
+  - The Archive decrypts nothing (`Archive.unlock`), so its chain rewards are never paid. U says
+    "THE ARCHIVE IS PART OF STORY MODE".
+  - The rank line shows Frontier Power as the top rank (`RankText`).
+- **The Mk II blueprints** are `freePlayFactoryMarket` in `items.yaml`, added after a fabrication
+  yard's usual listings by `MarketCatalog.listingsFor(GameState, station)`.
+- **Differences from the design:**
+  - The save list does not show each save's mode, since it would have to read every save; the pause
+    menu does.
+  - Selling a Mk II blueprint pays the usual price for an unlisted item in both modes, so STORY's
+    economy is unchanged.
+  - Rank 3 keeps today's rule in both modes until story pass 1 gives STORY its own.
+- **Tests:**
+  - `FreePlayTest`: no missions; no relay or Directive; FOREMAN takes no notice; the three voices
+    are silent while Okafor still speaks; no Archive.
+  - `GameModeSavesTest`: the mode through a save, an old save as STORY, a new game after game over.
+  - `RankTextTest` and a FREE PLAY case in `MarketCatalogTest`.
+  - The mode card in `TitleMenuTest` and `UiControllerScreensTest`.
+
+## Story pass 1 in detail: the prologue and Act 1
+
+**Status:** designed 2026-12-05, not built. Decisions taken with the user:
+- **A new player comes first.** Nothing in pass 1 asks for a skill the player has not been shown,
+  and nothing makes them wait while the world runs.
+- **The prologue is two cards.** Few names, with the lore left for later.
+- **Missions are offered when the player is ready,** after something they have done, not after a
+  timer.
+- **No Orbis loan in pass 1.**
+- **Signing the charter is enough for rank 3.** The first frontier jump is left to the player, and to
+  Act 2.
+
+Pass 1 is the start of the game: how the player comes to own a ship, a dead company and LEDGER, and
+the first hours in the core up to the frontier charter (bible 8, "Prologue" and "Act 1"). **All of
+pass 1 is STORY only** ("Game modes in detail"): a FREE PLAY game has no prologue and no Act 1
+missions. It builds on what is already in the game:
+- the induction and the two later tours;
+- the mission engine from pass 4a;
+- contracts and rank (phase 3);
+- the epilogue cards (pass 4b);
+- the scripted first contact and Rattle's line after it.
+
+### S1.1 The rule: nothing makes the player wait while air runs out
+
+The ship starts with 20 units of oxygen, about 20 minutes of play, and oxygen burns whenever the
+world runs. So pass 1 keeps to one rule: **the story never asks the player to sit and watch while
+the world runs.**
+
+- **The prologue runs while the game is paused.** It is two cards in the style of the epilogue,
+  shown on NEW GAME before the world starts. While they show, the world stands still, as it does
+  behind the pause menu: no oxygen, no hydrogen, no threat clock, no drones.
+- **It is short and the player sets the pace.** There is one voiced line per card, about 20 seconds
+  in all if both are heard. GO ON moves on at once, even mid-line. SKIP on the first card, or ESC on
+  either card, starts the game straight away.
+- **Everything after the prologue is played, not watched.** Act 1's beats are missions: things to do
+  in the world, with lines on the comms card while you do them. The comms card never stops the game
+  and never blocks play.
+- **Nothing in pass 1 adds to the oxygen pressure.** No mission starts with a timer, and no mission
+  is offered during the induction. The induction's oxygen reserve (2.3) is unchanged.
+
+### S1.2 How it fits the induction
+
+On a new game:
+
+1. **Title screen, NEW GAME, STORY** (M.1). FREE PLAY skips straight to step 3.
+2. **The prologue's two cards**, paused (S1.3). The last card's button is START.
+3. **The world starts.** The induction's offer card shows (TAKE THE INDUCTION or SKIP), as today.
+4. **The induction runs** as built in phase 2, with no changes. LEDGER's new-game line is spoken on
+   the last prologue card, so it is not said again. If the prologue was skipped, the NEW_GAME line
+   plays as it does today.
+5. **Act 1's missions follow the player's skills** (S1.4). The first is offered only once the
+   induction's homework, the first structure, is done. As in pass 4, a mission is never offered while
+   a tour is showing.
+
+The induction stays the "how to play" and the missions are the "why". In the story, the induction is
+LEDGER running Halcyon's New Contractor Induction on a new owner: a direct sequel to the prologue's
+last card, with nothing between them.
+
+**Old saves** never see the prologue, the same as the induction. **PROLOGUE** in the company window
+replays it, as EPILOGUE does, and the replay also pauses the game.
+
+### S1.3 The prologue: LOT 7
+
+Two cards: a title, one or two lines of text, and one spoken line. They name only what the player
+needs in order to start: they bought a ship at an auction, and it came with an AI. Halcyon, the
+Bureau and the charter are left for Act 1, when the player has a reason to care.
+
+| # | Title | Text | Spoken |
+|---|---|---|---|
+| 1 | LOT 7 | "A Federation auction. The last lots of a company that went bust a long time ago. You bid on Lot 7." | Okafor: "Lot 7. One survey ship, one mining licence near Sol, one crate of sundries. Sold, to the only bidder." |
+| 2 | THE CRATE | "The tug leaves you and your ship at your licence in Sol. In the crate is an old company AI. You switch it on." | LEDGER: "Good morning. According to my records, it is FC 263 and you are not authorised personnel. I'll assume one of those is wrong." |
+
+- **Card 2 reuses a line already recorded** (`vo_ledger_new_game_01`). It moves out of the NEW_GAME
+  pool, so a skipped prologue still has four new-game lines to choose from.
+- **Okafor is heard before play,** so her voice is familiar when THE PAPERWORK brings her back.
+
+### S1.4 Act 1: the missions
+
+Four missions in `missions.yaml`, offered one at a time. **Each is offered after something the player
+has already done,** so it never asks for a skill they have not been shown. None blocks the sandbox,
+and NOT NOW leaves each waiting on the comms log.
+
+| Mission | Poster | Offered | Steps | Reward |
+|---|---|---|---|---|
+| THE PAPERWORK | Okafor | Once the induction's homework, the first structure, is done (or the induction was skipped and a structure is built) | Jump to Alpha Centauri; fly to Okafor's Bureau (NEAR STATION); accept a contract (EVENT CONTRACT_ACCEPTED); finish it (EVENT CONTRACT_COMPLETED) | 10,000 CR, FEDERATION +5, entry 1 |
+| HALCYON GEAR | Rattle | Once first contact has ended and combat training is finished or skipped | Rattle points to a Halcyon tug wreck in Sol's outer belt (a new hidden site); find it (NEAR) and salvage it (SALVAGING) | SCAVENGERS +10, entry 2, the tug's salvage |
+| THE UNDERBID | Vance | At rank 2 (Licensed Contractor), after THE PAPERWORK | Vance has taken the next Federation tender under your price and offers a subcontract. Choice: SUBCONTRACT (deliver 20 ore to Kessler-Vance Yards, Procyon, at KV's price; KV +10) or COMPETE (finish two more contracts; FEDERATION +5, KV -5) | 15,000 CR, entry 3 |
+| THE CHARTER | Okafor | 10 contracts done and 2,000,000 CR net worth (today's rank 3 rule) | Fly to Okafor's Bureau; choice: SIGN (the Federation recognises the Halcyon charter and asks you to take the frontier risk). Signing finishes the mission | Rank 3, 50,000 CR, entry 4 |
+
+- **The first gate jump is taught in the mission.** The induction opens the galaxy map but never
+  makes the player jump. So THE PAPERWORK's first step teaches it as the tours do. The objective
+  line names every key: `M FOR THE MAP · CLICK ALPHA CENTAURI · J AT THE SOL GATE TO JUMP · GATES
+  ARE FREE`. Okafor's start line says the trip is short and free, and LEDGER has a nudge line.
+- **The charter comes back in THE PAPERWORK.** At the Bureau, Okafor mentions the Halcyon charter
+  that came in the crate, "never revoked, mostly because nobody could find the form". LEDGER says
+  it would like to read that charter. This plants the finale once the player has met Okafor in
+  play.
+- **Every step is something the game already has.** The goals are ones the engine already checks
+  (EVENT, NEAR, IN_SYSTEM, SALVAGING, RANK, MISSION_DONE, CHOSEN). The one new reward is `rank`.
+- **The layers of the story are hinted at:**
+  - Rattle's wreck carries Halcyon logos, and the salvage line mentions "the old ones singing in the
+    gas giants", which nobody believes.
+  - LEDGER finds its own serial number in the tug's manifest.
+  - Okafor's charter line says a little more than she should.
+- **THE CHARTER ends Act 1.** Signing is enough: rank 3 is never held behind a trip the player is
+  not ready for. Okafor's and LEDGER's lines point at the frontier, and the first one-way jump is the
+  player's to make, and Act 2's (pass 2) to build on. With no Act 2 yet, the sandbox follows.
+
+### S1.5 New systems
+
+Pass 1 is mostly YAML on top of the engines already built. Three small pieces of code:
+
+1. **Story cards, shared by the prologue and the epilogue.** `EndingCard` becomes a general story
+   card, with the epilogue and the prologue as its two users.
+   - A prologue card pauses the game: `GameState.isPaused` gains it.
+   - A new SKIP button and the replay are added.
+   - The prologue's cards live in a new `prologue` block of `story.yaml`.
+2. **In STORY, rank 3 comes from THE CHARTER.** A rank rule can name a mission
+   (`{ mission: THE_CHARTER }`). In FREE PLAY rank 3 keeps today's rule (M.3).
+   - Rank is computed on load, and nothing a save already has is taken away. So a save that has
+     already met the old rule (10 contracts and 2,000,000 CR) counts THE CHARTER as done when it
+     loads, without being offered it.
+   - Until THE CHARTER is done, the rank 3 card in the factions window shows "OKAFOR HAS A CHARTER
+     FOR YOU" once the numbers are met.
+3. **A mission reward may give a rank:** `reward: { rank: 3 }`.
+
+### S1.6 THE ARCHIVE: SOLD AS SEEN
+
+A new chain of four entries, one per mission, in the way THE DIRECTIVE chain has one per pass 4
+mission. They are what Lot 7 really was:
+1. The auction record.
+2. The tug's manifest: one survey ship and one LEDGER unit, "for disposal".
+3. Kessler-Vance's bid file: KV did not bid for Lot 7 because its lawyers had already read the
+   charter.
+4. The charter's own text.
+
+It pays 40,000 CR and a mining drone.
+
+### S1.7 Lines
+
+About 24 new lines, recorded with Eleven v3 like pass 4:
+
+| Speaker | Lines |
+|---|---|
+| Okafor | 8: the prologue's first card, THE PAPERWORK (with the charter) and THE CHARTER |
+| Vance | 4: THE UNDERBID, and each choice |
+| Rattle | 5: HALCYON GEAR, with the singing |
+| LEDGER | 7: the gate-jump nudge, reactions on each mission, the tug manifest and the chain's completion |
+
+Card 2 reuses `vo_ledger_new_game_01`. No new voice is needed.
+
+### S1.8 Build order
+
+On `feature/lore` like the other passes, after the game modes ("Game modes in detail"), in two
+parts, each committed and QA'd on its own:
+1. **1a, the prologue:**
+   - The shared story card.
+   - The pause, SKIP and replay.
+   - The two cards and their one new Okafor line.
+   - The new-game line moved.
+   - Tests: the prologue pauses the world (oxygen does not fall while it shows), SKIP, ESC, the
+     replay, and old saves.
+2. **1b, Act 1:**
+   - The four missions.
+   - The rank rule and rank reward, and the old-save rule.
+   - The new Sol tug site.
+   - The SOLD AS SEEN chain.
+   - Lines and tests, in the way pass 4's were. Tests cover the Act 1 missions, including that none
+     is offered before the first structure, and the rank rule.
+
+### S1.9 Out of scope for pass 1
+
+- Acts 2 and 3 (passes 2 and 3).
+- Changes to the induction's steps or lines.
+- Cutscenes or animation: the prologue is cards with voices, like the epilogue.
+- The Orbis loan, and an Orbis voice. Orbis stays a bank and insurer with a station until a later
+  pass.
+- A Kessler-Vance presence in space beyond its station.
 
 ## Story pass 4 in detail: Act 4, the endings and the post-game
 

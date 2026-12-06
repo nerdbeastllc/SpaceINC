@@ -61,6 +61,9 @@ final class ItemConfigLoader {
         root.namedBlocks("goods").forEach(this::readGood);
         root.blocks("market").forEach(d -> readListing(d, catalog.market));
         if (root.has("factoryMarket")) root.blocks("factoryMarket").forEach(d -> readListing(d, catalog.factoryMarket));
+        if (root.has("freePlayFactoryMarket")) {
+            root.blocks("freePlayFactoryMarket").forEach(d -> readListing(d, catalog.freePlayFactoryMarket));
+        }
         root.blocks("starterCargo").forEach(this::readStarterStack);
         readCombat();
         return catalog;

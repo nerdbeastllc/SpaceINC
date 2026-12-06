@@ -2,6 +2,7 @@ package spaceinc.economy;
 
 import spaceinc.config.ItemCatalog;
 import spaceinc.config.StationRules;
+import spaceinc.game.GameState;
 import spaceinc.items.ShipInventory;
 import spaceinc.world.StarSystem;
 
@@ -35,10 +36,20 @@ public final class MarketCatalog {
 
     private static final List<MarketListing> FOR_SALE = forSale(ItemCatalog.get().market);
     private static final List<MarketListing> FACTORY_FOR_SALE = forSale(ItemCatalog.get().factoryMarket);
+    private static final List<MarketListing> FREE_PLAY_FACTORY_FOR_SALE = forSale(ItemCatalog.get().freePlayFactoryMarket);
 
     private static final Map<String, List<MarketListing>> BY_STATION = new ConcurrentHashMap<>();
 
-    /** What a station offers on its BUY terminal, at its own prices. */
+    /** What a station offers on its BUY terminal in this game: a fabrication yard sells more in FREE PLAY. */
+    public static List<MarketListing> listingsFor(GameState s, StarSystem.MarketStation st) {
+        List<MarketListing> usual = listingsFor(st);
+        if (s.mode.hasStory() || st == null || !st.isFactory) return usual;
+        List<MarketListing> all = new ArrayList<>(usual);
+        all.addAll(FREE_PLAY_FACTORY_FOR_SALE);
+        return List.copyOf(all);
+    }
+
+    /** What a station offers on its BUY terminal, at its own prices, as in STORY. */
     public static List<MarketListing> listingsFor(StarSystem.MarketStation st) {
         List<MarketListing> base = (st != null && st.isFactory) ? FACTORY_FOR_SALE : FOR_SALE;
         if (st == null || StationRules.get().station(st.id) == null) return base;

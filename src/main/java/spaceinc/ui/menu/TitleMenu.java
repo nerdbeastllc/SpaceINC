@@ -68,7 +68,7 @@ public final class TitleMenu {
     private static boolean choose(GameState s, Item item) {
         switch (item) {
             case CONTINUE -> GameLoader.load(s, s.continueSave);
-            case NEW_GAME -> GameLoader.newGame(s);
+            case NEW_GAME -> ModeMenu.open(s);
             case LOAD -> LoadMenu.open(s);
             case SETTINGS -> SettingsMenu.open(s);
             case LICENSE -> s.legal.open(LegalState.Mode.ABOUT);

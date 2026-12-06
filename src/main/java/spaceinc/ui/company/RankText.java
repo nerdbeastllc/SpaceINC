@@ -10,12 +10,16 @@ import java.util.Locale;
 
 /** What the next rank needs, and how far the company has got: "NEXT: CHARTER COMPANY · CONTRACTS 3 / 10 · ...". */
 final class RankText {
+    /** FREE PLAY's top rank: the last, Sovereign Charter, needs an ending. */
+    static final int FREE_PLAY_TOP = 5;
+
     private RankText() {}
 
     static String next(GameState s) {
         CompanyRank ranking = s.company.ranking;
         int next = ranking.rank() + 1;
-        if (next > ranking.ranks().size()) return "THE HIGHEST RANK. THERE IS NOWHERE LEFT TO CLIMB.";
+        int top = s.mode.hasStory() ? ranking.ranks().size() : FREE_PLAY_TOP;
+        if (next > top) return "THE HIGHEST RANK. THERE IS NOWHERE LEFT TO CLIMB.";
         CompanyRules.Rank rank = ranking.ranks().get(next - 1);
         if (!rank.earnable()) return "NEXT: " + rank.name() + " · NOT OPEN YET";
         CompanyRank.Progress now = CompanyRank.Progress.of(s, s.company.contracts.completed());

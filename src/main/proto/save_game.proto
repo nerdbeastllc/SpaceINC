@@ -51,6 +51,8 @@ message SaveGame {
   DirectiveState directive = 22;
   // Story pass 4: the story missions; unset in a save made before them, which has none taken.
   MissionsState missions = 23;
+  // STORY or FREE_PLAY, chosen on NEW GAME; empty in a save made before modes, which loads as STORY.
+  string game_mode = 24;
 }
 
 // The story missions.

@@ -80,7 +80,7 @@ public final class Directive {
 
     /** True once the campaign that opens it has been won. */
     public boolean isOpen(GameState s) {
-        return s.company.campaigns.hasWon(rules.opensAfter());
+        return s.mode.hasStory() && s.company.campaigns.hasWon(rules.opensAfter());
     }
 
     /** True if Rewrite the directive can be chosen now. */

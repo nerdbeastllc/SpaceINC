@@ -160,6 +160,7 @@ public final class SaveManager {
         builder.setChoir(ChoirSaves.toProto(state.choir.saved()));
         builder.setDirective(DirectiveSaves.toProto(state.directive.saved()));
         builder.setMissions(MissionSaves.toProto(state.story.missions.saved()));
+        builder.setGameMode(state.mode.name());
         for (Map.Entry<String, ShipInventory> entry : state.stationHangars.entrySet()) {
             builder.putStationHangars(entry.getKey(), buildInventoryProto(entry.getValue().items));
         }
@@ -327,6 +328,7 @@ public final class SaveManager {
         state.choir = ChoirSaves.fromProto(proto);
         state.directive = DirectiveSaves.fromProto(proto);
         state.missions = MissionSaves.fromProto(proto);
+        state.mode = spaceinc.game.GameMode.named(proto.getGameMode());
         state.distanceScale = (proto.getDistanceScale() > 0f)
             ? proto.getDistanceScale() : StarSystemConfig.baseDistanceScale();
         if (proto.hasShip()) applyShipProto(proto.getShip(), state);
@@ -507,6 +509,8 @@ public final class SaveManager {
         public spaceinc.choir.Choir.Saved choir = spaceinc.choir.Choir.Saved.NONE;
         public spaceinc.directive.Directive.Saved directive = spaceinc.directive.Directive.Saved.NONE;
         public spaceinc.story.Missions.Saved missions = spaceinc.story.Missions.Saved.NONE;
+        /** STORY or FREE PLAY; STORY for a save made before modes. */
+        public spaceinc.game.GameMode mode = spaceinc.game.GameMode.STORY;
         /** The distance scale the game was saved at; a new game is made at the current one. */
         public float distanceScale = StarSystemConfig.distanceScale();
         public final List<MarketDemand.Glut> marketGluts = new ArrayList<>();

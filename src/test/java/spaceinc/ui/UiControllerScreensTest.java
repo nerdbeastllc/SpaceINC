@@ -1,5 +1,6 @@
 package spaceinc.ui;
 
+import spaceinc.game.GameMode;
 import spaceinc.game.GameState;
 import spaceinc.game.Peril;
 import spaceinc.testsupport.TestGames;
@@ -9,6 +10,7 @@ import spaceinc.ui.hud.SurvivalLayout;
 import spaceinc.ui.menu.LegalLayout;
 import spaceinc.ui.menu.LegalState;
 import spaceinc.ui.menu.LoadMenu;
+import spaceinc.ui.menu.ModeMenu;
 import spaceinc.ui.menu.PauseMenu;
 import spaceinc.ui.menu.SaveMenu;
 import spaceinc.ui.menu.SettingsMenu;
@@ -72,6 +74,8 @@ class UiControllerScreensTest {
         TitleMenu.open(game);
 
         ui.click(TitleMenu.button(game, TitleMenu.Item.NEW_GAME));
+        assertEquals(ModeMenu.MODE, game.menuSubMode);
+        ui.click(ModeMenu.button(game, GameMode.STORY));
 
         assertFalse(game.atTitle);
         assertFalse(ui.quit);

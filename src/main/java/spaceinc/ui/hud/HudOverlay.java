@@ -628,7 +628,7 @@ public class HudOverlay {
         int visRows = Math.max(2, (int) ((mh - 64f) / 38f));
         float trackH = Math.max(48f, mh - 64f);
         ShipInventory hangar = s.getHangarFor(s.activeStation);
-        java.util.List<MarketCatalog.MarketListing> listings = MarketCatalog.listingsFor(s.activeStation);
+        java.util.List<MarketCatalog.MarketListing> listings = MarketCatalog.listingsFor(s, s.activeStation);
         int totalRows = "BUY".equals(s.marketMode) ? listings.size() : hangar.items.size();
         int scroll = Math.max(0, Math.min(s.marketScrollRow, Math.max(0, totalRows - visRows)));
 

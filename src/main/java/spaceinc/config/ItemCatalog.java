@@ -37,6 +37,8 @@ public final class ItemCatalog {
     public final Map<String, String> descriptions = new HashMap<>();
     public final List<MarketCatalog.MarketListing> market = new ArrayList<>();
     public final List<MarketCatalog.MarketListing> factoryMarket = new ArrayList<>();
+    /** Sold at fabrication yards in FREE PLAY only, after the factory market. */
+    public final List<MarketCatalog.MarketListing> freePlayFactoryMarket = new ArrayList<>();
     public final List<ShipInventory.StarterStack> starterCargo = new ArrayList<>();
     final Map<String, float[]> categoryColors = new HashMap<>();
     float[] defaultTileColor;

@@ -34,8 +34,15 @@ public final class GameLoader {
         }
     }
 
+    /** A new game in the same mode as the one on screen, as after the game is over. */
     public static void newGame(GameState s) {
+        newGame(s, s.mode);
+    }
+
+    /** A new game in the mode chosen on the title screen. */
+    public static void newGame(GameState s, GameMode mode) {
         SaveManager.LoadedState st = new SaveManager.LoadedState();
+        st.mode = mode;
         st.credits = ItemCatalog.get().economy.startingCredits();
         st.shipItems = new ShipInventory().items;
         apply(s, st);
@@ -47,6 +54,7 @@ public final class GameLoader {
     private static void apply(GameState s, SaveManager.LoadedState st) {
         boolean rescaled = SavedScale.rescale(st);
         StoryEvents.mute(s);
+        s.mode = st.mode;
         s.story.restore(st.story);
         s.story.missions.restore(st.missions);
         s.company.restore(st.company);

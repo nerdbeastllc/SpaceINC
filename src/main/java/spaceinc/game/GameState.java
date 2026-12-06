@@ -83,6 +83,8 @@ public class GameState {
     public boolean quitRequested = false;
     /** The name the running game was loaded from or saved as; a new game gets an unused one. */
     public String gameName = AutosaveFiles.unusedGameName();
+    /** STORY or FREE PLAY, chosen on NEW GAME and kept for the save. */
+    public GameMode mode = GameMode.STORY;
     public final Autosave autosave = new Autosave();
     /** The text on the save screen, filled in from the game's name when the screen opens. */
     public String saveNameInput = "";

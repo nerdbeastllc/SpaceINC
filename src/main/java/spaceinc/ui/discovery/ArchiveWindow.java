@@ -21,13 +21,19 @@ public final class ArchiveWindow {
     static final float WIDTH = 940f;
     static final float TOP = 60f;
     static final String TITLE = "ARCHIVE";
+    static final String NO_ARCHIVE = "THE ARCHIVE IS PART OF STORY MODE";
     static final String HINT = "U OR ESC TO CLOSE";
     static final float TEXT = 1.25f;
     static final float SMALL = 1.15f;
 
     private ArchiveWindow() {}
 
+    /** U: opens or closes the Archive; FREE PLAY has none, and says so. */
     public static void toggle(GameState s) {
+        if (!s.mode.hasStory()) {
+            s.setStatus(NO_ARCHIVE);
+            return;
+        }
         StoryWindowState w = s.storyWindows;
         boolean open = !w.archiveOpen;
         w.closeAll();

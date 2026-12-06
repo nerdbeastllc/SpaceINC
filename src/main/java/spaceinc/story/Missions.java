@@ -105,8 +105,9 @@ public final class Missions {
         all.forEach(m -> m.resume(s));
     }
 
-    /** One frame: missions move on, and one falls due to be offered when nothing else is on the panel. */
+    /** One frame: missions move on, and one falls due to be offered when nothing else is on the panel. None in FREE PLAY. */
     void update(GameState s, double dt, boolean tourShowing) {
+        if (!s.mode.hasStory()) return;
         all.forEach(m -> m.update(s, dt));
         if (tourShowing || shown() != null) return;
         for (Mission m : all) {

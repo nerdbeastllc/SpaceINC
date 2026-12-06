@@ -51,6 +51,7 @@ public final class PauseMenu {
             new HudOverlay.Rgba(0.03f, 0.05f, 0.09f, 0.95f));
         hud.drawRect(panel.x(), panel.y(), panel.width(), 2, HudOverlay.CYAN);
         hud.drawText(panel.x() + 92, panel.y() + 18, 2.0f, "SPACEINC MENU", HudOverlay.CYAN);
+        hud.drawText(panel.x() + (WIDTH - BUTTON_WIDTH) * 0.5f, panel.y() + HEIGHT - 18f, 1.1f, s.mode.label, HudOverlay.MUTED);
         for (Item item : Item.values()) {
             MenuButton.Style style = item == Item.QUIT ? MenuButton.Style.QUIT : MenuButton.Style.NORMAL;
             MenuButton.draw(hud, button(s, item), item.label, style);

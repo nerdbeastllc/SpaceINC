@@ -1,6 +1,7 @@
 package spaceinc.ui.menu;
 
 import spaceinc.config.ItemCatalog;
+import spaceinc.game.GameMode;
 import spaceinc.game.GameState;
 import spaceinc.game.Peril;
 import spaceinc.testsupport.PersistenceFiles;
@@ -103,14 +104,51 @@ class TitleMenuTest {
     }
 
     @Test
-    void newGameStartsPlaying() {
-        game.credits = 5;
+    void newGameAsksWhichMode() {
         TitleMenu.open(game);
 
         choose(TitleMenu.Item.NEW_GAME);
 
+        assertEquals(shows(true, ModeMenu.MODE, LegalState.Mode.CLOSED, false), screen());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"STORY", "FREE_PLAY"})
+    void aModeChosenStartsPlayingInIt(GameMode mode) {
+        game.credits = 5;
+        game.mode = mode == GameMode.STORY ? GameMode.FREE_PLAY : GameMode.STORY;
+        TitleMenu.open(game);
+        choose(TitleMenu.Item.NEW_GAME);
+
+        player.click(ModeMenu.button(game, mode));
+
         assertEquals(shows(false, null, LegalState.Mode.CLOSED, false), screen());
         assertEquals(ItemCatalog.get().economy.startingCredits(), game.credits);
+        assertEquals(mode, game.mode);
+    }
+
+    @Test
+    void backFromTheModesIsTheMenu() {
+        TitleMenu.open(game);
+        choose(TitleMenu.Item.NEW_GAME);
+
+        player.click(ModeMenu.backButton(game));
+
+        assertEquals(shows(true, null, LegalState.Mode.CLOSED, false), screen());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"800, 600", "1280, 720"})
+    void theModesFitTheirCard(int width, int height) {
+        game.winWidth = width;
+        game.winHeight = height;
+        for (GameMode mode : GameMode.values()) {
+            WindowRect at = ModeMenu.button(game, mode);
+            for (String line : ModeMenu.about(mode)) {
+                assertTrue((line.length() * 6f - 1f) * 1.05f <= 620f - 48f, line);
+            }
+            assertTrue(at.y() + at.height() < ModeMenu.backButton(game).y(), mode.name());
+        }
     }
 
     @ParameterizedTest

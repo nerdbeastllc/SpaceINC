@@ -102,11 +102,12 @@ public final class Archive {
     }
 
     /**
-     * Decrypts an entry, and pays its chain's reward if that was the last one.
+     * Decrypts an entry, and pays its chain's reward if that was the last one. FREE PLAY has no Archive.
      *
      * @return true if the entry was new
      */
     public boolean unlock(GameState s, String entryId) {
+        if (!s.mode.hasStory()) return false;
         DiscoveryRules.Chain chain = rules.chainOf(entryId);
         if (chain == null || !unlocked.add(entryId)) return false;
         StoryEvents.raise(s, StoryEvent.ARCHIVE_UNLOCKED, chain.id());

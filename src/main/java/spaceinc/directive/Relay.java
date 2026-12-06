@@ -22,9 +22,9 @@ public final class Relay {
         return DirectiveRules.get().relay();
     }
 
-    /** True if the relay is in the system the ship is in. */
+    /** True if the relay is in the system the ship is in. In FREE PLAY there is no relay. */
     public static boolean isHere(GameState s) {
-        return isIn(s.currentSystemId);
+        return s.mode.hasStory() && isIn(s.currentSystemId);
     }
 
     /** True if the relay is in this system. */

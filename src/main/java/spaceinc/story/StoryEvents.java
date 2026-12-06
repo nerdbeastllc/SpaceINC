@@ -70,6 +70,7 @@ public final class StoryEvents {
     public static void update(GameState s, float dt, boolean paused) {
         Story story = s.story;
         if (story.muted) return;
+        FreePlay.quiet(s);
         story.watch.notice(s);
         story.idleDrones.notice(s);
         story.supplies.notice(s);

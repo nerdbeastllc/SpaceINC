@@ -969,7 +969,8 @@ blueprints:
       - { item: SUB_HULL_PLATE, count: 2 }
       - { item: SUB_WIRE_HARNESS, count: 1 }
 
-  # Mk II mod blueprints: never sold, only dropped by frontier kills and outposts.
+  # Mk II mod blueprints: dropped by frontier kills and outposts, and given by campaigns and the Archive.
+  # Only FREE PLAY, which has no Archive, sells them (freePlayFactoryMarket).
   PULSE_LASER_MK2:
     name: "BP: PULSE LASER MK II"
     code: "BP-PL2"
@@ -1213,6 +1214,17 @@ factoryMarket:
   - { item: BP_DRONE_BUILDER,    buy: 1800000, sell: 1080000 }
   - { item: BP_DRONE_LOGISTICS,  buy: 1800000, sell: 1080000 }
   - { item: BP_DRONE_REPAIR,     buy: 1900000, sell: 1140000 }
+
+# Sold at fabrication yards in FREE PLAY only, after the factoryMarket above: FREE PLAY has no
+# Archive, whose chain rewards are where STORY gets most Mk II blueprints.
+freePlayFactoryMarket:
+  - { item: BP_PULSE_LASER_MK2,  buy: 600000,  sell: 360000 }
+  - { item: BP_AUTOCANNON_MK2,   buy: 600000,  sell: 360000 }
+  - { item: BP_SHIELD_GEN_MK2,   buy: 700000,  sell: 420000 }
+  - { item: BP_MISSILE_POD_MK2,  buy: 800000,  sell: 480000 }
+  - { item: BP_BEAM_LASER_MK2,   buy: 900000,  sell: 540000 }
+  - { item: BP_RAILGUN_MK2,      buy: 1100000, sell: 660000 }
+  - { item: BP_TORPEDO_BAY_MK2,  buy: 1200000, sell: 720000 }
 
 # Cargo aboard a new ship. slot is [column, row] in the 6 x 12 cargo grid.
 starterCargo:

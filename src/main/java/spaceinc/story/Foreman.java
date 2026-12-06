@@ -23,9 +23,9 @@ public final class Foreman {
 
     private Foreman() {}
 
-    /** True once the company is big enough for FOREMAN to take notice, until the directive is settled. */
+    /** True once the company is big enough for FOREMAN to take notice, until the directive is settled; never in FREE PLAY. */
     public static boolean speaks(GameState s) {
-        return s.company.rank() >= FROM_RANK && !s.directive.isSettled();
+        return s.mode.hasStory() && s.company.rank() >= FROM_RANK && !s.directive.isSettled();
     }
 
     /**

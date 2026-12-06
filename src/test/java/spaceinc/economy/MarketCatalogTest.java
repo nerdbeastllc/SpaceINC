@@ -77,4 +77,20 @@ class MarketCatalogTest {
         assertEquals(0, ore.buyPrice);
         assertTrue(!ore.isForSale() && !MarketCatalog.listingsFor(null).contains(ore));
     }
+
+    @Test
+    void inFreePlayTheYardAlsoSellsMarkTwoBlueprints() {
+        spaceinc.game.GameState story = TestGames.sol();
+        spaceinc.game.GameState free = TestGames.sol();
+        free.mode = spaceinc.game.GameMode.FREE_PLAY;
+
+        List<String> yard = ids(MarketCatalog.listingsFor(free, station(true)));
+
+        assertEquals(ids(MarketCatalog.listingsFor(station(true))), ids(MarketCatalog.listingsFor(story, station(true))));
+        for (String bp : List.of("BP_PULSE_LASER_MK2", "BP_BEAM_LASER_MK2", "BP_AUTOCANNON_MK2", "BP_RAILGUN_MK2",
+                "BP_MISSILE_POD_MK2", "BP_TORPEDO_BAY_MK2", "BP_SHIELD_GEN_MK2")) {
+            assertTrue(yard.contains(bp), bp);
+        }
+        assertEquals(ids(MarketCatalog.listingsFor(station(false))), ids(MarketCatalog.listingsFor(free, station(false))));
+    }
 }
