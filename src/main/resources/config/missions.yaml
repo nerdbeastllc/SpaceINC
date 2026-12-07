@@ -20,7 +20,8 @@
 #             (since the step began), TOUR_OVER (a tour id), FIRST_CONTACT_OVER, SITE_FOUND and
 #             SITE_SALVAGED (a site id) and RANK_READY (a rank's needs met, but for its mission);
 #             for Act 2, DRIVE_READY (the jump drive can go out and back) and CARGO_HELD (at least the
-#             amount of an item in the hold).
+#             amount of an item in the hold); for Act 3, GATES_BUILT (at least the amount of jump gates
+#             finished, however long ago).
 #             EVENT may name a subject, EVENT:SUBJECT.
 #     stage:  a campaign stage (config/campaigns.yaml): KILL, OUTPOST, SURVEY, DELIVER or HOLD.
 #     choice: one or more options { id, label, text, credits, standing, withdraw, said, blueprint }, with objective
@@ -396,6 +397,40 @@ missions:
               text: "SIGN THE COMPACT WITH THE TAU CETI HOLDOUTS. HOLDOUTS +15."
               said: { file: vo_sorensen_compact_sign_01, text: "Signed. Holdouts and a company, at one table. My great-grandmother would have had words. Good ones, mostly." }
 
+    - id: THE_SONG
+      name: "THE SONG"
+      poster: RATTLE
+      brief: "RATTLE SAYS A SHOAL AT BETELGEUSE SINGS, AND HIS SCAVENGERS WON'T GO NEAR IT. HE WANTS YOU TO LISTEN."
+      after: SITE_PREPARATION
+      lines:
+        offer: { file: vo_rattle_song_offer_01, text: "Scrap-boss, Rattle. Remember the singing I told you about at the Drift? There's a shoal at Betelgeuse that does it. My lot won't go near. Will you?" }
+        take: { file: vo_rattle_song_take_01, text: "Take the drive and a spare. Find the shoal, then find the big ones. And listen, eh? Just listen." }
+        done: { file: vo_rattle_song_done_01, text: "I've been laughing about the singing for thirty years. I don't think I'll laugh about it again." }
+      reward: { standing: { SCAVENGERS: 10 }, archive: annex_survey_12 }
+      steps:
+        - id: drive
+          goal: DRIVE_READY
+          objective: "FILL THE XENON TANK AND CARRY ONE SPARE"
+        - id: betelgeuse
+          goal: IN_SYSTEM
+          target: BETELGEUSE
+          objective: "M FOR THE MAP · CLICK BETELGEUSE"
+        - id: shoal
+          goal: SITE_FOUND
+          target: betelgeuse_song
+          objective: "FIND THE SINGING SHOAL IN BETELGEUSE II'S UPPER AIR · HOLD V TO SCAN"
+          done: { speaker: LEDGER, file: vo_ledger_song_survey_01, text: "A pattern that repeats. The Federation recorded this once, in Survey 12, and filed it as instrument fault. Our instruments are fine." }
+        - id: herd
+          goal: NEAR
+          target: HERD
+          objective: "FIND THE CHOIR'S HERD AND FLY AMONG IT"
+          done: { file: vo_rattle_song_herd_01, text: "There they are. Ease off the engines, scrap-boss. They don't like the noise." }
+        - id: rise
+          goal: EVENT
+          target: CHOIR_LEVIATHAN_RISEN
+          objective: "WAIT NEAR BETELGEUSE III FOR A LEVIATHAN TO RISE"
+          done: { file: vo_rattle_song_rise_01, text: "Oh. Oh, look at that. It's real. It was always real." }
+
     - id: THE_NEW_GUNS
       name: "THE NEW GUNS"
       poster: OKAFOR
@@ -458,6 +493,64 @@ missions:
               text: "GIVE KESSLER-VANCE A SHARE OF THE FRONTIER SALVAGE. KESSLER-VANCE +15, HOLDOUTS -10, SCAVENGERS -5."
               standing: { KESSLER_VANCE: 15, HOLDOUTS: -10, SCAVENGERS: -5 }
               said: { file: vo_vance_hearing_settle_01, text: "Partners, then. I did say I'd rather it were you." }
+
+    - id: THE_SEVERANCE_FILE
+      name: "THE SEVERANCE FILE"
+      poster: OKAFOR
+      brief: "OKAFOR HAS READ THE PARTS OF THE SEVERANCE INQUIRY THAT WERE NEVER PUBLISHED, AND WANTS YOU TO HAVE THEM. OFF THE RECORD."
+      after: THE_SONG
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: MISSION_DONE, target: THE_NEW_GUNS }
+      lines:
+        offer: { file: vo_okafor_file_offer_01, text: "Captain, Okafor. I've been reading the parts of the Severance inquiry they didn't publish. After Vega, and after those guns, I've stopped trusting what we publish. Come to the Bureau. Don't call ahead." }
+        take: { file: vo_okafor_file_take_01, text: "Dock at the Bureau and come and find me. I'll hand it over myself. Nothing goes on the wire." }
+        done: { file: vo_okafor_file_done_01, text: "If anyone asks, you had that file from a scavenger. Rattle has agreed to be very vague about it." }
+      reward: { archive: annex_a }
+      steps:
+        - id: centauri
+          goal: IN_SYSTEM
+          target: CENTAURI
+          objective: "M FOR THE MAP · CLICK ALPHA CENTAURI"
+        - id: bureau
+          goal: NEAR
+          target: STATION
+          objective: "FLY TO THE BUREAU'S STATION · OKAFOR IS WAITING"
+          done: { file: vo_okafor_file_handover_01, text: "Here. Classified annex A. Every gate was seeded on a living well, and every well went quiet as its gate went up. The Bureau called it natural instability. I once signed off on that wording." }
+        - id: drive
+          goal: DRIVE_READY
+          objective: "FILL THE XENON TANK AND CARRY ONE SPARE"
+        - id: betelgeuse
+          goal: IN_SYSTEM
+          target: BETELGEUSE
+          objective: "M FOR THE MAP · CLICK BETELGEUSE · LEDGER WANTS TO READ THE FILE AT ITS WELL"
+        - id: well
+          goal: NEAR
+          target: WELL
+          objective: "FLY TO BETELGEUSE'S LIVING WELL"
+          done: { speaker: LEDGER, file: vo_ledger_file_well_01, text: "The file matches my readings. This well is alive, and the gates silenced the others. And Halcyon's gate specification preferred living wells. I don't know whether I helped choose them." }
+
+    - id: THE_FIRST_GATE
+      name: "THE FIRST GATE"
+      poster: LEDGER
+      brief: "THE COMPANY MAY BUILD JUMP GATES NOW. LEDGER WANTS YOU TO KNOW WHAT A WELL IS BEFORE YOU PICK ONE."
+      after: THE_SEVERANCE_FILE
+      offerWhen:
+        anyOf:
+          - allOf:
+              - { goal: RANK, amount: 5 }
+      lines:
+        offer: { file: vo_ledger_gate_offer_01, text: "Captain. The company may build jump gates now. Before you do, I'd like you to know what we know. An empty well is only a hole. A living well is the Choir's." }
+        take: { file: vo_ledger_gate_take_01, text: "Pick the well. I'll keep the books, whichever you choose. I'd rather not choose for anyone again." }
+        done: { speaker: FOREMAN, file: vo_foreman_gate_reminder_01, text: "Halcyon Combine field personnel are reminded that site selection is a Combine function." }
+      reward: { credits: 100000, archive: annex_gate_spec }
+      steps:
+        - id: gate
+          goal: GATES_BUILT
+          amount: 1
+          objective: "BUILD A JUMP GATE · AN EMPTY WELL IS SAFE · A LIVING WELL IS THE CHOIR'S"
+          done: { speaker: FOREMAN, file: vo_foreman_gate_noticed_01, text: "Unregistered gate construction detected. Gate logged to Combine inventory." }
 
     - id: THE_CODES
       name: "THE CODES"

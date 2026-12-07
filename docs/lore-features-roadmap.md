@@ -2064,7 +2064,7 @@ On `feature/lore`, in two parts, each committed and QA'd on its own:
 
 ## Story pass 3 in detail: Act 3, the Reach
 
-**Status:** designed 2026-12-06, not built. Rank 5 decided with the user: a campaign and THE HEARING (S3.6).
+**Status:** designed and built 2026-12-06 (3a and 3b). Rank 5 decided with the user: a campaign and THE HEARING (S3.6).
 
 Act 3 runs from the reveal at Rigel (rank 4) to the Foundry (bible 8, "Act 3: The Reach"). The
 company becomes a power. The bible's beats are:
@@ -2248,6 +2248,26 @@ On `feature/lore`, in two parts, each committed and QA'd on its own:
   chain reward cannot give items, so the design's well-glass became credits). `annex_survey_12`,
   `annex_a` and `annex_gate_spec` wait for 3b; `DiscoveryConfigLoaderTest` allows them as PENDING_3B.
 - 14 lines, in the voice script's section 4.23. Tests in `ActThreeMissionsTest`.
+
+**As built (3b):**
+- **`GATES_BUILT`** in `GoalKind`: met when `PlayerGates.finished` (pairs of company gates whose far
+  end has appeared, each counted once) reaches the amount. A begun gate does not count; a gate built
+  before the mission is offered does.
+- **THE SONG** (Rattle): after SITE PREPARATION, listed after THE COMPACT so it is offered second.
+  `DRIVE_READY`, `IN_SYSTEM BETELGEUSE`, `SITE_FOUND betelgeuse_song` (LEDGER on Survey 12), `NEAR
+  HERD`, then `EVENT CHOIR_LEVIATHAN_RISEN`. SCAVENGERS +10 and `annex_survey_12`. A leviathan already
+  up when the player arrives does not count; the player waits for the next rise.
+- **THE SEVERANCE FILE** (Okafor): after THE SONG, offered once THE NEW GUNS is done. `IN_SYSTEM
+  CENTAURI`, `NEAR STATION` (Okafor hands over annex A), `DRIVE_READY`, `IN_SYSTEM BETELGEUSE`, `NEAR
+  WELL` (LEDGER reads the file against the living well). `annex_a`. **Deviation:** a `DRIVE_READY`
+  step is added before Betelgeuse, as in Act 2's blind jumps.
+- **THE FIRST GATE** (LEDGER): after THE SEVERANCE FILE, offered at rank 5. `GATES_BUILT 1`, with
+  FOREMAN noticing the gate as the step's done line and his site-selection reminder as the mission's.
+  100,000 CR and `annex_gate_spec`.
+- **THE CLASSIFIED ANNEX** can now be finished; LEDGER's chain-complete line is in `story.yaml`. The
+  PENDING_3B allowance is gone from `DiscoveryConfigLoaderTest`.
+- 16 lines, in the voice script's section 4.24. Pass 3 has 30 in all, against the design's about 34:
+  LEDGER has 7 rather than 10 and Okafor 7 rather than 8; the others are as designed.
 
 ### S3.9 Out of scope for pass 3
 

@@ -8,8 +8,13 @@ import spaceinc.discovery.Discoveries;
 import spaceinc.discovery.Site;
 import spaceinc.game.GameMode;
 import spaceinc.game.GameState;
+import spaceinc.ship.ShipTanks;
+import spaceinc.structures.PlayerStructure;
+import spaceinc.structures.StructureType;
+import spaceinc.wells.PlayerGates;
 import spaceinc.testsupport.TestGames;
 
+import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -23,19 +28,29 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Act 3, the Holdouts and the guns (story pass 3a): THE COMPACT, THE NEW GUNS, THE HEARING and rank 5. */
+/**
+ * Act 3 (story pass 3): THE COMPACT, THE NEW GUNS, THE HEARING and rank 5; THE SONG, THE SEVERANCE FILE
+ * and THE FIRST GATE.
+ */
 class ActThreeMissionsTest {
     static final String COMPACT = "THE_COMPACT";
     static final String GUNS = "THE_NEW_GUNS";
     static final String HEARING = "THE_HEARING";
+    static final String SONG = "THE_SONG";
+    static final String FILE = "THE_SEVERANCE_FILE";
+    static final String GATE = "THE_FIRST_GATE";
     static final List<String> BEFORE = List.of("THE_PAPERWORK", "HALCYON_GEAR", "THE_UNDERBID", "THE_CHARTER",
         "THE_LONG_TABLE", "THE_DRIFT", "THE_LISTENING_POST", "SALVAGE_RIGHTS", "THE_FIRST_INVOICE", "SITE_PREPARATION");
 
     /** A STORY game at rank 4 in a system, with Acts 1 and 2 and the given missions done, and no tours under way. */
     private static GameState game(String system, String... done) {
+        return game(system, 4, done);
+    }
+
+    private static GameState game(String system, int rank, String... done) {
         GameState s = TestGames.in(system);
         s.mode = GameMode.STORY;
-        s.company.restore(new Company.Saved(4, "", Company.NO_LIVERY, false, 10, 1, List.of()));
+        s.company.restore(new Company.Saved(rank, "", Company.NO_LIVERY, false, 10, 1, List.of()));
         Map<String, Mission.Saved> saved = new HashMap<>();
         for (String id : BEFORE) saved.put(id, new Mission.Saved(Mission.Status.DONE, 0, 0, 0.0));
         for (String id : done) saved.put(id, new Mission.Saved(Mission.Status.DONE, 0, 0, 0.0));
@@ -140,7 +155,7 @@ class ActThreeMissionsTest {
 
     @Test
     void theNewGunsAreFoundAndOpenedAtAldebaran() {
-        GameState s = game("SOL", COMPACT);
+        GameState s = game("SOL", COMPACT, SONG);
         tick(s);
         assertEquals(GUNS, shown(s));
         s.story.missions.take(s, GUNS);
@@ -159,7 +174,7 @@ class ActThreeMissionsTest {
 
     /** THE HEARING taken and run to Vance's question at the Centauri bureau. */
     private static GameState atTheHearing() {
-        GameState s = game("SOL", COMPACT, GUNS);
+        GameState s = game("SOL", COMPACT, SONG, GUNS);
         tick(s);
         assertEquals(HEARING, shown(s));
         s.story.missions.take(s, HEARING);
@@ -220,5 +235,125 @@ class ActThreeMissionsTest {
 
         assertTrue(s.story.missions.isDone(HEARING));
         assertEquals(5, s.company.rank());
+    }
+
+    private static void driveReady(GameState s) {
+        s.ship.tanks.setLevel(ShipTanks.Tank.XENON, 1.0);
+        TestGames.give(s.ship.inventory, "EL_XE", 1);
+        tick(s);
+    }
+
+    @Test
+    void theSongIsTheShoalThenTheHerdThenALeviathanRising() {
+        GameState s = game("SOL", COMPACT);
+        tick(s);
+        assertEquals(SONG, shown(s));
+        s.story.missions.take(s, SONG);
+        double scavengers = s.story.reputation.of("SCAVENGERS");
+
+        driveReady(s);
+        jump(s, "BETELGEUSE");
+        site(s, "betelgeuse_song", Site.State.FOUND);
+        assertEquals("herd", step(s));
+        s.choir.update(s, 0.01f);
+        s.ship.position.set(s.choir.herd().centre());
+        tick(s);
+        assertEquals("rise", step(s));
+        StoryEvents.raise(s, StoryEvent.CHOIR_LEVIATHAN_RISEN, null);
+        tick(s);
+
+        assertTrue(s.story.missions.isDone(SONG));
+        assertEquals(scavengers + 10, s.story.reputation.of("SCAVENGERS"), 0.5);
+        assertTrue(s.discoveries.archive.isUnlocked("annex_survey_12"));
+    }
+
+    @Test
+    void theSeveranceFileWaitsForTheSongAndTheGuns() {
+        GameState s = game("SOL", 4, COMPACT, GUNS, HEARING);
+        tick(s);
+        assertEquals(SONG, shown(s));
+
+        GameState both = game("SOL", 4, COMPACT, SONG, GUNS, HEARING);
+        tick(both);
+        assertEquals(FILE, shown(both));
+    }
+
+    @Test
+    void theFileIsHandedOverAtTheBureauAndReadAtBetelgeusesWell() {
+        GameState s = game("SOL", COMPACT, SONG, GUNS, HEARING);
+        tick(s);
+        s.story.missions.take(s, FILE);
+
+        jump(s, "CENTAURI");
+        atStation(s);
+        assertEquals("drive", step(s));
+        driveReady(s);
+        jump(s, "BETELGEUSE");
+        s.ship.position.set(s.wells.here(s).position());
+        tick(s);
+
+        assertTrue(s.story.missions.isDone(FILE));
+        assertTrue(s.discoveries.archive.isUnlocked("annex_a"));
+    }
+
+    /** Both ends of a finished company gate, from Sol's well to Betelgeuse's, or a begun one if not finished. */
+    private static void gate(GameState s, boolean finished) {
+        PlayerStructure near = new PlayerStructure("PSTRUCT_G1", "SOL", StructureType.JUMP_GATE, new Vector3f());
+        near.gateTo = "BETELGEUSE";
+        near.proto = !finished;
+        s.playerStructures.add(near);
+        if (!finished) return;
+        PlayerStructure far = new PlayerStructure("PSTRUCT_G2", "BETELGEUSE", StructureType.JUMP_GATE, new Vector3f());
+        far.gateTo = "SOL";
+        far.proto = false;
+        s.playerStructures.add(far);
+    }
+
+    @Test
+    void aGateCountsOnceBothEndsAreUp() {
+        GameState begun = game("SOL");
+        gate(begun, false);
+        GameState built = game("SOL");
+        gate(built, true);
+
+        assertEquals(List.of(0, 1), List.of(PlayerGates.finished(begun), PlayerGates.finished(built)));
+    }
+
+    @Test
+    void theFirstGateWaitsForRankFive() {
+        GameState rankFour = game("SOL", 4, COMPACT, SONG, GUNS, HEARING, FILE);
+        tick(rankFour);
+
+        assertFalse(GATE.equals(shown(rankFour)));
+    }
+
+    @Test
+    void theFirstGateIsDoneWhenAGateIsBuiltAndForemanNotices() {
+        GameState s = game("SOL", 5, COMPACT, SONG, GUNS, HEARING, FILE);
+        tick(s);
+        assertEquals(GATE, shown(s));
+        s.story.missions.take(s, GATE);
+        int credits = s.credits;
+        tick(s);
+        assertFalse(s.story.missions.isDone(GATE));
+
+        gate(s, true);
+        tick(s);
+
+        assertTrue(s.story.missions.isDone(GATE));
+        assertEquals(credits + 100_000, s.credits);
+        assertTrue(s.discoveries.archive.isUnlocked("annex_gate_spec"));
+    }
+
+    @Test
+    void aGateBuiltBeforeTheOfferStillCounts() {
+        GameState s = game("SOL", 5, COMPACT, SONG, GUNS, HEARING, FILE);
+        gate(s, true);
+        tick(s);
+        s.story.missions.take(s, GATE);
+
+        tick(s);
+
+        assertTrue(s.story.missions.isDone(GATE));
     }
 }

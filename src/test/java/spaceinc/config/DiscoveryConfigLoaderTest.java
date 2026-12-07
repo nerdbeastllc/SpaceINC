@@ -26,9 +26,6 @@ class DiscoveryConfigLoaderTest {
         assertEquals(16, systems.size());
     }
 
-    /** THE CLASSIFIED ANNEX entries whose missions (THE SONG, THE SEVERANCE FILE, THE FIRST GATE) come in story pass 3b. */
-    private static final Set<String> PENDING_3B = Set.of("annex_survey_12", "annex_a", "annex_gate_spec");
-
     @Test
     void everyArchiveEntryIsUnlockedBySomeSiteOrMission() {
         Set<String> unlocked = new HashSet<>();
@@ -42,14 +39,12 @@ class DiscoveryConfigLoaderTest {
         DirectiveRules.Eldest eldest = DirectiveRules.get().eldest();
         unlocked.add(eldest.stirEntry());
         unlocked.add(eldest.closedEntry());
-        int byStory = unlocked.size();
-        unlocked.addAll(PENDING_3B);
         for (DiscoveryRules.Chain chain : rules.archive().chains()) {
             chain.entries().forEach(e -> assertTrue(unlocked.contains(e.id()), e.id()));
         }
         assertEquals(9, rules.archive().chains().size());
         assertEquals(15, bySites);
-        assertEquals(38, byStory);
+        assertEquals(41, unlocked.size());
     }
 
     @Test

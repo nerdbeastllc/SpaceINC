@@ -158,6 +158,15 @@ public final class PlayerGates {
         return isLinked(s, gate);
     }
 
+    /** The company's finished jump gates: pairs whose far end has appeared, each counted once. */
+    public static int finished(GameState s) {
+        int ends = 0;
+        for (PlayerStructure gate : s.playerStructures) {
+            if (gate.type.isGate() && !gate.proto && farEnd(s, gate) != null) ends++;
+        }
+        return ends / 2;
+    }
+
     /** The company gate on a system's well, either end, or null. */
     public static PlayerStructure gateAt(GameState s, String systemId) {
         for (PlayerStructure ps : s.playerStructures) {

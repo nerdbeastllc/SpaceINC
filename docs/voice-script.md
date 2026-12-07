@@ -1246,4 +1246,44 @@ Recorded with Eleven v3.
 | vo_ledger_guns_serials_01 | THE NEW GUNS: the freighter is stripped | Serial numbers on the crates. Kessler-Vance Heavy Industries, Procyon yards. The manifest says agricultural equipment. It's quite a farm. | Dry, reading aloud. |
 | vo_ledger_hearing_charter_01 | THE HEARING: CHARTER chosen | This charter may not be revoked while any part of the Combine survives. The annex lists one accounts module. I'm a part. | Formal, then quietly pleased. |
 
+### 4.24 Act 3, the Choir and the gate (story pass 3b, 16 lines)
+
+Recorded with Eleven v3.
+
+#### Rattle (5 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_rattle_song_offer_01 | THE SONG offered | Scrap-boss, Rattle. Remember the singing I told you about at the Drift? There's a shoal at Betelgeuse that does it. My lot won't go near. Will you? | Cheerful, then uneasy. |
+| vo_rattle_song_take_01 | THE SONG taken | Take the drive and a spare. Find the shoal, then find the big ones. And listen, eh? Just listen. | Brisk, then softer. |
+| vo_rattle_song_herd_01 | THE SONG: the herd is reached | There they are. Ease off the engines, scrap-boss. They don't like the noise. | Hushed. |
+| vo_rattle_song_rise_01 | THE SONG: a leviathan rises | Oh. Oh, look at that. It's real. It was always real. | Awed, breathless. |
+| vo_rattle_song_done_01 | THE SONG done | I've been laughing about the singing for thirty years. I don't think I'll laugh about it again. | Subdued, thoughtful. |
+
+#### Okafor (4 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_okafor_file_offer_01 | THE SEVERANCE FILE offered | Captain, Okafor. I've been reading the parts of the Severance inquiry they didn't publish. After Vega, and after those guns, I've stopped trusting what we publish. Come to the Bureau. Don't call ahead. | Low, serious. |
+| vo_okafor_file_take_01 | THE SEVERANCE FILE taken | Dock at the Bureau and come and find me. I'll hand it over myself. Nothing goes on the wire. | Quiet, careful. |
+| vo_okafor_file_handover_01 | THE SEVERANCE FILE: at the Bureau | Here. Classified annex A. Every gate was seeded on a living well, and every well went quiet as its gate went up. The Bureau called it natural instability. I once signed off on that wording. | Low, heavy; ashamed at the end. |
+| vo_okafor_file_done_01 | THE SEVERANCE FILE done | If anyone asks, you had that file from a scavenger. Rattle has agreed to be very vague about it. | Dry, a faint smile. |
+
+#### LEDGER (5 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_ledger_song_survey_01 | THE SONG: the Singing Shoal is found | A pattern that repeats. The Federation recorded this once, in Survey 12, and filed it as instrument fault. Our instruments are fine. | Curious, precise; dry at the end. |
+| vo_ledger_file_well_01 | THE SEVERANCE FILE: at Betelgeuse's well | The file matches my readings. This well is alive, and the gates silenced the others. And Halcyon's gate specification preferred living wells. I don't know whether I helped choose them. | Slow, troubled. |
+| vo_ledger_gate_offer_01 | THE FIRST GATE offered | Captain. The company may build jump gates now. Before you do, I'd like you to know what we know. An empty well is only a hole. A living well is the Choir's. | Measured, earnest. |
+| vo_ledger_gate_take_01 | THE FIRST GATE taken | Pick the well. I'll keep the books, whichever you choose. I'd rather not choose for anyone again. | Gentle, firm. |
+| vo_ledger_chain_classified_annex_01 | The CLASSIFIED ANNEX chain is complete (once) | That's the whole annex. What the Federation buried, what Halcyon specified, and what we did about it. I'd like it on record that I'm sorry. For the parts I don't remember. | Reflective, sincere. |
+
+#### FOREMAN (2 lines)
+
+| File | Plays when | Line | Direction |
+|---|---|---|---|
+| vo_foreman_gate_noticed_01 | THE FIRST GATE: a gate is finished | Unregistered gate construction detected. Gate logged to Combine inventory. | Flat, mechanical. |
+| vo_foreman_gate_reminder_01 | THE FIRST GATE done | Halcyon Combine field personnel are reminded that site selection is a Combine function. | Flat, bureaucratic. |
+
 

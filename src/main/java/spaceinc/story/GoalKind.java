@@ -10,6 +10,7 @@ import spaceinc.items.ModSlotType;
 import spaceinc.items.ShipInventory;
 import spaceinc.ship.JumpController;
 import spaceinc.structures.RefineryController;
+import spaceinc.wells.PlayerGates;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -531,6 +532,12 @@ public enum GoalKind {
 
         @Override public String problemWith(String target) {
             return target == null ? "must name an item" : null;
+        }
+    },
+    /** The company has finished at least the amount of jump gates, however long ago: a count, not an event. */
+    GATES_BUILT {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return PlayerGates.finished(s) >= goal.amount();
         }
     };
 

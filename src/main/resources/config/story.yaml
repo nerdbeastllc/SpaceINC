@@ -433,6 +433,11 @@ comms:
         lines:
           - { file: vo_ledger_chain_quiet_years_01, text: "A hundred and fifty quiet years. Everyone out here kept their books, and nobody closed them. Neither, it seems, did I." }
       - speaker: LEDGER
+        subject: classified_annex
+        once: true
+        lines:
+          - { file: vo_ledger_chain_classified_annex_01, text: "That's the whole annex. What the Federation buried, what Halcyon specified, and what we did about it. I'd like it on record that I'm sorry. For the parts I don't remember." }
+      - speaker: LEDGER
         subject: severance_inquiry
         once: true
         lines:
