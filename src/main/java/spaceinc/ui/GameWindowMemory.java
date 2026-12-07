@@ -38,10 +38,10 @@ public final class GameWindowMemory {
 
     /** Puts the hidden window where the player left it, ready for {@link #show}. */
     public void restore() {
-        state.settings.gameWindow()
+        normalBounds = state.settings.gameWindow()
             .map(placement -> placement.fittedTo(screens(), titleHeight()))
-            .ifPresent(this::apply);
-        normalBounds = currentBounds();
+            .map(this::apply)
+            .orElseGet(this::currentBounds);
     }
 
     /**
@@ -52,15 +52,24 @@ public final class GameWindowMemory {
         glfwShowWindow(window);
         if (state.settings.gameWindow().map(GameWindowPlacement::maximized).orElse(false)) {
             glfwMaximizeWindow(window);
+            // Not read back: the window manager may not have maximized it yet.
+            saved = new GameWindowPlacement(normalBounds, true);
+        } else {
+            saved = current().orElse(null);
         }
-        saved = current().orElse(null);
     }
 
-    private void apply(GameWindowPlacement placement) {
+    /**
+     * Asks for the window to be put in place and returns the bounds asked for. The window
+     * manager may take a moment to act on it, so reading the window back straight away
+     * can give its old place.
+     */
+    private WindowRect apply(GameWindowPlacement placement) {
         WindowRect r = placement.bounds();
         // Move first: the new screen may have its own scaling, which can alter the size.
         if (canPosition) glfwSetWindowPos(window, Math.round(r.x()), Math.round(r.y()));
         glfwSetWindowSize(window, Math.round(r.width()), Math.round(r.height()));
+        return r;
     }
 
     /** Notes that the window has been moved, resized, maximized or restored. */

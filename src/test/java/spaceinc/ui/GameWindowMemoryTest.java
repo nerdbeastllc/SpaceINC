@@ -17,6 +17,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.locks.LockSupport;
+import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -81,18 +82,22 @@ class GameWindowMemoryTest {
         glfwPollEvents();
     }
 
-    /** Minimizing is animated on some systems, so it takes more than one poll to show. */
-    private void pollUntilMinimized() {
+    /**
+     * Polls until the window shows a change asked of it, or three seconds pass. On X11 the
+     * window manager moves, resizes, maximizes and minimizes windows in its own time, so
+     * one poll is not always enough.
+     */
+    private void pollUntil(BooleanSupplier done) {
         long deadline = System.currentTimeMillis() + 3000;
-        while (glfwGetWindowAttrib(window, GLFW_ICONIFIED) != GLFW_TRUE && System.currentTimeMillis() < deadline) {
+        poll();
+        while (!done.getAsBoolean() && System.currentTimeMillis() < deadline) {
+            LockSupport.parkNanos(20_000_000L);
             poll();
-            try {
-                Thread.sleep(20);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
-            }
         }
+    }
+
+    private boolean is(int attribute) {
+        return glfwGetWindowAttrib(window, attribute) == GLFW_TRUE;
     }
 
     @Test
@@ -111,7 +116,7 @@ class GameWindowMemoryTest {
         game.settings.setGameWindow(new GameWindowPlacement(onScreen(), false));
 
         memory.restore();
-        poll();
+        pollUntil(() -> bounds().equals(onScreen()));
 
         assertEquals(onScreen(), bounds());
         assertEquals(GLFW_FALSE, glfwGetWindowAttrib(window, GLFW_VISIBLE));
@@ -146,13 +151,13 @@ class GameWindowMemoryTest {
         memory.restore();
 
         memory.show();
-        poll();
+        pollUntil(() -> is(GLFW_MAXIMIZED));
         memory.save();
 
         assertEquals(GLFW_TRUE, glfwGetWindowAttrib(window, GLFW_MAXIMIZED));
         assertEquals(new GameWindowPlacement(onScreen(), true), game.settings.gameWindow().orElseThrow());
         glfwRestoreWindow(window);
-        poll();
+        pollUntil(() -> !is(GLFW_MAXIMIZED));
         memory.save();
         assertFalse(stored().maximized());
     }
@@ -160,9 +165,9 @@ class GameWindowMemoryTest {
     private void showAndMove(float width) {
         memory.restore();
         memory.show();
-        poll();
+        pollUntil(() -> is(GLFW_VISIBLE));
         glfwSetWindowSize(window, (int) width, 430);
-        poll();
+        pollUntil(() -> bounds().width() == width);
     }
 
     @Test
@@ -219,7 +224,7 @@ class GameWindowMemoryTest {
     void aMinimizedWindowIsNotRemembered() {
         showAndMove(680f);
         glfwIconifyWindow(window);
-        pollUntilMinimized();
+        pollUntil(() -> is(GLFW_ICONIFIED));
 
         memory.save();
 
