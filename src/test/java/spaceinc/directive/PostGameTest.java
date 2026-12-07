@@ -90,9 +90,20 @@ class PostGameTest {
         List<Wreck> dark = darkWrecks(s);
         assertEquals(1, dark.size());
         assertTrue(dark.get(0).salvage() > 1);
-        assertNull(s.combat.outposts.heldBy(s), "a dark outpost is never rebuilt");
-        assertNull(s.combat.outposts.here(s));
+        assertNull(s.combat.outposts.here(s), "a dark outpost is never rebuilt");
         assertEquals(1, darkWrecks(s).size(), "it goes dark only once");
+        assertEquals(Directive.VOID, s.combat.outposts.heldBy(s), "the Void held it until it went dark");
+        assertNotNull(s.combat.outposts.darkHere(s), "it is still there to find once it has gone dark");
+    }
+
+    @Test
+    void anOutpostACampaignDestroyedDoesNotGoDark() {
+        GameState s = after("RIGEL", Ending.SHUT_DOWN);
+        s.combat.outposts.neverRebuild("RIGEL");
+
+        assertNull(s.combat.outposts.here(s));
+        assertNull(s.combat.outposts.darkHere(s));
+        assertTrue(darkWrecks(s).isEmpty());
     }
 
     @Test

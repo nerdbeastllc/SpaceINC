@@ -34,6 +34,10 @@ public final class Outposts {
     private final Map<String, Saved> saved = new HashMap<>();
     /** Play time at which each destroyed outpost is rebuilt, by system id. */
     private final Map<String, Double> rebuildAt = new HashMap<>();
+    /** When an outpost destroyed by a campaign is rebuilt: never. */
+    private static final double NEVER = Double.POSITIVE_INFINITY;
+    /** When an outpost gone dark with FOREMAN is rebuilt: never, but it still stands as a wreck its faction held. */
+    private static final double DARK = Double.MAX_VALUE;
 
     /** The current system's outpost, or null if it has none or it is destroyed. */
     public Outpost here(GameState s) {
@@ -49,7 +53,9 @@ public final class Outposts {
      * if the system has no outpost or it was destroyed.
      */
     public String heldBy(GameState s) {
-        if (HostileSpawner.tier(s) < FrontierRules.get().outpost().fromTier() || rebuildAt.containsKey(s.currentSystemId)) return null;
+        if (HostileSpawner.tier(s) < FrontierRules.get().outpost().fromTier()) return null;
+        Double rebuild = rebuildAt.get(s.currentSystemId);
+        if (rebuild != null && rebuild != DARK) return null;
         return owner(s, s.currentSystemId).key();
     }
 
@@ -77,7 +83,7 @@ public final class Outposts {
         FrontierRules.Outpost rules = FrontierRules.get().outpost();
         Wreck.Site site = new Wreck.Site(systemId, place(s, systemId), "DARK OUTPOST");
         s.combat.wrecks.leave(site, rules.loot().salvage() * Math.max(1, PostGame.darkSalvage(s)), s.playClock.seconds());
-        neverRebuild(systemId);
+        forget(systemId, DARK);
         s.setStatus("THE OUTPOST HERE HAS GONE DARK · A GREAT WRECK TO SALVAGE");
     }
 
@@ -153,7 +159,11 @@ public final class Outposts {
 
     /** A destroyed outpost that is never rebuilt, as a campaign leaves it. */
     public void neverRebuild(String systemId) {
-        rebuildAt.put(systemId, Double.POSITIVE_INFINITY);
+        forget(systemId, NEVER);
+    }
+
+    private void forget(String systemId, double rebuild) {
+        rebuildAt.put(systemId, rebuild);
         standing.remove(systemId);
         saved.remove(systemId);
     }
