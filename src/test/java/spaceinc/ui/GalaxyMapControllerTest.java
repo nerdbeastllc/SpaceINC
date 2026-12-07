@@ -107,6 +107,7 @@ class GalaxyMapControllerTest {
 
     @Test
     void aOneWayJumpKeepsTheMapOpenUntilClickedAgain() {
+        TestGames.takeAll(game.ship.inventory, "EL_XE");
         clickStar("VEGA", 0f, 0f);
         assertTrue(game.galaxyMapOpen);
         assertEquals("SOL", game.currentSystemId);

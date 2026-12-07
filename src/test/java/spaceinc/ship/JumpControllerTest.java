@@ -27,6 +27,7 @@ class JumpControllerTest {
     @BeforeEach
     void sol() {
         game = TestGames.sol();
+        TestGames.takeAll(game.ship.inventory, "EL_XE");
     }
 
     private GalaxyMap.SystemNode system(String id) {

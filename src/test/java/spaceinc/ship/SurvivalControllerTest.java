@@ -136,6 +136,7 @@ class SurvivalControllerTest {
 
     @Test
     void anEmptyTankIsRefilledFromTheCargo() {
+        TestGames.takeAll(cargo, "EL_XE");
         TestGames.give(cargo, "EL_XE", 2);
         tanks.setLevel(XENON, 0.0);
 

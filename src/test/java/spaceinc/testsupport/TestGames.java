@@ -46,6 +46,11 @@ public final class TestGames {
         }
     }
 
+    /** Empties an inventory of every unit of an item, such as the starter kit's spare xenon. */
+    public static void takeAll(ShipInventory inventory, String itemId) {
+        inventory.items.removeIf(i -> i.id.equals(itemId));
+    }
+
     /** How many units of an item an inventory holds, over all its stacks. */
     public static int count(ShipInventory inventory, String itemId) {
         return inventory.items.stream().filter(i -> i.id.equals(itemId)).mapToInt(i -> i.count).sum();

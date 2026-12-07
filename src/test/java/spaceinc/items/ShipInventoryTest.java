@@ -34,7 +34,8 @@ class ShipInventoryTest {
     void newShipCarriesTheStarterKit() {
         ShipInventory ship = new ShipInventory();
 
-        assertEquals(List.of("EL_H x20 @0,0", "EL_O x20 @1,0", "ORE_HEMATITE x10 @2,0", "DRONE_MINING x1 @3,0"),
+        assertEquals(List.of("EL_H x20 @0,0", "EL_O x20 @1,0", "ORE_HEMATITE x10 @2,0", "DRONE_MINING x1 @3,0",
+            "EL_XE x5 @4,0"),
             EconomyItems.layout(ship));
         assertEquals(500.0, ship.maxMassKg);
         assertEquals(250.0, ship.maxVolumeM3);

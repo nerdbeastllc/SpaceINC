@@ -1232,3 +1232,4 @@ starterCargo:
   - { item: EL_O,             count: 20, slot: [1, 0] }
   - { item: ORE_HEMATITE,     count: 10, slot: [2, 0] }
   - { item: DRONE_MINING,     count: 1,  slot: [3, 0] }
+  - { item: EL_XE,            count: 5,  slot: [4, 0] }
