@@ -2281,13 +2281,13 @@ On `feature/lore`, in two parts, each committed and QA'd on its own:
 
 **Status:** designed 2026-12-04; built on `feature/lore` in three parts, 4a, 4b and 4c (2026-12-05),
 awaiting QA. S4.17 to S4.19 list where the build differs. Decisions taken with the user:
-- **Pass 4 stands on its own.** Story passes 1 to 3 are not written yet. Pass 4 builds on what the game
-  already has: The Rigel Line, the Foundry, FOREMAN's comms, the relay, the endings, the eldest and the
-  Archive. Where pass 4 relies on an earlier act (the Holdouts trusting the company, Okafor's leak, the
-  first leviathan), it says so in S4.11, so passes 1 to 3 can set it up later.
+- **Pass 4 was built first.** Passes 1 to 3 came after it (2026-12-05 and 12-06). Where pass 4 relies on
+  an earlier act (the Holdouts trusting the company, Okafor's leak, the first leviathan), S4.11 says
+  so; the continuity pass recorded there brought its lines into line with the acts before it.
 - **Story missions.** Pass 4 adds the bible's hand-written story missions (bible 9.2) as a small
   engine on top of the tour engine. Passes 1 to 3 will reuse it.
-- **Two new voices:** **Mother Abeke Sorensen** (Holdouts) and **Margit Vance** (Kessler-Vance).
+- **Two new voices:** **Mother Abeke Sorensen** (Holdouts) and **Margit Vance** (Kessler-Vance). Both
+  are now met first in Acts 1 and 2.
 - **The wells stirring has a small payoff:** Choir migrations, empty wells waking, well-glass
   returning, and gates the Choir accepts. No new star systems; expansions still plug in later.
 - **The story never blocks the sandbox** (bible 8). Every mission is optional, none expires, and the
@@ -2460,6 +2460,20 @@ Pass 4 works today without them, but reads better once they exist. Passes 1 to 3
 - seed LEDGER's past: a line in Act 2 at Sirius-B that LOT 7 pays off.
 Until then, pass 4's lines are written so they make sense to a player meeting these people for the
 first time.
+
+**Continuity pass (2026-12-06), after passes 1 to 3 were built.** In STORY, campaigns need rank 4,
+and rank 4 needs SITE PREPARATION, which needs THE LONG TABLE (Sorensen) and SALVAGE RIGHTS (Vance, at
+the Sirius B graveyard). So every STORY player reaching Act 4 has met both and been to the graveyard
+with LEDGER. THE COMPACT, THE SONG, THE SEVERANCE FILE and THE HEARING are optional, and a line cannot
+depend on whether a mission was done, so lines that touch them must read either way. The timeline
+holds: the seed fleet launched in FC 214 (about two hundred years ago), the Severance was FC 263 (150).
+Five lines were rewritten and re-recorded (voice script 4.25), and three briefs changed with them:
+- **CASE FOR THE DARK:** Vance no longer introduces herself; she pays "as usual".
+- **CASE FOR THE CHOIR:** Sorensen no longer introduces herself, and asks you to the Table.
+- **THE CODES:** Okafor's aside ties the codes to the Severance file (the leaked annex, or the published
+  inquiry for a player who skipped it).
+- **LOT 7:** LEDGER asks to go back to Sirius B, admitting it didn't tell you everything at the
+  graveyard; the take line goes "past the graveyard, to the seed depot".
 
 ### S4.12 Lines
 

@@ -574,7 +574,7 @@ missions:
           goal: NEAR
           target: RELAY
           objective: "COME WITHIN 15 KM OF THE COMMAND RELAY"
-          done: { file: vo_okafor_codes_near_01, text: "One more thing, off the record. The Bureau knew about the wells. Not everything. Enough to be ashamed of." }
+          done: { file: vo_okafor_codes_near_01, text: "One more thing, off the record. These codes and the Severance file tell the same story. The Bureau knew about the wells. Not everything. Enough to be ashamed of." }
         - id: hail
           goal: EVENT
           target: DIRECTIVE_OPENED
@@ -583,10 +583,10 @@ missions:
     - id: CASE_FOR_THE_DARK
       name: "THE CASE FOR THE DARK"
       poster: VANCE
-      brief: "MARGIT VANCE OF KESSLER-VANCE WANTS TEN MINUTES OF YOUR TIME, AND WILL PAY FOR THEM."
+      brief: "MARGIT VANCE WANTS TEN MINUTES OF YOUR TIME BEFORE YOU USE FOREMAN'S OFF SWITCH, AND WILL PAY FOR THEM."
       after: THE_CODES
       lines:
-        offer: { file: vo_vance_dark_offer_01, text: "Captain. Margit Vance, Kessler-Vance. I understand you've found FOREMAN's off switch. I'd like ten minutes of your time, and I'm prepared to pay for them." }
+        offer: { file: vo_vance_dark_offer_01, text: "Captain, Vance. I understand you've found FOREMAN's off switch. Before you use it, I'd like ten minutes of your time. I'm prepared to pay for them, as usual." }
         take: { file: vo_vance_dark_take_01, text: "Splendid. Survey what's left of the Foundry at Zeta Puppis, then bring two Void cores to our yards at Procyon. My engineers would like to see what we'd be inheriting." }
         done: { file: vo_vance_dark_done_01, text: "Thank you. If FOREMAN goes dark, Kessler-Vance will need a partner out there. I would much rather it were you. Do think it over." }
       reward: { credits: 80000, standing: { KESSLER_VANCE: 10 }, archive: directive_kv_minutes }
@@ -601,10 +601,10 @@ missions:
     - id: CASE_FOR_THE_CHOIR
       name: "THE CASE FOR THE CHOIR"
       poster: SORENSEN
-      brief: "MOTHER SORENSEN OF THE TAU CETI HOLDOUTS WANTS TO SEE YOU IN PERSON BEFORE YOU DECIDE ANYTHING."
+      brief: "MOTHER SORENSEN WANTS YOU AT THE LONG TABLE BEFORE YOU DECIDE ANYTHING."
       after: THE_CODES
       lines:
-        offer: { file: vo_sorensen_choir_offer_01, text: "This is Mother Sorensen, Tau Ceti. I hear you've been out at the Crab, deciding things for the rest of us. Come and see me first. I'll not ask twice." }
+        offer: { file: vo_sorensen_choir_offer_01, text: "Captain, Sorensen. I hear you've been out at the Crab, deciding things for the rest of us. Come to the Table first. I'll not ask twice." }
         take: { file: vo_sorensen_choir_take_01, text: "Good. Come in person. Some things you don't say over the radio." }
         done: { file: vo_sorensen_choir_done_01, text: "Now you know what you'd be choosing for. That's all I wanted. The rest is yours." }
       reward: { standing: { HOLDOUTS: 10 }, archive: directive_colonist_diary }
@@ -632,7 +632,7 @@ missions:
     - id: LOT_7
       name: "LOT 7"
       poster: LEDGER
-      brief: "LEDGER HAS SOMETHING TO SHOW YOU AT SIRIUS B. IT HAS BEEN PUTTING IT OFF."
+      brief: "LEDGER WANTS TO GO BACK TO SIRIUS B. IT DIDN'T TELL YOU EVERYTHING THERE THE FIRST TIME."
       after: THE_CODES
       offerWhen:
         anyOf:
@@ -642,8 +642,8 @@ missions:
           - allOf:
               - { goal: MINUTES_PASSED, amount: 120 }
       lines:
-        offer: { file: vo_ledger_lot7_offer_01, text: "Captain. There's something I should show you at Sirius B. I've been putting it off for some time. About two hundred years." }
-        take: { file: vo_ledger_lot7_take_01, text: "Thank you. The seed depot graveyard, then. I'll explain when we're there. I'll try to, anyway." }
+        offer: { file: vo_ledger_lot7_offer_01, text: "Captain. I'd like to go back to Sirius B. I didn't tell you everything at the graveyard. I've been putting it off for some time. About two hundred years." }
+        take: { file: vo_ledger_lot7_take_01, text: "Thank you. Past the graveyard, to the seed depot. I'll explain when we're there. I'll try to, anyway." }
         done: { file: vo_ledger_lot7_done_01, text: "You bought me at auction. That makes it your decision. I find I'm glad." }
       reward: { archive: directive_ledger_file }
       steps:

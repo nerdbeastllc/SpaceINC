@@ -1286,4 +1286,17 @@ Recorded with Eleven v3.
 | vo_foreman_gate_noticed_01 | THE FIRST GATE: a gate is finished | Unregistered gate construction detected. Gate logged to Combine inventory. | Flat, mechanical. |
 | vo_foreman_gate_reminder_01 | THE FIRST GATE done | Halcyon Combine field personnel are reminded that site selection is a Combine function. | Flat, bureaucratic. |
 
+### 4.25 Act 4 continuity re-records (5 lines)
+
+Re-recorded with Eleven v3 once Acts 1 to 3 existed, replacing the pass 4 takes of the same files
+(roadmap S4.11).
+
+| File | Speaker | Plays when | Line | Direction |
+|---|---|---|---|---|
+| vo_vance_dark_offer_01 | Vance | CASE FOR THE DARK offered | Captain, Vance. I understand you've found FOREMAN's off switch. Before you use it, I'd like ten minutes of your time. I'm prepared to pay for them, as usual. | Polished; amused at the end. |
+| vo_sorensen_choir_offer_01 | Sorensen | CASE FOR THE CHOIR offered | Captain, Sorensen. I hear you've been out at the Crab, deciding things for the rest of us. Come to the Table first. I'll not ask twice. | Firm, plain-spoken. |
+| vo_okafor_codes_near_01 | Okafor | THE CODES: at the relay | One more thing, off the record. These codes and the Severance file tell the same story. The Bureau knew about the wells. Not everything. Enough to be ashamed of. | Quiet, confiding. |
+| vo_ledger_lot7_offer_01 | LEDGER | LOT 7 offered | Captain. I'd like to go back to Sirius B. I didn't tell you everything at the graveyard. I've been putting it off for some time. About two hundred years. | Hesitant; dry at the end. |
+| vo_ledger_lot7_take_01 | LEDGER | LOT 7 taken | Thank you. Past the graveyard, to the seed depot. I'll explain when we're there. I'll try to, anyway. | Relieved, a little nervous. |
+
 
