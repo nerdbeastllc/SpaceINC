@@ -40,12 +40,12 @@ When two tips are due at once, the one listed first in config wins and the other
 
 ## The two examples asked for
 
-### Atmospheric recycler at 50,000 credits
+### Atmospheric recycler at 4,000 credits
 
-- **When:** credits reach 50,000, no `MOD_ATMOSPHERIC_RECYCLER` is fitted or held anywhere, and the ship isn't docked in a fight.
+- **When:** credits reach 4,000, no `MOD_ATMOSPHERIC_RECYCLER` is fitted or held anywhere, and the ship isn't docked in a fight.
 - **What it does:** a utility mod that halves oxygen use, so each oxygen unit lasts two minutes instead of one.
-- **Where:** the BUY terminal of every system's trade exchange (e.g. SOL TRADE EXCHANGE), for 50,000 credits. Fit it in the fitting window.
-- **Draft line:** *"We've reached fifty thousand credits. That's enough for an atmospheric recycler, which halves how much oxygen you breathe. Every trade exchange sells one. Fit it in a utility slot, and I'll stop doing the maths on how long you've got."*
+- **Where:** the BUY terminal of every system's trade exchange (e.g. SOL TRADE EXCHANGE), for 4,000 credits. Fit it in the fitting window.
+- **Draft line:** *"We've reached four thousand credits. That's enough for an atmospheric recycler, which halves how much oxygen you breathe. Every trade exchange sells one. Fit it in a utility slot, and I'll stop doing the maths on how long you've got."*
 
 ### A second mining drone, then splitting the drones
 
@@ -92,7 +92,7 @@ These are candidates, grouped by area and ordered roughly by how early a player 
 
 | Tip | When | What LEDGER points out |
 |---|---|---|
-| ★ Atmospheric recycler | 50,000 credits, none owned | See above |
+| ★ Atmospheric recycler | 4,000 credits, none owned | See above |
 | ★ Second mining drone | One miner, 128,000 credits | See above, then the lesson |
 | ★ Ore scanner | Two or more miners deployed, 2,800 credits, none fitted | +25% ore from every drone trip; trade exchanges sell it |
 | Drone telemetry link | Three or more drones, 3,200 credits | Drones fly 25% faster, so more trips an hour |
@@ -150,9 +150,9 @@ tips:
   gapMinutes: 4
   list:
     - id: recycler
-      when: { goal: CREDITS, amount: 50000 }
+      when: { goal: CREDITS, amount: 4000 }
       unless: { goal: ITEM_OWNED, target: MOD_ATMOSPHERIC_RECYCLER }
-      line: { file: vo_ledger_tip_recycler_01, text: "We've reached fifty thousand credits..." }
+      line: { file: vo_ledger_tip_recycler_01, text: "We've reached four thousand credits..." }
     - id: second_miner
       when: { goal: CREDITS, amount: 128000 }
       also: { goal: DRONES_OWNED, target: MINING, amount: 1, exactly: true }

@@ -22,6 +22,7 @@ Command names are not case sensitive. Commands marked **cheat** need `cheatMode`
 | `startTour <id>` | cheat | Starts a tour from its first step: `induction`, `combat_training`, `fabrication` or `two_miners`. Any tour already running is skipped |
 | `tip <id>` | cheat | LEDGER says a tip now, whatever the game is doing: `recycler`, `second_miner`, `ore_scanner`, `salvaging`, `dropoff`, `cargo_expander` or `jump_gates` (the ids in `config/tips.yaml`) |
 | `resetTips` | cheat | Forgets which tips have been said, so each can come again when it is due |
+| `raid` | cheat | Brings a raid into the current system at once, with its current encounter budget (`ThreatDirector.raid`). It skips the director's own checks, so it works even on PEACEFUL. This replaced the F9 key |
 | `clear` | | Empties the console |
 
 ## Examples
@@ -39,7 +40,7 @@ Testing the recycler tip as it comes in play (the induction must be over, and no
 ```
 cheatMode
 resetTips
-grantCredits 50000
+grantCredits 4000
 ```
 
 Finding and granting an item:
@@ -48,10 +49,6 @@ Finding and granting an item:
 findItem copper
 grantItem EL_CU 50
 ```
-
-## Test keys outside the console
-
-- **F9** brings a raid into the current system at once, with the system's current encounter budget (`ui.CombatKeys`, calling `ThreatDirector.raid`). It is meant for testing, but today it works in every build **without** `cheatMode`, and it skips the director's own checks, so it brings a raid even on PEACEFUL. `docs/game-review-roadmap.md` phase 2 moves it into this console as a cheat command.
 
 ## Code
 

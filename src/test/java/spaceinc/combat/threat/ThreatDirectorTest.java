@@ -67,7 +67,6 @@ class ThreatDirectorTest {
         threat.update(s, STEP);
 
         assertTrue(s.combat.hostiles.isEmpty());
-        assertTrue(threat.outlook(s).startsWith("SECTOR CALM"));
     }
 
     @Test
@@ -126,7 +125,6 @@ class ThreatDirectorTest {
         threat.update(s, STEP);
 
         assertTrue(s.combat.hostiles.isEmpty());
-        assertTrue(threat.outlook(s).startsWith("SECTOR CALM"));
     }
 
     @Test
@@ -250,7 +248,7 @@ class ThreatDirectorTest {
         threat.update(s, STEP);
 
         assertTrue(s.combat.hostiles.isEmpty());
-        assertEquals("PEACEFUL", threat.outlook(s));
+        assertEquals(SystemAlert.CALM, SystemAlert.of(s));
     }
 
     @Test
@@ -283,7 +281,8 @@ class ThreatDirectorTest {
 
         assertTrue(frontier.combat.hostiles.isEmpty());
         assertNotNull(director.pending.get("RIGEL"));
-        assertTrue(director.outlook(frontier).startsWith("RAID INBOUND 01:30 FROM BEARING"), director.outlook(frontier));
+        String countdown = director.pending.get("RIGEL").countdown();
+        assertTrue(countdown.startsWith("RAID INBOUND 01:30 FROM BEARING"), countdown);
 
         director.update(frontier, ThreatRules.get().pacing().raidWarningSeconds());
 
@@ -328,12 +327,5 @@ class ThreatDirectorTest {
         s.deployedDrones.add(new Drone(9, DroneType.fromItemId("DRONE_COMBAT"), "SOL", new Vector3f()));
 
         assertTrue(ThreatDirector.isArmed(s));
-    }
-
-    @Test
-    void theOutlookCountsHostiles() {
-        HostileBrainTest.hostile(s, 1, Hostile.Mode.RAID, new Vector3f());
-
-        assertEquals("1 HOSTILE IN SYSTEM", threat.outlook(s));
     }
 }

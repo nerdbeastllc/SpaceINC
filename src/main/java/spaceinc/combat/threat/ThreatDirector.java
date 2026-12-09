@@ -228,29 +228,6 @@ public final class ThreatDirector {
         return HostileRules.get().timing().waitIn(s.currentSystemId, HostileSpawner.tier(s));
     }
 
-    /** What the HUD says about the danger here. */
-    public String outlook(GameState s) {
-        int count = s.combat.hostiles.all().size();
-        if (count > 0) return count + (count == 1 ? " HOSTILE" : " HOSTILES") + " IN SYSTEM";
-        PendingRaid raid = pending.get(s.currentSystemId);
-        if (raid != null) return raid.countdown();
-        TributeDemand demand = demands.get(s.currentSystemId);
-        if (demand != null) return demand.text();
-        if (distress != null) return distress.text(s);
-        if (s.settings.difficulty() == Difficulty.PEACEFUL) return "PEACEFUL";
-        if (!isCore(s) || firstContactDone) return active(s);
-        double calmMinutes = HostileRules.get().timing().calm().calmMinutes() * s.settings.difficulty().calm;
-        double left = calmMinutes - s.playClock.minutes();
-        if (left > 0.0) return String.format("SECTOR CALM (%d MIN)", (long) Math.ceil(left));
-        return "SCAVENGERS SIGHTED";
-    }
-
-    /** Who is about: the scavengers alone, or how many factions. */
-    static String active(GameState s) {
-        int factions = HostileRules.get().factionsIn(HostileSpawner.tier(s)).size();
-        return factions <= 1 ? "SCAVENGERS ACTIVE" : factions + " FACTIONS ACTIVE";
-    }
-
     /** Two skiffs come for the drones, with a reminder of how to fight. */
     void firstContact(GameState s) {
         firstContactDone = true;
@@ -261,7 +238,7 @@ public final class ThreatDirector {
             List.of(HostileSpawner.SKIFF, HostileSpawner.SKIFF), Hostile.Mode.RAID, 0.0);
         HostileSpawner.Approach approach = HostileSpawner.approach(s, target);
         HostileSpawner.inbound(s, party, approach, target);
-        s.setStatus("FIRST CONTACT: 2 SCAVENGER SKIFFS INBOUND " + approach.text());
+        s.setStatus("FIRST CONTACT: 2 SCAVENGER SKIFFS INBOUND " + approach.text() + " · T LOCK · G FIRE");
     }
 
     /**

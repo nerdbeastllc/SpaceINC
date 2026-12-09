@@ -39,7 +39,8 @@ public final class ControlsMenu {
             new Binding("P", "PAY A TRIBUTE DEMAND"))),
         new Section("COMPANY", List.of(
             new Binding("L", "COMMS LOG"),
-            new Binding("N", "FACTIONS"))));
+            new Binding("N", "FACTIONS"),
+            new Binding("HOLD V", "SCAN OR SURVEY"))));
 
     static final List<Section> RIGHT = List.of(
         new Section("WINDOWS", List.of(
@@ -47,6 +48,8 @@ public final class ControlsMenu {
             new Binding("F", "SHIP FITTING"),
             new Binding("C", "FLEET COMMAND"),
             new Binding("B", "BUILD MENU"),
+            new Binding("H", "CONTRACTS"),
+            new Binding("U", "ARCHIVE"),
             new Binding("M", "GALAXY MAP"),
             new Binding("ESC", "MENU, OR CLOSE A WINDOW"))),
         new Section("GALAXY MAP", List.of(

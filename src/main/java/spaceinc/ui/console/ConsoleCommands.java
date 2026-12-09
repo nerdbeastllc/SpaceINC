@@ -30,6 +30,7 @@ final class ConsoleCommands {
         new Command("startTour", "startTour <tour id>", true, ConsoleCommands::startTour),
         new Command("tip", "tip <tip id>  - LEDGER says a tip now", true, ConsoleCommands::tip),
         new Command("resetTips", "resetTips  - forget which tips were said", true, ConsoleCommands::resetTips),
+        new Command("raid", "raid  - a raid on this system at once", true, ConsoleCommands::raid),
         new Command("clear", "clear", false, ConsoleCommands::clear));
 
     private ConsoleCommands() {}
@@ -107,6 +108,11 @@ final class ConsoleCommands {
     private static List<String> resetTips(GameState s, DevConsole console, List<String> args) {
         s.story.tips.forgetAll(s);
         return List.of("TIPS FORGOTTEN: EACH CAN COME AGAIN");
+    }
+
+    private static List<String> raid(GameState s, DevConsole console, List<String> args) {
+        s.combat.threat.raid(s);
+        return List.of("RAID LAUNCHED ON " + s.starSystem.systemName);
     }
 
     private static List<String> clear(GameState s, DevConsole console, List<String> args) {

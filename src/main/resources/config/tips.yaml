@@ -17,9 +17,9 @@ tips:
   list:
     - id: recycler
       when:
-        - { goal: CREDITS, amount: 50000 }
+        - { goal: CREDITS, amount: 4000 }
       unless: { goal: ITEM_OWNED, target: MOD_ATMOSPHERIC_RECYCLER }
-      line: { file: vo_ledger_tip_recycler_01, text: "We've reached fifty thousand credits. That's enough for an atmospheric recycler. It cleans the cabin air, so we breathe half as much oxygen, and every unit lasts twice as long. Any trade exchange sells one, on its Buy page. Fit it in a utility slot, and I'll stop doing the maths on how long you've got." }
+      line: { file: vo_ledger_tip_recycler_01, text: "We've reached four thousand credits. That's enough for an atmospheric recycler. It cleans the cabin air, so we breathe half as much oxygen, and every unit lasts twice as long. Any trade exchange sells one, on its Buy page. Fit it in a utility slot, and I'll stop doing the maths on how long you've got." }
     - id: second_miner
       when:
         - { goal: CREDITS, amount: 128000 }

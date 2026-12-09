@@ -45,12 +45,12 @@ class TipsTest {
     }
 
     @Test
-    void theRecyclerTipComesAtFiftyThousandCreditsAndOnlyOnce() {
-        s.credits = 49_999;
+    void theRecyclerTipComesAtFourThousandCreditsAndOnlyOnce() {
+        s.credits = 3_999;
         after(2.0);
         assertTrue(said().isEmpty());
 
-        s.credits = 50_000;
+        s.credits = 4_000;
         after(2.0);
         List<String> lines = said();
         assertEquals(1, lines.size());

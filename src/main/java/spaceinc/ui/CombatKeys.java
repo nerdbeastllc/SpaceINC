@@ -8,7 +8,6 @@ import spaceinc.game.TargetInfo;
 import spaceinc.ship.Autopilot;
 import spaceinc.ship.RepairKits;
 
-import static org.lwjgl.glfw.GLFW.GLFW_KEY_F9;
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_G;
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_K;
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_O;
@@ -20,7 +19,7 @@ import static org.lwjgl.glfw.GLFW.GLFW_KEY_T;
  * The fighting keys: T locks onto the nearest target, G holds or frees the weapons, O
  * orbits the target at the shortest weapon's range and K keeps still at the longest's.
  * R uses a hull repair kit from the cargo, and P pays a tribute that is demanded.
- * F9 is for testing: it brings a raid of the current system's tier at once.
+ * A test raid is the console's {@code raid} cheat.
  */
 public final class CombatKeys {
     /** The ship holds a little inside a weapon's range, so that drift does not take it out. */
@@ -39,7 +38,6 @@ public final class CombatKeys {
             case GLFW_KEY_K -> holdRange(s, Autopilot.RangeMode.KEEP_AT_RANGE);
             case GLFW_KEY_R -> RepairKits.use(s);
             case GLFW_KEY_P -> FrontierEvents.pay(s);
-            case GLFW_KEY_F9 -> s.combat.threat.raid(s);
             default -> {
                 return false;
             }

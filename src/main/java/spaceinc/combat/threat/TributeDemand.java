@@ -19,10 +19,10 @@ public final class TributeDemand {
         this.secondsLeft = secondsLeft;
     }
 
-    /** "CRIMSON SYNDICATE DEMANDS 1200 CR TRIBUTE  0:45". */
+    /** "CRIMSON SYNDICATE DEMANDS 1200 CR TRIBUTE  0:45  [P] PAY · IGNORE = RAID". */
     public String text() {
         long seconds = (long) Math.ceil(Math.max(0.0, secondsLeft));
         String name = HostileRules.get().faction(faction).name();
-        return String.format("%s DEMANDS %d CR TRIBUTE  %d:%02d", name, amount, seconds / 60, seconds % 60);
+        return String.format("%s DEMANDS %d CR TRIBUTE  %d:%02d  [P] PAY · IGNORE = RAID", name, amount, seconds / 60, seconds % 60);
     }
 }

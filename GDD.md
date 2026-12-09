@@ -12,6 +12,7 @@
 1. **Tactile 3D Isometric Space**
    - Smooth 3D isometric/orbiting camera (`Right-Drag` / `Q`/`E` orbit, `Scroll` zoom from ship-scale `4.5` to system-scale `2800`).
    - Direct piloting (`WASD` + `Shift` afterburner) and EVE-style 3D object targeting (`Left-Click` on stars, planets, moons, asteroids, comets, and jump gates).
+   - Windows on keys (`I` cargo, `F` fitting, `C` fleet, `B` build, `M` galaxy map, `H` contracts, `U` archive, `L` comms log, `N` factions; hold `V` to scan or survey). `Esc` closes one window at a time and opens the pause menu once none is open. The pause menu's Controls screen lists every key.
 2. **Stellar & Planetary Fidelity**
    - **12 Milky Way Star Classes** (`O3V`, `B8Ia`, `A1V`, `F5V`, `G2V`, `K1V`, `M5V`, `M1Ia`, `L4`, `Wolf-Rayet`, `White Dwarf`, `Magnetar`) rendered with 3D cellular convection, swirling plasma, 3D animated prominence loops, and perspective-locked coronas.
    - **Multi-Biome Planets & Moons** (Terran with night city lights & Rayleigh atmosphere, Gas Giants with ring shadows, Ice Giants with axial tilts, Volcanic Io-style worlds, cratered moons, Asteroid Belts, and Oort Cloud comets).

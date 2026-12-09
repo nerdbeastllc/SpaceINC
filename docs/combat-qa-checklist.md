@@ -20,8 +20,7 @@ balance pass (section 13).
 | Ammunition (section 12) | `defence.ammunition.enabled: true` and a round under `rounds:` | `false` |
 
 Tools in the game:
-- **F9** brings a raid at once, in any system. (It works without cheat mode today; `docs/game-review-roadmap.md`
-  phase 2 moves it behind `cheatMode`.)
+- The console (`~`): `cheatMode`, then `raid`, brings a raid at once, in any system. F9 no longer does.
 - **Settings → DIFFICULTY** steps through PEACEFUL, RELAXED, STANDARD and BRUTAL.
 - Save and load from the pause menu. Every section ends with a save/load check, because most combat state is
   saved.

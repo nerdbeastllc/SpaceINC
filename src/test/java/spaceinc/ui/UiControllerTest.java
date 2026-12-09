@@ -212,6 +212,8 @@ class UiControllerTest {
         ui.key(GLFW_KEY_ESCAPE);
         assertAll(() -> assertFalse(game.galaxyMapOpen), () -> assertFalse(game.pauseMenuOpen));
         ui.key(GLFW_KEY_ESCAPE);
+        assertAll(() -> assertFalse(game.fleet.open), () -> assertFalse(game.pauseMenuOpen));
+        ui.key(GLFW_KEY_ESCAPE);
 
         assertTrue(game.pauseMenuOpen);
     }

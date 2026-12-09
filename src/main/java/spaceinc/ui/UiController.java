@@ -626,7 +626,7 @@ public class UiController {
     public void handleKeyPress(int key, int mods) {
         if (keysAScreenInFront(key) || takesTypedKey(key)) return;
         if (s.peril != Peril.NONE) return;
-        if (key == GLFW_KEY_ESCAPE) { handleEscape(); return; }
+        if (key == GLFW_KEY_ESCAPE) { EscapeKey.press(s); return; }
         if (s.pauseMenuOpen) { SaveMenu.key(s, key); return; }
         if (handleGlobalShortcutKey(key)) return;
         handleFocusKey(key, mods);
@@ -708,23 +708,6 @@ public class UiController {
 
     private boolean canJumpSelectedGate() {
         return s.selectedTarget != null && s.selectedTarget.jumpTargetSystemId != null;
-    }
-
-    private void handleEscape() {
-        if (s.menuSubMode != null) SaveMenu.leave(s);
-        else if (!s.pauseMenuOpen && closesAChoiceOrStoryWindow()) return;
-        else if (s.placingStructureType != null) s.placingStructureType = null;
-        else if (s.refineryOpen) { s.refineryOpen = false; s.wiringFromNodeId = 0; }
-        else if (s.galaxyMapOpen) s.galaxyMapOpen = false;
-        else s.pauseMenuOpen = !s.pauseMenuOpen;
-    }
-
-    /** Esc first drops a fleet choice, then closes the comms log or factions window. @return true if it did */
-    private boolean closesAChoiceOrStoryWindow() {
-        if (FleetController.cancelChoice(s)) return true;
-        if (!s.storyWindows.anyOpen()) return false;
-        s.storyWindows.closeAll();
-        return true;
     }
 
     private void handleFocusKey(int key, int mods) {

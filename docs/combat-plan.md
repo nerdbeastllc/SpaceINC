@@ -18,7 +18,7 @@ turn on the ship. Drones have no hit points until phase 4, so a hit on a drone s
 instead (returned when the thief is killed) and raises the attack warning. The core is calm for 40 minutes,
 then skiffs are sighted near the drones, then first contact (armed and past 60 minutes, or at 90), then a
 raid on the tier's timer. Frontier systems raid 1.5 minutes after arrival. Kills in the core pay the
-Federation bounty. Zero hull gives `Peril.DISABLED` and a tow. F9 brings a raid at once, for testing.
+Federation bounty. Zero hull gives `Peril.DISABLED` and a tow. The console's `raid` cheat brings a raid at once, for testing.
 Hostiles, the threat clock and the player's wrecks are saved.
 
 Phase 4 as built: drones have shield and hull (mining 200, builder 250, logistics 400, combat 200 + 500), and

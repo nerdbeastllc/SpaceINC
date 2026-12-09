@@ -37,7 +37,6 @@ class FrontierEventsTest {
         assertEquals("SYNDICATE", demand.faction);
         assertEquals(5000, demand.amount);
         assertTrue(s.statusMsg.startsWith("CRIMSON SYNDICATE DEMANDS 5000 CR TRIBUTE"), s.statusMsg);
-        assertEquals(demand.text(), threat.outlook(s));
         assertEquals(demand.text(), ThreatBanner.text(s));
     }
 
@@ -144,11 +143,5 @@ class FrontierEventsTest {
         HostileBrain.think(s, h);
 
         assertEquals(Hostile.Doing.LEAVE, h.doing);
-    }
-
-    @Test
-    void theFrontierHasSeveralFactions() {
-        assertEquals("2 FACTIONS ACTIVE", ThreatDirector.active(s));
-        assertEquals("SCAVENGERS ACTIVE", ThreatDirector.active(TestGames.sol()));
     }
 }

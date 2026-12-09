@@ -184,6 +184,8 @@ Findings come from a sweep of every doc against `921cc1d`. The line numbers belo
 
 Config and small code changes, one branch, no design work.
 
+> **Status:** built on `feature/quick-fixes` (not yet committed). F9 is gone; the raid is the console's `raid` cheat. Esc now closes the pause menu first when it is open, then one window a time (`ui.EscapeKey`). The recycler tip's text says "four thousand credits", but `vo_ledger_tip_recycler_01` still needs re-recording. New tests: `RaidCommandTest`, `EscapeClosesWindowsTest`, `QuickFixValuesTest`, `ThreatHintsTest`, `ControlsListTest`.
+
 | Fix | Where |
 |---|---|
 | Put the F9 raid behind `cheatMode` | `CombatKeys.java:42` |

@@ -458,7 +458,7 @@ mods:
     name: "PULSE LASER MK I"
     code: "PLS-L"
     slotType: WEAPON
-    summary: "RAPID ENERGY EMITTER (PLACEHOLDER)"
+    summary: "RAPID ENERGY EMITTER"
     description: "A WEAPON THAT FIRES RAPID BURSTS OF LASER ENERGY. 24 DAMAGE PER SHOT, 2.2 SHOTS A SECOND, 42 KM RANGE. A CHEAP, STEADY ALL-ROUNDER."
     damage: 24
     fireRate: 2.2
@@ -469,7 +469,7 @@ mods:
     name: "FOCUSING BEAM LASER"
     code: "BM-LSR"
     slotType: WEAPON
-    summary: "LONG-RANGE COHERENT BEAM (PLACEHOLDER)"
+    summary: "LONG-RANGE COHERENT BEAM"
     description: "A WEAPON THAT FOCUSES A SUSTAINED BEAM ON ONE TARGET. 42 DAMAGE PER SHOT, 1.1 SHOTS A SECOND, 68 KM RANGE. HITS HARDER AND REACHES FURTHER THAN THE PULSE LASER."
     damage: 42
     fireRate: 1.1
@@ -480,7 +480,7 @@ mods:
     name: "40MM AUTOCANNON"
     code: "40MM-AC"
     slotType: WEAPON
-    summary: "RAPID KINETIC BALLISTICS (PLACEHOLDER)"
+    summary: "RAPID KINETIC BALLISTICS"
     description: "A WEAPON THAT FIRES A STREAM OF 40MM KINETIC SHELLS. 18 DAMAGE PER SHOT, 3.8 SHOTS A SECOND, 36 KM RANGE. THE FASTEST FIRING WEAPON, BUT SHORT RANGED."
     damage: 18
     fireRate: 3.8
@@ -491,7 +491,7 @@ mods:
     name: "MAGNETIC RAILGUN"
     code: "RAIL-G"
     slotType: WEAPON
-    summary: "HIGH-VELOCITY SLUG LAUNCHER (PLACEHOLDER)"
+    summary: "HIGH-VELOCITY SLUG LAUNCHER"
     description: "A WEAPON THAT FIRES MAGNETICALLY ACCELERATED SLUGS. 110 DAMAGE PER SHOT, 0.45 SHOTS A SECOND, 85 KM RANGE. SLOW, BUT THE LONGEST REACH OF ANY WEAPON."
     damage: 110
     fireRate: 0.45
@@ -502,7 +502,7 @@ mods:
     name: "MICRO-MISSILE POD"
     code: "MSL-PD"
     slotType: WEAPON
-    summary: "GUIDED SWARM SALVO (PLACEHOLDER)"
+    summary: "GUIDED SWARM SALVO"
     description: "A WEAPON THAT LAUNCHES SALVOS OF GUIDED MICRO-MISSILES. 65 DAMAGE PER SALVO, 0.85 SALVOS A SECOND, 64 KM RANGE."
     damage: 65
     fireRate: 0.85
@@ -514,7 +514,7 @@ mods:
     name: "HEAVY TORPEDO BAY"
     code: "TORP-B"
     slotType: WEAPON
-    summary: "ANTI-CAPITAL ORDNANCE (PLACEHOLDER)"
+    summary: "ANTI-CAPITAL ORDNANCE"
     description: "A WEAPON THAT LAUNCHES HEAVY TORPEDOS MEANT FOR LARGE TARGETS. 180 DAMAGE PER TORPEDO, ONE EVERY 3.6 SECONDS, 75 KM RANGE."
     damage: 180
     fireRate: 0.28
@@ -613,9 +613,9 @@ mods:
     code: "SHD-2"
     slotType: SHIELD
     summary: "PROJECTS PROTECTIVE ENERGY BUBBLE, FRONTIER GRADE"
-    description: "A FRONTIER-BUILT DEFLECTOR. ADDS 380 SHIELD HP, RECHARGING AT 11 HP A SECOND."
-    shieldHp: 380
-    shieldRegen: 11
+    description: "A FRONTIER-BUILT DEFLECTOR. ADDS 650 SHIELD HP, RECHARGING AT 16 HP A SECOND: THE STRONGEST SHIELD THERE IS."
+    shieldHp: 650
+    shieldRegen: 16
   SHIELD_BOOSTER:
     name: "CAPACITOR SHD BOOSTER"
     code: "SHD-B"
@@ -1124,7 +1124,7 @@ market:
   - { item: MOD_DRONE_LINK,     buy: 3200,  sell: 2200 }
   - { item: MOD_ORE_SCANNER,          buy: 2800,  sell: 1900 }
   - { item: MOD_SURVEY_SCANNER,       buy: 6500,  sell: 4200 }
-  - { item: MOD_ATMOSPHERIC_RECYCLER, buy: 50000, sell: 35000 }
+  - { item: MOD_ATMOSPHERIC_RECYCLER, buy: 4000, sell: 2800 }
   - { item: MOD_POINT_DEFENSE,  buy: 6500,  sell: 4500 }
   - { item: RMOD_SPEED, buy: 4800, sell: 3300 }
   - { item: RMOD_YIELD, buy: 7500, sell: 5200 }
