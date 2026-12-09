@@ -2,6 +2,15 @@
 
 This document outlines the AI architecture for hostile NPCs and factions, scaling from simple, predictable enemies in Core/base systems to coordinated, tactical fleets in advanced frontier systems.
 
+**Status (2026-12-09, commit 921cc1d): superseded by `docs/combat-plan.md`, which is what was built. The rest of this document is the original design.**
+
+What was built, and where it differs from this design:
+- **Brains.** FSM, utility and squad brains, steering, and tactics are in `combat.hostiles`: `Hostile`, `HostileBrain`, `HostileSteering`, `HostileTactics`, `HostileGuns`. They take the place of `FactionDirector`, `AiBrain`, `NpcShip` and `AiPilot`. The tier profiles are `HostileRules.AiProfile`, set by `hostiles.profiles` in `items.yaml`.
+- **Director.** `combat.threat.ThreatDirector` paces the encounters.
+- **Factions** live in `items.yaml` `hostiles.factions` (SCAVENGERS, SYNDICATE, VOID), not in a `factions.yaml`. The Federation is not a hostile faction; it answers raids as `FederationPatrol`. The FRIENDLY, NEUTRAL and HOSTILE stances are not used. Standing with factions is the story layer's reputation (`story.yaml`).
+- **Section 4 (adaptive AI) is not built as written.** There is no `PlayerCombatProfile`, no `FactionIntelState`, and no UCB1 or EMA. What exists is one rule (`defence.adaptive` in `items.yaml`): each time the player jumps away from Void ships counts as an escape, and Void squads bring an extra interceptor for every 2 escapes, up to 3.
+- **§4.3 player feedback.** The "ADAPTING" status line was removed in 921cc1d, along with the heat display. The `VOID_ADAPTING` story event (`story.StoryWatch`) still raises an occasional comms line. `docs/game-review-roadmap.md` phase 1 brings the status line back.
+
 ---
 
 ## 1. Recommended AI Architecture (Pure Java, Data-Driven)
@@ -50,7 +59,7 @@ All NPCs share the same `NpcShip` + `EquipmentFitting` + `AiBrain` classes, but 
 
 ---
 
-## 3. Factions & Shared Ship Fitting (`config/factions.yaml`)
+## 3. Factions & Shared Ship Fitting (planned as `config/factions.yaml`; built in `items.yaml` `hostiles.factions`)
 - Define factions (`CORE_FEDERATION`, `BELT_SCAVENGERS`, `CRIMSON_SYNDICATE`, `VOID_COLLECTIVE`) with:
   - Default stance (`FRIENDLY`, `NEUTRAL`, `HOSTILE`) and player reputation thresholds.
   - Patrol system tiers and ship hull templates.

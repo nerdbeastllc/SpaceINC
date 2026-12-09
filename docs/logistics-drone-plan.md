@@ -1,6 +1,6 @@
 # Plan: LOGISTICS drone
 
-Status: **implemented 2026-12-02 (uncommitted); revised with the user's answers.** One deviation: the storage window toggle is a compact `PICKUP: ON/OFF` button in the title bar; the status bar spells out "ALLOW LOGISTICS PICKUP".
+Status: **implemented and committed 2026-12-02 (2f52893, 6534ed0); revised with the user's answers.** One deviation: the storage window toggle is a compact `PICKUP: ON/OFF` button in the title bar; the status bar spells out "ALLOW LOGISTICS PICKUP".
 
 Decisions taken (see section 7):
 - Buffer size is configurable: a game-wide default in `items.yaml`, adjustable per factory in its window.
@@ -9,7 +9,7 @@ Decisions taken (see section 7):
 - Per-storage flag **ALLOW LOGISTICS PICKUP**.
 - STOP returns cargo aboard to the source it came from.
 - Builder drones may strip a factory bare (no change to builders).
-- Logistics drones pause off-screen like all drones, until the background simulator exists.
+- Logistics drones pause off-screen. The background simulator now exists (`docs/roadmap-background-simulation.md`), but it still leaves logistics drones paused; `docs/game-review-roadmap.md` phase 10 has them serve outposts and settlements off-screen.
 
 A logistics drone is assigned to one factory: an NPC factory station (`MarketStation.isFactory`, e.g.
 `SOL_FACTORY`) or the player's built `ORBITAL_FACTORY` structure. When a running production line in

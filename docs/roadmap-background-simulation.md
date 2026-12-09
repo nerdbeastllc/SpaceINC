@@ -2,6 +2,8 @@
 
 This document defines how drones, refineries, factories, and future player structures continue operating across all star systems without loading every system's 3D scene into memory.
 
+**Status (2026-12-09):** sections 1 to 4 are the original design. What was built is in section 5, "As Built", and differs in places: factories run on `FactoryGraph` (there is no `CraftingQueue`), drones have no tiers, and away rounds are counted in km (`offscreen_leg_km`, `offscreen_km_left`) rather than with a `state_timer`. Logistics drones still pause off-screen, and away drones do not work wrecks, wells or strip sites.
+
 ---
 
 ## 1. Design Principle: Full 3D Local + Abstract Off-Screen Simulation
@@ -64,3 +66,6 @@ When the player jumps into a system (`GameState.jumpToSystem`):
 - **Saves:** `DeployedDroneState.offscreen` (bool, 36) marks any drone with a round, since builders and repair drones have no ore mix. A miner's round saved before this flag (ores only) still loads.
 - **Fleet window:** an away builder shows `GETTING PARTS` / `EN ROUTE` / `BUILDING` and its structure; an away repair drone shows `REPAIRING` while it mends and `AWAY` otherwise.
 - **Tests:** `drones.OffscreenBuildingTest`, `drones.OffscreenRepairsTest`; new cases in `save.OffscreenSavesTest` and `ui.fleet.FleetRosterTest`.
+
+### Combat drones through jumps (branch `feature/combat-drones`, 4b769fa)
+- Combat drones (the `warp` ability) jump with the ship to the next system and come out circling it (`drones.DroneJump`), except those defending miners and any that are knocked out. They are not off-screen workers: a combat drone left behind on DEFEND MINERS stays with its miners and does nothing in fights settled without the player (`PaperFight`).

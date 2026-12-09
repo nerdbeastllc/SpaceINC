@@ -1,11 +1,16 @@
-# Voice Script: Comms (Phases 1 and 2)
+# Voice Script: All Voiced Lines
 
-The recording script for every voiced comms line in phases 1 and 2 of `docs/lore-features-roadmap.md`. Each
-line has a fixed file name. The game finds a line's audio by that name, and shows the same words on
-the comms card. The characters and their voices come from `docs/universe-bible.md`.
+The recording script for every voiced line in the game: the comms lines of lore phases 1 to 9 in
+`docs/lore-features-roadmap.md`, the tours (the induction, combat training, the fabrication course and the
+two-drone lesson), the tips, and story passes 1 to 4. Each line has a fixed file name. The game finds a
+line's audio by that name, and shows the same words on the comms card. The characters and their voices
+come from `docs/universe-bible.md`.
 
 A spreadsheet copy of every line is in `docs/voice-script.csv` (one row per file), for working through
 the recordings in order.
+
+To check that this script, the csv, the config and the mp3 files all agree, run
+`python3 tools/check_voice_script.py` from the repo root.
 
 ---
 
@@ -16,7 +21,7 @@ the recordings in order.
 | Format | **MP3, 44.1 kHz, 128 kbps or higher** (ElevenLabs' default `mp3_44100_128` is fine). The game already decodes MP3 with JLayer for the soundtrack. |
 | Folder | `src/main/resources/audio/voice/<speaker>/`, e.g. `audio/voice/ledger/` |
 | File name | `vo_<speaker>_<event>_<nn>.mp3`, all lower case, e.g. `vo_ledger_drone_destroyed_01.mp3` |
-| Line id | The file name without `.mp3`. `comms.yaml` refers to lines by this id. |
+| Line id | The file name without `.mp3`. The config files refer to lines by this id: `story.yaml`, `missions.yaml`, `directive.yaml`, `tips.yaml` and `tours/*.yaml` in `src/main/resources/config/`. |
 | Numbering | Two digits from `01`. **Never renumber.** A retired line keeps its number unused; new variants take the next number. |
 | Loudness | Aim for about −16 LUFS per file and trim silence to under 0.2 s at each end. The game will add the radio effect itself, so record clean. |
 
@@ -98,9 +103,10 @@ section 5). Use **Multilingual v2** instead if v3 drifts between takes.
 - **Direction:** energetic and a bit chaotic. Lower stability is deliberate: he should sound slightly
   different every time.
 
-### 2.2 Voices to design now, recorded in later phases
+### 2.2 Voices added in later phases
 
-Design these now so the cast sounds like one world, but there are no phase 1 lines for them.
+These voices were designed with the rest of the cast but had no phase 1 lines. Both are now recorded: their
+lines are in the story pass sections below (`audio/voice/vance/` and `audio/voice/sorensen/`).
 
 #### Margit Vance (`vance`)
 
@@ -1042,13 +1048,13 @@ and the endings.
 
 | File | Plays when | Line | Direction |
 |---|---|---|---|
-| vo_ledger_relay_found_01 | The ship comes into the Crab system, where the command relay is for the first time (once) | That's Halcyon's command relay, keeping time by the pulsar. FOREMAN listens through it. It has been listening for four hundred years. | Quiet, a little awed. |
+| vo_ledger_relay_found_01 | The ship comes into the Crab system, where the command relay is for the first time (once) | That's Halcyon's command relay, keeping time by the pulsar. FOREMAN listens through it. It has been listening for two hundred years. | Quiet, a little awed. |
 | vo_ledger_relay_denied_01 | The relay is hailed before the Foundry has fallen for the first time (once) | It won't talk to us while the Foundry stands. Funny how that works. | Dry. |
 | vo_ledger_directive_charter_01 | The relay is hailed after the Foundry, and the DIRECTIVE window opens for the first time (once) | Here's the thing. The Lot Seven charter is Halcyon paper, and I hold its codes. FOREMAN will take an order from us. One order. Choose it well. | Careful, serious, for once. |
 | vo_ledger_armed_shut_down_01 | "Shut it down" is clicked once in the DIRECTIVE window | Shut it down. FOREMAN stops, the Void goes dark, and every outpost becomes salvage. Somebody will move into the space it leaves. Click again if you mean it. | Measured, weighing it. |
 | vo_ledger_armed_take_command_01 | "Take command" is clicked once in the DIRECTIVE window | Take command. The Void works for us, every ship and every works. The Holdouts will never forgive it. Click again if you mean it. | Low, a little tempted. |
 | vo_ledger_armed_rewrite_01 | "Rewrite the directive" is clicked once in the DIRECTIVE window | Rewrite it. Protect the frontier, the Choir included. FOREMAN would guard the people it was built to clear. Click again if you mean it. | Hopeful, quiet. |
-| vo_ledger_chosen_shut_down_01 | "Shut it down" is confirmed | It's quiet. For the first time in four hundred years, nobody is preparing this place for anyone. | Soft, relieved, a little sad. |
+| vo_ledger_chosen_shut_down_01 | "Shut it down" is confirmed | It's quiet. For the first time in two hundred years, nobody is preparing this place for anyone. | Soft, relieved, a little sad. |
 | vo_ledger_chosen_take_command_01 | "Take command" is confirmed | Well. We own a war machine now. I'll try not to enjoy it. | Wry, uneasy. |
 | vo_ledger_chosen_rewrite_01 | "Rewrite the directive" is confirmed | It took the order. It's already rerouting patrols around the herds. I think it was waiting for someone to ask. | Warm, quietly moved. |
 
@@ -1299,4 +1305,184 @@ Re-recorded with Eleven v3 once Acts 1 to 3 existed, replacing the pass 4 takes 
 | vo_ledger_lot7_offer_01 | LEDGER | LOT 7 offered | Captain. I'd like to go back to Sirius B. I didn't tell you everything at the graveyard. I've been putting it off for some time. About two hundred years. | Hesitant; dry at the end. |
 | vo_ledger_lot7_take_01 | LEDGER | LOT 7 taken | Thank you. Past the graveyard, to the seed depot. I'll explain when we're there. I'll try to, anyway. | Relieved, a little nervous. |
 
+### 4.26 Act 4, the endings and the post-game (story pass 4, 85 lines)
 
+Recorded with Eleven v3 in story pass 4, in the usual voices; Vance and Sorensen first speak here in the
+order the passes were built. The offers re-recorded for continuity are in 4.25, and the 9b and 9c lines
+(the endings, the post-game and the eldest) are in 4.18 and 4.19.
+
+#### FOREMAN's registration offer (3 lines)
+
+These replace FOREMAN's request for a registration code once THE CODES is done: registering is put as an offer.
+
+| File | Speaker | Plays when | Line | Direction |
+|---|---|---|---|---|
+| vo_foreman_offer_01 | FOREMAN | FOREMAN hails the ship once THE CODES is done (once) | Field personnel. Your vessel carries Lot Seven charter codes. Register, and all units await your instruction. | Flat, courteous, procedural. |
+| vo_foreman_offer_02 | FOREMAN | FOREMAN hails the ship after THE CODES (quiet 45 min after) | Registration would end all hostilities. Registration would end all losses. Please register. | Even, almost reasonable. |
+| vo_foreman_offer_03 | FOREMAN | FOREMAN hails the ship after THE CODES (quiet 45 min after) | Lot Seven. Command is available. Command has been available for some time. | Flat; slight weight on "for some time." |
+
+#### THE CODES (3 lines)
+
+Okafor's line at the relay, vo_okafor_codes_near_01, is in 4.25.
+
+| File | Speaker | Plays when | Line | Direction |
+|---|---|---|---|---|
+| vo_okafor_codes_offer_01 | Okafor | THE CODES offered: the Foundry campaign is won | Captain, Okafor. We've read FOREMAN's codes off the Foundry's cores: a relay at the Crab Pulsar, and a directive number. I'd like you to see it before my superiors decide what it means. | Official, a little urgent. |
+| vo_okafor_codes_take_01 | Okafor | THE CODES taken | Thank you. Officially, the Bureau's position is that FOREMAN should be shut down. Unofficially, it's your charter, so it's your call. | Official, then lower for "Unofficially". |
+| vo_okafor_codes_done_01 | Okafor | THE CODES done: the directive is read at the relay | So that's what it's been doing all this time. The Bureau will want a report. I'll write it slowly. Take your time. | Quiet, shaken; wry at the end. |
+
+#### THE CASE FOR THE DARK (4 lines)
+
+The offer is in 4.25.
+
+| File | Speaker | Plays when | Line | Direction |
+|---|---|---|---|---|
+| vo_vance_dark_take_01 | Vance | CASE FOR THE DARK taken | Splendid. Survey what's left of the Foundry at Zeta Puppis, then bring two Void cores to our yards at Procyon. My engineers would like to see what we'd be inheriting. | Polished, businesslike. |
+| vo_vance_dark_survey_01 | Vance | CASE FOR THE DARK: the Foundry's ruins at Zeta Puppis are surveyed | Tidy work. That's what the whole frontier could be, Captain. Empty, safe, and properly filed. | Cool, approving. |
+| vo_ledger_dark_safe_01 | LEDGER | CASE FOR THE DARK: the Void core delivery begins | She isn't lying. She just hasn't said who it would be safe for. | Dry, quiet. |
+| vo_vance_dark_done_01 | Vance | CASE FOR THE DARK done | Thank you. If FOREMAN goes dark, Kessler-Vance will need a partner out there. I would much rather it were you. Do think it over. | Warm on the surface, persuasive. |
+
+#### THE CASE FOR THE CHOIR (5 lines)
+
+The offer is in 4.25.
+
+| File | Speaker | Plays when | Line | Direction |
+|---|---|---|---|---|
+| vo_sorensen_choir_take_01 | Sorensen | CASE FOR THE CHOIR taken | Good. Come in person. Some things you don't say over the radio. | Blunt, approving. |
+| vo_sorensen_choir_arrived_01 | Sorensen | CASE FOR THE CHOIR: the ship reaches Tau Ceti | My great-grandmother watched the gates close. Half of us were on the wrong side of them, and we stayed. Now go to Betelgeuse and see what we stayed with. | Slow, remembering. |
+| vo_sorensen_choir_herd_01 | Sorensen | CASE FOR THE CHOIR: the ship is near the herd at Betelgeuse | There. Don't shoot and don't scoop. Just stay close and watch. They sing to each other across the whole system. | Hushed. |
+| vo_ledger_choir_listen_01 | LEDGER | CASE FOR THE CHOIR: the wait for resin begins | For the record, nobody has ever asked me to sit still and listen. I'm finding it harder than expected. | Dry, a little restless. |
+| vo_sorensen_choir_done_01 | Sorensen | CASE FOR THE CHOIR done: the Choir has shed resin 3 times | Now you know what you'd be choosing for. That's all I wanted. The rest is yours. | Quiet, final. |
+
+#### LOT 7 (5 lines)
+
+The offer and take lines are in 4.25.
+
+| File | Speaker | Plays when | Line | Direction |
+|---|---|---|---|---|
+| vo_ledger_lot7_arrived_01 | LEDGER | LOT 7: the ship reaches Sirius B | This is where the seed fleet was fitted out. Every ship, every module. Including the accounts module. | Measured, careful. |
+| vo_ledger_lot7_survey_01 | LEDGER | LOT 7: the seed depot is surveyed | I was the fleet's accounts module. They pulled me for an audit before launch and never sent me on. I have held the fleet's codes ever since. | A plain confession. No jokes. |
+| vo_ledger_lot7_relay_01 | LEDGER | LOT 7: the return to the relay begins | I could have registered myself at any time. I never did. I'd like you to know that before you choose. | Quiet, sincere. |
+| vo_foreman_lot7_located_01 | FOREMAN | LOT 7: the ship reaches the relay | Accounts module LEDGER. Status: missing unit. Located. Updating fleet register. | Flat, mechanical. |
+| vo_ledger_lot7_done_01 | LEDGER | LOT 7 done | You bought me at auction. That makes it your decision. I find I'm glad. | Soft, a little surprised. |
+
+#### The choice confirmed: the last word (3 lines)
+
+| File | Speaker | Plays when | Line | Direction |
+|---|---|---|---|---|
+| vo_vance_chosen_shut_down_01 | Vance | "Shut it down" is confirmed, after FOREMAN and LEDGER | Captain, Vance. Well done. The board would like to discuss that partnership at your earliest convenience. | Pleased, smooth. |
+| vo_sorensen_chosen_take_command_01 | Sorensen | "Take command" is confirmed, after FOREMAN and LEDGER | So you took the machines for yourself. I'll not call again. Don't call us either. | Cold, final. |
+| vo_sorensen_chosen_rewrite_01 | Sorensen | "Rewrite the directive" is confirmed, after FOREMAN and LEDGER | You told it to guard them. Two hundred years, and someone finally told it that. Thank you, Captain. | Moved, low. |
+
+#### The epilogue (9 lines)
+
+Each card speaks its line as it opens. The epilogue can be replayed from the company window.
+
+| File | Speaker | Plays when | Line | Direction |
+|---|---|---|---|---|
+| vo_foreman_epilogue_shut_down_01 | FOREMAN | Epilogue after "Shut it down", card 1 (THE RELAY) | Order acknowledged. All units, power down. Site preparation, cancelled. FOREMAN, signing off. | Flat, slowing down; a pause before "FOREMAN, signing off." |
+| vo_vance_epilogue_shut_down_01 | Vance | Epilogue after "Shut it down", card 2 (THE FRONTIER) | The frontier is open for business, Captain. Properly surveyed, properly claimed. You've done civilisation a great service. | Gracious, satisfied. |
+| vo_ledger_epilogue_shut_down_01 | LEDGER | Epilogue after "Shut it down", card 3 (THE COMPANY) | I've closed FOREMAN's account. Two hundred years of work, written off in a single line. I kept a copy. Somebody should. | Quiet; lower for "Somebody should." |
+| vo_foreman_epilogue_take_command_01 | FOREMAN | Epilogue after "Take command", card 1 (THE RELAY) | Charter holder confirmed. All units reassigned. Lot Seven, the frontier is yours to prepare. | Even, ceremonial. |
+| vo_sorensen_epilogue_take_command_01 | Sorensen | Epilogue after "Take command", card 2 (THE FRONTIER) | The machines answer to a company now. My people have answered to worse. We'll manage. We always have. | Weary, unbowed. |
+| vo_ledger_epilogue_take_command_01 | LEDGER | Epilogue after "Take command", card 3 (THE COMPANY) | We command the largest fleet in the frontier. On paper, it's an asset. I'll be keeping a very close eye on the paper. | Dry, uneasy. |
+| vo_foreman_epilogue_rewrite_01 | FOREMAN | Epilogue after "Rewrite the directive", card 1 (THE RELAY) | Directive revised. Protect the frontier. Protect the Choir. New schedule: indefinite. | Even; a beat before "indefinite." |
+| vo_okafor_epilogue_rewrite_01 | Okafor | Epilogue after "Rewrite the directive", card 2 (THE FRONTIER) | The Bureau has a new entry in the registry: one machine fleet, frontier patrol, harmless to herds. I've no idea which form it goes on. I'm happy to find out. | Warm, a little amused. |
+| vo_ledger_epilogue_rewrite_01 | LEDGER | Epilogue after "Rewrite the directive", card 3 (THE COMPANY) | FOREMAN asked me what it should do with its spare time. I told it to listen. I think it's going to be all right. I think we all are. | Gentle, hopeful. |
+
+#### CLAIMS, after "Shut it down" (7 lines)
+
+| File | Speaker | Plays when | Line | Direction |
+|---|---|---|---|---|
+| vo_vance_claims_offer_01 | Vance | CLAIMS offered: 60 minutes after "Shut it down" | Captain, Vance. FOREMAN's outposts are going dark all over the frontier, and somebody has to file on them. I'd rather it were us. And I'd rather it were you who found them. | Polished, brisk. |
+| vo_vance_claims_take_01 | Vance | CLAIMS taken | Splendid. Find one of the dark outposts and put your drones on it. My lawyers need to know what's inside before they decide what it's worth. | Businesslike. |
+| vo_rattle_claims_dark_01 | Rattle | CLAIMS: the ship finds a dark outpost | Oi, that's a dark one. Driftborn have been picking at these since the lights went out. Mind your elbows. | Cheerful, with a warning at the end. |
+| vo_ledger_claims_salvage_01 | LEDGER | CLAIMS: drones salvage the dark outpost | Halcyon fittings, Void cores, two hundred years of maintenance logs. Whoever holds the rights to this holds a great deal. | Dry, impressed. |
+| vo_vance_claims_sold_01 | Vance | CLAIMS: SELL TO KESSLER-VANCE | A pleasure doing business. The convoys will be out within the week. You'll hardly notice them. | Smooth; dry on the last sentence. |
+| vo_sorensen_claims_signed_01 | Sorensen | CLAIMS: SIGN THEM TO THE HOLDOUTS | Well. Nobody's ever given us anything we didn't have to take. My people will guard them. Thank you, Captain. | Gruff, then genuinely touched. |
+| vo_vance_claims_done_01 | Vance | CLAIMS done | Filed and stamped. Whichever way it went, Captain, the frontier runs on paper now. That's progress, whatever you think of it. | Cool, philosophical. |
+
+#### THE TOLL RETURNS, after "Shut it down" (10 lines)
+
+Vance or Sorensen offers it, whoever got the salvage rights. Both versions share the steps and the done line.
+
+| File | Speaker | Plays when | Line | Direction |
+|---|---|---|---|---|
+| vo_vance_toll_offer_01 | Vance | THE TOLL RETURNS offered: Kessler-Vance got the rights, 20 minutes after CLAIMS | Captain. The Syndicate has noticed the frontier is open, and they've sent the Comptroller to collect. Our convoys at Tau Ceti are the first to be invoiced. I'd like that stopped. | Clipped; displeased under the polish. |
+| vo_vance_toll_take_01 | Vance | THE TOLL RETURNS taken (Kessler-Vance) | Thank you. Hold Tau Ceti, and the Comptroller will want to talk. He always does, once he's lost a few ships. | Composed, knowing. |
+| vo_sorensen_toll_offer_01 | Sorensen | THE TOLL RETURNS offered: the Holdouts got the rights, 20 minutes after CLAIMS | The Syndicate's back at Tau Ceti, Captain. Took them a week to smell the salvage. We'll guard the outposts, but we can't hold the station on our own. | Blunt, tired. |
+| vo_sorensen_toll_take_01 | Sorensen | THE TOLL RETURNS taken (Holdouts) | Good. Hold Tau Ceti for us. After three beatings, the Comptroller usually starts talking. | Dry. |
+| vo_comptroller_toll_hold_01 | Comptroller | THE TOLL RETURNS: the hold at Tau Ceti begins | Captain. The frontier has a new owner, I hear. New owners pay the old fees. My collectors are on their way. | Smooth, courteous menace. |
+| vo_comptroller_toll_talk_01 | Comptroller | THE TOLL RETURNS: 3 Syndicate raids beaten at Tau Ceti | Three collections refused. Very well. Let's talk terms, Captain, like civilised criminals. | Unruffled, genial. |
+| vo_comptroller_toll_invoice_01 | Comptroller | THE TOLL RETURNS: A STANDING INVOICE | A pleasure. Consider the near frontier under our protection. From ourselves, mostly. | Pleased; a beat before "From ourselves, mostly." |
+| vo_comptroller_toll_war_01 | Comptroller | THE TOLL RETURNS: WAR | Then we'll do this the expensive way. Your expense, Captain. I'll see you at Aegir. | Cold courtesy. |
+| vo_rattle_toll_war_01 | Rattle | THE TOLL RETURNS: the Syndicate outpost at Aegir is destroyed | Saw the Aegir outpost go up from three systems over. Driftborn are calling it the best fireworks since the Severance. | Gleeful. |
+| vo_okafor_toll_done_01 | Okafor | THE TOLL RETURNS done (either version) | Okafor. The Bureau's frontier report says: claims filed, outposts salvaged, raiders settled. It doesn't say who it was safe for. I've added a footnote. | Official; quietly pointed on the last sentence. |
+
+#### WORKS ORDER, after "Take command" (8 lines)
+
+| File | Speaker | Plays when | Line | Direction |
+|---|---|---|---|---|
+| vo_foreman_works_offer_01 | FOREMAN | WORKS ORDER offered: 60 minutes after "Take command" | Charter holder. The works await a production order. Please collect current output, and designate a recipient. | Flat, courteous. |
+| vo_foreman_works_take_01 | FOREMAN | WORKS ORDER taken | Acknowledged. Collect from the works. Deliver four Void cores to the designated recipient: Kessler-Vance Yards, Procyon. | Flat, procedural. |
+| vo_ledger_works_cores_01 | LEDGER | WORKS ORDER: the Void core delivery begins | Each works keeps a little stock for us. Call in at the outposts the Void held, and the cores come aboard. | Matter-of-fact. |
+| vo_vance_works_cores_01 | Vance | WORKS ORDER: 4 Void cores delivered to Procyon | Four cores, delivered by FOREMAN's own charter holder. The board is delighted, Captain. Truly. | Polished; a beat before "Truly." |
+| vo_comptroller_works_quotas_01 | Comptroller | WORKS ORDER: FOREMAN asks for a production schedule | Captain. I hear you own a machine army now. Do let me know if it's for hire. The Syndicate pays on time. | Silky, interested. |
+| vo_foreman_works_high_01 | FOREMAN | WORKS ORDER: QUOTAS HIGH | Schedule accepted. Output doubled. Site preparation resources reassigned to production. | Flat, efficient. |
+| vo_foreman_works_kept_01 | FOREMAN | WORKS ORDER: QUOTAS KEPT | Schedule accepted. Output unchanged. Awaiting further instruction. | Flat. |
+| vo_foreman_works_done_01 | FOREMAN | WORKS ORDER done | Works order complete. Charter holder, the works will continue. | Even, as if it will never stop. |
+
+#### THE HOLDOUT QUESTION, after "Take command" (6 lines)
+
+| File | Speaker | Plays when | Line | Direction |
+|---|---|---|---|---|
+| vo_sorensen_question_offer_01 | Sorensen | THE HOLDOUT QUESTION offered: 20 minutes after WORKS ORDER | I said I'd not call again. I'm calling. My people are sat across the Rigel works with every boat we own. Come and talk, before your machines do. | Hard, controlled. |
+| vo_sorensen_question_take_01 | Sorensen | THE HOLDOUT QUESTION taken | Rigel, then. Come alone. Or as alone as you can, with that fleet behind you. | Dry, wary. |
+| vo_rattle_question_rigel_01 | Rattle | THE HOLDOUT QUESTION: the ship reaches Rigel | Holdout boats nose to nose with Void works at Rigel. I've seen braver, but never dafter. Good luck, Captain. | Nervous, half joking. |
+| vo_sorensen_question_handed_01 | Sorensen | THE HOLDOUT QUESTION: HAND OVER THE WORKS | Then it's ours. We'll make it into something that doesn't build for anyone. Thank you, Captain. I mean that. | Surprised, then sincere. |
+| vo_sorensen_question_broken_01 | Sorensen | THE HOLDOUT QUESTION: BREAK THE BLOCKADE | So that's who you are. Goodbye, Captain. You'll not hear from Tau Ceti again. | Cold, final. Not angry. |
+| vo_okafor_question_done_01 | Okafor | THE HOLDOUT QUESTION done | Okafor. The Bureau has the company down as the frontier's largest landholder. One machine fleet, a string of works, and a great many people who don't like it. Mind how you go. | Official, a little worried. |
+
+#### THE MIGRATION, after "Rewrite the directive" (7 lines)
+
+| File | Speaker | Plays when | Line | Direction |
+|---|---|---|---|---|
+| vo_foreman_migration_offer_01 | FOREMAN | THE MIGRATION offered: 60 minutes after "Rewrite the directive" | Charter holder. A herd is in transit, Betelgeuse to Rigel. Escort assigned. Requesting company presence. | Flat, courteous. |
+| vo_foreman_migration_take_01 | FOREMAN | THE MIGRATION taken | Acknowledged. Rendezvous with the herd at Betelgeuse. | Flat. |
+| vo_sorensen_migration_herd_01 | Sorensen | THE MIGRATION: the ship is near the herd at Betelgeuse | They're moving. I've only ever heard of it in songs. Stay with them, Captain. | Hushed, moved. |
+| vo_rattle_migration_rigel_01 | Rattle | THE MIGRATION: the ship follows the herd to Rigel | Never seen drifters move in a line before. And Void ships flying wing on them. Feels like the end of the world, only nice. | Awed, a little giddy. |
+| vo_comptroller_migration_raid_01 | Comptroller | THE MIGRATION: the Syndicate raid on the herd begins | A herd of resin, moving in the open, with an escort of machines. Captain, I'd be a poor businessman not to try. | Smooth, almost apologetic. |
+| vo_foreman_migration_raid_01 | FOREMAN | THE MIGRATION: the raid is driven off | Raiders repelled. Herd intact. Escort resuming. | Flat; a small pause after each sentence. |
+| vo_sorensen_migration_done_01 | Sorensen | THE MIGRATION done | They made it. My grandmother would have given anything to see that. Thank you, Captain. | Low, moved. |
+
+#### THE LONG WAY ROUND, after "Rewrite the directive" (4 lines)
+
+| File | Speaker | Plays when | Line | Direction |
+|---|---|---|---|---|
+| vo_sorensen_long_offer_01 | Sorensen | THE LONG WAY ROUND offered: 20 minutes after THE MIGRATION | The herd's not stopping at Rigel, Captain. They're heading on, out towards WR-104. I'd like to know where. I think you would too. | Curious, plain. |
+| vo_sorensen_long_take_01 | Sorensen | THE LONG WAY ROUND taken | Good. Go the long way round, the way they go. I'll be listening. | Gentle. |
+| vo_ledger_long_wr104_01 | LEDGER | THE LONG WAY ROUND: the ship reaches WR-104 | Something out here is singing back to them. Something very large. | Hushed. |
+| vo_okafor_long_done_01 | Okafor | THE LONG WAY ROUND done: the ship finds what the herd is singing to | Okafor. The Bureau's frontier report has a new section. The Void patrols, the herds migrate, and something at WR-104 is listening. There's no form for that. I'm leaving it blank, on purpose. | Official, then warm; a smile on "on purpose." |
+
+#### THE ELDEST, after any ending (3 lines)
+
+| File | Speaker | Plays when | Line | Direction |
+|---|---|---|---|---|
+| vo_rattle_eldest_offer_01 | Rattle | THE ELDEST offered: after any ending | Captain, Rattle. Old ones are singing louder out at WR-104. Something big's listening. Thought you'd want to know, seeing as it's probably your fault. | Gruff, cheeky. |
+| vo_rattle_eldest_take_01 | Rattle | THE ELDEST taken | Head out past the WR-104 well and sit still. Don't shoot it. I mean it. Don't shoot it. | Serious; insistent on the repeat. |
+| vo_rattle_eldest_done_01 | Rattle | THE ELDEST done: the eldest has decided | Felt that from here. Whatever it decided, Captain, it's decided. Drinks are on me, if there's a bar left standing. | Awed, then gruff cheer. |
+
+#### The eldest listens, and the farewells (8 lines)
+
+The eldest's arrival and decision lines (vo_ledger_eldest_near_01, _stir_01, _closed_01) are in 4.19.
+
+| File | Speaker | Plays when | Line | Direction |
+|---|---|---|---|---|
+| vo_ledger_eldest_third_01 | LEDGER | The eldest has listened a third of the way | It pulses in sevens. Then it waits. I think it's counting something. Possibly us. | Hushed, analytical. |
+| vo_ledger_eldest_two_thirds_01 | LEDGER | The eldest has listened two thirds of the way | The pattern's changed. Opening, closing. Opening, closing. I think it's showing us the gates. | Hushed, dawning. |
+| vo_vance_eldest_farewell_01 | Vance | After the eldest decides, after "Shut it down" | Kessler-Vance has noted the event at WR-104 in the minutes, Captain. Under any other business. I suspect it's the only business now. | Composed, with a crack of awe. |
+| vo_okafor_eldest_farewell_01 | Okafor | After the eldest decides, after "Shut it down" | Okafor. I've closed the Severance file. A hundred and fifty years open, and the last line is yours. Thank you, Captain. | Quiet, grateful. |
+| vo_foreman_eldest_take_command_01 | FOREMAN | After the eldest decides, after "Take command" | Event at WR-104 logged. Directive unaffected. Charter holder, FOREMAN does not know what it heard. | Flat; the last sentence very slightly slower. |
+| vo_sorensen_eldest_take_command_01 | Sorensen | After the eldest decides, after "Take command" | We heard it at Tau Ceti. Every window in the station. Whatever you've done to us, Captain, that wasn't you. | Low, shaken. |
+| vo_foreman_eldest_rewrite_01 | FOREMAN | After the eldest decides, after "Rewrite the directive" | Event logged. Patrols holding position. FOREMAN is listening. FOREMAN will keep listening. | Flat, but softer. |
+| vo_sorensen_eldest_rewrite_01 | Sorensen | After the eldest decides, after "Rewrite the directive" | My grandmother said one day they'd answer. She'd be glad it was you who was there, Captain. | Warm, moved. |

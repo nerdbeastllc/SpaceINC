@@ -2,6 +2,9 @@
 
 > **Vision**: A 3rd-person 3D isometric space game blending **Open-World exploration**, **4X empire building**, and **EVE Online** logistics/economy—built in **Java 25 + LWJGL 3 (OpenGL 3.3 Core)** with procedural GPU shaders.
 
+> **Status (2026-12-09)**: This is the original vision, kept for reference. What is built is described in `docs/`: `docs/combat-plan.md`, `docs/lore-features-roadmap.md`, `docs/roadmap-background-simulation.md`, `docs/logistics-drone-plan.md`, `docs/game-review.md` and `docs/game-review-roadmap.md`.
+> This document does not cover most of what was built later: combat and hostile factions, five drone types (mining, combat, builder, logistics, repair), the story, the company with its contracts and ranks, settlements, the Choir and the Directive.
+
 ---
 
 ## 1. Core Pillars
@@ -13,15 +16,16 @@
    - **12 Milky Way Star Classes** (`O3V`, `B8Ia`, `A1V`, `F5V`, `G2V`, `K1V`, `M5V`, `M1Ia`, `L4`, `Wolf-Rayet`, `White Dwarf`, `Magnetar`) rendered with 3D cellular convection, swirling plasma, 3D animated prominence loops, and perspective-locked coronas.
    - **Multi-Biome Planets & Moons** (Terran with night city lights & Rayleigh atmosphere, Gas Giants with ring shadows, Ice Giants with axial tilts, Volcanic Io-style worlds, cratered moons, Asteroid Belts, and Oort Cloud comets).
 3. **Ore → Element Refining Economy**
-   - **22 Minable Ores / Deposits** refine into **45 representative elements** across every periodic table group (structural metals, conductors, precious metals, semiconductors, halogens, lanthanides, actinides, noble gases).
+   - **25 Minable Ores / Deposits** refine into **45 representative elements** across every periodic table group (structural metals, conductors, precious metals, semiconductors, halogens, lanthanides, actinides, noble gases).
    - Every deposit has a **Purity / Grade (%)** determining refining yield and economic viability.
+   - *Not yet in the game*: purity is only shown on the target card. It does not change mining, refining or price. Making it count is planned in phase 6 of `docs/game-review-roadmap.md`.
 4. **Core Federation vs. Frontier Loop**
    - **Core Federated Systems** (e.g., *Sol*, *Alpha Centauri*, *Sirius*): Safe, gate-linked starter systems where **all elements exist**, but at **weak, barely economic purity (`12%–26%`)**.
    - **Frontier Systems** (e.g., *Rigel Expanse*, *Betelgeuse Reach*): Unclaimed/contested systems with **high-purity deposits (`65%–95%`)** that reward scouting, claim-staking, and logistics.
 5. **Hybrid Interstellar Travel**
-   - **Early Game**: Federation **Jump Gates** and natural **Wormholes** connect nearby systems.
-   - **Mid Game**: **FTL Jump Drives** (fueled by refined *Helium-3* / *Xenon*) allow freeform jumps on the Galaxy Map (`M`).
-   - **Late Game**: Player/Faction-built **Jump Gates** link rich frontier colonies back to Federation markets.
+   - **Early Game**: Federation **Jump Gates** connect nearby systems. (Natural wormholes were planned but are not in the game.)
+   - **Mid Game**: The ship's **Jump Drive** burns a full tank of *Xenon* to jump freely on the Galaxy Map (`M`). There is no Helium-3 fuel.
+   - **Late Game**: The company builds its own **Jump Gates** between wells (from company rank 5), linking frontier systems back to Federation markets.
 
 ---
 
@@ -29,11 +33,11 @@
 
 - [x] **Prototype Scene**: 3D isometric engine, HDR bloom, 12 star classes, full Sol system + moons + Asteroid Belt + Oort Cloud.
 - [x] **Gradle + `jlink` / `jpackage`**: Java 25 toolchain and self-contained `.app` bundle.
-- [x] **3D Targeting & Ore Refining Model**: Left-click ray picking + HUD Target Info Card with 22 ores → 45 elements.
-- [x] **Multi-System Travel & Purity Tiers**: Ore purity/grade, Jump Gates, and Galaxy Map (`M`).
+- [x] **3D Targeting & Ore Refining Model**: Left-click ray picking + HUD Target Info Card with 25 ores → 45 elements.
+- [~] **Multi-System Travel & Purity Tiers**: Ore purity/grade, Jump Gates, and Galaxy Map (`M`). *Partial*: travel and the map are built; purity is shown but has no effect yet (phase 6 of `docs/game-review-roadmap.md`).
 - [x] **Ship & Station Inventories + Market**: Invisible-grid draggable cargo, Mass/Volume limits, stack splitting, NPC Market Stations with 1000x hangars.
-- [x] **Save / Load System (Backward-Compatible JSON)**: Versioned JSON saves (`saves/<name>.json`, `schemaVersion`). **Rule**: Every future addition to save data must remain backward-compatible so older save files always load cleanly with sensible defaults for new fields.
-- [ ] **Navigation & Autopilot**: `Navigate` button on the Target Card to warp/fly to targeted bodies.
-- [ ] **Mining & Refining Loop**: Ship mining lasers, cargo hold, and refining ores into elemental inventory.
-- [ ] **Surface View & 4X Stations**: Dedicated planetary/moon surface view to construct mining stations, refineries, factories, and defense platforms.
-- [ ] **Factions & Territory**: Faction ownership, gate tolls, NPC patrols, and frontier skirmishes.
+- [x] **Save / Load System (Backward-Compatible)**: Protocol Buffers saves (`saves/<name>.pb`, schema in `src/main/proto/save_game.proto`). These replaced the original versioned JSON saves. **Rule**: Every future addition to save data must remain backward-compatible so older save files always load cleanly with sensible defaults for new fields.
+- [x] **Navigation & Autopilot**: Autopilot from the Target Card to fly to targeted bodies, and a warp drive (`X`).
+- [x] **Mining & Refining Loop**: Ship mining lasers, cargo hold, and refining ores into elemental inventory. Built with mining drones rather than ship lasers, and refineries at docked stations.
+- [ ] **Surface View & 4X Stations**: Dedicated planetary/moon surface view to construct mining stations, refineries, factories, and defense platforms. *Partial*: there is no surface view, but player stations, factories, storage depots, weapon batteries, shield arrays, surface mines and gas harvesters are built in orbit by builder drones.
+- [x] **Factions & Territory**: Faction ownership, gate tolls, NPC patrols, and frontier skirmishes. Built as factions with standing, hostile raids and outposts, and Federation patrols. Gate tolls exist only as a campaign theme.

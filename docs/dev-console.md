@@ -49,6 +49,10 @@ findItem copper
 grantItem EL_CU 50
 ```
 
+## Test keys outside the console
+
+- **F9** brings a raid into the current system at once, with the system's current encounter budget (`ui.CombatKeys`, calling `ThreatDirector.raid`). It is meant for testing, but today it works in every build **without** `cheatMode`, and it skips the director's own checks, so it brings a raid even on PEACEFUL. `docs/game-review-roadmap.md` phase 2 moves it into this console as a cheat command.
+
 ## Code
 
 The console lives in `spaceinc.ui.console`: `DevConsole` (state and keys), `ConsoleCommands` (the commands) and `ConsoleOverlay` (drawing). To add a command, add a `Command` entry to `ConsoleCommands.COMMANDS` and update this page.

@@ -23,8 +23,9 @@ better result than more content.
 - [ ] Save and load at least once in every section below. Missions, standing, rank and campaigns come back as
       they were.
 
-Speed-ups: the developer console (**~**, then `cheatMode`) has `grantCredits` and `grantItem`. There are no
-cheats for missions, standing or rank, so the story has to be played.
+Speed-ups: the developer console (**~**, then `cheatMode`) has `grantCredits`, `grantItem`, `startTour` (start a
+LEDGER tour by id) and `tip` (play a tip now). See `docs/dev-console.md`. There are no cheats for missions,
+standing or rank, so the story has to be played.
 
 ## 1. Act 1: the core (rank 1 to 3)
 

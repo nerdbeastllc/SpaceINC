@@ -1,5 +1,7 @@
 # Config Export Plan
 
+*Status checked 2026-12-09 at commit `921cc1d`.*
+
 Moving hard-coded game data out of the Java source and into config files under
 `src/main/resources/config/`.
 
@@ -14,25 +16,70 @@ failing path.
 
 | Section | Contents |
 |---|---|
+| `economy` | Starting credits, station demand, refining rules |
+| `survival` | Oxygen, hydrogen and xenon tanks: which element fills each, how long a tank lasts |
+| `combat` | Shield recharge, repair cost, damage by type against shields and hulls |
+| `hostiles` | Hostile factions, their hulls, squads and timings |
+| `defaultSellPrice` | Price for items the market does not list |
+| `defaultTileColor` | Cargo tile color for items with no category color |
 | `categories` | Default mass, volume and cargo tile color per category |
 | `elements` | 45 elements, produced by refining ore (item id `EL_<symbol>`) |
-| `ores` | 22 raw ores and what each refines into (`ORE_<key>`) |
-| `drones` | 3 drones: mass, volume, abilities, model, color (`DRONE_<key>`) |
-| `goods` | Any other item (empty for now) |
+| `ores` | 25 raw ores and what each refines into (`ORE_<key>`) |
+| `logistics` | Logistics drone and factory supply settings |
+| `threat` | How raids grow: ramp, warnings, wealth and heat |
+| `droneCombat` | Shield and hull of each drone type, and how drones fare in a fight |
+| `structureCombat` | Shield and hull of each structure, repair kits |
+| `frontier` | Hostile tactics in the outer systems, tribute, outposts, loot |
+| `defence` | Point defence, ammunition, distress calls, faction adaptation |
+| `sounds` | Combat sound files, volumes and hearing range |
+| `drones` | 5 drones: mass, volume, abilities, model, color (`DRONE_<key>`) |
+| `mods` | Ship mods: weapons, shields and other fittings |
+| `refineryMods` | Refinery mods: speed, yield, cost |
+| `subcomponents` | Manufactured parts (`SUB_<key>`) |
+| `blueprints` | Manufacturing blueprints (`BP_<key>`): inputs and output |
+| `goods` | Any other item: `DATA_CORE`, Holdout goods, `VOID_CORE`, `CHOIR_RESIN`, `METALLIC_HYDROGEN`, `VOLATILE_ICES` |
 | `market` | Items stations sell, with buy and sell prices |
+| `factoryMarket` | Blueprints sold at fabrication yards |
+| `freePlayFactoryMarket` | Extra blueprints sold at fabrication yards in FREE PLAY only |
 | `starterCargo` | Cargo aboard a new ship |
-| `defaultSellPrice` | Price for items the market does not list |
+
+The drones are `MINING`, `COMBAT`, `BUILDER`, `LOGISTICS` and `REPAIR`.
 
 New items need no code changes. Two limits:
 
 - A new ore can be bought, sold and refined, but it only appears on planets,
-  moons and asteroids once it is added to `MineralRegistry.java` (step 2).
-- A new drone picks one of the three built-in models and any of the abilities
-  `mine`, `combat` and `build`.
+  moons and asteroids once it is added to `MineralRegistry.java` (#2).
+- A new drone picks one of the five built-in models (`mining`, `combat`,
+  `builder`, `logistics`, `repair`) and any of the abilities `mine`, `combat`,
+  `build`, `haul`, `repair` and `warp`.
 
 Saved games take each item's current definition from `items.yaml`. An id the
 file no longer defines keeps the values stored in the save; a deployed drone or
 drone ore cargo of a removed type is dropped on load.
+
+## Done: other config files
+
+Each file sits in `src/main/resources/config/`.
+
+| File | Contents |
+|---|---|
+| `star_system.yaml` | World scale, jump gate look, star types, system stars and planets |
+| `bodies.yaml` | Planet and moon surveys, and what outposts on them produce |
+| `stations.yaml` | Trade station names, owners, market leanings and extra stations |
+| `story.yaml` | The prologue, comms speakers and lines, faction reputation |
+| `missions.yaml` | Story missions: chains of steps |
+| `campaigns.yaml` | Campaigns: stages against one faction across systems |
+| `choir.yaml` | The Choir: drifters, leviathans and choir resin |
+| `directive.yaml` | The Halcyon command relay and the Directive's endings |
+| `archive.yaml` | Archive entries and chain rewards |
+| `discoveries.yaml` | Signals, scans, salvage and the hand-placed sites |
+| `settlements.yaml` | Holdout settlements and colonies: founding, mood, income |
+| `allies.yaml` | Federation patrols, hired escorts, Holdout militia, convoys |
+| `wells.yaml` | Wells and the rules for player-built jump gates |
+| `company.yaml` | Contracts, company ranks and livery |
+| `tips.yaml` | LEDGER's tips and when each is said |
+| `tours/` | Guided tours: induction, two miners, fabrication, combat training |
+| `title_screen.yaml` | The picture behind the main menu |
 
 ## Remaining
 
@@ -48,6 +95,10 @@ drone ore cargo of a removed type is dropped on load.
      belong next to those bodies in `star_system.yaml`
    - Star and gas giant deposits
    - Purity ranges for core and frontier systems
+
+   `MineralRegistry` lives in `items/`. Phase 6 of
+   `docs/game-review-roadmap.md` plans to move the named-planet deposits into
+   `bodies.yaml` and add ore rarity weights.
 3. **`AsteroidType.java`**: 3 asteroid types (name prefix, category, shader
    surface id, tone, color multipliers).
 4. **`AsteroidField.java`**: belt and Oort cloud settings (radius, orbit speed,
@@ -60,14 +111,21 @@ These could all go into one `gameplay.yaml`:
 5. **`Ship.java`**: start position, max speed and acceleration with and without
    boost, turn rate, drag.
 6. **`DroneController.java`** and **`Drone.java`**: drone speed, docking
-   distance, mining time per unit, cargo capacity.
-7. **`GameState.java`**: starting credits.
-8. **Station hangar size**: duplicated in `DroneController`, `GameState` and
-   `UiController`.
+   distance, mining time per unit. Base cargo capacity is now
+   `DroneBoosts.BASE_CARGO`.
+7. ~~**`GameState.java`**: starting credits.~~ **Done**: `items.yaml`
+   `economy.startingCredits`, read in `GameState` and `GameLoader`.
+8. **Station hangar size** (`500_000` kg, `250_000` m³): hard-coded in
+   `GameState.java:276`, `GameLoader.java:117`, `DroneController.java:204` and
+   `PlayerStructure.java:26`.
 9. **`RefineryController.java`** and **`RefineryGraph.java`**: refinery cycle
    time, base max yield, efficiency cap.
-10. **`StarSystem.java`**: market station orbit and size, jump gate spacing. The
-    `"SOL"` → Earth station rule could become a per-system field.
+10. **`StarSystem.java`**: market station orbit and size, jump gate spacing.
+    *Partly done*: `star_system.yaml` `jumpGates` holds the gate look and size,
+    and station names come from `stations.yaml` through `StationRules`. Still
+    in code: the station size, the gate spacing, and the `"SOL"` special case
+    (Earth hosts the exchange, and the fabrication yard is added) at
+    `StarSystem.java:358–365`. This could become a per-system field.
 
 ### Display labels (optional)
 

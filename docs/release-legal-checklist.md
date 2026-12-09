@@ -1,6 +1,7 @@
 # Release: licensing and AI disclosure
 
-Checked on 2026-12-01. Rules change, so re-read the linked pages before releasing.
+Checked on 2026-12-01; voices added 2026-12-09 (713 AI-voiced lines, made with ElevenLabs;
+see `docs/voice-script.md`). Rules change, so re-read the linked pages before releasing.
 None of this is legal advice.
 
 ## Where the legal text lives
@@ -25,9 +26,9 @@ In Steamworks, Content Survey, "Generative Artificial Intelligence Content",
 declare **pre-generated** content only (nothing is generated while the game runs).
 Suggested description:
 
-> The music and much of the visual content in SpaceINC were created with generative
-> AI tools during development. This content ships with the game. The game does not
-> generate any content with AI while it is running.
+> The music, the character voices and much of the visual content in SpaceINC were
+> created with generative AI tools during development. This content ships with the
+> game. The game does not generate any content with AI while it is running.
 
 - Include any store page art, screenshots, trailers or text made with AI.
 - Valve says AI tools used only to speed up development are not the focus of that
@@ -47,15 +48,25 @@ Applies from 2 August 2026: https://artificialintelligenceact.eu/article/50/
   later than first exposure.
 - Stylized game art and instrumental music may well not be deep fakes. The notice on
   the first-launch screen discloses them anyway.
+- The character voices are synthetic speech. They were designed in ElevenLabs Voice
+  Design for fictional characters, not cloned from real people, so they should not
+  resemble anyone real. The notice discloses them too. Never clone or imitate a real
+  person's voice for a character.
 
 ## Before releasing
 
 - [ ] Have a lawyer review the agreement, the notices and the source code offer.
 - [ ] Confirm each AI tool used allows commercial use of its output on the plan used
-      when the content was made, and keep proof (especially for the music).
+      when the content was made, and keep proof (especially for the music and the
+      ElevenLabs voices).
 - [ ] Note that purely AI-generated material may not be protected by copyright, so
       the agreement may be the main protection for it.
 - [ ] Confirm the owner name is exactly as registered: NERDBEAST LLC.
 - [ ] Keep `nerdbeastllc@gmail.com` monitored; it is the published contact, and the
       source code offer commits to answering it for three years after each sale.
 - [ ] Check the packaged build contains `legal/` and `runtime/legal/`.
+- [ ] Replace or keep the placeholder combat sound effects (`tools/make_placeholder_sounds.py`,
+      listed under `sounds` in `items.yaml`). They are made by a script, not by AI, so they
+      need no AI disclosure, but they are placeholders.
+- [ ] Run `python3 tools/check_voice_script.py`: every voiced line in config has its audio
+      file and appears in the voice script.

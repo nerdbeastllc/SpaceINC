@@ -20,7 +20,8 @@ balance pass (section 13).
 | Ammunition (section 12) | `defence.ammunition.enabled: true` and a round under `rounds:` | `false` |
 
 Tools in the game:
-- **F9** brings a raid at once, in any system.
+- **F9** brings a raid at once, in any system. (It works without cheat mode today; `docs/game-review-roadmap.md`
+  phase 2 moves it behind `cheatMode`.)
 - **Settings → DIFFICULTY** steps through PEACEFUL, RELAXED, STANDARD and BRUTAL.
 - Save and load from the pause menu. Every section ends with a save/load check, because most combat state is
   saved.
@@ -100,13 +101,18 @@ Use a new game in SOL, with the shorter calm from section 0.
 
 ## 5. The threat director (phase 5)
 
-- [ ] The threat line shows each system's heat.
-- [ ] Heat changes as expected:
-  - [ ] Mining raises it.
-  - [ ] Working factories and logistics deliveries raise it.
-  - [ ] Kills lower it.
-  - [ ] It drops toward the floor set by finished structures over time.
-- [ ] The galaxy map draws a heat bar under each system.
+Heat is hidden from the player since 921cc1d. It still sets the size of each encounter, but there is no display
+to check it with, so the heat checks are covered by unit tests (`SystemHeat`, `EncounterBudget`), not here.
+
+- [ ] The top-left threat status shows one of three states:
+  - [ ] **CALM** (green) during the core's opening calm, and between events when the next one is not due soon.
+  - [ ] **HOSTILE ACTIVITY LIKELY** (yellow) while hostiles are about but not fighting, while a raid, tribute
+        demand or ambush is on its way, or when the next event is due within 10 minutes.
+  - [ ] **SYSTEM UNDER ATTACK** (red) while hostiles here are a threat.
+  - [ ] PEACEFUL difficulty always shows CALM.
+- [ ] The galaxy map shows each system's tier label, and no heat bar.
+- [ ] **Event timing:** after a fight ends, the next event comes 3 to 10 minutes later in tier 1 (`hostiles`
+      `encounterLeastMinutes` / `encounterMinutes` by tier), and 20 to 60 minutes later in SOL (`systemWaits`).
 - [ ] Each event works:
   - [ ] Sighting.
   - [ ] Harassment: no warning, a smaller squad.
@@ -121,7 +127,7 @@ Use a new game in SOL, with the shorter calm from section 0.
 - [ ] **Federation patrol (core systems only):** after a raider shows up, two cutters arrive about 90 s later,
       hunt it, then leave.
 - [ ] A patrol contract (20,000 CR on a core station's card) halves that wait for 2 hours.
-- [ ] **Save/load:** heat, raids on their way and contracts come back. Patrol ships aren't saved.
+- [ ] **Save/load:** raids on their way, the threat status and contracts come back. Patrol ships aren't saved.
 
 ## 6. Defending structures (phase 6)
 
@@ -211,8 +217,8 @@ you are in, and first contact must have happened.
   - [ ] The structures are offline.
   - [ ] Their storage is short by about 20% of each stack.
   - [ ] Nothing is destroyed.
-- [ ] **Not answered, with well-armed batteries:** the status line says "DEFENCES HELD", and that system's heat
-      goes down.
+- [ ] **Not answered, with well-armed batteries:** the status line says "DEFENCES HELD". (The system's heat goes
+      down too, but heat is no longer shown.)
 - [ ] No call ever comes from:
   - [ ] The system you are in.
   - [ ] A system with no working structures.
@@ -225,12 +231,14 @@ you are in, and first contact must have happened.
 Use a tier 4 or 5 system with Void ships.
 
 - [ ] Jump out while Void ships are hunting you; do it twice.
-- [ ] Back in a Void system, the threat line shows "VOID COLLECTIVE ADAPTING: +1 INTERCEPTOR".
+- [ ] Back in a Void system, LEDGER's comms may mention the Void adapting (the `VOID_ADAPTING` line). The threat
+      line no longer shows "VOID COLLECTIVE ADAPTING" since 921cc1d; `docs/game-review-roadmap.md` phase 1 brings
+      a status line back.
 - [ ] Void squads (raids, ambushes, patrols) bring that many extra interceptors.
 - [ ] It never goes past +3.
 - [ ] It drops by one interceptor for about every 2 hours of play without escapes.
 - [ ] Escaping from Syndicate or Scavenger ships doesn't count.
-- [ ] The adapting text doesn't show in tiers where the Void doesn't fly.
+- [ ] No adapting comms line comes in tiers where the Void doesn't fly.
 - [ ] **Save/load:** the escape count comes back.
 
 ## 11. Sound (phase 8)
@@ -276,8 +284,8 @@ Undo the section 0 changes for this section.
 - [ ] In SOL with no weapons, nothing attacks for the first 40 minutes.
 - [ ] A starter fit (pulse laser and `SHD-1`) beats a first-contact pair of skiffs and keeps more than half its
       EHP.
-- [ ] In tier 1 after about 6 hours of play, events come about every 14 minutes and are never more than 4
-      skiffs.
+- [ ] In tier 1 after about 6 hours of play, events come 3 to 10 minutes after the last one ended and are never
+      more than 4 skiffs. In SOL they come 20 to 60 minutes apart.
 - [ ] A Mk I fit that jumps into a tier 5 system dies within about 2 minutes, or escapes if it reacts quickly
       with the afterburner.
 - [ ] Distress calls every 35 minutes feel occasional, not like a chore.

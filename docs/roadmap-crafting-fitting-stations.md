@@ -2,6 +2,24 @@
 
 This document captures the planned progression from raw ore harvesting and refining into **blueprint-driven manufacturing**, **tiered drones and equipment (Mk. I / II / III)**, and **player-built space stations and deployables**.
 
+**Status (2026-12-09, commit 921cc1d): partly built, under different names. The rest of this document is the original plan.**
+
+Built:
+- Blueprints and sub-components: `blueprints` and `subcomponents` in `items.yaml`. Item ids are `BP_*` and `SUB_*`, with names such as WIRE_HARNESS and HULL_PLATE rather than the ones below.
+- Factories run on `structures.FactoryGraph`: input nodes, assemblers and output nodes, wired in the factory window. There is no crafting queue.
+- Mk II weapons and the Mk II shield generator (`MOD_*_MK2`). Their blueprints drop in the frontier, are Archive rewards, or are sold in FREE PLAY.
+- Player structures are placed from the build menu (`structures.StructureType`). This includes the base station, storage depot, factory, weapon battery, shield array, surface mine, gas harvester, settlement and jump gate. They are not `DEPLOY_*` cargo items.
+
+Not built:
+- Tiered drones (`DRONE_*_MK2`/`_MK3`).
+- Any Mk III item.
+- `tier` and `fitTargets` on mods, and `EquipmentFitting`.
+- The `SHIP_FABRICATOR` facility.
+- `maxAssemblers` tier gating.
+- Fitting slots on stations. Only weapon batteries have a 4-gun panel.
+
+For what is planned next for structures and blueprints, see `docs/game-review-roadmap.md` (phases 4 and 9).
+
 ---
 
 ## Phase 1: Tiered Drones & Equipment (`Mk. I` / `Mk. II` / `Mk. III`)

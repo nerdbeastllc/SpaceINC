@@ -4,7 +4,7 @@ Status: built so far are the hostile, oxygen and hydrogen alerts (step 1 below),
 
 There are two kinds:
 
-- **Tips**: said once a game, when the player could do something useful they may not know about, such as buying the atmospheric recycler. Some tips lead into a **lesson**: a short tour on the existing tour engine (`story.Induction`) that walks through a skill step by step.
+- **Tips**: said once a game, when the player could do something useful they may not know about, such as buying the atmospheric recycler. Some tips lead into a **lesson**: a short tour on the existing tour engine (`story.Tours`) that walks through a skill step by step.
 - **Alerts**: said every time something dangerous happens, with a cooldown so they don't nag, such as hostiles entering the system or low oxygen.
 
 ## What LEDGER says today, and the gaps
