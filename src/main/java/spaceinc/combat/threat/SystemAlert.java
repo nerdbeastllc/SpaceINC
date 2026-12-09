@@ -8,16 +8,20 @@ import spaceinc.game.GameState;
 /**
  * What the player is told about the danger in the system they are in. The heat and the
  * threat director's timers behind it stay hidden: under attack while hostiles are fighting
- * here, likely when something is on its way or the next event is due within ten minutes,
- * and calm otherwise.
+ * here, likely when something is on its way or the next event is due within half the
+ * system's shortest wait between visits, and calm otherwise.
  */
 public enum SystemAlert {
     CALM("CALM"),
     LIKELY("HOSTILE ACTIVITY LIKELY"),
     UNDER_ATTACK("SYSTEM UNDER ATTACK");
 
-    /** An event due within this many seconds makes hostile activity likely. */
-    static final double LIKELY_SECONDS = 10.0 * 60.0;
+    /**
+     * An event due within this share of the system's shortest wait makes hostile activity likely:
+     * 10 minutes in Sol, 90 seconds in the rest of the core, a minute in tier 5. A longer window
+     * would cover every wait the director picks, and the status would never be calm.
+     */
+    static final double LIKELY_SHARE = 0.5;
 
     public final String label;
 
@@ -33,7 +37,12 @@ public enum SystemAlert {
 
     private static boolean isLikely(GameState s) {
         if (s.settings.difficulty() == Difficulty.PEACEFUL) return false;
-        return isAnnounced(s) || secondsToNextEvent(s) <= LIKELY_SECONDS;
+        return isAnnounced(s) || secondsToNextEvent(s) <= likelySeconds(s);
+    }
+
+    /** How soon the next event must be for hostile activity to be likely here. */
+    static double likelySeconds(GameState s) {
+        return LIKELY_SHARE * ThreatDirector.waitHere(s).leastMinutes() * 60.0;
     }
 
     /** True if hostiles are about but not fighting, or a raid, demand or ambush is on its way here. */

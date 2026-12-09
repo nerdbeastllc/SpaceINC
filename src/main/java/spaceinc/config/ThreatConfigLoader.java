@@ -41,8 +41,10 @@ final class ThreatConfigLoader {
         for (String key : floors.keys()) {
             floor.put(option(floors, key), floors.optionalNumber(key, 0.0));
         }
+        ThreatRules.Warning warning = new ThreatRules.Warning(def.optionalNumber("warnAt", 60.0),
+            def.optionalNumber("warnEveryMinutes", 60.0));
         return new ThreatRules.HeatRules(gains, def.positiveNumber("decayPerHour"), Map.copyOf(floor),
-            def.optionalNumber("floorCap", SystemHeat.MAX));
+            def.optionalNumber("floorCap", SystemHeat.MAX), warning);
     }
 
     private static StructureType option(YamlSection def, String key) {

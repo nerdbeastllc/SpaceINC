@@ -45,8 +45,20 @@ Heat hidden (branch `feature/threat-status`): heat still drives the threat direc
 heat bars under each system on the sector map are gone, and the top-left threat line (tier, heat, outlook,
 Void adapting) is replaced by one status from `SystemAlert`: CALM in green; HOSTILE ACTIVITY LIKELY in yellow
 when hostiles are about but not fighting, a raid, tribute demand or ambush is on its way, or the next event
-(after the core's opening calm and any grace after a tow) is due within 10 minutes; and SYSTEM UNDER ATTACK
-in red while hostiles here are a threat. The peaceful setting is always calm. Tier labels stay on the map.
+(after the core's opening calm and any grace after a tow) is due within half the system's shortest wait
+(`SystemAlert.LIKELY_SHARE` × `encounterLeastMinutes`: 10 minutes in Sol, 90 s in the rest of the core, 60 s
+in tier 5); and SYSTEM UNDER ATTACK in red while hostiles here are a threat. The peaceful setting is always
+calm. Tier labels stay on the map.
+
+Per-system floor: the director's timer is one for the whole game, but `SystemVisits` records when hostiles
+last visited each system (an event or sighting starting, or a fight there ending; saved as `last_visit_at`).
+Arriving in a system sets the next event no sooner than that visit plus the system's shortest wait, so
+Sol's 20-minute floor holds even after jumping out and back.
+
+Heat stays hidden, but once a system's heat reaches 60 (`heat.warnAt`), the status line says "LEDGER: OUR
+WORK HERE IS DRAWING ATTENTION. EXPECT BIGGER RAIDS", at most once a system an hour (`heat.warnEveryMinutes`).
+When the Void adds an interceptor after an escape, the next arrival shows "VOID COLLECTIVE ADAPTING: +N
+INTERCEPTOR(S)".
 
 Phase 5 as built: a `threat:` block in `items.yaml` holds the pacing. Each system has **heat** (0 to 100):
 +0.02 per unit of ore mined, +0.5 a minute per working factory, +0.1 per logistics delivery, a floor from

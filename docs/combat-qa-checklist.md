@@ -107,12 +107,20 @@ to check it with, so the heat checks are covered by unit tests (`SystemHeat`, `E
 - [ ] The top-left threat status shows one of three states:
   - [ ] **CALM** (green) during the core's opening calm, and between events when the next one is not due soon.
   - [ ] **HOSTILE ACTIVITY LIKELY** (yellow) while hostiles are about but not fighting, while a raid, tribute
-        demand or ambush is on its way, or when the next event is due within 10 minutes.
+        demand or ambush is on its way, or when the next event is due within half the system's shortest
+        wait (10 minutes in SOL, 90 s in the rest of the core).
+  - [ ] Outside SOL the status is CALM for most of the time between events, and turns yellow only shortly
+        before one.
   - [ ] **SYSTEM UNDER ATTACK** (red) while hostiles here are a threat.
   - [ ] PEACEFUL difficulty always shows CALM.
 - [ ] The galaxy map shows each system's tier label, and no heat bar.
 - [ ] **Event timing:** after a fight ends, the next event comes 3 to 10 minutes later in tier 1 (`hostiles`
       `encounterLeastMinutes` / `encounterMinutes` by tier), and 20 to 60 minutes later in SOL (`systemWaits`).
+- [ ] **SOL's floor after a jump:** fight in SOL, jump out, and jump back within a few minutes. No event comes
+      until 20 minutes after the fight ended.
+- [ ] **Heat warning:** mine hard in one system (or set its heat high). Once its heat reaches 60 the status line
+      reads "LEDGER: OUR WORK HERE IS DRAWING ATTENTION. EXPECT BIGGER RAIDS", and not again in that system
+      within the hour.
 - [ ] Each event works:
   - [ ] Sighting.
   - [ ] Harassment: no warning, a smaller squad.
@@ -231,9 +239,8 @@ you are in, and first contact must have happened.
 Use a tier 4 or 5 system with Void ships.
 
 - [ ] Jump out while Void ships are hunting you; do it twice.
-- [ ] Back in a Void system, LEDGER's comms may mention the Void adapting (the `VOID_ADAPTING` line). The threat
-      line no longer shows "VOID COLLECTIVE ADAPTING" since 921cc1d; `docs/game-review-roadmap.md` phase 1 brings
-      a status line back.
+- [ ] On arrival after an escape that earns an interceptor, the status line reads "VOID COLLECTIVE ADAPTING: +1
+      INTERCEPTOR" (then +2, +3). LEDGER's comms may also mention it (the `VOID_ADAPTING` line).
 - [ ] Void squads (raids, ambushes, patrols) bring that many extra interceptors.
 - [ ] It never goes past +3.
 - [ ] It drops by one interceptor for about every 2 hours of play without escapes.

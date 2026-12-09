@@ -160,6 +160,8 @@ Findings come from a sweep of every doc against `921cc1d`. The line numbers belo
 
 *Finish this on the open branch before it merges, so the new feature does not ship as permanently yellow.*
 
+> **Status:** built on `feature/threat-status` (not yet committed). The heat warning is a status line, not a voiced comms line, so it needs no new recording and the voice script is unchanged; a voiced LEDGER line can follow if wanted. New tests: `LikelyWindowTest`, `SystemVisitsTest`, `HeatWarningTest`, `AdaptingNewsTest`, `SystemVisitSavesTest`.
+
 1. **`SystemAlert`:** LIKELY means announced (raid warning, tribute, ambush, hostiles present) or `secondsToNextEvent ≤ 0.5 × leastMinutes(tier) × 60` ⚑A1.
    - Today the window is 600 s, and every tier's longest wait is 10 minutes or less, so it is always yellow.
 2. **Per-system floor.** Record the last event time per system. `arrive()` uses `max(now + 120 s, lastEventHere + leastMinutes)`, so Sol's 20-minute floor holds even after a jump in.

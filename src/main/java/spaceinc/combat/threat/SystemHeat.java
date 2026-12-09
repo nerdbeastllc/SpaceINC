@@ -14,7 +14,7 @@ import java.util.Set;
 /**
  * How busy the player has been in each system, from 0 to 100. Mining, factories and
  * deliveries raise it; finished structures hold it above a floor; kills and time bring it
- * down. The hotter a system, the bigger and more frequent its encounters.
+ * down. The hotter a system, the bigger its encounters; heat does not change how often they come.
  */
 public final class SystemHeat {
     public static final double MAX = 100.0;

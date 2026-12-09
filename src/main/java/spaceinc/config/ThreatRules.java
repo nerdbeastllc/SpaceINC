@@ -29,11 +29,16 @@ public record ThreatRules(Pacing pacing, HeatRules heat, Map<String, HullThreat>
     /** What raises a system's heat. */
     public record Gains(double perOreUnit, double factoryPerMinute, double perDelivery) {}
 
+    /** LEDGER warns once heat in the system reaches {@code at}, at most once a system every {@code everyMinutes}. */
+    public record Warning(double at, double everyMinutes) {}
+
     /**
      * @param floor    heat each kind of finished structure holds a system at, at least
      * @param floorCap the most heat structures can hold a system at
+     * @param warning  when LEDGER warns that the work in a system is drawing attention
      */
-    public record HeatRules(Gains gains, double decayPerHour, Map<StructureType, Double> floor, double floorCap) {
+    public record HeatRules(Gains gains, double decayPerHour, Map<StructureType, Double> floor, double floorCap,
+                            Warning warning) {
         public double floorOf(StructureType type) {
             return floor.getOrDefault(type, 0.0);
         }
@@ -60,7 +65,7 @@ public record ThreatRules(Pacing pacing, HeatRules heat, Map<String, HullThreat>
     /** For a config without a "threat" block. */
     static final ThreatRules DEFAULT = new ThreatRules(
         new Pacing(6.0, 90.0, new Wealth(0.25, 1_000_000.0, 1.5)),
-        new HeatRules(new Gains(0.02, 0.5, 0.1), 10.0, defaultFloors(), 40.0),
+        new HeatRules(new Gains(0.02, 0.5, 0.1), 10.0, defaultFloors(), 40.0, new Warning(60.0, 60.0)),
         defaultHulls(),
         List.of(
             new TierThreat(20, 40, events(30, 70)),

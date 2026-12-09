@@ -78,7 +78,8 @@ public final class HostileSaves {
             .putAllHeatQuietUntil(world.heat.quietUntil())
             .putAllOutpostRebuildAt(world.outposts.rebuildAt())
             .setNextDistressAt(world.threat.nextDistressAt)
-            .setAdaptiveEscapes(world.threat.escapes);
+            .setAdaptiveEscapes(world.threat.escapes)
+            .putAllLastVisitAt(world.threat.visits.all());
         AllySaves.addEscorts(b, world);
         DistressCall call = world.threat.distress;
         if (call != null) b.setDistress(DistressState.newBuilder().setSystemId(call.systemId)
@@ -121,6 +122,7 @@ public final class HostileSaves {
         into.outposts.restore(outposts, saved.getOutpostRebuildAtMap());
         threat.nextDistressAt = saved.getNextDistressAt();
         threat.escapes = saved.getAdaptiveEscapes();
+        threat.visits.restore(saved.getLastVisitAtMap());
         DistressState call = saved.getDistress();
         threat.distress = saved.hasDistress() ? new DistressCall(call.getSystemId(),
             factionKey(call.getFaction()), call.getBudget(), call.getSecondsLeft()) : null;

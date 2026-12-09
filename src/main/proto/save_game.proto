@@ -192,6 +192,8 @@ message ThreatState {
   double adaptive_escapes = 15;
   // The running escort hire; unset if none.
   EscortHireState escort_hire = 16;
+  // Play time hostiles last visited each system (an event starting or a fight ending), by system id.
+  map<string, double> last_visit_at = 17;
 }
 
 // Escorts hired from a faction, flying with the ship.

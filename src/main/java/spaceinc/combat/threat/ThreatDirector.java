@@ -20,7 +20,7 @@ import java.util.Map;
  * near the drones; then, once the ship is armed or enough time has passed, first contact.
  * After that, and from the start in frontier systems, an event every so often: a random
  * wait from the end of the last fight, never shorter than the system's least (which holds
- * for sightings too), and picked by the tier's weights. Only
+ * for sightings too, and after jumping away and back), and picked by the tier's weights. Only
  * one event runs in a system at a time. Nothing comes while a station window is open, just
  * after a tow, or ever on the peaceful setting.
  */
@@ -48,15 +48,23 @@ public final class ThreatDirector {
     public double nextDistressAt;
     /** How often the player has jumped away from the adapting faction's ships, less what it has forgotten. */
     public double escapes;
+    /** When hostiles last visited each system; saved with the game. */
+    public final SystemVisits visits = new SystemVisits();
     /** What arriving in a system brought, to tell the player once the jump is done; not saved. */
     private String arrivalNews;
     /** True while hostiles were here last frame, so that the end of a fight is noticed; not saved. */
     private boolean fighting;
+    /** The system the last fight was in, which a jump may have left behind; not saved. */
+    private String fightSystem;
+    private final HeatWarning heatWarning = new HeatWarning();
 
     public void update(GameState s, double dt) {
         forget(dt);
         boolean peaceful = s.settings.difficulty() == Difficulty.PEACEFUL;
-        if (!peaceful) DistressCalls.update(s, dt);
+        if (!peaceful) {
+            DistressCalls.update(s, dt);
+            heatWarning.update(s);
+        }
         if (watchFight(s)) return;
         if (peaceful) {
             pending.clear();
@@ -79,9 +87,17 @@ public final class ThreatDirector {
      */
     private boolean watchFight(GameState s) {
         boolean here = !s.combat.hostiles.isEmpty();
-        if (fighting && !here) nextEncounterAt = Math.max(nextEncounterAt, s.playClock.seconds() + interval(s));
+        if (here) fightSystem = s.currentSystemId;
+        else if (fighting) endFight(s);
         fighting = here;
         return here;
+    }
+
+    /** A fight has ended, here or in the system just left: the next wave waits, and so does that system. */
+    private void endFight(GameState s) {
+        double now = s.playClock.seconds();
+        nextEncounterAt = Math.max(nextEncounterAt, now + interval(s));
+        visits.note(fightSystem != null ? fightSystem : s.currentSystemId, now);
     }
 
     /** Runs the countdown of a raid on this system. @return true while one is coming */
@@ -102,6 +118,7 @@ public final class ThreatDirector {
         HostileRules.Timing timing = HostileRules.get().timing();
         if (isCore(s)) nextEncounterAt = Math.max(nextEncounterAt, now + ARRIVAL_SECONDS);
         else nextEncounterAt = now + timing.frontierFirstMinutes() * 60.0;
+        nextEncounterAt = Math.max(nextEncounterAt, visits.earliestNext(s));
         ambushIn = -1.0;
         if (DistressCalls.answer(s)) {
             arrivalNews = "YOU ANSWERED THE DISTRESS CALL: " + pending.get(s.currentSystemId).countdown();
@@ -143,8 +160,18 @@ public final class ThreatDirector {
         boolean chased = s.combat.hostiles.all().stream()
             .anyMatch(h -> h.isThreat() && h.faction.key().equals(adapting));
         if (!chased) return;
+        DefenceRules.Adaptive adaptive = DefenceRules.get().adaptive();
+        int before = adaptive.interceptors(escapes);
         escapes += 1.0;
+        int after = adaptive.interceptors(escapes);
+        if (after > before) arrivalNews = adaptingText(adaptive.faction(), after);
         spaceinc.story.Foreman.escaped(s);
+    }
+
+    /** The news that the adapting faction now brings this many extra interceptors. */
+    static String adaptingText(String factionKey, int interceptors) {
+        String name = HostileRules.get().faction(factionKey).name();
+        return name + " ADAPTING: +" + interceptors + (interceptors == 1 ? " INTERCEPTOR" : " INTERCEPTORS");
     }
 
     /** The adapting faction forgets escapes over time. */
@@ -175,6 +202,7 @@ public final class ThreatDirector {
             firstContact(s);
         } else if (now >= nextSightingAt) {
             ThreatEvents.sighting(s);
+            visits.note(s.currentSystemId, now);
             nextSightingAt = now + calm.sightingEvery() * 60.0 * s.settings.difficulty().calm;
             nextEncounterAt = now + waitHere(s).leastMinutes() * 60.0;
         }
@@ -184,6 +212,7 @@ public final class ThreatDirector {
     private void startEvent(GameState s) {
         ThreatRules.TierThreat tier = ThreatRules.get().tier(HostileSpawner.tier(s));
         ThreatEvents.start(s, ThreatEvents.pick(tier.events(), s.combat.random));
+        visits.note(s.currentSystemId, s.playClock.seconds());
         nextEncounterAt = s.playClock.seconds() + interval(s);
     }
 
@@ -225,6 +254,7 @@ public final class ThreatDirector {
     /** Two skiffs come for the drones, with a reminder of how to fight. */
     void firstContact(GameState s) {
         firstContactDone = true;
+        visits.note(s.currentSystemId, s.playClock.seconds());
         nextEncounterAt = s.playClock.seconds() + interval(s);
         Vector3f target = ThreatEvents.target(s);
         HostileSpawner.Party party = new HostileSpawner.Party(HostileRules.get().firstFaction(),

@@ -252,6 +252,8 @@ threat:
     decayPerHour: 10          # down toward the floor
     floor: { PLAYER_STATION: 10, ORBITAL_FACTORY: 8, STORAGE_DEPOT: 5 }   # weapons and shields add none
     floorCap: 40
+    warnAt: 60                # LEDGER says the work here is drawing attention once heat reaches this...
+    warnEveryMinutes: 60      # ...at most once a system this often
   hulls:                      # cost out of the budget, and heat a kill takes off
     SKIFF:       { cost: 10,  heat: 3 }
     RAIDER:      { cost: 30,  heat: 6 }
