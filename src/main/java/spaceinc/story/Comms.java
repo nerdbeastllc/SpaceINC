@@ -42,15 +42,17 @@ public final class Comms {
         this.voice = voice;
     }
 
-    /** Each speaker with a pool that fits says one line from it. */
+    /**
+     * Each speaker with a pool that fits says one line from it. A once-a-game line always joins the
+     * queue, however full, so it is never lost; others are dropped when the queue is full.
+     */
     public void react(StoryEvent event, String subject, double now) {
         Set<String> spoke = new HashSet<>();
         for (CommsRules.Pool pool : rules.pools(event)) {
             if (spoke.contains(pool.speaker()) || silent.contains(pool.speaker()) || !ready(pool, subject, now)) continue;
             spoke.add(pool.speaker());
-            if (pool.once()) said.add(pool.id());
             if (pool.cooldown() > 0.0) quietUntil.put(pool.id(), now + pool.cooldown());
-            say(pick(pool), now);
+            if (say(pick(pool), now, pool.once()) && pool.once()) said.add(pool.id());
         }
     }
 
@@ -69,11 +71,21 @@ public final class Comms {
         return line;
     }
 
-    /** Queues a line, after the speaker's introduction if they have not been heard before. */
-    void say(CommsRules.Line line, double now) {
+    /**
+     * Queues a line, after the speaker's introduction if they have not been heard before; one that
+     * must be heard is queued even when the queue is full. An introduction counts as said only once
+     * it is queued. @return true if the line was queued
+     */
+    private boolean say(CommsRules.Line line, double now, boolean mustBeHeard) {
         CommsRules.Speaker speaker = rules.speakers().get(line.speaker());
-        if (speaker.intro() != null && said.add(speaker.intro().file())) queue(CommsMessage.of(speaker.intro(), now));
-        queue(CommsMessage.of(line, now));
+        if (!mustBeHeard && waiting.size() >= rules.waiting()) return false;
+        CommsRules.Line intro = speaker.intro();
+        if (intro != null && !said.contains(intro.file())) {
+            said.add(intro.file());
+            waiting.addLast(CommsMessage.of(intro, now));
+        }
+        waiting.addLast(CommsMessage.of(line, now));
+        return true;
     }
 
     /** Queues a line that must be heard, such as a step of the induction, even when others are waiting. */
@@ -92,10 +104,6 @@ public final class Comms {
     /** A speaker leaves the comms for good: nothing more of theirs is queued. */
     public void silence(String speaker) {
         silent.add(speaker);
-    }
-
-    private void queue(CommsMessage message) {
-        if (waiting.size() < rules.waiting()) waiting.addLast(message);
     }
 
     /** Moves the card on: the shown message goes once its time is up and its voice has finished. */

@@ -213,6 +213,8 @@ Config and small code changes, one branch, no design work.
 
 ## Phase 3: Story bugs and contradictions
 
+> **Status:** built on `feature/story-fixes` (not yet committed). Item 1 differs from the plan below: `isOpen` cannot need THE_CODES, since THE_CODES' last step is to hail the relay and read the directive, which only opens once `isOpen` is true. Hailing still opens the window; an ending can be chosen only once THE_CODES is done (`Directive.press`). Rank 6 comes with the ending; an older save with an ending chosen settles THE_CODES, the cases and LOT_7, and reaches rank 6, on load (`Directive.settleLoaded`). Once lines are always queued; offer timers start at the earlier mission's MISSION_DONE and are saved (`MissionState.waiting_since`); THE_FIRST_INVOICE uses a new `EVER_RAISED` goal. The Take Command epilogue is a text card, so it needed no recording; the THE_COMPACT offer needs re-recording (`voice-script.md` 4.27). New tests: `SettledEndingTest`, `CommsOnceLinesTest`, `OfferTimersTest`, `TopRankTextTest`.
+
 1. **Dead end in Act 4.** `Directive.isOpen` also requires `missions.isDone("THE_CODES")` in STORY (`Directive.java:82`).
    - Saves where the ending is already chosen: settle THE_CODES, the two CASE missions and LOT_7 as skipped on load, so they stop blocking the post-game missions.
 2. **Rank 6.** `Directive.choose()` calls `s.company.ranking.reach(s, 6)`. Update `RankText`.

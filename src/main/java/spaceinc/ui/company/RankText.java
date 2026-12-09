@@ -21,11 +21,16 @@ final class RankText {
         int top = s.mode.hasStory() ? ranking.ranks().size() : FREE_PLAY_TOP;
         if (next > top) return "THE HIGHEST RANK. THERE IS NOWHERE LEFT TO CLIMB.";
         CompanyRules.Rank rank = ranking.ranks().get(next - 1);
-        if (!rank.earnable()) return "NEXT: " + rank.name() + " · NOT OPEN YET";
+        if (!rank.earnable()) return "NEXT: " + rank.name() + " · " + unearnable(s, next);
         CompanyRank.Progress now = CompanyRank.Progress.of(s, s.company.contracts.completed());
         List<String> ways = new ArrayList<>();
         for (CompanyRules.Need need : rank.needs()) ways.add(waiting(s, need, now) ? need.ready() : need(need, now));
         return "NEXT: " + rank.name() + " · " + String.join(" · OR ", ways);
+    }
+
+    /** What a rank with no needs waits for: the story's top rank comes with the directive's ending. */
+    static String unearnable(GameState s, int rank) {
+        return s.mode.hasStory() && rank == s.company.ranking.ranks().size() ? "CHOOSE THE DIRECTIVE'S ENDING" : "NOT OPEN YET";
     }
 
     /** True once a need is met but for its story mission, which says something of its own while it waits. */

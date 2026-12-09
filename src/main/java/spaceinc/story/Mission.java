@@ -25,9 +25,16 @@ public final class Mission {
         DONE
     }
 
-    /** What a save keeps: the status, the step, and a stage's progress and next raid. */
-    public record Saved(Status status, int step, int progress, double nextRaidAt) {
-        public static final Saved NONE = new Saved(Status.NONE, 0, 0, -1.0);
+    /**
+     * What a save keeps: the status, the step, a stage's progress and next raid, and the play time it
+     * began waiting to be offered (negative for not yet).
+     */
+    public record Saved(Status status, int step, int progress, double nextRaidAt, double waitingSince) {
+        public static final Saved NONE = new Saved(Status.NONE, 0, 0, -1.0, -1.0);
+
+        public Saved(Status status, int step, int progress, double nextRaidAt) {
+            this(status, step, progress, nextRaidAt, -1.0);
+        }
     }
 
     private final MissionRules.Mission rules;
@@ -40,7 +47,11 @@ public final class Mission {
     private StageRun run;
     /** The option of a choice clicked once, waiting for the second click; null for none. */
     private String armed;
-    /** The game when the mission it comes after was done, while this one waits to be offered. */
+    /**
+     * The game when the mission it comes after was done, while this one waits to be offered: its
+     * MINUTES_PASSED and EVENT goals count from here. It starts when that mission is done, whether
+     * or not this one is being looked at, and its time is saved.
+     */
     private StepStart waiting;
     /** A stage's progress and next raid from a save, used when its step begins again. */
     private Saved restored = Saved.NONE;
@@ -143,9 +154,16 @@ public final class Mission {
 
     /** An event was raised: goals waiting for one may be met, and a stage may count it. */
     void heard(GameState s, StoryEvent event, String subject) {
+        if (startsWaiting(event, subject)) waiting = StepStart.now(s);
         if (waiting != null) waiting.hear(event, subject);
         if (start != null) start.hear(event, subject);
         if (run != null && run.heard(s, event, subject)) s.setStatus("MISSION: " + objective());
+    }
+
+    /** True when the mission this one comes after is done, and this one is not yet waiting. */
+    private boolean startsWaiting(StoryEvent event, String subject) {
+        return status == Status.NONE && waiting == null && event == StoryEvent.MISSION_DONE
+            && subject != null && subject.equals(rules.after());
     }
 
     /** One frame of play time: the step is checked, nudged or moved on. */
@@ -243,8 +261,9 @@ public final class Mission {
     }
 
     public Saved saved() {
-        if (run != null) return new Saved(status, step, run.progress(), run.nextRaidAt());
-        return new Saved(status, step, restored.progress(), restored.nextRaidAt());
+        double since = status == Status.NONE && waiting != null ? waiting.at() : -1.0;
+        if (run != null) return new Saved(status, step, run.progress(), run.nextRaidAt(), since);
+        return new Saved(status, step, restored.progress(), restored.nextRaidAt(), since);
     }
 
     /** Puts back a saved mission; a running one carries on at its step when the game begins. */
@@ -255,6 +274,6 @@ public final class Mission {
         start = null;
         run = null;
         armed = null;
-        waiting = null;
+        waiting = status == Status.NONE && saved.waitingSince() >= 0.0 ? StepStart.since(saved.waitingSince()) : null;
     }
 }

@@ -26,13 +26,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The relay at the Crab Pulsar, the DIRECTIVE it opens once the Foundry falls, and the three endings. */
 class DirectiveTest {
-    /** A rank 5 company at the relay, with the Foundry won or not. */
+    /** A rank 5 company at the relay, with the Foundry won (and THE CODES done) or not. */
     private static GameState atRelay(boolean foundryWon) {
         GameState s = TestGames.in("CRAB");
         StoryEvents.begin(s, StoryEvent.LOAD_GAME);
         s.company.restore(new Company.Saved(5, "", Company.NO_LIVERY, false, 0, 1, List.of()));
         List<String> won = foundryWon ? List.of("RIGEL_LINE", "FOUNDRY") : List.of("RIGEL_LINE");
         s.company.campaigns.restore(new Campaigns.Saved("", 0, 0, "", won, List.of(), -1.0));
+        if (foundryWon) s.story.missions.settle("THE_CODES");
         s.ship.position.set(Relay.position());
         return s;
     }

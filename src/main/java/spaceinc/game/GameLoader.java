@@ -80,6 +80,7 @@ public final class GameLoader {
         s.jumpToSystem(s.galaxyMap.findById(st.currentSystemId));
         s.credits = st.credits;
         s.playClock.restore(st.playSeconds);
+        s.directive.settleLoaded(s);
         s.combat.wrecks.restore(st.wrecks, st.nextWreckId);
         HostileSaves.restore(s, st.combat);
         s.marketDemand.restore(st.marketGluts);

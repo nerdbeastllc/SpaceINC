@@ -364,6 +364,17 @@ public enum GoalKind {
             return oneOf(event, Arrays.stream(StoryEvent.values()).map(Enum::name).toList());
         }
     },
+    /** The target lasting story event has been raised at any time in the game (StoryEvents.LASTING). */
+    EVER_RAISED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return StoryEvents.everRaised(s, goal.target());
+        }
+
+        @Override public String problemWith(String target) {
+            String event = target == null ? null : target.split(":", 2)[0];
+            return oneOf(event, StoryEvents.LASTING.stream().map(Enum::name).toList());
+        }
+    },
     /** The ship is in the target system. */
     IN_SYSTEM {
         @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {

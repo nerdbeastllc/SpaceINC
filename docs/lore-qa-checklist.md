@@ -32,7 +32,8 @@ standing or rank, so the story has to be played.
 - [ ] **The induction** plays on a new STORY game. Each step's line plays and the step moves on when done.
       Skipping it works.
 - [ ] **The Paperwork** (Okafor): the gate to Alpha Centauri, the Bureau, a contract from its board.
-- [ ] **Combat training** is offered after the first hostile contact.
+- [ ] **Combat training** is offered once the induction is over, at the first scavenger sighting or ten minutes
+      on, whichever comes first.
 - [ ] **Halcyon Gear** (Rattle), at rank 2: scan the signal in Sol's outer belt, then salvage the tug.
 - [ ] **The Underbid** (Vance), at rank 2: the choice between working for Kessler-Vance and competing. Try
       the other option on a second save if you can.
@@ -46,12 +47,15 @@ standing or rank, so the story has to be played.
 - [ ] **The Drift** (Rattle): Teide, the Drift, the hauler near Teide I.
 - [ ] **The Listening Post** (Okafor): the post near Vega II.
 - [ ] **Salvage Rights** (Vance): the graveyard at Sirius B, then sell the fleet logs or keep them.
-- [ ] **The First Invoice** (Comptroller) comes when the Syndicate first demands tribute. **Note when it
-      came.** In the test it came very late; in real play it depends on raids.
+- [ ] **The First Invoice** (Comptroller) comes once the Syndicate has demanded tribute, even if the demand
+      came before The Long Table was done.
+- [ ] **Offer timers survive a load:** finish a mission whose next one waits (Lot 7 waits 120 minutes after The
+      Codes), save, quit and load. The wait carries on from where it was; it does not start again.
 - [ ] **Site Preparation** (LEDGER): the signal near Rigel II. The company becomes rank 4 once it also has a
       settlement.
 - [ ] A settlement can be founded, and it survives its first hours.
 - [ ] **The Compact** (Sorensen): become FRIENDLY with the Holdouts, then sign the compact at the Long Table.
+      Its offer and objective read true with or without a settlement.
 - [ ] **The Song** (Rattle): the shoal in Betelgeuse II's upper air, the herd, and a leviathan rising.
 
 ## 3. Act 3: the Holdouts, the guns and the gate
@@ -72,6 +76,8 @@ standing or rank, so the story has to be played.
 - [ ] **The Case for the Choir** (Sorensen): stay with the herd at Betelgeuse until it sheds resin 3 times,
       without harming it.
 - [ ] **Lot 7** (LEDGER): Sirius B, then back to the relay.
+- [ ] Hail the relay before The Codes is done (or with it put off): the Directive opens, but no ending can be
+      chosen; the status line says to finish The Codes first.
 - [ ] The Directive shows three choices. A choice needs two clicks and says it cannot be undone.
       **Rewrite** is only offered with the Holdouts FRIENDLY, a leviathan seen and gentle resin.
 
@@ -96,6 +102,12 @@ Save just before the choice, so each ending can be played from here.
 **All endings**
 - [ ] **The Eldest** (Rattle): WR-104, within 120 km of the eldest, beyond the well, and stay while it listens.
 - [ ] The game carries on after the eldest has decided. Saving and loading keeps the ending.
+- [ ] Choosing any ending makes the company rank 6, SOVEREIGN CHARTER. Before that, the rank card reads
+      "NEXT: SOVEREIGN CHARTER · CHOOSE THE DIRECTIVE'S ENDING".
+- [ ] An older save with an ending chosen but The Codes unfinished loads with The Codes, both cases and Lot 7
+      done, rank 6, and that ending's first mission (e.g. Claims) offered an hour after the choice.
+- [ ] Take command: the epilogue's frontier card says only Sorensen still picks up, so The Holdout Question
+      from her makes sense.
 
 ## 6. Afterwards
 

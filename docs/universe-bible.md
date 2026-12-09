@@ -86,9 +86,9 @@ completed contracts and story milestones. Each rank unlocks something visible.
 | **1. Sole Trader** | Start | Core mining, the market, basic structures |
 | **2. Licensed Contractor** | First Federation contract, first structure | Contract boards, orbital factory, logistics drones |
 | **3. Charter Company** | Act 1 finale | Frontier jumps without penalty, outposts, first combat contracts |
-| **4. Frontier Concern** | First frontier colony or settlement alliance | Planet colonies, treaties, hiring allied escorts |
-| **5. Frontier Power** | Act 3 finale | **Player-built jump gates**, campaigns, fleet command |
-| **6. Sovereign Charter** | Endgame | The final decision and the post-game frontier |
+| **4. Frontier Concern** | First frontier colony or settlement alliance | Planet colonies, hiring allied escorts |
+| **5. Frontier Power** | Act 3 finale | **Player-built jump gates**, campaigns |
+| **6. Sovereign Charter** | Choosing the Directive's ending (given outright, in STORY only) | The post-game frontier |
 
 The company also has a **logo and livery** chosen at rank 2. They show on structures, drones and the
 ship. It is cheap to make and players love it.
@@ -117,16 +117,16 @@ should be added to this table the moment they are designed.
 |---|---|---|---|
 | **SOL** | 1 | Home. Crowded, regulated, cheap ore. SpaceINC's first plot is in the asteroid belt. | Tutorial, Federation offices, the auction house |
 | **ALPHA CENTAURI** | 1 | Federation shipyards and the Bureau of Frontier Affairs. Where charters and contracts are signed. | Liaison officer, bounties, the gate research archive |
-| **SIRIUS** | 1 | Money. Banks, insurers and the rival megacorps' headquarters on ASGARD. | Loans, insurance, corporate rivals |
+| **SIRIUS** | 1 | Money. Banks, insurers and the rival megacorps' headquarters on ASGARD. | Insurance, escort hire, corporate rivals |
 | **PROCYON** | 1 | Heavy industry. Smelters on HELIOS and the Kessler-Vance works. | Factory contracts, the industrial rival |
 | **TEIDE DRIFT** | 2 | A dim brown dwarf where scavengers gather. "The Drift" is a floating market of patched hulks. | Scavenger reputation, cheap salvage, first rumours of the Choir |
 | **TAU CETI** | 2 | The largest **Holdout** colony, on TAU CETI E. Proud, poor, suspicious of the Federation. | First planet interactions, defence contracts, colony trade |
 | **VEGA** | 2 | A dead Federation listening post from the Gate Century. Silent for 150 years. | Archive fragments about the Severance |
 | **SIRIUS-B REMNANT** | 3 | Halcyon's first seed depot, around a white dwarf. A graveyard of the original fleet. | First Halcyon wrecks, first FOREMAN logs, salvage blueprints |
 | **ALDEBARAN** | 3 | The Crimson Syndicate's hunting ground. Ore convoys here pay "transit fees". | Syndicate tribute, convoy escorts |
-| **PROXIMA REACH** | 3 | A frontier boom town at PROXIMA B. Everyone passes through. Nobody asks questions. | Contract hub, the black market, informants |
+| **PROXIMA REACH** | 3 | A frontier boom town at PROXIMA B. Everyone passes through. Nobody asks questions. | Contract hub, informants |
 | **BETELGEUSE REACH** | 3 | A dying red giant where Choir creatures come to breed in its outer atmosphere. | Leviathan sightings, exotic harvesting, ethics quests |
-| **EPSILON ERIDANI** | 4 | **AEGIR Free Port**, the Syndicate's capital. Lawless but strictly run. | Syndicate campaign, smuggling, a negotiated peace |
+| **EPSILON ERIDANI** | 4 | The Syndicate's capital, on the planet **AEGIR**. Lawless but strictly run. | Syndicate campaign, a negotiated peace |
 | **RIGEL EXPANSE** | 4 | The Void's front line. Half-built Halcyon structures everywhere, some still working. | First Void outpost, the reveal that the Void is Halcyon |
 | **ZETA PUPPIS** | 5 | **The Foundry.** FOREMAN's largest works, powered by the hypergiant. | The Void campaign's climax |
 | **CRAB PULSAR** | 5 | Halcyon's command relay, using the pulsar as a clock. Where FOREMAN listens. | The Directive: the endgame decision |
@@ -148,11 +148,11 @@ the question at the heart of layer 3.
 | Faction | Role | Start attitude | Can become |
 |---|---|---|---|
 | **Solar Federation** | Government of the core | Polite indifference | Patron and ally, or obstacle |
-| **Kessler-Vance Heavy Industries** | Megacorp rival | Ignores you, then tries to buy or crush you | Bitter rival, or acquired at the end |
+| **Kessler-Vance Heavy Industries** | Megacorp rival | Ignores you, then tries to buy or crush you | Bitter rival, or the buyer of the dark outposts |
 | **Orbis Mutual** | Bank and insurer | A customer | Lender, insurer, quiet information broker |
 | **The Holdouts** | Frontier colonists | Wary | Close ally and the heart of a frontier nation |
 | **Belt Scavengers ("Driftborn")** | Stranded crews | Hostile but cowardly | Friendly traders and salvage partners |
-| **Crimson Syndicate** | Organised crime | Extortion | Enemy to destroy, or a business partner |
+| **Crimson Syndicate** | Organised crime | Extortion | Enemy to destroy, or paid off |
 | **Void Collective** | FOREMAN's swarms | Hostile, not personally | Destroyed, shut down, or brought under your charter |
 | **The Choir** | Ancient creatures | Indifferent | Never a faction you can talk to. Something you can understand. |
 
@@ -172,9 +172,9 @@ Its CEO, **Margit Vance**, is never cruel, just very good at spreadsheets.
 
 ### 6.4 Orbis Mutual
 
-Banking and insurance. Offers loans (an early-game accelerator) and insurance (combat losses partly
-refunded). Knows everyone's secrets because it underwrites everyone's risks. A good source of
-intelligence quests.
+Banking, insurance and escort hire. Knows everyone's secrets because it underwrites everyone's risks.
+It offers no loans and has no missions of its own: it is the frontier's bank, not one of its
+characters.
 
 ### 6.5 The Holdouts
 
@@ -194,9 +194,8 @@ are the first to talk about "the singing" in gas giants. Nobody believes them.
 ### 6.7 Crimson Syndicate
 
 Organised, polite, ruthless. Their tribute demands arrive as **invoices**, with payment terms. They
-run AEGIR Free Port in Epsilon Eridani. Leader: **The Comptroller**, never seen, only heard. They are
-the main human military threat. The Syndicate campaign can end in war, in a paid peace, or in a
-business arrangement in which they become your enforcers.
+run Epsilon Eridani from the planet AEGIR. Leader: **The Comptroller**, never seen, only heard. They are
+the main human military threat. The Syndicate campaign ends in war or in a paid peace.
 
 ### 6.8 Void Collective (FOREMAN)
 
@@ -275,8 +274,9 @@ These set the voice for every status line LEDGER says:
 ## 8. Story arc
 
 The main story runs over four acts. It is paced to fit the existing combat ramp: the calm period, first
-contact, raids, then the frontier. **The story never blocks the sandbox.** Every act can be ignored and
-picked up later, except the final decision.
+contact, raids, then the frontier. **The story gates ranks, not features.** In STORY, ranks 3 to 5
+each need their story mission, and an ending needs THE CODES; mining, building, trading and fighting
+are never locked behind the story. Every act can be put off and picked up later.
 
 ### Prologue: Lot 7 (first 5 minutes)
 
@@ -290,7 +290,7 @@ one of those is wrong."
 
 - Mine, refine and sell. Build the first structure. Meet Officer Okafor and get the first Federation
   contracts.
-- Kessler-Vance underbids you. Orbis offers a loan.
+- Kessler-Vance underbids you.
 - Sightings: scavengers near your drones. First contact is the existing scripted fight. Afterwards
   Rattle hails you: "No hard feelings. You've got Halcyon gear on that ship, you know that?"
 - **Finale:** Okafor offers a frontier charter contract because, legally, you already hold one. The
@@ -396,7 +396,7 @@ Multi-stage operations against a threat. Each campaign has stages, allied forces
 - **The Foundry:** the Act 3 finale at Zeta Puppis.
 
 Cooperative AI joins campaigns: Federation patrols in the core, Holdout militia in their systems,
-Driftborn scouts once friendly, and (after "take command" or "rewrite") Void drones.
+and (after "take command" or "rewrite") Void drones.
 
 ### 9.7 Trade goods with a story
 

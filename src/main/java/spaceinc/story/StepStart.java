@@ -29,6 +29,11 @@ public record StepStart(Vector3f shipAt, float yaw, float zoom, int count, doubl
             s.playClock.seconds(), new HashSet<>());
     }
 
+    /** A start at this play time, from a save, that has heard nothing yet. */
+    static StepStart since(double at) {
+        return new StepStart(new Vector3f(), 0f, 0f, 0, at, new HashSet<>());
+    }
+
     /** Notes an event, by its name and, if it has one, by its name and subject. */
     void hear(StoryEvent event, String subject) {
         heard.add(event.name());

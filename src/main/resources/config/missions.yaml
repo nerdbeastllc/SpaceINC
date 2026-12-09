@@ -22,13 +22,14 @@
 #             for Act 2, DRIVE_READY (the jump drive can go out and back) and CARGO_HELD (at least the
 #             amount of an item in the hold); for Act 3, GATES_BUILT (at least the amount of jump gates
 #             finished, however long ago).
-#             EVENT may name a subject, EVENT:SUBJECT.
+#             EVENT may name a subject, EVENT:SUBJECT. EVER_RAISED is the same for an event raised at any
+#             time in the game, not only since the step began; only TRIBUTE_DEMANDED is kept for it.
 #     stage:  a campaign stage (config/campaigns.yaml): KILL, OUTPOST, SURVEY, DELIVER or HOLD.
 #     choice: one or more options { id, label, text, credits, standing, withdraw, said, blueprint }, with objective
 #             text; the first click arms an option and the second chooses it.
 #   A step may say onlyIf: step.OPTION, to run only if that option was chosen at an earlier step.
 # Before the choice (4b): THE CODES once the Foundry falls, then the cases for the dark and for the
-# Choir, then LOT 7. None of them is needed to choose the Directive.
+# Choir, then LOT 7. THE CODES must be done before an ending can be chosen; the rest are not needed.
 # After the choice (4c): two missions for the chosen ending, the first an hour after it; then THE
 # ELDEST. Some choices set the post-game (directive/Aftermath.java reads them by step and option):
 # CLAIMS.rights, WORKS_ORDER.quotas and HOLDOUT_QUESTION.blockade.
@@ -312,7 +313,7 @@ missions:
       offerWhen:
         anyOf:
           - allOf:
-              - { goal: EVENT, target: "TRIBUTE_DEMANDED:SYNDICATE" }
+              - { goal: EVER_RAISED, target: "TRIBUTE_DEMANDED:SYNDICATE" }
       lines:
         offer: { file: vo_comptroller_invoice_offer_01, text: "Good evening. The Comptroller, Crimson Syndicate, accounts receivable. Your company has been trading in our territory without an account. I have opened one for you. Your first invoice is attached." }
         take: { file: vo_comptroller_invoice_take_01, text: "Thank you for your attention. You may settle by payment, or by dispute. We find both very instructive." }
@@ -372,7 +373,7 @@ missions:
       brief: "MOTHER SORENSEN WANTS THE TAU CETI HOLDOUTS' FRIENDSHIP WITH YOUR COMPANY WRITTEN DOWN, AND SIGNED AT THE LONG TABLE."
       after: SITE_PREPARATION
       lines:
-        offer: { file: vo_sorensen_compact_offer_01, text: "Mother Sorensen. You did right by us at the Table, and you've Holdout families under your charter now. My people want it written down. Come and sign." }
+        offer: { file: vo_sorensen_compact_offer_01, text: "Mother Sorensen. You did right by us at the Table, and word of it has got round the frontier. My people want it written down. Come and sign." }
         take: { file: vo_sorensen_compact_take_01, text: "Come to the Long Table. We don't sign things over the radio." }
         done: { file: vo_sorensen_compact_done_01, text: "Our militia will answer when your people call. Mind you answer when ours do." }
       reward: { standing: { HOLDOUTS: 15 }, archive: annex_compact }
@@ -380,7 +381,7 @@ missions:
         - id: trust
           goal: STANDING
           target: HOLDOUTS:FRIENDLY
-          objective: "BE FRIENDLY WITH THE HOLDOUTS · HELP THEIR SETTLEMENTS AND MILITIA"
+          objective: "BE FRIENDLY WITH THE HOLDOUTS · FIGHT THE VOID, AND REFUSE THE SYNDICATE'S TRIBUTE"
         - id: tau_ceti
           goal: IN_SYSTEM
           target: TAU_CETI

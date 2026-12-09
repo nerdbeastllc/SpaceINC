@@ -8,7 +8,7 @@ foundRank: 3                  # the least company rank that may found a settleme
 habitability: [MARGINAL, HABITABLE]
 excluded:                     # worlds that are already somebody's home
   - { system: TAU_CETI, body: "TAU CETI E" }
-names: ["HOLDFAST", "NEW SEVERN", "LANTERN", "SECOND CHANCE", "THE COMMONS", "STAYWELL",
+names: ["HOLDFAST", "NEW SEVERN", "LAMPLIGHT", "SECOND CHANCE", "THE COMMONS", "STAYWELL",
         "ORCHARD", "KEEPSAKE", "FAR HEARTH", "TALLY"]
 
 found:

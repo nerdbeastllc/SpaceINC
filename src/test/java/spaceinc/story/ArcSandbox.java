@@ -186,6 +186,7 @@ final class ArcSandbox {
         player.goals().travel("CRAB");
         s.ship.position.set(Relay.position());
         s.directive.hail(s);
+        player.tick();
         if (player.ending == Ending.REWRITE) meetTheChoir();
         player.note(s.directive.press(s, player.ending));
         player.note(s.directive.press(s, player.ending));

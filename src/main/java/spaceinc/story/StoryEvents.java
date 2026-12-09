@@ -3,12 +3,34 @@ package spaceinc.story;
 import spaceinc.game.GameState;
 import spaceinc.world.GalaxyMap;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 /**
  * Where the game tells the story what happened. Reputation moves first, so a line about a
  * change of standing follows the line about what changed it.
  */
 public final class StoryEvents {
+    /**
+     * Events remembered for the whole game, with their subject, so a goal can ask whether one was
+     * ever raised (EVER_RAISED) and not only since it began listening.
+     */
+    static final Set<StoryEvent> LASTING = EnumSet.of(StoryEvent.TRIBUTE_DEMANDED);
+    /** How a lasting event is kept with the lines said once, so it is saved. */
+    static final String RAISED_KEY = "raised:";
+
     private StoryEvents() {}
+
+    /** True if this event, or "EVENT:SUBJECT", has ever been raised in this game; only for lasting events. */
+    static boolean everRaised(GameState s, String eventAndSubject) {
+        return s.story.comms.hasSaid(RAISED_KEY + eventAndSubject);
+    }
+
+    private static void remember(Story story, StoryEvent event, String subject) {
+        if (!LASTING.contains(event)) return;
+        story.comms.markSaid(RAISED_KEY + event.name());
+        if (subject != null) story.comms.markSaid(RAISED_KEY + event.name() + ":" + subject);
+    }
 
     public static void raise(GameState s, StoryEvent event) {
         raise(s, event, null);
@@ -17,6 +39,7 @@ public final class StoryEvents {
     public static void raise(GameState s, StoryEvent event, String subject) {
         Story story = s.story;
         if (story.muted) return;
+        remember(story, event, subject);
         story.tours.heard(event, subject);
         story.missions.heard(s, event, subject);
         s.company.contracts.heard(s, event, subject);

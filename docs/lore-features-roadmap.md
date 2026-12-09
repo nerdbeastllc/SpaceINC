@@ -5,6 +5,11 @@ over, contracts, discoveries, planets, allies, campaigns and creatures. Most of 
 game does not have yet. This roadmap builds those systems first, **story-neutral but named after the
 bible**, and only writes the story into them once enough exist to carry it: **critical mass**.
 
+> **Cut, not deferred** (game review, phase 3, decisions A5 and A7): the Orbis loan, treaties, fleet
+> command as a rank 5 perk, a Syndicate "enforcers" outcome, Kessler-Vance "acquired at the end",
+> Driftborn scouts in campaigns, the AEGIR Free Port station and the Proxima black market. The bible
+> no longer promises them. Mentions of them below as "a later pass" are history.
+
 ## Principles
 
 1. **Engines before story.** Each feature is a general system driven by YAML (like `items.yaml` and the
@@ -994,7 +999,7 @@ Old saves load with none.
 - Population numbers and housing.
 - Settlements in the core.
 - Player-chosen settlement names (a name is picked from a Holdout list).
-- Treaties.
+- Treaties (cut from the bible in the game review's phase 3, not deferred).
 - Colonies of other factions.
 - Kessler-Vance lobbying against the charter (story pass 3).
 
@@ -2582,7 +2587,17 @@ Built on `feature/lore` like phase 9, in three parts, each committed and QA'd on
   re-recorded to say two hundred years, not four: FOREMAN launched in FC 214 and the game is FC 412.
 - **Differences from the design:**
   - The objective panel does not yet show Rewrite's conditions after THE CASE FOR THE CHOIR.
-  - LOT 7's two-hour wait starts again after a load (offer timers are not saved).
+  - ~~LOT 7's two-hour wait starts again after a load (offer timers are not saved).~~ Fixed in phase 3
+    of `docs/game-review-roadmap.md`: an offer timer starts when the mission before it is done, and is
+    saved (`MissionState.waiting_since`).
+- **Fixed later (game review, phase 3):**
+  - An ending chosen before THE CODES was done left THE CODES waiting for ever, and with it the cases
+    and LOT 7. An ending now needs THE CODES done; an older save with an ending chosen settles THE
+    CODES, the two cases and LOT 7 on load (`Directive.settleLoaded`).
+  - Choosing an ending now gives rank 6, SOVEREIGN CHARTER, which nothing gave before.
+  - THE FIRST INVOICE counts a Syndicate tribute demand raised at any time (`EVER_RAISED`), not only
+    one raised while it was being looked at.
+  - Once-a-game comms lines are always queued, so a busy fight no longer drops them.
 - **Tests:** `ActFourMissionsTest`, `EpilogueTest`, `StageRunTest`, a FOREMAN offer test in
   `ForemanTest`; the Archive test counts entries unlocked by missions, and the line check counts the
   epilogue's lines.

@@ -60,7 +60,7 @@ directive:
         text: ["FOREMAN ENTERS A NEW CHARTER HOLDER IN THE FLEET REGISTER.", "EVERY UNIT IN THE FRONTIER TURNS TO FACE THE COMPANY."]
         said: { speaker: FOREMAN, file: vo_foreman_epilogue_take_command_01, text: "Charter holder confirmed. All units reassigned. Lot Seven, the frontier is yours to prepare." }
       - title: "THE FRONTIER"
-        text: ["THE WORKS KEEP WORKING, FOR NEW OWNERS.", "AT TAU CETI, THE HOLDOUTS STOP ANSWERING THE COMPANY'S CALLS."]
+        text: ["THE WORKS KEEP WORKING, FOR NEW OWNERS.", "AT TAU CETI, THE HOLDOUTS STOP ANSWERING THE COMPANY'S CALLS. ONLY SORENSEN STILL PICKS UP."]
         said: { speaker: SORENSEN, file: vo_sorensen_epilogue_take_command_01, text: "The machines answer to a company now. My people have answered to worse. We'll manage. We always have." }
       - title: "THE COMPANY"
         text: ["THE COMPANY OWNS THE LARGEST FLEET IN THE FRONTIER.", "LEDGER ENTERS IT AS AN ASSET, AND WATCHES THE ENTRY."]

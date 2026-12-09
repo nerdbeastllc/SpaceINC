@@ -1222,7 +1222,7 @@ Recorded with Eleven v3.
 
 | File | Plays when | Line | Direction |
 |---|---|---|---|
-| vo_sorensen_compact_offer_01 | THE COMPACT offered | Mother Sorensen. You did right by us at the Table, and you've Holdout families under your charter now. My people want it written down. Come and sign. | Warm, plain-spoken. |
+| vo_sorensen_compact_offer_01 | THE COMPACT offered | Mother Sorensen. You did right by us at the Table, and word of it has got round the frontier. My people want it written down. Come and sign. | Warm, plain-spoken. |
 | vo_sorensen_compact_take_01 | THE COMPACT taken | Come to the Long Table. We don't sign things over the radio. | Firm, a smile in it. |
 | vo_sorensen_compact_sign_01 | THE COMPACT: SIGN chosen | Signed. Holdouts and a company, at one table. My great-grandmother would have had words. Good ones, mostly. | Wry, moved. |
 | vo_sorensen_compact_done_01 | THE COMPACT done | Our militia will answer when your people call. Mind you answer when ours do. | Steady, a reminder. |
@@ -1486,3 +1486,13 @@ The eldest's arrival and decision lines (vo_ledger_eldest_near_01, _stir_01, _cl
 | vo_sorensen_eldest_take_command_01 | Sorensen | After the eldest decides, after "Take command" | We heard it at Tau Ceti. Every window in the station. Whatever you've done to us, Captain, that wasn't you. | Low, shaken. |
 | vo_foreman_eldest_rewrite_01 | FOREMAN | After the eldest decides, after "Rewrite the directive" | Event logged. Patrols holding position. FOREMAN is listening. FOREMAN will keep listening. | Flat, but softer. |
 | vo_sorensen_eldest_rewrite_01 | Sorensen | After the eldest decides, after "Rewrite the directive" | My grandmother said one day they'd answer. She'd be glad it was you who was there, Captain. | Warm, moved. |
+
+### 4.27 Lines whose text changed after recording (2 lines)
+
+The words in the config and above were changed in the game review's phases 2 and 3; the recordings
+still say the old words and need re-recording with the same voice and file name.
+
+| File | Old words | Why it changed |
+|---|---|---|
+| vo_ledger_tip_recycler_01 | "We've reached fifty thousand credits." | The recycler now costs 4,000 CR, and the tip comes at 4,000. |
+| vo_sorensen_compact_offer_01 | "...and you've Holdout families under your charter now." | THE COMPACT does not need a settlement, so the offer no longer says there is one. |

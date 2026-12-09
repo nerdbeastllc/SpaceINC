@@ -73,6 +73,9 @@ message MissionState {
   int32 progress = 3;
   // Play time when a HOLD stage's next raid may come, or negative for at once.
   double next_raid_at = 4;
+  // For one not offered yet: play time when the mission it comes after was done, so its offer
+  // timer survives a load. Unset if it is not waiting.
+  optional double waiting_since = 5;
 }
 
 // The story so far.

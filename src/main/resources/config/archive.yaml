@@ -1,6 +1,6 @@
 # The Archive: LEDGER's encrypted Halcyon memory, unlocked entry by entry as sites are salvaged or
 # scanned (config/discoveries.yaml names the entry each site unlocks). A finished chain pays its reward
-# once. Placeholder text from the universe bible; the story pass rewrites it.
+# once.
 #
 # Each entry: id, title, date, source, hint (shown while it is still encrypted) and text (paragraphs,
 # sentence case). A reward may give credits, a blueprint (an item id) and standing with a faction.

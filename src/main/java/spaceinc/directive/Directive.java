@@ -9,17 +9,24 @@ import spaceinc.story.StoryEvents;
 import spaceinc.ui.story.StoryWindowState;
 import spaceinc.world.GalaxyMap;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /**
  * FOREMAN's directive and the one order the company may give in its place. It opens once the Foundry
  * falls: hailing the relay then opens the DIRECTIVE window, where an ending is clicked once to arm it
- * and again to confirm. The choice is final for the save.
+ * and again to confirm. The choice is final for the save. In STORY an ending can be chosen only once
+ * THE CODES is done: that mission's last step is to hail the relay and read the directive, which
+ * the ending would otherwise leave waiting for ever. Choosing gives the company its top rank.
  */
 public final class Directive {
     /** The faction FOREMAN commands. */
     static final String VOID = "VOID";
+    /** The mission that leads to the relay; it must be done before an ending is chosen. */
+    static final String THE_CODES = "THE_CODES";
+    /** The missions before the choice, which an ending already chosen leaves no reason to offer. */
+    static final List<String> BEFORE_THE_CHOICE = List.of(THE_CODES, "CASE_FOR_THE_DARK", "CASE_FOR_THE_CHOIR", "LOT_7");
 
     public final DirectiveRules rules = DirectiveRules.get();
     public final Eldest eldest = new Eldest(rules.eldest());
@@ -128,6 +135,7 @@ public final class Directive {
      */
     public String press(GameState s, Ending pressed) {
         if (isSettled()) return "THE DIRECTIVE IS SETTLED";
+        if (!codesRead(s)) return "FINISH OKAFOR'S MISSION THE CODES BEFORE YOU CHOOSE";
         if (pressed == Ending.REWRITE && !canRewrite(s)) return "REWRITE NEEDS EVERY CONDITION MET";
         StoryWindowState w = s.storyWindows;
         if (!pressed.name().equals(w.directiveArmed)) {
@@ -139,10 +147,30 @@ public final class Directive {
         return "THE DIRECTIVE IS SETTLED: " + rules.ending(pressed).name();
     }
 
-    /** The order is given: FOREMAN's Void stops raiding, and the epilogue begins. */
+    /** True once THE CODES is done, or in a mode without the story. */
+    static boolean codesRead(GameState s) {
+        return !s.mode.hasStory() || s.story.missions.isDone(THE_CODES);
+    }
+
+    /**
+     * After a load: a save whose ending was chosen before THE CODES had to be done settles the missions
+     * before the choice, so they stop holding the post-game back, and has the top rank.
+     */
+    public void settleLoaded(GameState s) {
+        if (!isSettled()) return;
+        BEFORE_THE_CHOICE.stream().filter(id -> !s.story.missions.isDone(id)).forEach(s.story.missions::settle);
+        reachTopRank(s);
+    }
+
+    private static void reachTopRank(GameState s) {
+        s.company.ranking.reach(s, s.company.ranking.ranks().size());
+    }
+
+    /** The order is given: FOREMAN's Void stops raiding, the company reaches its top rank, and the epilogue begins. */
     void choose(GameState s, Ending chosen) {
         ending = chosen;
         chosenAt = s.playClock.seconds();
+        reachTopRank(s);
         PostGame.begin(s, rules.postGame(chosen));
         for (GalaxyMap.SystemNode node : s.galaxyMap.systems) {
             s.combat.threat.tributeUntil.put(ThreatDirector.tributeKey(node.id, VOID), Double.POSITIVE_INFINITY);
