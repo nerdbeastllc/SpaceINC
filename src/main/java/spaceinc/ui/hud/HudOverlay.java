@@ -707,11 +707,10 @@ public class HudOverlay {
             float ny = mapCy + node.mapY * scaleY;
             if (!isInsideMap(nx, ny, panel)) continue;
             drawMapSystemLabel(node, i, nx, ny, boxHalf, s.currentSystemId);
-            ThreatTierLabel.drawHeat(this, s.combat.heat.of(node.id), nx - 58, ny + boxHalf + 50);
-            SettlementMark.draw(this, s, node.id, nx - 58, ny + boxHalf + 64);
+            SettlementMark.draw(this, s, node.id, nx - 58, ny + boxHalf + 50);
             CampaignMark.draw(this, s, node.id, new Pos(nx, ny), boxHalf);
-            WellMarks.drawNote(this, s, node.id, nx - 58, ny + boxHalf + 78);
-            DirectiveMarks.draw(this, s, node.id, nx - 58, ny + boxHalf + 92);
+            WellMarks.drawNote(this, s, node.id, nx - 58, ny + boxHalf + 64);
+            DirectiveMarks.draw(this, s, node.id, nx - 58, ny + boxHalf + 78);
         }
     }
 

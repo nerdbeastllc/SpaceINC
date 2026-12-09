@@ -39,6 +39,13 @@ are still left to the ship. Drones warp from 20 km instead of 50, so they close 
 can warp jump with the ship to the next system and come out circling it (`DroneJump`), except those defending
 miners and any knocked out. Away combat drones still do nothing in paper fights.
 
+Heat hidden (branch `feature/threat-status`): heat still drives the threat director but is no longer shown. The
+heat bars under each system on the sector map are gone, and the top-left threat line (tier, heat, outlook,
+Void adapting) is replaced by one status from `SystemAlert`: CALM in green; HOSTILE ACTIVITY LIKELY in yellow
+when hostiles are about but not fighting, a raid, tribute demand or ambush is on its way, or the next event
+(after the core's opening calm and any grace after a tow) is due within 10 minutes; and SYSTEM UNDER ATTACK
+in red while hostiles here are a threat. The peaceful setting is always calm. Tier labels stay on the map.
+
 Phase 5 as built: a `threat:` block in `items.yaml` holds the pacing. Each system has **heat** (0 to 100):
 +0.02 per unit of ore mined, +0.5 a minute per working factory, +0.1 per logistics delivery, a floor from
 finished structures (station 10, factory 8, depot 5, capped at 40), -3 per skiff and -6 per raider killed,

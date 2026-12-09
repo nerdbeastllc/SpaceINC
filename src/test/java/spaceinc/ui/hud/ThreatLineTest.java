@@ -2,6 +2,8 @@ package spaceinc.ui.hud;
 
 import spaceinc.combat.hostiles.Hostile;
 import spaceinc.combat.hostiles.HostileBrainTest;
+import spaceinc.combat.threat.SystemAlert;
+import spaceinc.game.Difficulty;
 import spaceinc.game.GameState;
 import spaceinc.testsupport.TestGames;
 
@@ -9,39 +11,52 @@ import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class ThreatLineTest {
+    private static GameState sol() {
+        GameState s = TestGames.sol();
+        s.settings.setDifficulty(Difficulty.STANDARD);
+        return s;
+    }
+
     @Test
     void aNewGameInSolIsCalm() {
-        GameState s = TestGames.sol();
-
-        assertEquals("TIER 1 SECURE // SECTOR CALM (40 MIN)", ThreatLine.text(s));
+        assertEquals("CALM", ThreatLine.text(sol()));
     }
 
     @Test
-    void theCalmCountsDown() {
-        GameState s = TestGames.sol();
+    void nearTheEndOfTheCalmHostileActivityIsLikely() {
+        GameState s = sol();
         s.playClock.restore(30.5 * 60.0);
 
-        assertEquals("TIER 1 SECURE // SECTOR CALM (10 MIN)", ThreatLine.text(s));
+        assertEquals("HOSTILE ACTIVITY LIKELY", ThreatLine.text(s));
     }
 
     @Test
-    void afterTheCalmScavengersAreAbout() {
-        GameState s = TestGames.sol();
-        s.playClock.restore(45.0 * 60.0);
-        assertEquals("TIER 1 SECURE // SCAVENGERS SIGHTED", ThreatLine.text(s));
-
-        s.combat.threat.firstContactDone = true;
-        assertEquals("TIER 1 SECURE // SCAVENGERS ACTIVE", ThreatLine.text(s));
-    }
-
-    @Test
-    void hostilesHereAreCounted() {
+    void raidersHereShowTheSystemUnderAttack() {
         GameState s = TestGames.in("RIGEL");
         HostileBrainTest.hostile(s, 4, Hostile.Mode.RAID, new Vector3f());
-        HostileBrainTest.hostile(s, 4, Hostile.Mode.RAID, new Vector3f(10f, 0f, 0f));
 
-        assertEquals("TIER 4 DANGEROUS // 2 HOSTILES IN SYSTEM", ThreatLine.text(s));
+        assertEquals("SYSTEM UNDER ATTACK", ThreatLine.text(s));
+    }
+
+    @Test
+    void theHeatIsNeverShown() {
+        GameState s = sol();
+        s.combat.heat.add(s.currentSystemId, 60.0);
+
+        assertFalse(ThreatLine.text(s).contains("HEAT"));
+    }
+
+    @Test
+    void eachStatusHasItsColor() {
+        assertEquals(HudOverlay.GREEN, ThreatLine.color(SystemAlert.CALM));
+        HudOverlay.Rgba yellow = ThreatLine.color(SystemAlert.LIKELY);
+        HudOverlay.Rgba red = ThreatLine.color(SystemAlert.UNDER_ATTACK);
+        assertEquals(1.0f, yellow.r);
+        assertEquals(1.0f, red.r);
+        assertFalse(red.g > 0.5f);
+        assertFalse(yellow.b > 0.5f || yellow.g < 0.8f);
     }
 }

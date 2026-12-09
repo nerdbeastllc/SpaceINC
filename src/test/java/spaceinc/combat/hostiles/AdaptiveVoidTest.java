@@ -6,7 +6,6 @@ import spaceinc.config.HostileRules;
 import spaceinc.game.Difficulty;
 import spaceinc.game.GameState;
 import spaceinc.testsupport.TestGames;
-import spaceinc.ui.hud.ThreatLine;
 
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
@@ -61,13 +60,6 @@ class AdaptiveVoidTest {
 
         long tacklers = hulls.stream().filter(k -> HostileRules.get().hull(k).role() == HostileRules.Role.TACKLER).count();
         assertTrue(tacklers >= most, hulls.toString());
-    }
-
-    @Test
-    void theThreatLineSaysTheVoidIsAdapting() {
-        s.combat.threat.escapes = 4.0;
-
-        assertEquals(" // VOID COLLECTIVE ADAPTING: +2 INTERCEPTORS", ThreatLine.adapting(s));
     }
 
     @Test
