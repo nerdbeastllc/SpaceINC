@@ -39,3 +39,16 @@ When the player jumps into a system (`GameState.jumpToSystem`):
 ## 4. Persistence (`SaveManager`)
 - `DeployedDroneState` already stores `system_id`, `state`, `cargo_hold`, `target_name`, and `deposit_station_id`.
 - Adding a `float state_timer` (seconds remaining in current transit/mining step) lets off-screen drone cycles resume cleanly across save/load.
+
+---
+
+## 5. As Built
+
+### Phase 1: Off-screen mining drones (branch `feature/background-sim`)
+- **Already in place before this phase:** refineries and factories step every graph in every system each frame (`RefineryController`, `FactoryController`), so they needed no work.
+- **Mining rounds off-screen:** `drones.OffscreenDrones` steps every away drone once a second (`TICK_SECONDS = 1`), driven from `Simulation.updateWorld`. A drone's round (`OffscreenRound`) counts its flights in **km** rather than seconds, so the telemetry link's speed bonus still applies while it is away. `OffscreenMining` runs the round: fly out, mine at the on-screen rate (ore scanner included, ore mix kept, threat heat added as on-screen), then a station-bound drone delivers to its station hangar and goes back out; a ship-bound drone waits, full, in `WAITING_FOR_PLAYER`. A full hangar keeps the ore aboard and is retried each second.
+- **Who works away:** mining drones on their round (`TRANSIT_TO_TARGET`, `ORBIT_MINING`, or `RETURN_TO_SHIP` to a station) at a target that never runs out. Wrecks, strip sites and wells (targets with `takeTargetUnit`) and all other drone kinds stay frozen, as before.
+- **Hand-off:** `GameState.jumpToSystem` calls `OffscreenDrones.leave` before the old scene is unloaded (the round is worked out from the drone's 3D position, its target and its station) and `OffscreenDrones.arrive` once the new scene is loaded (the target is relinked, the drone is put on its target's mining orbit or part way along its flight by the share flown, and the round is dropped).
+- **Saves:** `DeployedDroneState` gained `offscreen_leg_km`, `offscreen_km_left` and `offscreen_ores` (a repeated `OreShare`: ore, percent, purity), written by `save.OffscreenSaves`. The ore mix is saved because it can only be read from the target while its system is loaded. A drone with no saved ores (every older save) is simply not working off-screen.
+- **Tests:** `drones.OffscreenDronesTest`, `save.OffscreenSavesTest`; the round-trip fixture has an away miner.
+- **Left for later phases:** the fleet window still shows away drones as `AWAY` (phase 2); builder and repair drones off-screen (phase 3); logistics drones stay paused off-screen, as their plan says.

@@ -87,6 +87,8 @@ public class Drone {
     public java.util.function.BooleanSupplier takeTargetUnit = null;
     /** Set while told to salvage wrecks one after another; see {@link SalvageOrder}. */
     public boolean salvaging;
+    /** Where the drone has got to on its round while the player is in another system; null otherwise. */
+    public OffscreenRound offscreen;
 
     public String buildStructureId = null;
     public String supplyStationId = null;

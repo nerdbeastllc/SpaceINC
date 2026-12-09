@@ -253,6 +253,7 @@ public final class SaveManager {
         b.putAllPickupPlan(d.pickupPlan);
         b.setShieldDamage((float) d.hitpoints.shieldDamage()).setHullDamage((float) d.hitpoints.hullDamage());
         b.setCombatOrder(d.order.name());
+        OffscreenSaves.write(d, b);
         return b.build();
     }
 
@@ -398,6 +399,7 @@ public final class SaveManager {
         applyDroneCargoProto(ds, d);
         applyDroneBuildProto(ds, d);
         applyDroneCombatProto(ds, d);
+        OffscreenSaves.read(ds, d);
         return d;
     }
 

@@ -22,7 +22,7 @@ import java.util.Map;
  * Manages drone deployment, 3D picking and AI simulation. Orders are given by FleetCommand.
  */
 public final class DroneController {
-    private static final float DRONE_SPEED = 16.0f;
+    static final float DRONE_SPEED = 16.0f;
     private static final float DOCK_DISTANCE = 2.6f;
     private static final float MINE_SECONDS_PER_UNIT = 1.25f;
 
@@ -120,7 +120,7 @@ public final class DroneController {
         return d.targetName != null && d.targetPosSupplier == null;
     }
 
-    private static void ensureTargetLinked(GameState s, Drone d) {
+    static void ensureTargetLinked(GameState s, Drone d) {
         if (WreckField.relink(s, d) || s.discoveries.sites.relink(s, d) || s.wells.relink(s, d)) return;
         if (tryLinkStar(s, d)) return;
         for (StarSystem.Planet p : s.starSystem.planets) {
@@ -195,18 +195,18 @@ public final class DroneController {
         if (room) d.state = Drone.State.RETURN_TO_SHIP;
     }
 
-    private static boolean isBoundForStation(Drone d) {
+    static boolean isBoundForStation(Drone d) {
         return d.depositMode == Drone.DepositMode.STATION && d.depositStationId != null;
     }
 
-    private static ShipInventory hangarFor(GameState s, Drone d) {
+    static ShipInventory hangarFor(GameState s, Drone d) {
         return s.stationHangars.computeIfAbsent(
             d.depositStationId, k -> new ShipInventory(500_000.0, 250_000.0, false));
     }
 
     private static void updateTransitToTarget(Drone d, float dt) {
         Vector3f targetPos = d.resolveTargetPosition();
-        float orbitR = Math.max(2.2f, d.targetRadius + 2.4f);
+        float orbitR = orbitRadius(d);
         if (d.position.distance(targetPos) <= orbitR + 0.8f) {
             d.state = Drone.State.ORBIT_MINING;
             return;
@@ -216,7 +216,7 @@ public final class DroneController {
 
     private static void updateOrbitMining(GameState s, Drone d, float dt) {
         Vector3f targetPos = d.resolveTargetPosition();
-        float orbitR = Math.max(2.2f, d.targetRadius + 2.4f);
+        float orbitR = orbitRadius(d);
         if (d.position.distance(targetPos) > orbitR + 2.5f) {
             d.state = Drone.State.TRANSIT_TO_TARGET;
             return;
@@ -229,8 +229,7 @@ public final class DroneController {
         );
         moveToward(d, goal, dt, DRONE_SPEED * 1.2f);
 
-        // An ore scanner fills the bigger hold just as fast: each unit takes less time.
-        float secondsPerUnit = (float) (MINE_SECONDS_PER_UNIT / DroneBoosts.yieldFactor(s));
+        float secondsPerUnit = secondsPerUnit(s);
         d.miningProgress += dt;
         if (d.miningProgress >= secondsPerUnit) {
             d.miningProgress -= secondsPerUnit;
@@ -239,8 +238,18 @@ public final class DroneController {
         }
     }
 
+    /** How far from its target's centre a drone circles while it mines. */
+    static float orbitRadius(Drone d) {
+        return Math.max(2.2f, d.targetRadius + 2.4f);
+    }
+
+    /** An ore scanner fills the bigger hold just as fast: each unit takes less time. */
+    static float secondsPerUnit(GameState s) {
+        return (float) (MINE_SECONDS_PER_UNIT / DroneBoosts.yieldFactor(s));
+    }
+
     /** Mines a unit; the work warms the system, drawing hostiles. */
-    private static void extractOreUnit(GameState s, Drone d) {
+    static void extractOreUnit(GameState s, Drone d) {
         if (d.takeTargetUnit != null && !d.takeTargetUnit.getAsBoolean()) {
             stopMining(d);
             return;
@@ -307,7 +316,7 @@ public final class DroneController {
         d.state = (d.targetName != null) ? Drone.State.TRANSIT_TO_TARGET : Drone.State.FOLLOW_SHIP;
     }
 
-    private static Vector3f resolveStationPos(GameState s, Drone d) {
+    static Vector3f resolveStationPos(GameState s, Drone d) {
         for (StarSystem.MarketStation st : s.starSystem.marketStations) {
             if (st.id.equals(d.depositStationId)) {
                 d.depositStationPos.set(st.position);

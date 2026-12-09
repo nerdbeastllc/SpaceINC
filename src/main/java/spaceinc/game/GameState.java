@@ -3,6 +3,7 @@ package spaceinc.game;
 import spaceinc.combat.CombatWorld;
 import spaceinc.config.ItemCatalog;
 import spaceinc.drones.Drone;
+import spaceinc.drones.OffscreenDrones;
 import spaceinc.drones.logistics.LogisticsBoard;
 import spaceinc.economy.MarketDemand;
 import spaceinc.items.ModSlotType;
@@ -146,6 +147,8 @@ public class GameState {
     public float droneMenuY = 0f;
 
     public final List<Drone> deployedDrones = new ArrayList<>();
+    /** Moves the rounds of drones in systems the player is not in. */
+    public final OffscreenDrones offscreenDrones = new OffscreenDrones();
     /** The mining drones' beams and debris; only for show, never saved. */
     public final MiningEffects miningEffects = new MiningEffects();
     public int nextDroneId = 1;
@@ -304,9 +307,11 @@ public class GameState {
     }
 
     public void jumpToSystem(GalaxyMap.SystemNode node) {
+        String leaving = currentSystemId;
         currentSystemId = node.id;
         unconfirmedJumpId = null;
         ship.setWarping(false);
+        OffscreenDrones.leave(this, leaving);
         starSystem.loadSystem(node, galaxyMap);
         spaceinc.wells.PlayerGates.sync(this);
         if (asteroidField != null) {
@@ -333,6 +338,7 @@ public class GameState {
         ship.position.set(Ship.arrivalPoint());
         ship.velocity.set(0f, 0f, 0f);
         ship.autopilot.disengage();
+        OffscreenDrones.arrive(this);
         setStatus("JUMPED TO " + node.name + " SYSTEM");
         String news = combat.threat.takeArrivalNews();
         if (news != null) setStatus(news);

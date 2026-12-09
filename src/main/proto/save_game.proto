@@ -443,6 +443,19 @@ message DeployedDroneState {
   string combat_order = 31;
   // A mining drone told to salvage wrecks one after another.
   bool salvaging = 32;
+  // A mining drone at work while the player is in another system: km between its target and
+  // its drop-off, km left of the flight it is on, and its target's ore mix. No ores means it
+  // is not working off-screen, as in older saves.
+  float offscreen_leg_km = 33;
+  float offscreen_km_left = 34;
+  repeated OreShare offscreen_ores = 35;
+}
+
+// One ore of a mining target's mix.
+message OreShare {
+  string ore = 1;
+  int32 percent = 2;
+  int32 purity_percent = 3;
 }
 
 message ShipState {

@@ -140,8 +140,16 @@ public enum PersistenceSavedPart {
             vector(d.lastTargetPos), d.targetRadius, d.depositMode, d.depositStationId, d.depositStationName,
             vector(d.depositStationPos), d.cargoHold, d.buildStructureId, d.supplyStationId, d.itemCargo,
             d.logisticsSiteId, d.pickupSiteId, d.pickupPlan, d.hitpoints.shieldDamage(), d.hitpoints.hullDamage(),
-            d.order)
+            d.order, offscreen(d))
             .map(String::valueOf).toList();
+    }
+
+    /** An away drone's round, with the ore mix of its target. */
+    private static Object offscreen(Drone d) {
+        if (d.offscreen == null) return "-";
+        List<Object> ores = d.targetDeposits.stream()
+            .<Object>map(o -> List.of(o.ore.key, o.percent, o.purityPercent)).toList();
+        return List.of(d.offscreen.legKm, d.offscreen.kmLeft(), ores);
     }
 
     private static Object refinery(RefineryGraph g) {

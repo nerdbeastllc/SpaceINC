@@ -22,6 +22,7 @@ import spaceinc.config.HostileRules;
 import spaceinc.config.ItemCatalog;
 import spaceinc.drones.Drone;
 import spaceinc.drones.DroneType;
+import spaceinc.drones.OffscreenRound;
 import spaceinc.game.GameState;
 import spaceinc.items.MineralRegistry;
 import spaceinc.items.ModSlotType;
@@ -65,6 +66,7 @@ public final class PersistenceSavedGame {
         addShip(s);
         addHangar(s);
         addMiner(s);
+        addAwayMiner(s);
         addBuilder(s);
         addHauler(s);
         addRefinery(s);
@@ -192,6 +194,17 @@ public final class PersistenceSavedGame {
         d.cargoHold.put(MineralRegistry.requireOre("HEMATITE"), 3);
         d.cargoHold.put(MineralRegistry.requireOre("QUARTZ"), 2);
         d.salvaging = true;
+        s.deployedDrones.add(d);
+    }
+
+    /** A miner working in Sol while the player is away, part way out to its target. */
+    private static void addAwayMiner(GameState s) {
+        Drone d = new Drone(6, DroneType.find("MINING"), "SOL", new Vector3f(10f, 0f, 20f));
+        d.state = Drone.State.TRANSIT_TO_TARGET;
+        d.targetName = "MARS";
+        d.targetDeposits = List.of(new MineralRegistry.OreDeposit(MineralRegistry.requireOre("HEMATITE"), 70, 40),
+            new MineralRegistry.OreDeposit(MineralRegistry.requireOre("QUARTZ"), 30, 60));
+        d.offscreen = new OffscreenRound(120f, 45f);
         s.deployedDrones.add(d);
     }
 
