@@ -293,6 +293,13 @@ Config and small code changes, one branch, no design work.
 
 ## Phase 5: Refining, capped and taught
 
+> **Status:** built on `feature/refining`.
+> - **Cap:** an NPC station runs 3 refinery nodes and a player structure 8 (`RefineryLimit`). The window shows "REFINERIES: 2 / 3" where EFFICIENCY/LOSS was, and greys out + REFINERY at the cap. Old saves keep extra nodes, but only the first 3 run.
+> - **Teach:** the tip's spoken line cannot carry real numbers, so the numbers are in two places instead. After a raw sale the status line reads "SOLD 40X HEMATITE ORE FOR 1120 CR. REFINED, ABOUT 7120 CR". The Sell page shows "REFINED: ABOUT Y CR EACH" under each raw ore (`RefinedValue`, at the station's current prices, less the fee).
+> - **The tip itself:** `vo_ledger_tip_refining_01` is said once, after the first raw sale (the new lasting event RAW_ORE_SOLD). Its audio is a silent placeholder until it is recorded. The induction's REFINERY_WIRE done line now mentions refined value and the three refineries, so it needs re-recording.
+> - **Income:** one drone feeding 3 nodes refines 9 ore a minute. That is about **96k CR/h** on hematite and **100–130k CR/h** on a mixed Sol haul, plus about 20k CR/h from the drone's surplus raw ore. Sol's refined values per ore: hematite 178, chalcopyrite 288, spodumene 293, most other common ores 270–440 (raw: 20–52).
+> - **Tests:** new `RefineryLimitTest`, `RefinedValueTest`, `RefiningTipTest`.
+
 1. **Cap.** `economy.refinery.maxRefineries: 3` for NPC stations. Add `playerMaxRefineries: 8`, which phase 9 uses.
    - `RefineryGraph.isWithinLimit` already enforces a cap. Make it per owner.
    - The UI greys out the REFINERY tool button at the cap and shows "3 / 3".

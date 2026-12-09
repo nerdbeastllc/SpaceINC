@@ -20,6 +20,12 @@ tips:
         - { goal: CREDITS, amount: 4000 }
       unless: { goal: ITEM_OWNED, target: MOD_ATMOSPHERIC_RECYCLER }
       line: { file: vo_ledger_tip_recycler_01, text: "We've reached four thousand credits. That's enough for an atmospheric recycler. It cleans the cabin air, so we breathe half as much oxygen, and every unit lasts twice as long. Any trade exchange sells one, on its Buy page. Fit it in a utility slot, and I'll stop doing the maths on how long you've got." }
+    # The first raw ore sale. The status line and the Sell page give the real numbers; the
+    # spoken line cannot, so it points at them.
+    - id: refining
+      when:
+        - { goal: EVER_RAISED, target: RAW_ORE_SOLD }
+      line: { file: vo_ledger_tip_refining_01, text: "We just sold ore raw. Refined, it's worth several times as much. The status line says how much, and the Sell page shows it beside every ore. Each station runs up to three refineries, so open the refinery, click plus Refinery, wire it up, and keep it fed." }
     - id: second_miner
       when:
         - { goal: CREDITS, amount: 128000 }

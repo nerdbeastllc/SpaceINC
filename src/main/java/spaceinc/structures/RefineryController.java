@@ -71,8 +71,9 @@ public final class RefineryController {
     }
 
     private static void stepGraph(Station station) {
+        int max = RefineryLimit.maxFor(station.game(), station.ownerId());
         for (RefineryNode node : station.graph().nodes) {
-            if (node.kind == RefineryNodeKind.REFINERY && station.graph().isWithinLimit(node)) {
+            if (node.kind == RefineryNodeKind.REFINERY && station.graph().isWithinLimit(node, max)) {
                 stepRefineryNode(station, node);
             }
         }

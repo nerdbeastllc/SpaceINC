@@ -15,7 +15,7 @@ public final class StoryEvents {
      * Events remembered for the whole game, with their subject, so a goal can ask whether one was
      * ever raised (EVER_RAISED) and not only since it began listening.
      */
-    static final Set<StoryEvent> LASTING = EnumSet.of(StoryEvent.TRIBUTE_DEMANDED);
+    static final Set<StoryEvent> LASTING = EnumSet.of(StoryEvent.TRIBUTE_DEMANDED, StoryEvent.RAW_ORE_SOLD);
     /** How a lasting event is kept with the lines said once, so it is saved. */
     static final String RAISED_KEY = "raised:";
 

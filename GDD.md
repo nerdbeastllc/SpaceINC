@@ -19,6 +19,7 @@
 3. **Ore → Element Refining Economy**
    - **25 Minable Ores / Deposits** refine into **45 representative elements** across every periodic table group (structural metals, conductors, precious metals, semiconductors, halogens, lanthanides, actinides, noble gases).
    - Every deposit has a **Purity / Grade (%)** determining refining yield and economic viability.
+   - Refining is worth several times selling raw (hematite: 28 CR raw, about 178 refined). An NPC station runs up to 3 refinery nodes at once, and a player structure up to 8. The Sell page shows each raw ore's refined value, the status line says it after a raw sale, and LEDGER's refining tip and the induction teach it. Refinery efficiency is fixed at 50% and is not shown; raising it is planned with the player station (phase 9 of `docs/game-review-roadmap.md`).
    - Structures are built from sub-components. A storage depot's four parts are sold at any trade exchange (about 55,000 CR); every other part is made in a factory, from blueprints, which make parts cheaper rather than being the way in.
    - *Not yet in the game*: purity is only shown on the target card. It does not change mining, refining or price. Making it count is planned in phase 6 of `docs/game-review-roadmap.md`.
 4. **Core Federation vs. Frontier Loop**

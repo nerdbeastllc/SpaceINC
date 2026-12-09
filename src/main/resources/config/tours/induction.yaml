@@ -274,7 +274,7 @@ tour:
       objective: "WIRE INPUT TO REFINERY TO OUTPUT: CLICK THE DOT ON A BOX'S RIGHT EDGE, THEN THE NEXT BOX'S LEFT DOT"
       start: { file: vo_ledger_induction_refinery_wire_01, text: "There are three boxes: input, refinery, and output. Join them with wires. Click the dot on the right edge of the input box, then the dot on the left edge of the refinery box. Then click the dot on the right edge of the refinery, and the dot on the left edge of the output box. Once it's wired, it takes ore from the hangar, refines it every twenty seconds for two credits a time, and puts the elements back in the hangar." }
       nudge: { file: vo_ledger_induction_refinery_wire_nudge_01, text: "Right dot, then left dot. Input to refinery, then refinery to output. It's plumbing, with fewer leaks." }
-      done: { file: vo_ledger_induction_refinery_wire_done_01, text: "Wired. It refines whatever ore is in the hangar. Close it with the X, or the Escape key. Mine ice, refine it, breathe it. Very circular. Very economical." }
+      done: { file: vo_ledger_induction_refinery_wire_done_01, text: "Wired. It refines whatever ore is in the hangar. Refined ore sells for several times what raw ore does, and you can add up to three refineries here, with plus Refinery. Close it with the X, or the Escape key. Mine ice, refine it, breathe it. Very circular. Very economical." }
     # The warp drive
     - id: WARP_ON
       goal: WARP_ENGAGED

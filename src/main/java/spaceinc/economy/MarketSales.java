@@ -29,10 +29,17 @@ public final class MarketSales {
         if (core) earned = (int) Math.round(earned * StoryEffects.corePriceFactor(s.story.reputation));
         hangar.removeUnits(item, quantity);
         s.credits += earned;
+        int refined = RefinedValue.perUnit(s, s.activeStation.id, item.id) * quantity;
         StoryEvents.raise(s, StoryEvent.ITEM_SOLD);
+        if (refined > 0) StoryEvents.raise(s, StoryEvent.RAW_ORE_SOLD);
         if (earned >= CommsRules.get().bigSaleCredits()) StoryEvents.raise(s, StoryEvent.BIG_SALE, StoryEvent.place(core));
-        String kept = (quantity < wanted) ? ". KEPT YOUR LAST MINING DRONE" : "";
-        s.setStatus("SOLD " + quantity + "X " + item.name + " FOR " + earned + " CR" + kept);
+        s.setStatus(saleText(item, quantity, earned, refined) + ((quantity < wanted) ? ". KEPT YOUR LAST MINING DRONE" : ""));
+    }
+
+    /** What the status line says after a sale; raw ore also shows what it would have made refined. */
+    static String saleText(ShipInventory.CargoItem item, int quantity, int earned, int refined) {
+        String sold = "SOLD " + quantity + "X " + item.name + " FOR " + earned + " CR";
+        return refined > 0 ? sold + ". REFINED, ABOUT " + refined + " CR" : sold;
     }
 
     private static int sellableUnits(GameState s, ShipInventory.CargoItem item) {

@@ -38,6 +38,8 @@ public enum StoryEvent {
     STANDING_CHANGED,
     /** Cargo was sold at a station market. */
     ITEM_SOLD,
+    /** Raw ore was sold at a station market, unrefined. Remembered for the whole game. */
+    RAW_ORE_SOLD,
     /** Something was bought at a station market, into its hangar. */
     ITEM_BOUGHT,
     /** Cargo was moved from the ship into a station hangar or a structure's storage. */

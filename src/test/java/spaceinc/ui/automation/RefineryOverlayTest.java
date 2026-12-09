@@ -86,13 +86,12 @@ class RefineryOverlayTest {
     }
 
     @Test
-    void theFrameNamesTheStationItsEfficiencyAndTheFee() {
-        graph.baseEfficiency = 0.6f;
-
+    void theFrameNamesTheStationItsRefineriesAndTheFee() {
         hud.show(game);
 
         assertTrue(hud.says(game.activeStation.name + " // REFINERY AUTOMATION"));
-        assertTrue(hud.says("EFFICIENCY: 60% (40% LOSS)"));
+        assertTrue(hud.says("REFINERIES: 1 / 3"));
+        assertTrue(hud.says("UP TO 3 REFINERIES HERE"));
         assertTrue(hud.says("COST: " + ItemCatalog.get().economy.refining().feePerOre() + " CR / CYCLE"));
     }
 

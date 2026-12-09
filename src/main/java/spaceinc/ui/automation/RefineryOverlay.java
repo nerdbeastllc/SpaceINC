@@ -4,6 +4,7 @@ import spaceinc.game.GameState;
 import spaceinc.items.RefineryModSpec;
 import spaceinc.structures.RefineryController;
 import spaceinc.structures.RefineryGraph;
+import spaceinc.structures.RefineryLimit;
 import spaceinc.structures.RefineryModSlot;
 import spaceinc.structures.RefineryNode;
 import spaceinc.structures.RefineryNodeKind;
@@ -56,7 +57,7 @@ public final class RefineryOverlay {
         RefineryGraph graph = s.getRefineryFor(s.activeStation);
 
         drawFrame(c, s, graph);
-        drawToolbar(c, graph);
+        drawToolbar(c, graph, RefineryLimit.isFull(s, s.activeStation.id, graph));
         // The layout is scrolled under the window's frame, so it is cut off at its edges.
         HudOverlay.Pos origin = RefineryScroll.origin(s);
         Canvas layout = new Canvas(hud, origin.x, origin.y, window.width(), window.height());
@@ -83,15 +84,15 @@ public final class RefineryOverlay {
         c.hud.drawRect(c.mx, c.my, c.mw, 2, HudOverlay.GOLD);
         c.hud.drawText(c.mx + 14, c.my + 10, 1.55f, s.activeStation.name + " // REFINERY AUTOMATION", HudOverlay.GOLD);
 
-        String effText = String.format("EFFICIENCY: %d%% (%d%% LOSS)",
-            graph.getEfficiencyPercent(), graph.getLossPercent());
-        c.hud.drawText(c.mx + c.mw - 360, c.my + 11, 1.35f, effText, HudOverlay.CYAN);
+        // Efficiency is not shown: nothing can raise it yet, so it read as an upgrade that does not exist.
+        String count = "REFINERIES: " + RefineryLimit.countText(s, s.activeStation.id, graph);
+        c.hud.drawText(c.mx + c.mw - 280, c.my + 11, 1.35f, count, HudOverlay.CYAN);
 
         c.hud.drawRect(c.mx + c.mw - 28, c.my + 7, 20, 20, new HudOverlay.Rgba(0.32f, 0.08f, 0.10f, 0.92f));
         c.hud.drawText(c.mx + c.mw - 22, c.my + 11, 1.45f, "X", HudOverlay.WHITE);
         EconomyRules.Refining rules = ItemCatalog.get().economy.refining();
         c.hud.drawText(c.mx + 14, c.my + c.mh - 42, 1.2f,
-            "UNLIMITED REFINERIES   COST: " + rules.feePerOre()
+            "UP TO " + RefineryLimit.maxFor(s, s.activeStation.id) + " REFINERIES HERE   COST: " + rules.feePerOre()
                 + " CR / CYCLE (FREE AT PLAYER STRUCTURES)   OUTPUT PER ORE BY ELEMENT RARITY", HudOverlay.GOLD);
         c.hud.drawText(c.mx + 14, c.my + c.mh - 24, 1.2f,
             "DRAG NODES TO MOVE   "
@@ -99,15 +100,22 @@ public final class RefineryOverlay {
             HudOverlay.MUTED);
     }
 
-    private static void drawToolbar(Canvas c, RefineryGraph graph) {
+    private static void drawToolbar(Canvas c, RefineryGraph graph, boolean refineriesFull) {
         float by = c.my + 42f;
         drawToolBtn(c.hud, new Pt(c.mx + 14f, by), 108f, "+ INPUT");
-        drawToolBtn(c.hud, new Pt(c.mx + 130f, by), 126f, "+ REFINERY");
+        if (refineriesFull) drawGreyBtn(c.hud, new Pt(c.mx + 130f, by), 126f, "+ REFINERY");
+        else drawToolBtn(c.hud, new Pt(c.mx + 130f, by), 126f, "+ REFINERY");
         drawToolBtn(c.hud, new Pt(c.mx + 264f, by), 114f, "+ OUTPUT");
         drawToolBtn(c.hud, new Pt(c.mx + 386f, by), 96f, graph.running ? "PAUSE" : "START");
         drawToolBtn(c.hud, new Pt(c.mx + 490f, by), 134f, "CLEAR WIRES");
         drawToolBtn(c.hud, new Pt(c.mx + 632f, by), 104f, "TIDY UP");
         drawToolBtn(c.hud, new Pt(c.mx + 744f, by), 138f, "+ MODIFIER");
+    }
+
+    /** A button that does nothing now, such as + REFINERY at the station's cap. */
+    private static void drawGreyBtn(HudOverlay hud, Pt pos, float bw, String label) {
+        hud.drawRect(pos.x, pos.y, bw, 28, new HudOverlay.Rgba(0.10f, 0.11f, 0.13f, 0.95f));
+        hud.drawText(pos.x + 10, pos.y + 8, 1.25f, label, HudOverlay.MUTED);
     }
 
     private static void drawToolBtn(HudOverlay hud, Pt pos, float bw, String label) {

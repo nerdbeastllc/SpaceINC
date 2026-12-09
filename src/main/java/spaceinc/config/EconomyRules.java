@@ -21,9 +21,16 @@ public record EconomyRules(int startingCredits, Demand demand, Refining refining
     /**
      * What a station refinery can do.
      *
-     * @param maxRefineries refinery nodes one station runs at once
-     * @param feePerOre     credits charged for each ore refined
-     * @param yieldShare    share of a full yield recovered, by element rarity
+     * @param maxRefineries       refinery nodes one NPC station runs at once (0 = unlimited)
+     * @param feePerOre           credits charged for each ore refined
+     * @param yieldShare          share of a full yield recovered, by element rarity
+     * @param playerMaxRefineries refinery nodes one player structure runs at once (0 = unlimited)
      */
-    public record Refining(int maxRefineries, int feePerOre, Map<ElementRarity, Double> yieldShare) {}
+    public record Refining(int maxRefineries, int feePerOre, Map<ElementRarity, Double> yieldShare,
+                           int playerMaxRefineries) {
+        /** The same cap for every owner. */
+        public Refining(int maxRefineries, int feePerOre, Map<ElementRarity, Double> yieldShare) {
+            this(maxRefineries, feePerOre, yieldShare, maxRefineries);
+        }
+    }
 }

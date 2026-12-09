@@ -5,6 +5,7 @@ import spaceinc.items.MineralRegistry;
 import spaceinc.items.RefineryModSpec;
 import spaceinc.structures.RefineryController;
 import spaceinc.structures.RefineryGraph;
+import spaceinc.structures.RefineryLimit;
 import spaceinc.structures.RefineryModSlot;
 import spaceinc.structures.RefineryNode;
 import spaceinc.structures.RefineryNodeKind;
@@ -160,12 +161,21 @@ public class RefineryUiController {
 
     private void applyToolAction(RefineryGraph graph, int idx) {
         if (idx == 0) spawnNode(graph, RefineryNodeKind.INPUT, 60f);
-        else if (idx == 1) spawnNode(graph, RefineryNodeKind.REFINERY, 340f);
+        else if (idx == 1) addRefinery(graph);
         else if (idx == 2) spawnNode(graph, RefineryNodeKind.OUTPUT, 620f);
         else if (idx == 3) toggleRun(graph);
         else if (idx == 4) { graph.wires.clear(); s.setStatus("CLEARED REFINERY WIRES"); }
         else if (idx == 5) tidyUp(graph);
         else spawnNode(graph, RefineryNodeKind.MODIFIER, 200f);
+    }
+
+    /** Adds a refinery node, unless the station already runs as many as it may. */
+    private void addRefinery(RefineryGraph graph) {
+        if (RefineryLimit.isFull(s, s.activeStation.id, graph)) {
+            s.setStatus("THIS STATION RUNS AT MOST " + RefineryLimit.maxFor(s, s.activeStation.id) + " REFINERIES");
+            return;
+        }
+        spawnNode(graph, RefineryNodeKind.REFINERY, 340f);
     }
 
     private void tidyUp(RefineryGraph graph) {

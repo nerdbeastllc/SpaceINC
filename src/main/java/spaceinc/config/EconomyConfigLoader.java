@@ -31,8 +31,9 @@ final class EconomyConfigLoader {
         for (ElementRarity rarity : ElementRarity.values()) {
             yieldShare.put(rarity, share(yields, rarity.name()));
         }
-        return new EconomyRules.Refining(
-            def.wholeNumber("maxRefineries", 0), def.wholeNumber("feePerOre", 0), yieldShare);
+        int npcMax = def.wholeNumber("maxRefineries", 0);
+        return new EconomyRules.Refining(npcMax, def.wholeNumber("feePerOre", 0), yieldShare,
+            def.wholeNumber("playerMaxRefineries", npcMax));
     }
 
     /** A part of a whole: above 0 and at most 1. */

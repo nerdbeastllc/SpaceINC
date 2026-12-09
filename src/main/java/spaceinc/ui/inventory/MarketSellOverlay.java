@@ -1,5 +1,6 @@
 package spaceinc.ui.inventory;
 
+import spaceinc.economy.RefinedValue;
 import spaceinc.game.GameState;
 import spaceinc.items.ShipInventory;
 import spaceinc.ui.hud.HudOverlay;
@@ -26,11 +27,23 @@ public final class MarketSellOverlay {
         int end = Math.min(hangar.items.size(), rows.scroll() + rows.visible());
         for (int i = rows.scroll(); i < end; i++) {
             ShipInventory.CargoItem item = hangar.items.get(i);
-            hud.drawText(rows.x() + 16, rowY + 8, 1.35f, item.name + " X" + item.count, HudOverlay.WHITE);
+            drawName(hud, s, item, new Rows(rows.x() + 16, rowY, 0f, 1, 0));
             drawPrice(hud, s, item.id, new Rows(rows.x() + rows.width() - 290, rowY, 0f, 1, 0));
             drawButtons(hud, rows.x() + rows.width(), rowY);
             rowY += ROW_HEIGHT;
         }
+    }
+
+    /** The item and how many; raw ore also shows what one unit is worth refined here. */
+    private static void drawName(HudOverlay hud, GameState s, ShipInventory.CargoItem item, Rows at) {
+        String name = item.name + " X" + item.count;
+        int refined = RefinedValue.perUnit(s, s.activeStation.id, item.id);
+        if (refined <= 0) {
+            hud.drawText(at.x(), at.y() + 8, 1.35f, name, HudOverlay.WHITE);
+            return;
+        }
+        hud.drawText(at.x(), at.y() + 2, 1.35f, name, HudOverlay.WHITE);
+        hud.drawText(at.x(), at.y() + 17, 1.0f, "REFINED: ABOUT " + refined + " CR EACH", HudOverlay.CYAN);
     }
 
     /** A price below the listed one is highlighted, with the share the station still pays. */

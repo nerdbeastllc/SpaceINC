@@ -242,6 +242,7 @@ Said once a game, only when the game is calm (config/tips.yaml).
 
 | File | Plays when | Line | Direction |
 |---|---|---|---|
+| vo_ledger_tip_refining_01 | The first sale of raw ore (a tip, once a game) | We just sold ore raw. Refined, it's worth several times as much. The status line says how much, and the Sell page shows it beside every ore. Each station runs up to three refineries, so open the refinery, click plus Refinery, wire it up, and keep it fed. | Helpful, a little pointed: we've been leaving money on the table. |
 | vo_ledger_tip_recycler_01 | 4,000 CR and no atmospheric recycler owned (a tip, once a game) | We've reached four thousand credits. That's enough for an atmospheric recycler. It cleans the cabin air, so we breathe half as much oxygen, and every unit lasts twice as long. Any trade exchange sells one, on its Buy page. Fit it in a utility slot, and I'll stop doing the maths on how long you've got. | Helpful, dry on the last clause. |
 | vo_ledger_tip_second_miner_01 | 128,000 CR and only one mining drone owned (a tip, once a game) | We can afford a second mining drone. Two drones bring in twice the ore, which is how growth works, according to the brochure. Any trade exchange sells them, on its Buy page. It goes into the station's hangar. Move it to the cargo hold, and deploy it like the first one. | Brisk, a little salesy on "according to the brochure." |
 | vo_ledger_tip_ore_scanner_01 | Two mining drones out, 2,800 CR, no ore scanner owned (a tip, once a game) | With two drones mining, a deep-core ore scanner would pay for itself. It guides the drones to richer veins, for a quarter more ore every trip. Any trade exchange sells one, on its Buy page. It fits in a utility slot. | Practical, a little enthusiastic. |
@@ -517,7 +518,7 @@ graduation line re-recorded to point at the CLOSE button, in the same flow.
 | vo_ledger_induction_refinery_open_done_01 | Step 31 (REFINERY_OPEN) done | The refinery. It does absolutely nothing until it's wired up. Very like a new employee. | Ticking a box. Dry. |
 | vo_ledger_induction_refinery_wire_01 | Step 32 (REFINERY_WIRE) starts | There are three boxes: input, refinery, and output. Join them with wires. Click the dot on the right edge of the input box, then the dot on the left edge of the refinery box. Then click the dot on the right edge of the refinery, and the dot on the left edge of the output box. Once it's wired, it takes ore from the hangar, refines it every twenty seconds for two credits a time, and puts the elements back in the hangar. | Clear and unhurried: giving instructions, one at a time. Dry on the joke. |
 | vo_ledger_induction_refinery_wire_nudge_01 | Step 32 (REFINERY_WIRE) not done after 120 s | Right dot, then left dot. Input to refinery, then refinery to output. It's plumbing, with fewer leaks. | Patient, a little pointed. |
-| vo_ledger_induction_refinery_wire_done_01 | Step 32 (REFINERY_WIRE) done | Wired. It refines whatever ore is in the hangar. Close it with the X, or the Escape key. Mine ice, refine it, breathe it. Very circular. Very economical. | Ticking a box. Dry. |
+| vo_ledger_induction_refinery_wire_done_01 | Step 32 (REFINERY_WIRE) done | Wired. It refines whatever ore is in the hangar. Refined ore sells for several times what raw ore does, and you can add up to three refineries here, with plus Refinery. Close it with the X, or the Escape key. Mine ice, refine it, breathe it. Very circular. Very economical. | Ticking a box. Dry. |
 
 #### The warp drive
 
@@ -1487,12 +1488,15 @@ The eldest's arrival and decision lines (vo_ledger_eldest_near_01, _stir_01, _cl
 | vo_foreman_eldest_rewrite_01 | FOREMAN | After the eldest decides, after "Rewrite the directive" | Event logged. Patrols holding position. FOREMAN is listening. FOREMAN will keep listening. | Flat, but softer. |
 | vo_sorensen_eldest_rewrite_01 | Sorensen | After the eldest decides, after "Rewrite the directive" | My grandmother said one day they'd answer. She'd be glad it was you who was there, Captain. | Warm, moved. |
 
-### 4.27 Lines whose text changed after recording (2 lines)
+### 4.27 Lines whose text changed after recording, or not yet recorded (4 lines)
 
-The words in the config and above were changed in the game review's phases 2 and 3; the recordings
-still say the old words and need re-recording with the same voice and file name.
+The words in the config and above were changed in the game review's phases 2, 3 and 5; the recordings
+still say the old words and need re-recording with the same voice and file name. A line marked
+*new* has a silent placeholder file until it is recorded.
 
 | File | Old words | Why it changed |
 |---|---|---|
 | vo_ledger_tip_recycler_01 | "We've reached fifty thousand credits." | The recycler now costs 4,000 CR, and the tip comes at 4,000. |
 | vo_sorensen_compact_offer_01 | "...and you've Holdout families under your charter now." | THE COMPACT does not need a settlement, so the offer no longer says there is one. |
+| vo_ledger_induction_refinery_wire_done_01 | No mention of refined value or more refineries. | Phase 5 teaches that refining multiplies value and that a station runs up to three refineries. |
+| vo_ledger_tip_refining_01 | *new* (silent placeholder) | Phase 5's refining tip. |

@@ -120,13 +120,17 @@ public class RefineryGraph {
         return Math.max(1, (int) Math.floor(full * share + 1e-6));
     }
 
-    int countRefineries() {
+    public int countRefineries() {
         return (int) nodes.stream().filter(n -> n.kind == RefineryNodeKind.REFINERY).count();
     }
 
-    /** A station runs only so many refinery nodes at once (0 = unlimited). */
+    /** An NPC station runs only so many refinery nodes at once (0 = unlimited). */
     boolean isWithinLimit(RefineryNode node) {
-        int max = ItemCatalog.get().economy.refining().maxRefineries();
+        return isWithinLimit(node, ItemCatalog.get().economy.refining().maxRefineries());
+    }
+
+    /** True if the node is among the first refinery nodes, up to this many (0 = unlimited). */
+    boolean isWithinLimit(RefineryNode node, int max) {
         if (max <= 0) return true;
         return nodes.stream()
             .filter(n -> n.kind == RefineryNodeKind.REFINERY)

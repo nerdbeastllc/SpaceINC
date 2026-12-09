@@ -41,7 +41,7 @@ Items, cargo and what they are made of: definitions of mods/blueprints/elements/
 
 Credits and trade: the station market, prices, selling and who a station will trade with.
 
-`MarketCatalog`, `MarketDemand`, `MarketSales`, `StationTrade`
+`MarketCatalog`, `MarketDemand`, `MarketSales`, `RefinedValue`, `StationTrade`
 
 ### `spaceinc.world`
 
@@ -107,7 +107,7 @@ Logistics drones keeping factories supplied.
 
 Player-built structures and the station automation graphs they run (factories, refineries), surface outposts, and settlements and their people.
 
-`FactoryController`, `FactoryDemand`, `FactoryGraph`, `FactoryNode`, `FactoryNodeKind`, `Goods`, `Outposts`, `PlayerStructure`, `RefineryController`, `RefineryGraph`, `RefineryModSlot`, `RefineryNode`, `RefineryNodeKind`, `Settlement`, `SettlementActions`, `SettlementLife`, `SettlementSites`, `Settlements`, `StructureType`
+`FactoryController`, `FactoryDemand`, `FactoryGraph`, `FactoryNode`, `FactoryNodeKind`, `Goods`, `Outposts`, `PlayerStructure`, `RefineryController`, `RefineryGraph`, `RefineryLimit`, `RefineryModSlot`, `RefineryNode`, `RefineryNodeKind`, `Settlement`, `SettlementActions`, `SettlementLife`, `SettlementSites`, `Settlements`, `StructureType`
 
 ### `spaceinc.combat`
 

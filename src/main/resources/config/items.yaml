@@ -15,7 +15,8 @@ economy:
     depthCredits: 20000   # listed value of one item a station takes before it pays only the floor
     recoveryMinutes: 15   # time to climb from the floor back to the full price
   refinery:
-    maxRefineries: 0      # 0 = unlimited refinery nodes per station
+    maxRefineries: 3        # refinery nodes an NPC station runs at once (0 = unlimited)
+    playerMaxRefineries: 8  # refinery nodes a player structure runs at once
     feePerOre: 2          # credits charged per refining cycle at NPC stations
     # Share of a full yield recovered for each element rarity.
     rarityYield: { COMMON: 1.0, UNCOMMON: 0.4, RARE: 0.2 }
