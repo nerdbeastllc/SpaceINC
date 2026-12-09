@@ -1488,15 +1488,15 @@ The eldest's arrival and decision lines (vo_ledger_eldest_near_01, _stir_01, _cl
 | vo_foreman_eldest_rewrite_01 | FOREMAN | After the eldest decides, after "Rewrite the directive" | Event logged. Patrols holding position. FOREMAN is listening. FOREMAN will keep listening. | Flat, but softer. |
 | vo_sorensen_eldest_rewrite_01 | Sorensen | After the eldest decides, after "Rewrite the directive" | My grandmother said one day they'd answer. She'd be glad it was you who was there, Captain. | Warm, moved. |
 
-### 4.27 Lines whose text changed after recording, or not yet recorded (4 lines)
+### 4.27 Lines re-recorded after their text changed (4 lines)
 
-The words in the config and above were changed in the game review's phases 2, 3 and 5; the recordings
-still say the old words and need re-recording with the same voice and file name. A line marked
-*new* has a silent placeholder file until it is recorded.
+The words of these lines were changed, or the line added, in the game review's phases 2, 3 and 5.
+All four were recorded again on 2026-12-09 with Eleven v3, one take each, in the same voices and
+under the same file names, through the ElevenLabs connector (flow "fUPmcpgztptuM69RQli7").
 
 | File | Old words | Why it changed |
 |---|---|---|
 | vo_ledger_tip_recycler_01 | "We've reached fifty thousand credits." | The recycler now costs 4,000 CR, and the tip comes at 4,000. |
 | vo_sorensen_compact_offer_01 | "...and you've Holdout families under your charter now." | THE COMPACT does not need a settlement, so the offer no longer says there is one. |
 | vo_ledger_induction_refinery_wire_done_01 | No mention of refined value or more refineries. | Phase 5 teaches that refining multiplies value and that a station runs up to three refineries. |
-| vo_ledger_tip_refining_01 | *new* (silent placeholder) | Phase 5's refining tip. |
+| vo_ledger_tip_refining_01 | *new* | Phase 5's refining tip. |
