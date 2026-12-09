@@ -88,10 +88,10 @@ final class MissionChecks {
         return (int) s.playerStructures.stream().filter(ps -> !ps.proto).count();
     }
 
-    /** True if the tour with this id is done or was skipped. */
+    /** True if the tour with this id was taken to the end (its homework may still be open) or skipped, as tours count it. */
     static boolean tourOver(GameState s, String tourId) {
         Induction tour = s.story.tours.get(tourId);
-        return tour != null && (tour.status() == Induction.Status.DONE || tour.status() == Induction.Status.SKIPPED);
+        return tour != null && tour.isOver();
     }
 
     /** True if the site with this id has come at least this far: FOUND, or SALVAGED. */

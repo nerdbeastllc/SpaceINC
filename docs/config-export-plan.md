@@ -38,7 +38,7 @@ failing path.
 | `subcomponents` | Manufactured parts (`SUB_<key>`) |
 | `blueprints` | Manufacturing blueprints (`BP_<key>`): inputs and output |
 | `goods` | Any other item: `DATA_CORE`, Holdout goods, `VOID_CORE`, `CHOIR_RESIN`, `METALLIC_HYDROGEN`, `VOLATILE_ICES` |
-| `market` | Items stations sell, with buy and sell prices |
+| `market` | Items stations buy and sell, with prices. An item with no `buy` is bought but not sold. Of the sub-components only the four storage depot parts and the repair kit are sold |
 | `factoryMarket` | Blueprints sold at fabrication yards |
 | `freePlayFactoryMarket` | Extra blueprints sold at fabrication yards in FREE PLAY only |
 | `starterCargo` | Cargo aboard a new ship |

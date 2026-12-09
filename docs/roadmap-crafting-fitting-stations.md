@@ -8,6 +8,7 @@ Built:
 - Blueprints and sub-components: `blueprints` and `subcomponents` in `items.yaml`. Item ids are `BP_*` and `SUB_*`, with names such as WIRE_HARNESS and HULL_PLATE rather than the ones below.
 - Factories run on `structures.FactoryGraph`: input nodes, assemblers and output nodes, wired in the factory window. There is no crafting queue.
 - Mk II weapons and the Mk II shield generator (`MOD_*_MK2`). The Mk II shield (650 shield, 16 a second) is the strongest, above the Aegis (550, 14). Their blueprints drop in the frontier, are Archive rewards, or are sold in FREE PLAY.
+- The four parts of a storage depot (structural beam, hull plate, deck plating, wire harness) are sold at trade exchanges, at about 1.8 times what stations pay for them, so the first structure needs no blueprint. Every other sub-component is made in a factory; blueprints are an optimisation, not the way in.
 - Player structures are placed from the build menu (`structures.StructureType`). This includes the base station, storage depot, factory, weapon battery, shield array, surface mine, gas harvester, settlement and jump gate. They are not `DEPLOY_*` cargo items.
 
 Not built:

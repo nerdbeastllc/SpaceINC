@@ -1129,13 +1129,15 @@ market:
   - { item: RMOD_SPEED, buy: 4800, sell: 3300 }
   - { item: RMOD_YIELD, buy: 7500, sell: 5200 }
   - { item: RMOD_COST,  buy: 2500, sell: 1700 }
-  # Sub-components: bought by stations but not sold, at about 1.5x the cost of
-  # their elements, 1.7x when built from one other sub-component and 1.9x when
-  # built from one of those, so longer production chains pay more.
-  - { item: SUB_STRUCTURAL_BEAM,  sell: 95 }
-  - { item: SUB_WIRE_HARNESS,     sell: 110 }
-  - { item: SUB_DECK_PLATING,     sell: 115 }
-  - { item: SUB_HULL_PLATE,       sell: 300 }
+  # Sub-components: bought by stations at about 1.5x the cost of their elements,
+  # 1.7x when built from one other sub-component and 1.9x when built from one of
+  # those, so longer production chains pay more. The four a storage depot needs are
+  # also sold, at about 1.8x, so the first structure needs no blueprint (about 55,000
+  # CR of parts); the rest are made in factories.
+  - { item: SUB_STRUCTURAL_BEAM,  buy: 170, sell: 95 }
+  - { item: SUB_WIRE_HARNESS,     buy: 200, sell: 110 }
+  - { item: SUB_DECK_PLATING,     buy: 210, sell: 115 }
+  - { item: SUB_HULL_PLATE,       buy: 540, sell: 300 }
   - { item: SUB_THERMAL_RADIATOR, sell: 310 }
   - { item: SUB_ARMORED_WINDOW,   sell: 370 }
   - { item: SUB_POWER_CONDUIT,    sell: 560 }

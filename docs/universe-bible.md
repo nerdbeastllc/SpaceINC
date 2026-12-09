@@ -288,8 +288,9 @@ one of those is wrong."
 
 *Matches the calm period and first contact.*
 
-- Mine, refine and sell. Build the first structure. Meet Officer Okafor and get the first Federation
-  contracts.
+- Mine, refine and sell. Meet Officer Okafor straight after the induction and take the first Federation
+  contract. Then build the first structure, from parts any trade exchange sells; blueprints and
+  factories come after, as the cheaper way to make parts.
 - Kessler-Vance underbids you.
 - Sightings: scavengers near your drones. First contact is the existing scripted fight. Afterwards
   Rattle hails you: "No hard feelings. You've got Halcyon gear on that ship, you know that?"

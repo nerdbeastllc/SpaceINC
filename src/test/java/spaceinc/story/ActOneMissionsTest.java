@@ -92,7 +92,7 @@ class ActOneMissionsTest {
     }
 
     @Test
-    void nothingIsOfferedBeforeTheFirstStructure() {
+    void nothingIsOfferedWhileTheInductionHasNotEnded() {
         GameState s = game("SOL", 1);
 
         tick(s);
@@ -101,9 +101,9 @@ class ActOneMissionsTest {
     }
 
     @Test
-    void okaforOffersThePaperworkOnceAStructureIsBuilt() {
+    void okaforOffersThePaperworkOnceTheInductionIsOver() {
         GameState s = game("SOL", 1);
-        build(s);
+        s.story.tours.restore(Map.of("induction", new Induction.Saved(Induction.Status.SKIPPED, 0, false)));
 
         tick(s);
 

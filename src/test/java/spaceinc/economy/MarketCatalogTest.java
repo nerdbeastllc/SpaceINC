@@ -30,8 +30,8 @@ class MarketCatalogTest {
         assertEquals(List.of("DRONE", "ELEMENT", "MOD_PROPULSION", "MOD_SHIELD", "MOD_UTILITY", "MOD_WEAPON",
             "REFINERY_MOD", "SUBCOMPONENT"),
             kinds(listings));
-        // The only sub-component a station sells is the repair kit; the rest it only buys.
-        assertEquals(List.of("SUB_REPAIR_KIT"),
+        // A station sells the four parts of a storage depot and the repair kit; the rest it only buys.
+        assertEquals(List.of("SUB_STRUCTURAL_BEAM", "SUB_WIRE_HARNESS", "SUB_DECK_PLATING", "SUB_HULL_PLATE", "SUB_REPAIR_KIT"),
             listings.stream().filter(m -> m.item.kind.equals("SUBCOMPONENT")).map(m -> m.item.id).toList());
         assertEquals(45, listings.stream().filter(m -> m.item.kind.equals("ELEMENT")).count());
         assertTrue(listings.stream().allMatch(m -> m.buyPrice > 0));

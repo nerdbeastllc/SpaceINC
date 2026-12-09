@@ -1681,7 +1681,8 @@ On a new game:
    plays as it does today.
 5. **Act 1's missions follow the player's skills** (S1.4). The first is offered only once the
    induction's homework, the first structure, is done. As in pass 4, a mission is never offered while
-   a tour is showing.
+   a tour is showing. *(Changed in the game review's phase 4: THE PAPERWORK now comes once the
+   induction is over or skipped, or 15 minutes in, and leads into the first structure.)*
 
 The induction stays the "how to play" and the missions are the "why". In the story, the induction is
 LEDGER running Halcyon's New Contractor Induction on a new owner: a direct sequel to the prologue's
@@ -1713,7 +1714,7 @@ and NOT NOW leaves each waiting on the comms log.
 
 | Mission | Poster | Offered | Steps | Reward |
 |---|---|---|---|---|
-| THE PAPERWORK | Okafor | Once the induction's homework, the first structure, is done (or the induction was skipped and a structure is built) | Jump to Alpha Centauri; fly to Okafor's Bureau (NEAR STATION); accept a contract (EVENT CONTRACT_ACCEPTED); finish it (EVENT CONTRACT_COMPLETED) | 10,000 CR, FEDERATION +5, entry 1 |
+| THE PAPERWORK | Okafor | Once the induction is over (its homework may still be open) or skipped, or 15 minutes in (game review phase 4; it was the first structure) | Jump to Alpha Centauri; fly to Okafor's Bureau (NEAR STATION); accept a contract (EVENT CONTRACT_ACCEPTED); finish it (EVENT CONTRACT_COMPLETED) | 10,000 CR, FEDERATION +5, entry 1 |
 | HALCYON GEAR | Rattle | Once first contact has ended and combat training is finished or skipped | Rattle points to a Halcyon tug wreck in Sol's outer belt (a new hidden site); find it (NEAR) and salvage it (SALVAGING) | SCAVENGERS +10, entry 2, the tug's salvage |
 | THE UNDERBID | Vance | At rank 2 (Licensed Contractor), after THE PAPERWORK | Vance has taken the next Federation tender under your price and offers a subcontract. Choice: SUBCONTRACT (deliver 20 ore to Kessler-Vance Yards, Procyon, at KV's price; KV +10) or COMPETE (finish two more contracts; FEDERATION +5, KV -5) | 15,000 CR, entry 3 |
 | THE CHARTER | Okafor | 10 contracts done and 2,000,000 CR net worth (today's rank 3 rule) | Fly to Okafor's Bureau; choice: SIGN (the Federation recognises the Halcyon charter and asks you to take the frontier risk). Signing finishes the mission | Rank 3, 50,000 CR, entry 4 |
@@ -1817,7 +1818,8 @@ parts, each committed and QA'd on its own:
 
    **As built (1b):**
    - **Missions** (missions.yaml, at the top of the list):
-     - THE PAPERWORK: offered at `STRUCTURES 1`. The bureau step is `NEAR STATION` at Centauri,
+     - THE PAPERWORK: offered at `STRUCTURES 1` (since the game review's phase 4: `TOUR_OVER
+       induction` or `MINUTES_PASSED 15`). The bureau step is `NEAR STATION` at Centauri,
        and the contract step is `CONTRACTS_DONE 1`.
      - HALCYON GEAR: offered at `FIRST_CONTACT_OVER` plus `TOUR_OVER combat_training`. A second way
        in is `FIRST_CONTACT_OVER` plus `RANK 2`, for saves that never saw the tour. Its steps are

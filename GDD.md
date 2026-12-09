@@ -19,6 +19,7 @@
 3. **Ore → Element Refining Economy**
    - **25 Minable Ores / Deposits** refine into **45 representative elements** across every periodic table group (structural metals, conductors, precious metals, semiconductors, halogens, lanthanides, actinides, noble gases).
    - Every deposit has a **Purity / Grade (%)** determining refining yield and economic viability.
+   - Structures are built from sub-components. A storage depot's four parts are sold at any trade exchange (about 55,000 CR); every other part is made in a factory, from blueprints, which make parts cheaper rather than being the way in.
    - *Not yet in the game*: purity is only shown on the target card. It does not change mining, refining or price. Making it count is planned in phase 6 of `docs/game-review-roadmap.md`.
 4. **Core Federation vs. Frontier Loop**
    - **Core Federated Systems** (e.g., *Sol*, *Alpha Centauri*, *Sirius*): Safe, gate-linked starter systems where **all elements exist**, but at **weak, barely economic purity (`12%–26%`)**.

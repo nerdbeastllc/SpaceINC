@@ -40,10 +40,14 @@ missions:
       name: "THE PAPERWORK"
       poster: OKAFOR
       brief: "OFFICER OKAFOR OF THE BUREAU OF FRONTIER AFFAIRS HAS YOUR LICENCE'S PAPERWORK. SHE WOULD LIKE A WORD AT ALPHA CENTAURI."
+      # Offered once the induction is over or skipped, or 15 minutes in: it leads into rank 2's
+      # contract, and the first structure follows from the parts the stations sell.
       offerWhen:
         anyOf:
           - allOf:
-              - { goal: STRUCTURES, amount: 1 }
+              - { goal: TOUR_OVER, target: induction }
+          - allOf:
+              - { goal: MINUTES_PASSED, amount: 15 }
       lines:
         offer: { file: vo_okafor_paperwork_offer_01, text: "Captain, Okafor, Bureau of Frontier Affairs. Your licence came with paperwork, and the paperwork came to me. Pop over to Alpha Centauri. It's a short trip, and the gate is free." }
         take: { file: vo_okafor_paperwork_take_01, text: "Lovely. Find the Alpha Centauri gate, fly up to it and press J. I'll put the kettle on." }

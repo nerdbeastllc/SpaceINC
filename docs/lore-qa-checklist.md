@@ -31,7 +31,11 @@ standing or rank, so the story has to be played.
 
 - [ ] **The induction** plays on a new STORY game. Each step's line plays and the step moves on when done.
       Skipping it works.
-- [ ] **The Paperwork** (Okafor): the gate to Alpha Centauri, the Bureau, a contract from its board.
+- [ ] **The Paperwork** (Okafor) is offered once the induction is over or skipped (or 15 minutes in), well
+      before the first structure: the gate to Alpha Centauri, the Bureau, a contract from its board.
+- [ ] **The first structure:** a trade exchange's Buy page sells structural beams, hull plates, deck plating and
+      wire harnesses. Buy a depot's worth (about 55,000 CR) and a builder drone, and build a storage depot with
+      no blueprint. The fabrication course is offered once it is finished.
 - [ ] **Combat training** is offered once the induction is over, at the first scavenger sighting or ten minutes
       on, whichever comes first.
 - [ ] **Halcyon Gear** (Rattle), at rank 2: scan the signal in Sol's outer belt, then salvage the tug.

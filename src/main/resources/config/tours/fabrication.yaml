@@ -1,6 +1,6 @@
 # LEDGER's fabrication course: the third tour, offered once combat training is over and the
 # player can use it: 250,000 CR (the cheapest blueprint) with the Sol fabrication yard found,
-# or a proto structure placed. It covers blueprints, the factory, the build menu and builder
+# or the first structure built (its parts are bought; the course shows how to make them for less). It covers blueprints, the factory, the build menu and builder
 # drones; a player who cannot yet afford a builder drone finishes at that step, and the
 # homework covers the rest. The spoken lines are audio/voice/ledger/<file>.mp3
 # (docs/voice-script.md section 4.7).
@@ -31,7 +31,7 @@ tour:
   panel:
     name: "FABRICATION"
     title: "LEDGER: FABRICATION AND CONSTRUCTION"
-    pitch: "BLUEPRINTS, THE FACTORY, AND BUILDING YOUR FIRST STRUCTURE"
+    pitch: "MAKE PARTS YOURSELF, FOR LESS: BLUEPRINTS, THE FACTORY AND BUILDING"
     take: "TAKE THE COURSE"
   offerWhen:
     after: combat_training
@@ -40,7 +40,7 @@ tour:
           - { goal: CREDITS, amount: 250000 }
           - { goal: FACTORY_FOUND }
       - allOf:
-          - { goal: PROTO_PLACED }
+          - { goal: STRUCTURES, amount: 1 }
   homework:
     objective: "FINISH YOUR STRUCTURE: A BUILDER DRONE ON IT, AND EVERY PART IN YOUR HOLD OR A HANGAR"
     goal: EVENT

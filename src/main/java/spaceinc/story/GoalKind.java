@@ -487,7 +487,7 @@ public enum GoalKind {
             return s.company.contracts.completed();
         }
     },
-    /** The target tour, such as combat_training, is done or was skipped. */
+    /** The target tour, such as combat_training, was taken to the end (homework and all, or not) or skipped. */
     TOUR_OVER {
         @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
             return MissionChecks.tourOver(s, goal.target());

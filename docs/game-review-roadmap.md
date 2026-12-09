@@ -250,6 +250,8 @@ Config and small code changes, one branch, no design work.
 
 *The biggest change to how the game feels. Target: the first story mission at about 25 minutes, the first structure at about 1–1.5 hours.*
 
+> **Status:** built on `feature/first-structure`. THE_PAPERWORK's steps were already gate, Bureau, contract, finish, so only its trigger changed. `TOUR_OVER` now counts a tour whose homework is still open as over, as the tours themselves do (`Induction.isOver`); without that, THE_PAPERWORK would still have waited for the first structure, the induction's homework. The four depot parts are sold at 170, 540, 210 and 200 CR. No voice line changed: the induction homework and the fabrication pitch are panel text, and BUY_BP's "250,000" is still the blueprint's price. Contracts needed no change. New tests: `OpeningOrderTest`, `FirstStructurePartsTest`. The timeline check is at the end of this doc.
+
 1. **Story start.** THE_PAPERWORK `offerWhen`: induction done or skipped (a new goal, or `MINUTES_PASSED: 15`). Its steps then become:
    - gate to Centauri;
    - meet the Bureau;
@@ -546,3 +548,19 @@ Landing belongs to the planet milestone, which phases 6 and 10 prepare for.
 | `docs/voice-script.csv` | Badly stale (173 ids missing) | Sync with the md | same as the md |
 | `docs/game-review.md` | Current | — | 11 (resolved notes) |
 | `docs/game-review-roadmap.md` | Current | — | each phase ticks itself off; 11 closes it |
+
+---
+
+## Timeline check after phase 4
+
+The review's milestone table, worked out again with phase 4's numbers [I]. Income is the review's: about 36k CR an hour selling raw ore with one drone, about 250k CR an hour with many free refinery nodes (phase 5 caps those at 2–3 per NPC station, which should land near 75–100k CR an hour).
+
+| Milestone | Gate now | Raw-selling player | Refining player (today) | Refining player (after phase 5, estimate) |
+|---|---|---|---|---|
+| THE_PAPERWORK offered | induction over or skipped, or 15 min | **~15–20 min** | ~15–20 min | ~15–20 min |
+| First contract done (rank 2 half met) | THE_PAPERWORK's last step | ~45–60 min | ~45–60 min | ~45–60 min |
+| First structure (storage depot) | ~55k of parts + a 128k builder drone ≈ 183k, less ~25k of mission and contract pay | **~4.5 h** (was ~10–12 h) | **~45 min** (was ~2–3 h) | ~1.5–2 h |
+| Rank 2 | 1 contract + 1 structure | as the first structure | as the first structure | as the first structure |
+
+**Against the targets:** the first story mission now comes at about 15–20 minutes (target: about 25), and a fresh STORY game offers it well within 30 minutes. The first structure costs about a seventh of what it did, but a player who only sells raw ore still needs about 4.5 hours, because the builder drone (128k) is now most of the cost. The 1–1.5 hour target depends on phase 5 teaching refining. If it is still missed after phase 5, the next lever is the builder drone's price, not the parts.
+
