@@ -22,6 +22,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A drone working in a system the player is away from keeps its round through a save and a load. */
 class OffscreenSavesTest {
@@ -62,6 +63,34 @@ class OffscreenSavesTest {
         assertEquals(List.of(90f, 30f), List.of(back.offscreen.legKm, back.offscreen.kmLeft()));
         MineralRegistry.OreDeposit ore = back.targetDeposits.getFirst();
         assertEquals(List.of("QUARTZ", 100, 80), List.of(ore.ore.key, ore.percent, ore.purityPercent));
+    }
+
+    @Test
+    void anAwayBuildersRoundComesBackWithNoOreMix() throws IOException {
+        Drone d = loadDrone(DeployedDroneState.newBuilder().setId(5).setType("BUILDER").setSystemId("SOL")
+            .setState(Drone.State.TRANSIT_TO_SUPPLY.name()).setBuildStructureId("PSTRUCT_1")
+            .setOffscreen(true).setOffscreenLegKm(70f).setOffscreenKmLeft(20f));
+
+        assertEquals(List.of(70f, 20f), List.of(d.offscreen.legKm, d.offscreen.kmLeft()));
+        assertEquals(List.of(), d.targetDeposits);
+    }
+
+    @Test
+    void aMinersRoundMarkedOnlyByItsOresStillLoads() throws IOException {
+        Drone d = loadDrone(miner().setOffscreenLegKm(50f).setOffscreenKmLeft(10f).addOffscreenOres(share("HEMATITE", 100)));
+
+        assertEquals(10f, d.offscreen.kmLeft());
+    }
+
+    @Test
+    void anAwayRoundIsMarkedAsOne() throws IOException {
+        GameState game = TestGames.in("ALDEBARAN");
+        Drone d = new Drone(3, DroneType.find("REPAIR"), "SOL", new Vector3f());
+        d.offscreen = new OffscreenRound(0f, 0f);
+        game.deployedDrones.add(d);
+        SaveManager.saveGame("AWAY", game);
+
+        assertTrue(PersistenceFiles.readProto("AWAY").getDeployedDrones(0).getOffscreen());
     }
 
     @Test

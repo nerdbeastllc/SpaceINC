@@ -3,11 +3,11 @@ package spaceinc.drones;
 import org.joml.Vector3f;
 
 /**
- * How far a mining drone has got on its round while the player is in another system. With no
- * 3D scene there, its flights are counted in km instead of being flown.
+ * How far a drone has got on its round while the player is in another system. With no 3D scene
+ * there, its flights are counted in km instead of being flown.
  */
 public final class OffscreenRound {
-    /** Km of one flight: from the target to the station it delivers to, or out from the ship. */
+    /** Km of one flight: between its work and the station it delivers to or fetches from, or out from the ship. */
     public final float legKm;
     /** Km left of the flight the drone is on now. */
     private float kmLeft;
@@ -17,8 +17,8 @@ public final class OffscreenRound {
         this.kmLeft = Math.max(0f, kmLeft);
     }
 
-    /** The round of a drone in the system the player is leaving, worked out from where it is. */
-    static OffscreenRound of(Drone d) {
+    /** The round of a miner in the system the player is leaving, worked out from where it is. */
+    static OffscreenRound ofMiner(Drone d) {
         Vector3f target = d.resolveTargetPosition();
         float toTarget = Math.max(0f, d.position.distance(target) - DroneController.orbitRadius(d));
         float leg = DroneController.isBoundForStation(d)

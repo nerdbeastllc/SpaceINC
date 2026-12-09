@@ -11,6 +11,20 @@ import spaceinc.items.ShipInventory;
 final class OffscreenMining {
     private OffscreenMining() {}
 
+    /** A miner on its round, at a target that never runs out (not a wreck, strip site or well). */
+    static boolean canStart(Drone d) {
+        return d.type.canMine && d.targetName != null && d.takeTargetUnit == null
+            && !d.targetDeposits.isEmpty() && isOnRound(d);
+    }
+
+    private static boolean isOnRound(Drone d) {
+        return switch (d.state) {
+            case TRANSIT_TO_TARGET, ORBIT_MINING -> true;
+            case RETURN_TO_SHIP -> DroneController.isBoundForStation(d);
+            default -> false;
+        };
+    }
+
     static void step(GameState s, Drone d, float dt) {
         float km = DroneController.DRONE_SPEED * d.speedFactor * dt;
         switch (d.state) {

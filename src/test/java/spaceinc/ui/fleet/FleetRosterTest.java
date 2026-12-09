@@ -153,6 +153,27 @@ class FleetRosterTest {
     }
 
     @Test
+    void aBuilderWorkingInAnotherSystemShowsItsWorkThere() {
+        Drone d = new Drone(3, DroneType.find("BUILDER"), "VEGA", new Vector3f());
+        game.deployedDrones.add(d);
+        d.state = Drone.State.ORBIT_BUILDING;
+        d.targetName = "ORBITAL STORAGE DEPOT";
+        d.offscreen = new OffscreenRound(80f, 0f);
+
+        assertEquals(List.of("BUILDING", "IN " + game.galaxyMap.findById("VEGA").name + " · ORBITAL STORAGE DEPOT"),
+            cellsOf(d).subList(1, 3));
+    }
+
+    @Test
+    void anAwayRepairDroneWithNothingToMendIsMarkedAway() {
+        Drone d = new Drone(3, DroneType.find("REPAIR"), "VEGA", new Vector3f());
+        game.deployedDrones.add(d);
+        d.offscreen = new OffscreenRound(0f, 0f);
+
+        assertEquals("AWAY", cellsOf(d).get(1));
+    }
+
+    @Test
     void aDroneThatCannotWorkAwayIsStillMarkedAway() {
         Drone d = away(3, "VEGA");
         d.state = Drone.State.ORBIT_BUILDING;

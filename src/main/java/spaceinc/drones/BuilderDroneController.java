@@ -64,7 +64,7 @@ public final class BuilderDroneController {
             || d.state == Drone.State.ORBIT_BUILDING;
     }
 
-    private static void endJob(Drone d) {
+    static void endJob(Drone d) {
         d.clearJob();
         d.state = Drone.State.FOLLOW_SHIP;
     }
@@ -97,6 +97,12 @@ public final class BuilderDroneController {
         if (carriesNeeded(d, source.structure())) d.state = Drone.State.TRANSIT_TO_TARGET;
     }
 
+    /** Takes what the structure needs from an inventory the drone is docked at, after leaving parts it has no use for. */
+    static void restock(GameState s, Drone d, ShipInventory inv, PlayerStructure ps) {
+        unloadSurplus(d, inv, ps);
+        loadFromInventory(s, d, new Source(inv, d.position, ps));
+    }
+
     /** A drone full of parts its structure has no use for takes them back to the ship. */
     private static void returnSurplus(GameState s, Drone d, PlayerStructure ps, float dt) {
         if (moveToward(d, s.ship.position, dt) <= DOCK_DIST) unloadSurplus(d, s.ship.inventory, ps);
@@ -111,9 +117,13 @@ public final class BuilderDroneController {
         });
     }
 
+    /** How near its structure a builder must be to start installing parts. */
+    static float arriveRadius(PlayerStructure ps) {
+        return ps.type.radius + 1.5f;
+    }
+
     private static void stepTransitToBuild(Drone d, PlayerStructure ps, float dt) {
-        float arriveR = ps.type.radius + 1.5f;
-        if (moveToward(d, ps.position, dt) <= arriveR) {
+        if (moveToward(d, ps.position, dt) <= arriveRadius(ps)) {
             d.state = Drone.State.ORBIT_BUILDING;
             d.buildProgress = 0f;
         }
@@ -127,7 +137,14 @@ public final class BuilderDroneController {
             ps.position.y + 0.5f,
             ps.position.z + (float) Math.sin(d.orbitAngle) * orbitR);
         moveToward(d, dest, dt);
+        install(s, d, ps, dt);
+    }
 
+    /**
+     * Installs the parts aboard at the drone's pace. When the structure is done the job ends;
+     * when the drone has run out of parts it needs, it goes for more.
+     */
+    static void install(GameState s, Drone d, PlayerStructure ps, float dt) {
         boolean building = ps.proto;
         d.buildProgress += dt / INSTALL_SEC_PER_PART;
         while (canInstallMore(d, ps)) {
@@ -135,13 +152,18 @@ public final class BuilderDroneController {
             deliverOnePart(d, ps);
         }
         if (!ps.needsParts()) {
-            s.setStatus(ps.type.displayName + (building ? " CONSTRUCTION COMPLETE!" : " REPAIRED - BACK ONLINE"));
-            if (building) StoryEvents.raise(s, StoryEvent.STRUCTURE_COMPLETE);
-            if (building) s.company.contracts.built(s, ps);
+            complete(s, ps, building);
             endJob(d);
         } else if (!carriesNeeded(d, ps)) {
             d.state = Drone.State.TRANSIT_TO_SUPPLY;
         }
+    }
+
+    private static void complete(GameState s, PlayerStructure ps, boolean building) {
+        s.setStatus(ps.type.displayName + (building ? " CONSTRUCTION COMPLETE!" : " REPAIRED - BACK ONLINE"));
+        if (!building) return;
+        StoryEvents.raise(s, StoryEvent.STRUCTURE_COMPLETE);
+        s.company.contracts.built(s, ps);
     }
 
     private static boolean canInstallMore(Drone d, PlayerStructure ps) {
@@ -155,7 +177,7 @@ public final class BuilderDroneController {
         d.itemCargo.computeIfPresent(part, (id, count) -> count > 1 ? count - 1 : null);
     }
 
-    private static boolean carriesNeeded(Drone d, PlayerStructure ps) {
+    static boolean carriesNeeded(Drone d, PlayerStructure ps) {
         return neededPartAboard(d, ps).isPresent();
     }
 
@@ -175,11 +197,11 @@ public final class BuilderDroneController {
         return Math.max(0, ps.remainingFor(itemId) - aboard);
     }
 
-    private static boolean hasPartsToFetch(GameState s, ShipInventory inv, PlayerStructure ps) {
+    static boolean hasPartsToFetch(GameState s, ShipInventory inv, PlayerStructure ps) {
         return inv.items.stream().anyMatch(item -> item.count > 0 && stillToFetch(s, ps, item.id) > 0);
     }
 
-    private static StarSystem.MarketStation findSupplyStation(GameState s, PlayerStructure ps) {
+    static StarSystem.MarketStation findSupplyStation(GameState s, PlayerStructure ps) {
         for (StarSystem.MarketStation st : s.starSystem.marketStations) {
             if (hasPartsToFetch(s, s.getHangarFor(st), ps)) return st;
         }
@@ -223,7 +245,7 @@ public final class BuilderDroneController {
         return dist;
     }
 
-    private static PlayerStructure findStructure(GameState s, String id) {
+    static PlayerStructure findStructure(GameState s, String id) {
         if (id == null) return null;
         for (PlayerStructure ps : s.playerStructures) {
             if (ps.id.equals(id)) return ps;

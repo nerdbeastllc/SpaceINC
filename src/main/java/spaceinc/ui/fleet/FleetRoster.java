@@ -44,8 +44,9 @@ public final class FleetRoster {
     }
 
     /**
-     * A drone in another system: a miner working there, or one waiting for the player with a
-     * full hold, says what it is doing; any other drone is idle until the player comes back.
+     * A drone in another system: one working there (a miner, builder or repair drone), or a
+     * miner waiting for the player with a full hold, says what it is doing; any other drone is
+     * idle until the player comes back.
      */
     static String awayStatus(Drone d) {
         return isAtWorkAway(d) ? d.state.label : "AWAY";
@@ -58,7 +59,12 @@ public final class FleetRoster {
     }
 
     private static boolean isAtWorkAway(Drone d) {
-        return d.offscreen != null || d.state == Drone.State.WAITING_FOR_PLAYER;
+        return hasRoundUnderWay(d) || d.state == Drone.State.WAITING_FOR_PLAYER;
+    }
+
+    /** A repair drone with nothing to mend has a round but is not under way. */
+    private static boolean hasRoundUnderWay(Drone d) {
+        return d.offscreen != null && d.state != Drone.State.FOLLOW_SHIP;
     }
 
     /** What the drone works on; for a combat drone, its order or what it was told to attack. */
