@@ -32,6 +32,13 @@ hunting within the circle plus gun range, with an internal autocannon at 45% dam
 SITE" became DEFEND MINERS, which guards the middle of the working mining drones, so no target chooser is
 needed. Drone damage and orders are saved (an attack order loads as guarding).
 
+Combat drones beefed up (branch `feature/combat-drones`): a guard (GUARD SHIP or DEFEND MINERS) with no raider
+hunting near what it guards now warps to the raider nearest it that is hunting any of the player's drones or
+finished structures anywhere in the system (`CombatDroneTargets.nearestRaider`); raiders after the ship far off
+are still left to the ship. Drones warp from 20 km instead of 50, so they close on a fight sooner. Drones that
+can warp jump with the ship to the next system and come out circling it (`DroneJump`), except those defending
+miners and any knocked out. Away combat drones still do nothing in paper fights.
+
 Phase 5 as built: a `threat:` block in `items.yaml` holds the pacing. Each system has **heat** (0 to 100):
 +0.02 per unit of ore mined, +0.5 a minute per working factory, +0.1 per logistics delivery, a floor from
 finished structures (station 10, factory 8, depot 5, capped at 40), -3 per skiff and -6 per raider killed,

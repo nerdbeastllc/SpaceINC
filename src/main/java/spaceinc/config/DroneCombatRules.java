@@ -76,7 +76,7 @@ public record DroneCombatRules(Durability durability, Ranges ranges, Gun gun, Re
         new Ranges(40.0, 3.0, 5.0, 8.0),
         new Gun("MOD_AUTOCANNON", 0.75, 0.45),
         new Repair(4.0, 20.0, 30.0),
-        new Warp(600.0, 50.0, 15.0));
+        new Warp(600.0, 20.0, 15.0));
 
     public static DroneCombatRules get() {
         return ItemCatalog.get().droneCombat;

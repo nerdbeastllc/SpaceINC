@@ -9,6 +9,8 @@ import spaceinc.game.GameState;
 
 import org.joml.Vector3f;
 
+import java.util.function.Predicate;
+
 /**
  * What a combat drone guards and what it shoots at.
  */
@@ -17,8 +19,9 @@ final class CombatDroneTargets {
 
     /**
      * The target for the drone's order: the attack target while it lasts, otherwise the
-     * nearest raider hunting near what the drone guards. An attack order whose target is
-     * gone falls back to guarding the ship.
+     * nearest raider hunting near what the drone guards, otherwise the raider nearest the
+     * drone that is going after one of the player's drones or structures anywhere in the
+     * system. An attack order whose target is gone falls back to guarding the ship.
      */
     static CombatTarget choose(GameState s, Drone d) {
         if (d.order == DroneOrder.ATTACK_TARGET) {
@@ -26,7 +29,8 @@ final class CombatDroneTargets {
             d.order = DroneOrder.GUARD_SHIP;
             d.attackTarget = null;
         }
-        return nearestHunter(s, anchor(s, d), engageReach());
+        Hostile near = nearestHunter(s, anchor(s, d), engageReach());
+        return near != null ? near : nearestRaider(s, d.position);
     }
 
     /** True while the target is still here to be shot at. */
@@ -62,11 +66,20 @@ final class CombatDroneTargets {
 
     /** The nearest raider within this distance that is hunting the ship or a drone, or null. */
     static Hostile nearestHunter(GameState s, Vector3f from, double within) {
+        return nearest(s, from, within, CombatDroneTargets::isHunting);
+    }
+
+    /** The raider nearest this point, anywhere in the system, going after a drone or structure of the player's, or null. */
+    static Hostile nearestRaider(GameState s, Vector3f from) {
+        return nearest(s, from, Double.MAX_VALUE, h -> isRaidingAssets(s, h));
+    }
+
+    private static Hostile nearest(GameState s, Vector3f from, double within, Predicate<Hostile> wanted) {
         Hostile best = null;
         double bestDistance = within;
         for (Hostile h : s.combat.hostiles.all()) {
             double distance = h.position.distance(from);
-            if (isHunting(h) && distance <= bestDistance) {
+            if (distance <= bestDistance && wanted.test(h)) {
                 bestDistance = distance;
                 best = h;
             }
@@ -76,5 +89,10 @@ final class CombatDroneTargets {
 
     private static boolean isHunting(Hostile h) {
         return h.isThreat() && (h.doing == Hostile.Doing.CHASE || h.doing == Hostile.Doing.ATTACK);
+    }
+
+    /** True if the raider is hunting one of the player's drones or structures, not the ship. */
+    private static boolean isRaidingAssets(GameState s, Hostile h) {
+        return isHunting(h) && h.prey != null && !h.prey.isShip() && !h.prey.isGone(s);
     }
 }

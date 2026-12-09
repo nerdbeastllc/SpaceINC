@@ -115,6 +115,6 @@ class DroneWarpTest {
 
         for (int i = 0; i < 200; i++) CombatDroneController.step(s, fighter, DT);
         assertFalse(fighter.warping);
-        assertTrue(fighter.position.distance(raider.position) < warp().fromKm());
+        assertTrue(fighter.position.distance(raider.position) < DroneCombatRules.get().gun().weapon().range());
     }
 }

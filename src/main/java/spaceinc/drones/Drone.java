@@ -60,7 +60,8 @@ public class Drone {
 
     public final int id;
     public final DroneType type;
-    public final String systemId;
+    /** The system the drone is in; changes only when it jumps with the ship (see {@link DroneJump}). */
+    public String systemId;
     public final Vector3f position = new Vector3f();
     public float yaw = 0f;
     public float orbitAngle;

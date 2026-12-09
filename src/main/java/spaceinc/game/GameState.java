@@ -3,6 +3,7 @@ package spaceinc.game;
 import spaceinc.combat.CombatWorld;
 import spaceinc.config.ItemCatalog;
 import spaceinc.drones.Drone;
+import spaceinc.drones.DroneJump;
 import spaceinc.drones.OffscreenDrones;
 import spaceinc.drones.logistics.LogisticsBoard;
 import spaceinc.economy.MarketDemand;
@@ -339,6 +340,7 @@ public class GameState {
         ship.velocity.set(0f, 0f, 0f);
         ship.autopilot.disengage();
         OffscreenDrones.arrive(this);
+        DroneJump.followShip(this, leaving);
         setStatus("JUMPED TO " + node.name + " SYSTEM");
         String news = combat.threat.takeArrivalNews();
         if (news != null) setStatus(news);

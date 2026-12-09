@@ -11,7 +11,8 @@ import org.joml.Vector3f;
 
 /**
  * Combat drones in a fight. On guard they circle the ship, or the mining drones, and go
- * after any raider hunting the player's things; ordered to attack they go after the
+ * after any raider hunting near them; with none near, they warp to any raider going after
+ * the player's drones or structures anywhere in the system. Ordered to attack they go after the
  * ship's target. Told to stop, they follow the ship and hold fire. Anything far off they
  * warp to, and they hold fire under warp.
  */

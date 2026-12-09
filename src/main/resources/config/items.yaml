@@ -298,10 +298,11 @@ droneCombat:
     structureHull: 30         # hull points a second it mends on a structure
   # Drones with the warp ability (combat drones) warp, fuel free, to anything farther off
   # than fromKm: a raider, the miners they guard, or the ship. They hold fire under warp and
-  # drop out of it within dropKm, once what they fly to is no longer racing away.
+  # drop out of it within dropKm, once what they fly to is no longer racing away. They also
+  # jump with the ship to other systems, unless they are defending miners.
   warp:
     speed: 600                # km a second; the ship's warp is 500, so they keep up with it
-    fromKm: 50
+    fromKm: 20
     dropKm: 15
 
 structureCombat:
