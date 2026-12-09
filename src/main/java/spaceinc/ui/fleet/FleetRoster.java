@@ -37,10 +37,28 @@ public final class FleetRoster {
 
     private static Row row(GameState s, Drone d) {
         boolean here = d.systemId.equals(s.currentSystemId);
-        String status = here ? status(d) : "AWAY";
-        String target = here ? target(d) : "IN " + s.galaxyMap.findById(d.systemId).name;
+        String status = here ? status(d) : awayStatus(d);
+        String target = here ? target(d) : awayTarget(s, d);
         return new Row(d, here, List.of("#" + d.id + " " + d.type.key, status, target, dropoff(s, d), cargo(d),
             hull(d)));
+    }
+
+    /**
+     * A drone in another system: a miner working there, or one waiting for the player with a
+     * full hold, says what it is doing; any other drone is idle until the player comes back.
+     */
+    static String awayStatus(Drone d) {
+        return isAtWorkAway(d) ? d.state.label : "AWAY";
+    }
+
+    /** The system a drone is in and, if it is working there, what it mines. */
+    private static String awayTarget(GameState s, Drone d) {
+        String where = "IN " + s.galaxyMap.findById(d.systemId).name;
+        return isAtWorkAway(d) && d.targetName != null ? where + " · " + d.targetName : where;
+    }
+
+    private static boolean isAtWorkAway(Drone d) {
+        return d.offscreen != null || d.state == Drone.State.WAITING_FOR_PLAYER;
     }
 
     /** What the drone works on; for a combat drone, its order or what it was told to attack. */

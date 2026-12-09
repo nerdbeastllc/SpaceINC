@@ -2,6 +2,7 @@ package spaceinc.ui.fleet;
 
 import spaceinc.drones.Drone;
 import spaceinc.drones.DroneType;
+import spaceinc.drones.OffscreenRound;
 import spaceinc.drones.logistics.LogisticsKit;
 import spaceinc.game.GameState;
 import spaceinc.items.MineralRegistry;
@@ -125,6 +126,39 @@ class FleetRosterTest {
         assertFalse(row.here());
         assertEquals("AWAY", row.cells().get(1));
         assertEquals("IN " + game.galaxyMap.findById("VEGA").name, cellsOf(d).get(2));
+    }
+
+    @Test
+    void aMinerWorkingInAnotherSystemShowsItsWorkThere() {
+        Drone d = away(3, "VEGA");
+        d.state = Drone.State.ORBIT_MINING;
+        d.targetName = "VEGA II";
+        d.offscreen = new OffscreenRound(80f, 0f);
+        d.addOre(MineralRegistry.requireOre("HEMATITE"));
+
+        List<String> cells = cellsOf(d);
+
+        assertEquals("MINING", cells.get(1));
+        assertEquals("IN " + game.galaxyMap.findById("VEGA").name + " · VEGA II", cells.get(2));
+        assertEquals("1/8", cells.get(4));
+    }
+
+    @Test
+    void aShipBoundMinerAwayWaitsForThePlayer() {
+        Drone d = away(3, "VEGA");
+        d.state = Drone.State.WAITING_FOR_PLAYER;
+        d.targetName = "VEGA II";
+
+        assertEquals("WAITING", cellsOf(d).get(1));
+    }
+
+    @Test
+    void aDroneThatCannotWorkAwayIsStillMarkedAway() {
+        Drone d = away(3, "VEGA");
+        d.state = Drone.State.ORBIT_BUILDING;
+        d.targetName = "VEGA II";
+
+        assertEquals(List.of("AWAY", "IN " + game.galaxyMap.findById("VEGA").name), cellsOf(d).subList(1, 3));
     }
 
     @ParameterizedTest

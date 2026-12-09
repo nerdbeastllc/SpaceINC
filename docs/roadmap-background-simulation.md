@@ -51,4 +51,8 @@ When the player jumps into a system (`GameState.jumpToSystem`):
 - **Hand-off:** `GameState.jumpToSystem` calls `OffscreenDrones.leave` before the old scene is unloaded (the round is worked out from the drone's 3D position, its target and its station) and `OffscreenDrones.arrive` once the new scene is loaded (the target is relinked, the drone is put on its target's mining orbit or part way along its flight by the share flown, and the round is dropped).
 - **Saves:** `DeployedDroneState` gained `offscreen_leg_km`, `offscreen_km_left` and `offscreen_ores` (a repeated `OreShare`: ore, percent, purity), written by `save.OffscreenSaves`. The ore mix is saved because it can only be read from the target while its system is loaded. A drone with no saved ores (every older save) is simply not working off-screen.
 - **Tests:** `drones.OffscreenDronesTest`, `save.OffscreenSavesTest`; the round-trip fixture has an away miner.
-- **Left for later phases:** the fleet window still shows away drones as `AWAY` (phase 2); builder and repair drones off-screen (phase 3); logistics drones stay paused off-screen, as their plan says.
+- **Left for later phases:** builder and repair drones off-screen (phase 3); logistics drones stay paused off-screen, as their plan says.
+
+### Phase 2: Away drones in the fleet window
+- `ui.fleet.FleetRoster` shows a miner working off-screen (or one waiting, full, for the player) with its real status (`EN ROUTE`, `MINING`, `DELIVERING`, `WAITING`) and its target after the system: `IN VEGA · VEGA II`. Drones that cannot work away still read `AWAY` / `IN VEGA`. Cargo and dropoff were already shown for away drones. Away rows stay greyed and cannot be ordered or viewed.
+- **Tests:** three new cases in `FleetRosterTest`.
