@@ -69,12 +69,21 @@ final class FleetChoices {
         }
     }
 
+    /** Factories to supply, settlements to keep in upkeep, and depots to empty this system's outposts into. */
     private static void addFactories(List<Choice> choices, GameState s) {
-        for (SupplySite factory : SupplySites.factories(s)) {
-            long needs = s.logistics.requests(s, factory).size();
-            String detail = needs == 0 ? "SUPPLY - NOTHING NEEDED" : "SUPPLY - " + needs + " REQUEST(S)";
-            choices.add(new Choice(factory.name(), detail, () -> LogisticsDroneController.assign(s, factory)));
+        for (SupplySite site : SupplySites.served(s)) {
+            long needs = s.logistics.requests(s, site).size();
+            String detail = needs == 0 ? job(site) + " - NOTHING NEEDED" : job(site) + " - " + needs + " REQUEST(S)";
+            choices.add(new Choice(site.name(), detail, () -> LogisticsDroneController.assign(s, site)));
         }
+    }
+
+    private static String job(SupplySite site) {
+        return switch (site.role()) {
+            case SETTLEMENT -> "UPKEEP";
+            case DEPOT -> "EMPTY OUTPOSTS";
+            default -> "SUPPLY";
+        };
     }
 
     private static void addBodies(List<Choice> choices, GameState s) {

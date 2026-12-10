@@ -618,10 +618,19 @@ comms:
         once: true
         lines:
           - { file: vo_ledger_first_settlement_01, text: "We've founded a settlement. Well, paid for one. The Holdouts do the actual living there, which seems fair." }
+      - speaker: SORENSEN
+        once: true
+        lines:
+          - { file: vo_sorensen_settlement_founded_01, text: "Sorensen. I hear there's a new landing on the frontier, under your charter. Look after them, Captain. They're the bravest fools I know." }
       - speaker: LEDGER
         cooldownMinutes: 5
         lines:
           - { file: vo_ledger_settlement_founded_01, text: "Settlement charter filed. The colonists are packing. Keep the sky clear until they land." }
+    REWRITE_SLIPPING:
+      - speaker: LEDGER
+        cooldownMinutes: 10
+        lines:
+          - { file: vo_ledger_rewrite_slipping_01, text: "The Holdouts have gone cool on us. Rewrite needs them friendly. If you still want that ending, I'd make it up to them first." }
     COLONISTS_LANDED:
       - speaker: LEDGER
         cooldownMinutes: 5

@@ -58,6 +58,14 @@ standing or rank, so the story has to be played.
 - [ ] **Site Preparation** (LEDGER): the signal near Rigel II. The company becomes rank 4 once it also has a
       settlement.
 - [ ] A settlement can be founded, and it survives its first hours.
+- [ ] **Second Landing** (Sorensen), after Site Preparation: survey a marginal or habitable frontier world,
+      build an outpost on it, carry 10 preserves and 20 hull plates, then found the settlement. Each step's
+      objective says where to go; the company becomes rank 4 when the colonists land.
+- [ ] Below FRIENDLY with the Holdouts at rank 3, the factions window's rank line ends "NEEDS: FRIENDLY WITH
+      THE HOLDOUTS (n / 20)". With a settlement standing, Holdout standing above 0 no longer falls on its own.
+- [ ] Sorensen speaks once when the first settlement is founded.
+- [ ] A logistics drone can be given a settlement (UPKEEP), a depot or the base station (EMPTY OUTPOSTS).
+      Jump away and back: outposts in that system have been emptied, and the settlement's needs topped up.
 - [ ] **The Compact** (Sorensen): become FRIENDLY with the Holdouts, then sign the compact at the Long Table.
       Its offer and objective read true with or without a settlement.
 - [ ] **The Song** (Rattle): the shoal in Betelgeuse II's upper air, the herd, and a leviathan rising.
@@ -67,7 +75,10 @@ standing or rank, so the story has to be played.
 - [ ] **The New Guns** (Okafor): the freighter near Aldebaran I.
 - [ ] **The Hearing** (Vance): answer the petition at the Bureau. The company becomes rank 5 once it has also
       won a campaign.
-- [ ] **The Severance File** (Okafor): the Bureau, then Betelgeuse's living well.
+- [ ] **The Severance File** (Okafor): the Bureau, then Betelgeuse's living well. It is offered after The New
+      Guns whether or not The Song was done.
+- [ ] Surveying Mars, Tau Ceti E and Rigel II and salvaging their surface sites decrypts the SURFACE SURVEYS
+      entries; Second Landing files the fourth. The Archive's chain buttons stay inside the window.
 - [ ] **Operation Lantern** (campaign): each stage is clear, and both endings (war, contract) are reachable.
 - [ ] **The Rigel Line** (campaign), including delivering a Void core and destroying the Void outpost at Rigel.
 - [ ] **The First Gate** (LEDGER), at rank 5: build a jump gate. The warning about living wells is clear.
@@ -75,7 +86,11 @@ standing or rank, so the story has to be played.
 
 ## 4. Act 4: the Directive
 
-- [ ] **The Codes** (Okafor): the Crab pulsar, the command relay, hailing it, reading the Directive.
+- [ ] **The Codes** (Okafor): the Crab pulsar, the command relay, hailing it, reading the Directive. It is
+      not offered until The Severance File is done, even with the Foundry won.
+- [ ] After The Codes, with no mission on the panel, the objective panel shows THE DIRECTIVE: where to choose,
+      and each of Rewrite's conditions as MET or NOT YET. It goes once an ending is chosen.
+- [ ] Between The Codes and the ending, letting Holdout standing fall below FRIENDLY makes LEDGER say so, once.
 - [ ] **The Case for the Dark** (Vance): survey the Foundry, then two Void cores to Procyon.
 - [ ] **The Case for the Choir** (Sorensen): stay with the herd at Betelgeuse until it sheds resin 3 times,
       without harming it.
@@ -106,6 +121,8 @@ Save just before the choice, so each ending can be played from here.
 **All endings**
 - [ ] **The Eldest** (Rattle): WR-104, within 120 km of the eldest, beyond the well, and stay while it listens.
 - [ ] The game carries on after the eldest has decided. Saving and loading keeps the ending.
+- [ ] When The Eldest is done, the closing card THE FRONTIER IS YOURS opens, with "COMPANY RANK 6: SOVEREIGN
+      CHARTER" under it. Replaying the epilogue from the company window ends with it.
 - [ ] Choosing any ending makes the company rank 6, SOVEREIGN CHARTER. Before that, the rank card reads
       "NEXT: SOVEREIGN CHARTER · CHOOSE THE DIRECTIVE'S ENDING".
 - [ ] An older save with an ending chosen but The Codes unfinished loads with The Codes, both cases and Lot 7

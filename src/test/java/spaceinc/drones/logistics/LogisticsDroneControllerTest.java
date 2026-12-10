@@ -57,10 +57,11 @@ class LogisticsDroneControllerTest {
     }
 
     @Test
-    void onlyFactoriesCanBeSupplied() {
+    void onlyFactoriesSettlementsAndDepotsCanBeServed() {
         Drone d = AutomationKit.drone(game, "LOGISTICS");
+        String station = AutomationKit.market(game).id;
 
-        LogisticsDroneController.assign(game, LogisticsKit.site(game, depot));
+        LogisticsDroneController.assign(game, SupplySites.find(game, station));
 
         assertFalse(d.hasJob());
     }

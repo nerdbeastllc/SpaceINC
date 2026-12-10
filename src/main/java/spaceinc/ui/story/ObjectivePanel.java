@@ -41,6 +41,10 @@ public final class ObjectivePanel {
             MissionPanel.draw(hud, s, mission);
             return;
         }
+        if (directiveShown(s)) {
+            DirectivePanel.draw(hud, s);
+            return;
+        }
         if (hidden(s)) return;
         Induction tour = s.story.tours.shown();
         List<String> lines = lines(tour);
@@ -91,6 +95,7 @@ public final class ObjectivePanel {
     public static float bottom(GameState s) {
         Mission mission = mission(s);
         if (mission != null && !s.galaxyMapOpen) return MissionPanel.bottom(mission);
+        if (directiveShown(s)) return DirectivePanel.bottom(s);
         if (hidden(s)) return TOP;
         return TOP + panel(lines(s.story.tours.shown()).size()).height() + 8f;
     }
@@ -99,6 +104,11 @@ public final class ObjectivePanel {
     static Mission mission(GameState s) {
         Induction tour = s.story.tours.shown();
         return tour != null && tour.isActive() ? null : s.story.missions.shown();
+    }
+
+    /** The directive's panel, between THE CODES and the ending, while no tour or mission takes the place. */
+    private static boolean directiveShown(GameState s) {
+        return !s.galaxyMapOpen && s.story.tours.shown() == null && mission(s) == null && DirectivePanel.shown(s);
     }
 
     private static boolean hidden(GameState s) {

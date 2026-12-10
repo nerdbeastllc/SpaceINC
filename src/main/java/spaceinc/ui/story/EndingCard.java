@@ -24,8 +24,15 @@ public final class EndingCard {
         return true;
     }
 
-    /** "SHUT IT DOWN · 1 / 3": the ending, and how far through its epilogue. */
+    /** "COMPANY RANK 6: SOVEREIGN CHARTER", under the closing card. */
+    static String rankBadge(GameState s) {
+        int rank = s.company.ranking.rank();
+        return "COMPANY RANK " + rank + ": " + s.company.ranking.name(rank);
+    }
+
+    /** "SHUT IT DOWN · 1 / 3": the ending, and how far through its epilogue; the closing card goes by its own title. */
     static String title(GameState s) {
+        if (Epilogue.showingFinale(s)) return Epilogue.showing(s).title();
         String ending = s.directive.rules.ending(s.directive.ending()).name();
         return ending + " · " + (s.storyWindows.epilogueCard + 1) + " / " + Epilogue.cards(s).size();
     }
@@ -35,6 +42,7 @@ public final class EndingCard {
         Page page = StoryCardPage.open(s);
         page.button(0, last ? "CLOSE" : "GO ON", HudOverlay.GREEN, Epilogue::next);
         StoryCardPage.fill(page, s, Epilogue.showing(s));
+        if (Epilogue.showingFinale(s)) page.gap(Page.GAP).text(rankBadge(s), 1.4f, HudOverlay.GOLD);
         if (last) page.gap(Page.GAP).text("THE GAME IS SAVED. PLAY GOES ON.", StoryCardPage.TEXT, HudOverlay.CYAN);
         return page;
     }

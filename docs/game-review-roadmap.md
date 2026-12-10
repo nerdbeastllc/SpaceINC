@@ -455,6 +455,29 @@ Config and small code changes, one branch, no design work.
 
 *The bridge into the planet milestone.*
 
+> **Status:** built on `feature/second-landing` (2026-12-10, not yet committed). All seven items are in.
+> Where it differs from the plan below, or adds to it:
+> - **SECOND LANDING** uses three new goals: `SETTLEABLE_SURVEYED` and `SETTLEABLE_OUTPOST` (a world in the
+>   ship's system that could be settled, surveyed or with a working outpost) and `SETTLEMENTS`. The goods are
+>   two `CARGO_HELD` steps. A player who already founded a settlement before the offer still walks the steps.
+> - **THE SEVERANCE FILE now follows THE NEW GUNS**, not THE SONG: making it required would otherwise have
+>   made THE SONG required too, against ⚑A4.
+> - **Rewrite's conditions** show on a THE DIRECTIVE panel in the objective panel's place, whenever no tour
+>   or mission holds it, from THE CODES done until an ending is chosen. LEDGER's nudge (`REWRITE_SLIPPING`)
+>   fires when Holdout standing falls below the band Rewrite needs (FRIENDLY), once per fall.
+> - **Logistics:** a drone can be given a settlement (its upkeep) or a depot or base station (it empties the
+>   outposts in that system). Off-screen, drones haul between the player's own structures only.
+> - **Archive:** a tenth chain, SURFACE SURVEYS (the three surface sites and SECOND LANDING's entry). The
+>   Archive's chain buttons now wrap in rows of five; nine already ran off the left of a 1080p screen.
+> - **End card:** `directive.yaml` `finale`, opened when THE ELDEST is done and kept as the epilogue's last card.
+> - **Voice:** six new lines, not recorded (silent placeholders; `voice-script.md` "To record: game review
+>   phase 10").
+> - **Tests (new, all pass):** `SettlementPathTest`, `HoldoutDriftTest`, `SecondLandingConfigTest`,
+>   `RewriteWatchTest`, `DirectivePanelTest`, `FinaleCardTest`, `RankNeedsTextTest`, `SettlementHaulingTest`,
+>   `OffscreenHaulingTest`. `LogisticsDroneControllerTest.onlyFactoriesCanBeSupplied` was rewritten for the
+>   new rule (a depot can be served now) and was not run.
+> - **Not done:** the "done when" playtest (rank 3 to rank 4 from what the game says) and the story QA pass.
+
 1. **New mission SECOND_LANDING** (Sorensen, Act 2, `after: SITE_PREPARATION`). Its steps:
    - survey a marginal or habitable frontier world;
    - build a surface outpost;

@@ -1,6 +1,7 @@
 package spaceinc.story;
 
 import spaceinc.game.GameState;
+import spaceinc.structures.Settlements;
 import spaceinc.world.GalaxyMap;
 
 import java.util.EnumSet;
@@ -84,6 +85,7 @@ public final class StoryEvents {
         story.watch.settle(s);
         story.idleDrones.settle();
         story.supplies.settle();
+        story.rewrite.settle();
         story.tips.settle();
         s.company.settle(s);
         if (greet) raise(s, greeting);
@@ -102,9 +104,10 @@ public final class StoryEvents {
         story.watch.notice(s);
         story.idleDrones.notice(s);
         story.supplies.notice(s);
+        story.rewrite.notice(s);
         double now = s.playClock.seconds();
         if (!paused) {
-            story.reputation.drift(dt);
+            story.reputation.drift(dt, Settlements.steadyFactions(s));
             rumours(s, now);
             story.tours.update(s, dt);
             story.missions.update(s, dt, story.tours.anyActive());

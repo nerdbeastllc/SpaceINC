@@ -10,6 +10,8 @@ import spaceinc.items.ModSlotType;
 import spaceinc.items.ShipInventory;
 import spaceinc.ship.JumpController;
 import spaceinc.structures.RefineryController;
+import spaceinc.structures.SettlementSites;
+import spaceinc.structures.Settlements;
 import spaceinc.wells.PlayerGates;
 
 import java.util.Arrays;
@@ -475,6 +477,24 @@ public enum GoalKind {
     STRUCTURES {
         @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
             return MissionChecks.structuresBuilt(s) >= goal.amount();
+        }
+    },
+    /** The company has at least the amount of settlements, colonists landed. */
+    SETTLEMENTS {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return Settlements.all(s).size() >= goal.amount();
+        }
+    },
+    /** A world in this system that could be settled has been surveyed. */
+    SETTLEABLE_SURVEYED {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return SettlementSites.settleableHere(s, false);
+        }
+    },
+    /** A world in this system that could be settled has a working outpost on it. */
+    SETTLEABLE_OUTPOST {
+        @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
+            return SettlementSites.settleableHere(s, true);
         }
     },
     /** At least the amount of contracts have been completed since the step began. */

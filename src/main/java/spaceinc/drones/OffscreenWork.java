@@ -1,5 +1,6 @@
 package spaceinc.drones;
 
+import spaceinc.drones.logistics.OffscreenHauling;
 import spaceinc.game.GameState;
 
 /**
@@ -9,11 +10,13 @@ import spaceinc.game.GameState;
 enum OffscreenWork {
     MINING,
     BUILDING,
-    REPAIRING;
+    REPAIRING,
+    HAULING;
 
     /** The kind of work a drone of this type and job does. */
     static OffscreenWork of(Drone d) {
         if (d.type.canBuild && d.buildStructureId != null) return BUILDING;
+        if (d.type.canHaul && d.logisticsSiteId != null) return HAULING;
         if (d.type.canRepair) return REPAIRING;
         return MINING;
     }
@@ -24,6 +27,7 @@ enum OffscreenWork {
             case MINING -> OffscreenMining.canStart(d);
             case BUILDING -> OffscreenBuilding.canStart(d);
             case REPAIRING -> OffscreenRepairs.canStart(d);
+            case HAULING -> OffscreenHauling.canStart(d);
         };
     }
 
@@ -33,6 +37,7 @@ enum OffscreenWork {
             case MINING -> OffscreenRound.ofMiner(d);
             case BUILDING -> OffscreenBuilding.round(s, d);
             case REPAIRING -> new OffscreenRound(0f, 0f);
+            case HAULING -> OffscreenHauling.round(s, d);
         };
     }
 
@@ -41,6 +46,7 @@ enum OffscreenWork {
             case MINING -> OffscreenMining.step(s, d, dt);
             case BUILDING -> OffscreenBuilding.step(s, d, dt);
             case REPAIRING -> OffscreenRepairs.step(s, d, dt);
+            case HAULING -> OffscreenHauling.step(s, d, dt);
         }
     }
 
@@ -53,6 +59,7 @@ enum OffscreenWork {
             }
             case BUILDING -> OffscreenArrival.placeBuilder(s, d);
             case REPAIRING -> { }
+            case HAULING -> OffscreenHauling.rejoin(s, d);
         }
     }
 }

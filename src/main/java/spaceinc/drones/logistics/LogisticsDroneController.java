@@ -17,11 +17,12 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Logistics drones: each supplies one factory, fetching what its production lines lack from
- * other storages in the same system and putting it in the factory's hangar.
+ * Logistics drones: each serves one site, fetching what it lacks from other storages in the same
+ * system and putting it in the site's storage: a factory's production lines, a settlement's upkeep,
+ * or, for a depot, everything the outposts there have made. See OffscreenHauling for other systems.
  */
 public final class LogisticsDroneController {
-    private static final float DRONE_SPEED = 14.0f;
+    static final float DRONE_SPEED = 14.0f;
     private static final float DOCK_MARGIN = 2.0f;
     /** How often a drone with nothing to do looks for work. */
     static final float REPLAN_SECONDS = 1.0f;
@@ -30,9 +31,9 @@ public final class LogisticsDroneController {
 
     private LogisticsDroneController() {}
 
-    /** Gives the ordered logistics drones this factory to supply. */
+    /** Gives the ordered logistics drones this site to serve: a factory, a settlement or a depot. */
     public static void assign(GameState s, SupplySite factory) {
-        if (factory == null || !factory.factory()) return;
+        if (factory == null || !factory.role().served()) return;
         List<Drone> haulers = FleetCommand.haulers(s);
         for (Drone d : haulers) {
             d.clearJob();
@@ -119,7 +120,7 @@ public final class LogisticsDroneController {
     }
 
     /** Loads what was planned, as far as the source still has it spare and the factory still wants it. */
-    private static int load(GameState s, Drone d, SupplySite source, SupplySite home) {
+    static int load(GameState s, Drone d, SupplySite source, SupplySite home) {
         int loaded = 0;
         for (Map.Entry<String, Integer> planned : Map.copyOf(d.pickupPlan).entrySet()) {
             String itemId = planned.getKey();

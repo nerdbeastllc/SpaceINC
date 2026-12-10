@@ -11,7 +11,7 @@ import java.util.Map;
 /** The command relay at the Crab Pulsar and the Directive's endings, as config/directive.yaml sets them out. */
 public record DirectiveRules(Relay relay, String opensAfter, List<String> text, List<String> charter, Rewrite rewrite,
                              Map<Ending, EndingText> endings, Map<Ending, List<StoryCard>> epilogues,
-                             Map<Ending, PostGame> postGames, Eldest eldest) {
+                             Map<Ending, PostGame> postGames, Eldest eldest, Finale finale) {
     private static final DirectiveRules INSTANCE = DirectiveConfigLoader.load("/config/directive.yaml");
 
     public static DirectiveRules get() {
@@ -37,6 +37,9 @@ public record DirectiveRules(Relay relay, String opensAfter, List<String> text, 
 
     /** What Rewrite the directive needs: Holdout standing, little harm to the Choir, and the Choir met gently. */
     public record Rewrite(StandingBand holdouts, int harmAtMost, int gentleResin) {}
+
+    /** The closing card, shown once the story mission "after" is done, and after the epilogue from then on. */
+    public record Finale(String after, StoryCard card) {}
 
     /** An ending's name, what happens at once, and what the frontier becomes. */
     public record EndingText(String name, String now, String becomes) {}

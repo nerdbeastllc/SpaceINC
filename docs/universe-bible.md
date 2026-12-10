@@ -86,7 +86,7 @@ completed contracts and story milestones. Each rank unlocks something visible.
 | **1. Sole Trader** | Start | Core mining, the market, basic structures |
 | **2. Licensed Contractor** | First Federation contract, first structure | Contract boards, orbital factory, logistics drones |
 | **3. Charter Company** | Act 1 finale | Frontier jumps without penalty, outposts, first combat contracts |
-| **4. Frontier Concern** | First frontier colony or settlement alliance | Planet colonies, hiring allied escorts |
+| **4. Frontier Concern** | SITE PREPARATION done and a first settlement founded (SECOND LANDING teaches the way: survey, outpost, goods, FRIENDLY Holdouts) | Planet colonies, hiring allied escorts |
 | **5. Frontier Power** | Act 3 finale | **Player-built jump gates**, campaigns |
 | **6. Sovereign Charter** | Choosing the Directive's ending (given outright, in STORY only) | The post-game frontier |
 
@@ -304,14 +304,18 @@ one of those is wrong."
 - Syndicate invoices begin in Aldebaran.
 - Vega's dead listening post holds a fragment of the Severance inquiry with whole lines blacked out.
 - **Finale:** in Rigel, a Void outpost is clearly running on Halcyon hardware. LEDGER: "That's
-  FOREMAN. That's... my department." The layer 2 reveal. Rank 4.
+  FOREMAN. That's... my department." The layer 2 reveal.
+- **SECOND LANDING** (Sorensen): survey a marginal or habitable frontier world, build an outpost on
+  it, bring 10 preserves and 20 hull plates, and found the settlement. Rank 4 comes with the first
+  settlement. While the company holds one, a good Holdout standing does not drift down.
 
 ### Act 3: The Reach (tiers 3 to 4)
 
 - Become a power: colonise planets, ally with the Holdouts, deal with the Syndicate (war, peace or
   partnership). Kessler-Vance arms the Syndicate and lobbies to revoke your charter.
 - Betelgeuse Reach: the first leviathan. The Choir is real.
-- Okafor leaks the classified Severance file. Layer 3: the gates were built on living wells.
+- Okafor leaks the classified Severance file. Layer 3: the gates were built on living wells. This is
+  required: THE CODES waits for it. THE SONG (Betelgeuse) stays optional.
 - FOREMAN begins messaging you as "Halcyon field personnel" and requests your registration code.
 - Build the first **player jump gate**, and choose whether to build it on an empty well or a living one.
 - **Finale:** a full Void campaign through Rigel and Zeta Puppis. You fight your way to the Foundry. Rank 5.
@@ -327,8 +331,13 @@ authority to change the directive. You choose:
 | **Take command** | The Void becomes your workforce: thousands of drones under your charter. | Your company becomes the frontier's government, for better or worse. The Holdouts are uneasy. |
 | **Rewrite the directive** | FOREMAN's order becomes "protect the frontier, including the Choir". | The Void becomes a cooperative guardian AI. The Choir returns to the wells. The hardest ending to reach: it needs Holdout trust and Choir understanding. |
 
+Between THE CODES and the choice, the objective panel lists what Rewrite still needs, and LEDGER
+says so if the Holdouts fall below FRIENDLY.
+
 **The optional epilogue** is at WR-104, the eldest of the Choir. It decides whether the wells reopen
-across the galaxy. That opens new systems for expansions and post-game play.
+across the galaxy. That opens new systems for expansions and post-game play. Once it has decided, a
+closing card, "The frontier is yours", shows with the company's rank 6 under it; it is also the last
+card when the epilogue is replayed.
 
 ### Post-game
 
@@ -367,7 +376,8 @@ The Archive is LEDGER's encrypted Halcyon memory. It unlocks entry by entry as y
 things in the world: wrecks, data cores, dead stations, Choir sightings and planet surveys. Collecting
 a full chain (e.g. "The Severance Inquiry, 6 of 6") gives a reward such as a blueprint or reputation,
 and a piece of the story. This is how exploration content plugs in: **every new place gets at least
-one Archive entry.**
+one Archive entry.** Surface sites follow the rule too: the three found by surveying their world, and
+SECOND LANDING's council minutes, make the SURFACE SURVEYS chain.
 
 ### 9.4 Reputation
 
@@ -382,6 +392,9 @@ Planet interactions are where the company becomes a power:
 1. **Survey** from orbit: resources, habitability, well readings, Archive hooks.
 2. **Outpost**: a surface structure (mining, atmospheric harvesting on gas giants).
 3. **Settlement**: Holdout colonists move in once a system is secure. They produce goods and militia.
+   A logistics drone given a settlement keeps one of each of its needs in store; one given a depot or
+   the base station empties the outposts in that system into it. Both keep working while the player
+   is in another system, between the player's own structures.
 4. **Colony**: a populated world under your charter. It pays taxes, demands defence and has opinions.
 
 Existing planet types map neatly: habitable worlds (type 0) become settlements, gas giants (type 1)

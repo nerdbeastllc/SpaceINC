@@ -967,6 +967,8 @@ colony**, and a body holds only one settlement.
 - **About 8 lines from the colony warden,** a new speaker with a designed voice:
   - thanks, a supply request, a complaint about raids, a plea when mood is low.
 - **Mother Sorensen** speaks once when the first settlement is founded, if her voice exists by then.
+  *Done in game review phase 10 (`vo_sorensen_settlement_founded_01`, not recorded yet: it plays a silent
+  placeholder and shows on the comms card).*
 
 ### 7.7 UI
 
@@ -1019,7 +1021,9 @@ Old saves load with none.
 - **Needs are taken from the settlement's own store** when they fall due. A settlement needs 10 hull
   plates every 2 hours and 20 volatile ices every 90 minutes; a colony also needs 10 metallic hydrogen
   every 3 hours. A need met lifts mood by 8, one missed lowers it by 12. The card's DELIVER button
-  tops the store up from the hold, within 80 km. Hauler routes were not changed for settlements.
+  tops the store up from the hold, within 80 km. *Game review phase 10:* a logistics drone can be given
+  a settlement, and keeps one of each of its needs in store, fetched from the player's other storages;
+  off-screen as well.
 - **Safety:** a raid starting in the system lowers mood by 6; driving it off while the settlement still
   works lifts mood by 4. This replaces "each raider destroyed lifts mood".
 - **Production:** 2 goods a minute (4 for a colony), times 1.5 on a HABITABLE world, scaled by mood,
@@ -1037,7 +1041,12 @@ Old saves load with none.
   "(COLONY)", on their target card, and as a marker on the galaxy map.
 - **Lines:** 15 LEDGER lines and 8 from the colony warden (voice script section 4.13). The warden uses
   the ElevenLabs library voice "John North - Warm Northerner" rather than a designed voice. Mother
-  Sorensen does not speak, as her voice has not been made.
+  Sorensen's once-only line on the first settlement was added in game review phase 10.
+- **Game review phase 10 (2026-12-10):** SECOND LANDING (Sorensen, after SITE PREPARATION) walks the
+  planet loop: survey a world that could be settled, build an outpost on it, carry 10 preserves and
+  20 hull plates, found the settlement. A positive Holdout standing does not drift down while the
+  company holds a settlement; every other standing keeps `driftPerHour: 6`. The rank card says what
+  founding still waits on, as "NEEDS: FRIENDLY WITH THE HOLDOUTS (14 / 20)".
 - **Names** come from a Holdout list in `settlements.yaml` (HOLDFAST, NEW SEVERN, and so on).
 
 ## Phase 8 in detail
@@ -2473,7 +2482,10 @@ first time.
 and rank 4 needs SITE PREPARATION, which needs THE LONG TABLE (Sorensen) and SALVAGE RIGHTS (Vance, at
 the Sirius B graveyard). So every STORY player reaching Act 4 has met both and been to the graveyard
 with LEDGER. THE COMPACT, THE SONG, THE SEVERANCE FILE and THE HEARING are optional, and a line cannot
-depend on whether a mission was done, so lines that touch them must read either way. The timeline
+depend on whether a mission was done, so lines that touch them must read either way.
+*Game review phase 10 changed the critical path:* THE CODES now needs THE SEVERANCE FILE, which follows
+THE NEW GUNS (no longer THE SONG). So the path to Act 4 runs through THE COMPACT, THE NEW GUNS and THE
+SEVERANCE FILE; THE SONG stays optional. The timeline
 holds: the seed fleet launched in FC 214 (about two hundred years ago), the Severance was FC 263 (150).
 Five lines were rewritten and re-recorded (voice script 4.25), and three briefs changed with them:
 - **CASE FOR THE DARK:** Vance no longer introduces herself; she pays "as usual".

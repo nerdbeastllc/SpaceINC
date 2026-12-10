@@ -25,6 +25,10 @@ public final class ArchiveWindow {
     static final String HINT = "U OR ESC TO CLOSE";
     static final float TEXT = 1.25f;
     static final float SMALL = 1.15f;
+    /** Chain buttons in one row: five fit across the window. */
+    static final int CHAINS_PER_ROW = 5;
+    /** The height of a row of chain buttons. */
+    static final float CHAIN_ROW = 32f;
 
     private ArchiveWindow() {}
 
@@ -72,12 +76,15 @@ public final class ArchiveWindow {
         return page;
     }
 
+    /** The chains' buttons, in rows of CHAINS_PER_ROW so they stay inside the window. */
     private static void chainButtons(Page page, Archive archive) {
         List<DiscoveryRules.Chain> chains = archive.rules().chains();
         for (int i = 0; i < chains.size(); i++) {
             int index = i;
+            int inRow = Math.min(CHAINS_PER_ROW, chains.size() - i / CHAINS_PER_ROW * CHAINS_PER_ROW);
             String label = chains.get(i).name().replaceFirst("^THE ", "");
-            page.button(chains.size() - 1 - i, label, HudOverlay.CYAN, w -> pickChain(w, index));
+            page.button(inRow - 1 - i % CHAINS_PER_ROW, label, HudOverlay.CYAN, w -> pickChain(w, index));
+            if (i % CHAINS_PER_ROW == CHAINS_PER_ROW - 1 && i < chains.size() - 1) page.gap(CHAIN_ROW);
         }
     }
 

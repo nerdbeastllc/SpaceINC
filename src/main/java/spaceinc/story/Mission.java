@@ -3,6 +3,7 @@ package spaceinc.story;
 import spaceinc.company.StageRun;
 import spaceinc.config.CommsRules;
 import spaceinc.config.MissionRules;
+import spaceinc.directive.Epilogue;
 import spaceinc.game.GameState;
 
 import java.util.function.Predicate;
@@ -243,6 +244,7 @@ public final class Mission {
         s.setStatus(MissionOutcome.reward(s, rules));
         say(s, rules.lines().done());
         StoryEvents.raise(s, StoryEvent.MISSION_DONE, id());
+        Epilogue.missionDone(s, id());
     }
 
     /** The first step from this one that runs: one with no "onlyIf", or whose option was chosen. */

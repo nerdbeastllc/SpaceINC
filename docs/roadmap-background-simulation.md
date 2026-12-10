@@ -2,7 +2,7 @@
 
 This document defines how drones, refineries, factories, and future player structures continue operating across all star systems without loading every system's 3D scene into memory.
 
-**Status (2026-12-09):** sections 1 to 4 are the original design. What was built is in section 5, "As Built", and differs in places: factories run on `FactoryGraph` (there is no `CraftingQueue`), drones have no tiers, and away rounds are counted in km (`offscreen_leg_km`, `offscreen_km_left`) rather than with a `state_timer`. Logistics drones still pause off-screen, and away drones do not work wrecks, wells or strip sites.
+**Status (2026-12-09):** sections 1 to 4 are the original design. What was built is in section 5, "As Built", and differs in places: factories run on `FactoryGraph` (there is no `CraftingQueue`), drones have no tiers, and away rounds are counted in km (`offscreen_leg_km`, `offscreen_km_left`) rather than with a `state_timer`. Logistics drones haul off-screen since game review phase 10 (between the player's own structures: outposts into depots, settlement upkeep, orbital factories); away drones do not work wrecks, wells or strip sites.
 
 ---
 
@@ -53,7 +53,7 @@ When the player jumps into a system (`GameState.jumpToSystem`):
 - **Hand-off:** `GameState.jumpToSystem` calls `OffscreenDrones.leave` before the old scene is unloaded (the round is worked out from the drone's 3D position, its target and its station) and `OffscreenDrones.arrive` once the new scene is loaded (the target is relinked, the drone is put on its target's mining orbit or part way along its flight by the share flown, and the round is dropped).
 - **Saves:** `DeployedDroneState` gained `offscreen_leg_km`, `offscreen_km_left` and `offscreen_ores` (a repeated `OreShare`: ore, percent, purity), written by `save.OffscreenSaves`. The ore mix is saved because it can only be read from the target while its system is loaded. A drone with no saved ores (every older save) is simply not working off-screen.
 - **Tests:** `drones.OffscreenDronesTest`, `save.OffscreenSavesTest`; the round-trip fixture has an away miner.
-- **Left for later phases:** builder and repair drones off-screen (built in phase 3); logistics drones stay paused off-screen, as their plan says.
+- **Left for later phases:** builder and repair drones off-screen (built in phase 3); logistics drones stayed paused off-screen, as their plan said, until game review phase 10 gave them an `OffscreenWork.HAULING` round (`drones/logistics/OffscreenHauling`).
 
 ### Phase 2: Away drones in the fleet window
 - `ui.fleet.FleetRoster` shows a miner working off-screen (or one waiting, full, for the player) with its real status (`EN ROUTE`, `MINING`, `DELIVERING`, `WAITING`) and its target after the system: `IN VEGA · VEGA II`. Drones that cannot work away still read `AWAY` / `IN VEGA`. Cargo and dropoff were already shown for away drones. Away rows stay greyed and cannot be ordered or viewed.

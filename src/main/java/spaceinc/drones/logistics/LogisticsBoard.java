@@ -5,7 +5,6 @@ import spaceinc.drones.Drone;
 import spaceinc.game.GameState;
 import spaceinc.items.CargoLimits;
 import spaceinc.items.ShipInventory;
-import spaceinc.structures.FactoryDemand;
 
 import org.joml.Vector3f;
 
@@ -20,8 +19,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * What the factories in the player's system need, what other storages can spare, and the
- * trips logistics drones plan between them.
+ * What the sites logistics drones serve need (factories, settlements and depots: see SiteDemand),
+ * what other storages can spare, and the trips logistics drones plan between them.
  *
  * <p>Requests are worked out from the factories each time, never stored, so they can't go
  * stale. Goods never shuttle back and forth: a storage only gives up stock above what its
@@ -39,12 +38,12 @@ public final class LogisticsBoard {
     /** Game time each factory first fell short of each item, by "site|item". */
     private final Map<String, Double> openSince = new HashMap<>();
 
-    /** The items the factory is short of, oldest first. Only items its hangar has room for count. */
+    /** The items the site is short of, oldest first. Only items its storage has room for count. */
     public List<SupplyRequest> requests(GameState s, SupplySite site) {
         double now = s.starSystem.orbitSeconds();
         List<SupplyRequest> open = new ArrayList<>();
         Set<String> stillOpen = new HashSet<>();
-        FactoryDemand.targets(site.graph(s)).forEach((itemId, target) -> {
+        SiteDemand.targets(s, site).forEach((itemId, target) -> {
             int stock = site.count(itemId);
             if (stock >= target || !hasRoomFor(site, itemId)) return;
             String key = key(site.id(), itemId);
@@ -70,8 +69,8 @@ public final class LogisticsBoard {
             .toList();
         if (wanted.isEmpty()) return Optional.empty();
         Trip best = null;
-        for (SupplySite source : SupplySites.inSystem(s)) {
-            if (source.id().equals(home.id())) continue;
+        for (SupplySite source : SupplySites.inSystem(s, d.systemId)) {
+            if (!SiteDemand.canFetch(home, source)) continue;
             Trip trip = new Trip(source, fill(s, d, source, wanted, home));
             if (trip.units() > 0 && isBetter(trip, best, d.position)) best = trip;
         }
@@ -80,14 +79,14 @@ public final class LogisticsBoard {
 
     /** Units of the item the factory still lacks, not counting what this drone itself plans or carries. */
     static int stillWanted(GameState s, SupplySite home, String itemId, Drone d) {
-        int target = FactoryDemand.targets(home.graph(s)).getOrDefault(itemId, 0);
+        int target = SiteDemand.targets(s, home).getOrDefault(itemId, 0);
         return Math.max(0, target - home.count(itemId) - inbound(s, home.id(), itemId, d));
     }
 
     /** Units the storage can give up: above its own floor, and not planned by another drone. */
     static int spare(GameState s, SupplySite source, String itemId, Drone except) {
         if (!source.allowsPickup(s)) return 0;
-        int floor = FactoryDemand.targets(source.graph(s)).getOrDefault(itemId, 0);
+        int floor = SiteDemand.floor(s, source).getOrDefault(itemId, 0);
         return Math.max(0, source.count(itemId) - floor - claimed(s, source.id(), itemId, except));
     }
 

@@ -394,3 +394,41 @@ chains:
         text:
           - "The wells were never doors. They were the Choir's ears, and the gates stopped them up. The eldest has listened to us, and it has decided to keep them closed."
           - "LEDGER's note: the account is closed at a loss. I would like it noted that the loss was ours, and that we earned it."
+
+  # Game review phase 10: every surface site has an entry (bible 9.3), and SECOND LANDING files the last.
+  - id: surface_surveys
+    name: "SURFACE SURVEYS"
+    reward: { credits: 30000, faction: HOLDOUTS, standing: 5 }
+    entries:
+      - id: surface_ares_shaft
+        title: "Ares Shaft One, survey log"
+        date: "FC 40"
+        source: "Mars mining authority, unfiled"
+        hint: "A survey of MARS in SOL turns up something nobody filed."
+        text:
+          - "Shaft one is sunk to four hundred metres. Iron, nickel, a little water. Enough to pay for the next shaft, and the one after."
+          - "Surveyor's note: the authority asks for one paragraph on the future of the colony. I have written 'more shafts'. I see no reason to be poetic about it."
+      - id: surface_landing_beacon
+        title: "Convoy 9, landing beacon log"
+        date: "FC 262"
+        source: "Landing beacon, TAU CETI E"
+        hint: "The Holdouts keep a beacon on TAU CETI E. A survey would find it."
+        text:
+          - "Beacon lit. Gate closed behind us. No reply from the core. Eleven landers down, two lost. Seed stock: most of it. Goats: all of them, somehow."
+          - "Added later, in another hand: we were told to wait for the next convoy. We have stopped waiting. We are staying."
+      - id: surface_foundation_pylon
+        title: "Foundation survey pylon, street plan"
+        date: "FC 259"
+        source: "Halcyon Combine site preparation, RIGEL II"
+        hint: "Something on RIGEL II is still marking out streets. A survey would find it."
+        text:
+          - "Pylon 4 of 40. Streets laid out for a city of 60,000. Arrival of first settlers: scheduled. Arrival of first settlers: rescheduled."
+          - "Status: awaiting settlers. Awaiting settlers. Awaiting settlers. The log repeats for a hundred and fifty years."
+      - id: surface_second_landing
+        title: "The second landing"
+        date: "FC 412"
+        source: "Holdout council, Tau Ceti, minutes"
+        hint: "MOTHER SORENSEN has families who want a world of their own."
+        text:
+          - "Motion: that families be allowed to settle a new world under the company's charter. Carried, by a narrow vote and a long argument."
+          - "Sorensen's note: the first landing was an accident. This one we chose. Write that down, and write it large."

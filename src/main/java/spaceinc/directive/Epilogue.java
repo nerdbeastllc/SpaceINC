@@ -5,6 +5,7 @@ import spaceinc.config.DirectiveRules;
 import spaceinc.game.GameState;
 import spaceinc.ui.story.StoryWindowState;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -14,10 +15,31 @@ import java.util.List;
 public final class Epilogue {
     private Epilogue() {}
 
-    /** The cards for the ending chosen, or none before one is. */
+    /** The cards for the ending chosen, or none before one is; then the closing card, once it has been reached. */
     public static List<StoryCard> cards(GameState s) {
         Directive d = s.directive;
-        return d.isSettled() ? d.rules.epilogue(d.ending()) : List.of();
+        if (!d.isSettled()) return List.of();
+        List<StoryCard> cards = d.rules.epilogue(d.ending());
+        if (!finaleReached(s)) return cards;
+        List<StoryCard> all = new ArrayList<>(cards);
+        all.add(d.rules.finale().card());
+        return List.copyOf(all);
+    }
+
+    /** True once the mission the closing card follows is done. */
+    public static boolean finaleReached(GameState s) {
+        return s.story.missions.isDone(s.directive.rules.finale().after());
+    }
+
+    /** True while the closing card is the one showing. */
+    public static boolean showingFinale(GameState s) {
+        return finaleReached(s) && showing(s) == s.directive.rules.finale().card();
+    }
+
+    /** A story mission is done: if it is the one the closing card follows, the card opens. */
+    public static void missionDone(GameState s, String missionId) {
+        if (!missionId.equals(s.directive.rules.finale().after()) || !s.directive.isSettled()) return;
+        show(s, cards(s).size() - 1);
     }
 
     /** The card showing, or null when the epilogue is closed. */

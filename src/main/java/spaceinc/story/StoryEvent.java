@@ -197,7 +197,9 @@ public enum StoryEvent {
     /** One of a story mission's choices is made; the subject is the mission's id, a dot and the option's id. */
     MISSION_CHOICE,
     /** A story mission is done; the subject is its id. */
-    MISSION_DONE;
+    MISSION_DONE,
+    /** Between THE CODES and the ending, Holdout standing fell below what Rewrite needs; the subject is HOLDOUTS. */
+    REWRITE_SLIPPING;
 
     /** Subjects for where something happened. */
     public static final String CORE = "CORE";

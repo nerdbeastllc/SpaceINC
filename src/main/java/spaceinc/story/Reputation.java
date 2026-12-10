@@ -38,6 +38,11 @@ public final class Reputation {
         return rules.band(of(faction));
     }
 
+    /** The lowest standing that counts as this band. */
+    public double floor(StandingBand band) {
+        return rules.floors().getOrDefault(band, 0.0);
+    }
+
     public boolean hasMet(String faction) {
         return met.contains(faction);
     }
@@ -77,10 +82,19 @@ public final class Reputation {
 
     /** Standing eases back toward neutral over this much play time. */
     public void drift(double seconds) {
+        drift(seconds, Set.of());
+    }
+
+    /**
+     * Standing eases back toward neutral over this much play time, except that a good standing with
+     * a steady faction holds: the Holdouts', while the company holds a settlement.
+     */
+    public void drift(double seconds, Set<String> steady) {
         double ease = rules.driftPerHour() * seconds / 3600.0;
         for (ReputationRules.Faction faction : rules.factions().values()) {
             if (faction.fixed()) continue;
             double value = of(faction.key());
+            if (value > 0.0 && steady.contains(faction.key())) continue;
             standing.put(faction.key(), value > 0.0 ? Math.max(0.0, value - ease) : Math.min(0.0, value + ease));
         }
     }

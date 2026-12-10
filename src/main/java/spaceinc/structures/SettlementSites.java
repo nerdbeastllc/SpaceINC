@@ -24,6 +24,17 @@ public final class SettlementSites {
         return null;
     }
 
+    /**
+     * True if this system has a surveyed world that could be settled, and, when asked, a working
+     * outpost on it: for SECOND_LANDING's steps.
+     */
+    public static boolean settleableHere(GameState s, boolean withOutpost) {
+        for (Bodies.Body body : Bodies.all(s.starSystem)) {
+            if (problem(s, body) == null && (!withOutpost || hasWorkingOutpost(s, body))) return true;
+        }
+        return false;
+    }
+
     /** What is still missing for the world to be secured, or null once it is. */
     static String unsecured(GameState s, Bodies.Body body) {
         if (!hasWorkingOutpost(s, body)) return "NEEDS: A WORKING OUTPOST ON " + body.name();

@@ -1509,3 +1509,17 @@ HANGAR_STORE, STATION_AGAIN and AIR_ABOARD) and their 15 lines and mp3s.
 | vo_ledger_induction_drone_deploy_done_01 | "Drone deployed. That is our entire workforce, in one unit." | Phase 8: DEPLOY sends a mining drone to the selected or nearest asteroid. The RESELECT and ASSIGN steps are cut. |
 | vo_ledger_induction_sell_open_01 | "It lists everything in the station's hangar..." | Phase 8: the sell terminal also lists the hold when in range. The HANGAR_STORE and STATION_AGAIN steps are cut. |
 | vo_ledger_induction_buy_air_done_01 | "It went into the station's hangar, not into our ship." | Phase 8: purchases go to the hold when in range. The AIR_ABOARD step is cut. |
+
+#### To record: game review phase 10 (6 lines)
+
+New lines, not recorded yet; each plays a silent placeholder. The text shows in the comms card and on
+the closing card as usual.
+
+| File | Speaker | Plays when | Line | Direction |
+|---|---|---|---|---|
+| vo_sorensen_landing_offer_01 | SORENSEN | SECOND LANDING offered | Captain, Sorensen. A few of our families want a world of their own. They'd sooner it was under your charter than nobody's. Find them one. | Warm, plain-spoken. |
+| vo_sorensen_landing_take_01 | SORENSEN | SECOND LANDING taken | Find a world we can breathe on, or near enough. Survey it, put an outpost on it, and bring the hull plates and preserves. We'll bring the families. | Practical, counting it off. |
+| vo_sorensen_landing_done_01 | SORENSEN | SECOND LANDING done | They're down. The first new Holdout settlement since the gates closed. My great-grandmother would have cried. I very nearly have. | Moved, holding it together. |
+| vo_sorensen_settlement_founded_01 | SORENSEN | A settlement is founded for the first time (once) | Sorensen. I hear there's a new landing on the frontier, under your charter. Look after them, Captain. They're the bravest fools I know. | Proud and gruff. |
+| vo_ledger_rewrite_slipping_01 | LEDGER | Between THE CODES and the ending, Holdout standing falls below FRIENDLY | The Holdouts have gone cool on us. Rewrite needs them friendly. If you still want that ending, I'd make it up to them first. | Quiet warning, not nagging. |
+| vo_ledger_finale_01 | LEDGER | Closing card, after THE ELDEST (THE FRONTIER IS YOURS) | That's the last page of the old file, Captain. I've opened a new one. It's blank, and it's ours. I find I like that very much. | Gentle, content. Slow ending. |

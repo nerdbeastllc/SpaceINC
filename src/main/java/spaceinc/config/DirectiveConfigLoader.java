@@ -22,7 +22,7 @@ final class DirectiveConfigLoader {
         if (CampaignRules.get().campaign(opensAfter) == null) throw def.error("opensAfter", "names " + opensAfter + ", which is not a campaign");
         return new DirectiveRules(relay(def.block("relay")), opensAfter, def.texts("text"), def.texts("charter"),
             rewrite(def.block("rewrite")), endings(def.block("endings")), epilogues(def.block("epilogue")),
-            postGames(def.block("postgame")), eldest(def.block("eldest")));
+            postGames(def.block("postgame")), eldest(def.block("eldest")), finale(def.block("finale")));
     }
 
     private static Map<DirectiveRules.Ending, List<StoryCard>> epilogues(YamlSection def) {
@@ -34,6 +34,10 @@ final class DirectiveConfigLoader {
             all.put(ending, List.copyOf(cards));
         }
         return Map.copyOf(all);
+    }
+
+    private static DirectiveRules.Finale finale(YamlSection def) {
+        return new DirectiveRules.Finale(def.text("after"), card(def));
     }
 
     private static StoryCard card(YamlSection def) {

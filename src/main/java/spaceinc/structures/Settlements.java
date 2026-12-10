@@ -3,6 +3,7 @@ package spaceinc.structures;
 import spaceinc.config.BodyRules;
 import spaceinc.config.SettlementRules;
 import spaceinc.game.GameState;
+import spaceinc.story.Reputation;
 import spaceinc.story.StandingBand;
 import spaceinc.story.StoryEvent;
 import spaceinc.story.StoryEvents;
@@ -12,6 +13,8 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * The company's settlements: founding one on a secured frontier world, the colonists on their way
@@ -155,6 +158,20 @@ public final class Settlements {
             if (!taken.contains(name)) return name;
         }
         return names.get(0) + " " + (taken.size() + 1);
+    }
+
+    /** The factions whose good standing does not drift down: the colonists', while any settlement stands. */
+    public static Set<String> steadyFactions(GameState s) {
+        return all(s).isEmpty() ? Set.of() : Set.of(SettlementRules.get().faction());
+    }
+
+    /** The standing founding still needs, as "FRIENDLY WITH THE HOLDOUTS (14 / 20)", or null once it is met. */
+    public static String standingNeeded(GameState s) {
+        if (welcome(s)) return null;
+        String faction = SettlementRules.get().faction();
+        Reputation reputation = s.story.reputation;
+        return String.format(Locale.ROOT, "FRIENDLY WITH THE %s (%d / %d)", faction, (int) Math.floor(reputation.of(faction)),
+            (int) Math.ceil(reputation.floor(StandingBand.FRIENDLY)));
     }
 
     /** True if the company is FRIENDLY or better with the colonists' faction. */

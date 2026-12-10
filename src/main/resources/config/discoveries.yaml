@@ -206,6 +206,7 @@ sites:
     hidden: true
     place: { body: "MARS" }
     loot: { credits: 3000 }
+    entry: surface_ares_shaft
   - id: tau_ceti_landing_beacon
     system: TAU_CETI
     kind: DATA_CACHE
@@ -214,6 +215,7 @@ sites:
     hidden: true
     place: { body: "TAU CETI E" }
     loot: { credits: 5000, items: { HOLDOUT_PRESERVES: 6 } }
+    entry: surface_landing_beacon
   - id: rigel_foundation_pylon
     system: RIGEL
     kind: DATA_CACHE
@@ -222,3 +224,4 @@ sites:
     hidden: true
     place: { body: "RIGEL II" }
     loot: { credits: 12000, items: { DATA_CORE: 1 } }
+    entry: surface_foundation_pylon

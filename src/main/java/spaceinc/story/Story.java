@@ -28,6 +28,7 @@ public final class Story {
     final StoryWatch watch = new StoryWatch();
     final IdleDrones idleDrones = new IdleDrones();
     final SupplyWatch supplies = new SupplyWatch();
+    final RewriteWatch rewrite = new RewriteWatch();
     /** LEDGER's tips, said once a game each. */
     public final Tips tips = new Tips(TipRules.get());
     final Random random;

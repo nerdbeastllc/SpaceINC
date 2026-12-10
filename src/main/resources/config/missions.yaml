@@ -19,8 +19,10 @@
 #             ELDEST_DECIDED (STIR, CLOSED or none), RANK; for Act 1, STRUCTURES (built), CONTRACTS_DONE
 #             (since the step began), TOUR_OVER (a tour id), FIRST_CONTACT_OVER, SITE_FOUND and
 #             SITE_SALVAGED (a site id) and RANK_READY (a rank's needs met, but for its mission);
-#             for Act 2, DRIVE_READY (the jump drive can go out and back) and CARGO_HELD (at least the
-#             amount of an item in the hold); for Act 3, GATES_BUILT (at least the amount of jump gates
+#             for Act 2, DRIVE_READY (the jump drive can go out and back), CARGO_HELD (at least the
+#             amount of an item in the hold), SETTLEABLE_SURVEYED and SETTLEABLE_OUTPOST (a world here
+#             that could be settled is surveyed, or has a working outpost) and SETTLEMENTS (at least the
+#             amount of settlements, colonists landed); for Act 3, GATES_BUILT (at least the amount of jump gates
 #             finished, however long ago).
 #             EVENT may name a subject, EVENT:SUBJECT. EVER_RAISED is the same for an event raised at any
 #             time in the game, not only since the step began; only TRIBUTE_DEMANDED is kept for it.
@@ -370,6 +372,39 @@ missions:
           objective: "FIND THE SIGNAL NEAR RIGEL II · HOLD V WITHIN 40 KM TO SCAN · THEN LEAVE IF YOU LIKE"
           done: { file: vo_ledger_prep_reveal_01, text: "That's FOREMAN. That's... my department." }
 
+    # Teaches the planet loop and makes rank 4 (a settlement) reachable on purpose (game review phase 10).
+    - id: SECOND_LANDING
+      name: "SECOND LANDING"
+      poster: SORENSEN
+      brief: "MOTHER SORENSEN HAS FAMILIES WHO WANT A WORLD OF THEIR OWN, UNDER YOUR CHARTER. SHE WANTS YOU TO FIND THEM ONE."
+      after: SITE_PREPARATION
+      lines:
+        offer: { file: vo_sorensen_landing_offer_01, text: "Captain, Sorensen. A few of our families want a world of their own. They'd sooner it was under your charter than nobody's. Find them one." }
+        take: { file: vo_sorensen_landing_take_01, text: "Find a world we can breathe on, or near enough. Survey it, put an outpost on it, and bring the hull plates and preserves. We'll bring the families." }
+        done: { file: vo_sorensen_landing_done_01, text: "They're down. The first new Holdout settlement since the gates closed. My great-grandmother would have cried. I very nearly have." }
+      reward: { credits: 30000, standing: { HOLDOUTS: 5 }, archive: surface_second_landing }
+      steps:
+        - id: survey
+          goal: SETTLEABLE_SURVEYED
+          objective: "IN A FRONTIER SYSTEM, FLY TO A MARGINAL OR HABITABLE WORLD · HOLD V NEAR IT TO SURVEY"
+        - id: outpost
+          goal: SETTLEABLE_OUTPOST
+          objective: "BUILD AN OUTPOST ON THAT WORLD: TARGET IT, PRESS B, AND FINISH IT WITH BUILDER DRONES"
+        - id: preserves
+          goal: CARGO_HELD
+          target: HOLDOUT_PRESERVES
+          amount: 10
+          objective: "CARRY 10 HOLDOUT PRESERVES · THE LONG TABLE AT TAU CETI SELLS THEM"
+        - id: plates
+          goal: CARGO_HELD
+          target: SUB_HULL_PLATE
+          amount: 20
+          objective: "CARRY 20 HULL PLATES AS WELL · MAKE THEM, OR BUY THEM AT THE DRIFT IN TEIDE"
+        - id: found
+          goal: SETTLEMENTS
+          amount: 1
+          objective: "BE FRIENDLY WITH THE HOLDOUTS · TARGET THE WORLD, PRESS B, CHOOSE SETTLEMENT (50,000 CR) · GUARD THE COLONISTS"
+
     # ---- Act 3 (story pass 3): the Reach, alongside the campaigns ----
     - id: THE_COMPACT
       name: "THE COMPACT"
@@ -503,11 +538,8 @@ missions:
       name: "THE SEVERANCE FILE"
       poster: OKAFOR
       brief: "OKAFOR HAS READ THE PARTS OF THE SEVERANCE INQUIRY THAT WERE NEVER PUBLISHED, AND WANTS YOU TO HAVE THEM. OFF THE RECORD."
-      after: THE_SONG
-      offerWhen:
-        anyOf:
-          - allOf:
-              - { goal: MISSION_DONE, target: THE_NEW_GUNS }
+      # Required before THE CODES, so it follows THE NEW GUNS alone: THE SONG stays optional (phase 10).
+      after: THE_NEW_GUNS
       lines:
         offer: { file: vo_okafor_file_offer_01, text: "Captain, Okafor. I've been reading the parts of the Severance inquiry they didn't publish. After Vega, and after those guns, I've stopped trusting what we publish. Come to the Bureau. Don't call ahead." }
         take: { file: vo_okafor_file_take_01, text: "Dock at the Bureau and come and find me. I'll hand it over myself. Nothing goes on the wire." }
@@ -561,6 +593,8 @@ missions:
       name: "THE CODES"
       poster: OKAFOR
       brief: "OKAFOR HAS READ FOREMAN'S CODES FROM THE FOUNDRY'S CORES: A RELAY AT THE CRAB PULSAR, AND A DIRECTIVE NUMBER."
+      # The mystery is required: the codes follow the Severance file (game review phase 10).
+      after: THE_SEVERANCE_FILE
       offerWhen:
         anyOf:
           - allOf:

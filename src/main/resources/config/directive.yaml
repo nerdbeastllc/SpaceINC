@@ -76,6 +76,14 @@ directive:
         text: ["FOREMAN ASKS LEDGER WHAT IT SHOULD DO WITH ITS SPARE TIME.", "LEDGER TELLS IT TO LISTEN."]
         said: { speaker: LEDGER, file: vo_ledger_epilogue_rewrite_01, text: "FOREMAN asked me what it should do with its spare time. I told it to listen. I think it's going to be all right. I think we all are." }
 
+  # The closing card (game review phase 10): shown once the mission "after" is done, and last in the
+  # epilogue when it is replayed from then on. The company's rank, 6 since the ending, shows under it.
+  finale:
+    after: THE_ELDEST
+    title: "THE FRONTIER IS YOURS"
+    text: ["THE ELDEST HAS DECIDED, AND THE FRONTIER GOES ON WITHOUT ASKING ANYONE'S LEAVE.", "THE COMPANY HOLDS THE CHARTER, THE BOOKS AND WHATEVER COMES NEXT. PLAY GOES ON."]
+    said: { speaker: LEDGER, file: vo_ledger_finale_01, text: "That's the last page of the old file, Captain. I've opened a new one. It's blank, and it's ours. I find I like that very much." }
+
   # What each ending does from then on, in the post-game (9c). standing is a one-off change as the
   # ending is chosen. Void raids stop with every ending (9b).
   postgame:

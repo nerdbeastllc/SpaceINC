@@ -37,7 +37,7 @@ public final class OffscreenRound {
     }
 
     /** Flies on some km; true once the flight is over. */
-    boolean fly(float km) {
+    public boolean fly(float km) {
         kmLeft = Math.max(0f, kmLeft - km);
         return kmLeft <= 0f;
     }

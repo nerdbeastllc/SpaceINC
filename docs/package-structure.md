@@ -53,7 +53,7 @@ Space itself: the galaxy, star systems and their bodies, orbits and spacing.
 
 The story told around play: comms lines and the comms log, faction reputation, story events, story missions, the prologue, LEDGER's tours and tips, and free play.
 
-`Comms`, `CommsLog`, `CommsMessage`, `Foreman`, `FreePlay`, `GoalChecks`, `GoalKind`, `IdleDrones`, `Induction`, `Mission`, `MissionChecks`, `MissionChoices`, `MissionOutcome`, `Missions`, `Prologue`, `Reputation`, `StandingBand`, `StepStart`, `Story`, `StoryEffects`, `StoryEvent`, `StoryEvents`, `StoryWatch`, `SupplyWatch`, `Tips`, `Tours`, `VoiceOut`
+`Comms`, `CommsLog`, `CommsMessage`, `Foreman`, `FreePlay`, `GoalChecks`, `GoalKind`, `IdleDrones`, `Induction`, `Mission`, `MissionChecks`, `MissionChoices`, `MissionOutcome`, `Missions`, `Prologue`, `Reputation`, `RewriteWatch`, `StandingBand`, `StepStart`, `Story`, `StoryEffects`, `StoryEvent`, `StoryEvents`, `StoryWatch`, `SupplyWatch`, `Tips`, `Tours`, `VoiceOut`
 
 ### `spaceinc.company`
 
@@ -101,7 +101,7 @@ The player's drones and their work: the drone, its type, deployment and orders, 
 
 Logistics drones keeping factories supplied.
 
-`LogisticsBoard`, `LogisticsDroneController`, `SupplyRequest`, `SupplySite`, `SupplySites`
+`LogisticsBoard`, `LogisticsDroneController`, `OffscreenHauling`, `SiteDemand`, `SupplyRequest`, `SupplySite`, `SupplySites`
 
 ### `spaceinc.structures`
 
@@ -221,7 +221,7 @@ The factory and refinery node-and-wire editor windows.
 
 Story windows and cards: comms cards and the comms log, the objective and mission panels, factions, the directive window, and the prologue and ending cards.
 
-`CommsCard`, `CommsLogWindow`, `DirectiveWindow`, `EndingCard`, `FactionsWindow`, `MissionPanel`, `ObjectivePanel`, `PrologueCard`, `SpeakerStyle`, `StoryCardPage`, `StoryKeys`, `StoryPanel`, `StoryWindowState`, `TextWrap`
+`CommsCard`, `CommsLogWindow`, `DirectivePanel`, `DirectiveWindow`, `EndingCard`, `FactionsWindow`, `MissionPanel`, `ObjectivePanel`, `PrologueCard`, `SpeakerStyle`, `StoryCardPage`, `StoryKeys`, `StoryPanel`, `StoryWindowState`, `TextWrap`
 
 ### `spaceinc.ui.company`
 

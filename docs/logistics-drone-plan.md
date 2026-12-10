@@ -9,7 +9,7 @@ Decisions taken (see section 7):
 - Per-storage flag **ALLOW LOGISTICS PICKUP**.
 - STOP returns cargo aboard to the source it came from.
 - Builder drones may strip a factory bare (no change to builders).
-- Logistics drones pause off-screen. The background simulator now exists (`docs/roadmap-background-simulation.md`), but it still leaves logistics drones paused; `docs/game-review-roadmap.md` phase 10 has them serve outposts and settlements off-screen.
+- **Game review phase 10 (2026-12-10):** a logistics drone can be given a factory, a settlement or a depot (a storage depot or the player's base station). Each site's wants come from `SiteDemand`: a factory's production lines; one of each need of a settlement's level; for a depot, everything the working outposts in its system hold, fetched from those outposts only. A settlement's wants are its floor, so no other drone takes its upkeep. Drones keep working off-screen (`OffscreenHauling`, an `OffscreenWork.HAULING` round counted in km), between the player's own structures only, as another system's stations are not loaded. A drone serving an NPC factory station waits off-screen.
 
 A logistics drone is assigned to one factory: an NPC factory station (`MarketStation.isFactory`, e.g.
 `SOL_FACTORY`) or the player's built `ORBITAL_FACTORY` structure. When a running production line in
@@ -305,7 +305,7 @@ A request exists for `(site, item)` while `stock + inbound < target`.
 | **Requester gone** (not possible today; guard anyway) | Each step resolves the site by id (`SupplySites.find`). Missing → same as STOP. |
 | **Source gone** | Missing at arrival → release claim, replan. |
 | **Requester no longer needs it** (blueprint changed while en route) | On arrival at the source: don't load items whose shortfall is now 0. If already loaded: deliver anyway (the hangar is the player's, nothing is lost) — simpler and predictable. |
-| **Player jumps system** | By decision, logistics drones pause off-screen like every other drone today: drones never change system, a drone in another system is frozen, its factory keeps running and its shortfall just waits. Assignment only lists factories in the drone's system, so cross-system work can't be ordered. Off-screen hauling will be revisited with the background system simulator (`docs/roadmap-background-simulation.md`). |
+| **Player jumps system** | *Superseded by game review phase 10: drones now haul off-screen between the player's own structures (see the status above).* Originally, logistics drones paused off-screen like every other drone: drones never change system, a drone in another system is frozen, its factory keeps running and its shortfall just waits. Assignment only lists factories in the drone's system, so cross-system work can't be ordered. Off-screen hauling will be revisited with the background system simulator (`docs/roadmap-background-simulation.md`). |
 | **Factory in another system than the player** | Not served while the player is away (drones frozen). Requests are only computed for the current system. |
 | **Items reserved by the player** | Per-storage flag **ALLOW LOGISTICS PICKUP** (on by default), a toggle in the storage window (`StorageWindow`) for station hangars and structure storage, including factories. Off → `SupplySites` never offers that storage as a source; it can still *receive* deliveries if it is a factory with a drone assigned. A drone already flying to a storage that gets switched off finds no spare on arrival and replans. The ship's cargo is never a source, and the floor rule (section 5) protects stock other factories need. |
 | **Player ship cargo as a source** | **No.** The ship moves, it's the player's working inventory (fuel elements H/O are in it), and builders already show how surprising "drone took it from my ship" is. Could be an opt-in later. |
@@ -425,7 +425,7 @@ Changed: `DroneType`, `ItemConfigLoader`, `ItemCatalog`, `items.yaml`, `DroneMes
 4. **Reservations** — per-storage ALLOW LOGISTICS PICKUP flag, on by default.
 5. **STOP with cargo** — return it to the source it came from (ship cargo if that's gone or full).
 6. **Builders** — may strip storages bare; no change.
-7. **Off-screen** — pause for now; revisit with the background system simulator.
+7. **Off-screen** — pause for now; revisit with the background system simulator. *Revisited in game review phase 10: they haul off-screen between the player's own structures.*
 
 Still to settle while implementing (small): the starting hold size (400 kg / 200 m³ placeholder), and
 whether ALLOW LOGISTICS PICKUP should default to off for anything (current plan: on everywhere).
