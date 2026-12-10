@@ -1,0 +1,86 @@
+# Which ores stars, planets, moons and asteroids hold, how pure they are, and how purity speeds mining.
+#
+# A body's ores are found in this order:
+#   1. "named": a body with its own ores, by name (EARTH, MARS, TITAN...), at the purity given;
+#   2. "giants": a planet of one of these types gives gas, ice and carbon, at the region's purity plus "bonus";
+#   3. otherwise the body draws "ores" different ores from a pool ("pools"), by a seed taken from its
+#      name (planets and moons) or its number (asteroids), with shares that add up to 100.
+# Drawn ores get a purity between "min" and "max" for the region: the core is poor, the frontier rich.
+purity:
+  core:     { min: 12, max: 26 }
+  frontier: { min: 65, max: 95 }
+
+# Purity sets how fast ore comes out: each unit takes the usual time divided by (base + purity / 100).
+# So core ore (12-26) mines at about 0.65 times the rate and frontier ore (65-95) at about 1.3 times.
+# Wrecks, strip sites and wells are not rock, and are not affected.
+yield:
+  base: 0.5
+
+# Rare ores turn up in core pools less often than common ones: a drawn rare ore is kept with a chance
+# of its region's weight over "common", and drawn again otherwise. A rare ore in a core body is at
+# most "coreMaxPercent" of its mix; the rest goes to the body's biggest common ore.
+rare:
+  ores: [ELECTRUM, SPERRYLITE, MONAZITE, URANINITE, WOLFRAMITE]
+  weight: { common: 5, core: 1, frontier: 5 }
+  coreMaxPercent: 10
+
+pools:
+  ROCKY:    [HEMATITE, ILMENITE, CHALCOPYRITE, BAUXITE, PENTLANDITE, SPODUMENE, BERYL, ELECTRUM,
+             SPERRYLITE, CHROMITE, WOLFRAMITE, CASSITERITE, QUARTZ, MONAZITE, URANINITE, DOLOMITE]
+  VOLCANIC: [BRIMSTONE, ILMENITE, WOLFRAMITE, MONAZITE, CHALCOPYRITE, FLUORITE, URANINITE]
+  ICY:      [WATER_ICE, HALITE, GRAPHITE, QUARTZ, SPODUMENE, FLUORITE, DOLOMITE]
+  STONY:    [QUARTZ, SPODUMENE, BERYL, BAUXITE, DOLOMITE, FLUORITE, MONAZITE, URANINITE, GRAPHITE, BRIMSTONE]
+  METALLIC: [HEMATITE, ILMENITE, PENTLANDITE, CHROMITE, WOLFRAMITE, CHALCOPYRITE, ELECTRUM, SPERRYLITE, CASSITERITE]
+
+stars:
+  purity: { core: 18, frontier: 82 }
+  ores:
+    - { ore: GAS_HARVEST, percent: 96 }
+    - { ore: WATER_ICE, percent: 4 }
+
+named:
+  EARTH:
+    - { ore: HEMATITE, percent: 32, purity: 18 }
+    - { ore: BAUXITE, percent: 26, purity: 21 }
+    - { ore: WATER_ICE, percent: 24, purity: 24 }
+    - { ore: CHALCOPYRITE, percent: 18, purity: 15 }
+  MERCURY:
+    - { ore: HEMATITE, percent: 44, purity: 22 }
+    - { ore: ILMENITE, percent: 28, purity: 16 }
+    - { ore: PENTLANDITE, percent: 18, purity: 14 }
+    - { ore: ELECTRUM, percent: 10, purity: 12 }
+  VENUS:
+    - { ore: BRIMSTONE, percent: 40, purity: 20 }
+    - { ore: QUARTZ, percent: 28, purity: 18 }
+    - { ore: BAUXITE, percent: 20, purity: 15 }
+    - { ore: FLUORITE, percent: 12, purity: 14 }
+  MARS:
+    - { ore: HEMATITE, percent: 42, purity: 21 }
+    - { ore: QUARTZ, percent: 24, purity: 19 }
+    - { ore: WATER_ICE, percent: 20, purity: 16 }
+    - { ore: SPODUMENE, percent: 14, purity: 13 }
+  TITAN:
+    - { ore: GRAPHITE, percent: 42, purity: 22 }
+    - { ore: WATER_ICE, percent: 36, purity: 20 }
+    - { ore: GAS_HARVEST, percent: 22, purity: 16 }
+
+giants:
+  types: [1, 5]
+  purity: { core: 14, frontier: 68 }
+  ores:
+    - { ore: GAS_HARVEST, percent: 78, bonus: 4 }
+    - { ore: WATER_ICE, percent: 14, bonus: 0 }
+    - { ore: GRAPHITE, percent: 8, bonus: 2 }
+
+planets: { pool: ROCKY, ores: 4 }
+
+moons:
+  default: { pool: ROCKY, ores: 3 }
+  byType:
+    - { type: 6, pool: VOLCANIC, ores: 4 }
+    - { type: 7, pool: ICY, ores: 3 }
+
+asteroids:
+  STONY:     { pool: STONY, ores: 3 }
+  METALLIC:  { pool: METALLIC, ores: 3 }
+  ICY_COMET: { pool: ICY, ores: 3 }

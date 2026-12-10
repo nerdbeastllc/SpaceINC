@@ -18,10 +18,10 @@
    - **Multi-Biome Planets & Moons** (Terran with night city lights & Rayleigh atmosphere, Gas Giants with ring shadows, Ice Giants with axial tilts, Volcanic Io-style worlds, cratered moons, Asteroid Belts, and Oort Cloud comets).
 3. **Ore → Element Refining Economy**
    - **25 Minable Ores / Deposits** refine into **45 representative elements** across every periodic table group (structural metals, conductors, precious metals, semiconductors, halogens, lanthanides, actinides, noble gases).
-   - Every deposit has a **Purity / Grade (%)** determining refining yield and economic viability.
+   - Every deposit has a **Purity / Grade (%)** that sets how fast it mines: each unit comes out at `0.5 + purity / 100` times the usual rate, so core ore mines at about 0.7× and frontier ore at about 1.3×. Drones, off-screen drones and outposts all go by it; wrecks, strip sites and wells do not. The target card shows the rate ("YIELD X1.3").
+   - **Rare ores** (electrum, sperrylite, monazite, uraninite, wolframite) are mostly a frontier find: a core body draws one a fifth as often, and holds no more than 10% of it. Which ores bodies hold is set in `config/deposits.yaml`.
    - Refining is worth several times selling raw (hematite: 28 CR raw, about 178 refined). An NPC station runs up to 3 refinery nodes at once, and a player structure up to 8. The Sell page shows each raw ore's refined value, the status line says it after a raw sale, and LEDGER's refining tip and the induction teach it. Refinery efficiency is fixed at 50% and is not shown; raising it is planned with the player station (phase 9 of `docs/game-review-roadmap.md`).
    - Structures are built from sub-components. A storage depot's four parts are sold at any trade exchange (about 55,000 CR); every other part is made in a factory, from blueprints, which make parts cheaper rather than being the way in.
-   - *Not yet in the game*: purity is only shown on the target card. It does not change mining, refining or price. Making it count is planned in phase 6 of `docs/game-review-roadmap.md`.
 4. **Core Federation vs. Frontier Loop**
    - **Core Federated Systems** (e.g., *Sol*, *Alpha Centauri*, *Sirius*): Safe, gate-linked starter systems where **all elements exist**, but at **weak, barely economic purity (`12%–26%`)**.
    - **Frontier Systems** (e.g., *Rigel Expanse*, *Betelgeuse Reach*): Unclaimed/contested systems with **high-purity deposits (`65%–95%`)** that reward scouting, claim-staking, and logistics.
@@ -37,7 +37,7 @@
 - [x] **Prototype Scene**: 3D isometric engine, HDR bloom, 12 star classes, full Sol system + moons + Asteroid Belt + Oort Cloud.
 - [x] **Gradle + `jlink` / `jpackage`**: Java 25 toolchain and self-contained `.app` bundle.
 - [x] **3D Targeting & Ore Refining Model**: Left-click ray picking + HUD Target Info Card with 25 ores → 45 elements.
-- [~] **Multi-System Travel & Purity Tiers**: Ore purity/grade, Jump Gates, and Galaxy Map (`M`). *Partial*: travel and the map are built; purity is shown but has no effect yet (phase 6 of `docs/game-review-roadmap.md`).
+- [x] **Multi-System Travel & Purity Tiers**: Ore purity/grade, Jump Gates, and Galaxy Map (`M`). Purity sets mining speed, and rare ores are mostly found on the frontier.
 - [x] **Ship & Station Inventories + Market**: Invisible-grid draggable cargo, Mass/Volume limits, stack splitting, NPC Market Stations with 1000x hangars.
 - [x] **Save / Load System (Backward-Compatible)**: Protocol Buffers saves (`saves/<name>.pb`, schema in `src/main/proto/save_game.proto`). These replaced the original versioned JSON saves. **Rule**: Every future addition to save data must remain backward-compatible so older save files always load cleanly with sensible defaults for new fields.
 - [x] **Navigation & Autopilot**: Autopilot from the Target Card to fly to targeted bodies, and a warp drive (`X`).

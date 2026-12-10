@@ -40,7 +40,7 @@ final class OffscreenMining {
     }
 
     private static void mine(GameState s, Drone d, float dt) {
-        float secondsPerUnit = DroneController.secondsPerUnit(s);
+        float secondsPerUnit = DroneController.secondsPerUnit(s, d);
         d.miningProgress += dt;
         while (d.miningProgress >= secondsPerUnit && !isFull(d)) {
             d.miningProgress -= secondsPerUnit;

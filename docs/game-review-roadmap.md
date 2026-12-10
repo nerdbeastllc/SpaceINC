@@ -324,6 +324,14 @@ Config and small code changes, one branch, no design work.
 
 ## Phase 6: Purity and rare ores
 
+> **Status:** built on `feature/ore-purity`.
+> - **Yield:** the plan scaled units with a carried fraction. Scaling the time per unit gives the same rate with no new drone state: `DroneController.secondsPerUnit(s, d)` divides by the target's purity factor, weighted by share (`OrePurity`), and off-screen drones use the same call. Wrecks, strip sites and wells (targets with `takeTargetUnit`) stay at ×1. An outpost fixes its factor when placed (`PlayerStructure.yieldFactor`, saved as `yield_factor`); outposts in older saves load at ×1. Gas harvesters go by their giant's purity too.
+> - **Rarity:** a rare ore drawn for a core body is kept with a chance of 1 in 5 (weight 1 against 5) and drawn again otherwise, then held to 10% of the mix, with the rest going to the body's biggest common ore. On the frontier the draw is unchanged, so frontier bodies keep the ores they had. Core bodies other than the named ones may now hold different ores in older saves; they are worked out from the seed each time and were never saved. Drones away from their system keep their saved mix. Measured over 2000 bodies, core bodies yield well under a fifth of the frontier's rare ore.
+> - **Config:** everything went into a new `config/deposits.yaml` instead of `bodies.yaml`, which covers surveys and outposts. `MineralRegistry` names no body.
+> - **HUD:** the target card's ore heading ends "YIELD X1.3" (the HUD's bitmap font has no × and draws letters in capitals).
+> - **Economy:** core drones now mine at about 0.7×. Phase 5's income figures assumed ×1, and phase 11 rechecks them.
+> - New tests: `OrePurityTest`, `RareOresTest`, `PurityMiningTest`. `OutpostsTest` was changed for the outpost rate and not run.
+
 *This also prepares for the planet work.*
 
 1. **Purity scales yield.** I recommend scaling at the point of **mining**, not refining:

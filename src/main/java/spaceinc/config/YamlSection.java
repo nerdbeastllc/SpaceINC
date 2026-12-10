@@ -91,6 +91,16 @@ public final class YamlSection {
         return result;
     }
 
+    /** A list of whole numbers. */
+    List<Integer> wholeNumbers(String key) {
+        List<Integer> result = new ArrayList<>();
+        for (Object item : sequence(key)) {
+            if (!(item instanceof Integer n)) throw error(key, "must list whole numbers");
+            result.add(n);
+        }
+        return result;
+    }
+
     public float[] numbers(String key, int size) {
         List<?> list = sequence(key);
         if (list.size() != size) throw error(key, "must list " + size + " numbers");

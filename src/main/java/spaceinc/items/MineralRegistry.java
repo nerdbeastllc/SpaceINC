@@ -1,20 +1,16 @@
 package spaceinc.items;
 
+import spaceinc.config.DepositRules;
 import spaceinc.config.ItemCatalog;
 import spaceinc.world.AsteroidType;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Random;
 import java.util.stream.Collectors;
 
 /**
- * Elements, ores and which ores each body contains. Element and ore definitions
- * live in config/items.yaml.
+ * Elements, ores and which ores each body contains. Element and ore definitions live in
+ * config/items.yaml; which ores each body holds, in config/deposits.yaml.
  */
 public final class MineralRegistry {
 
@@ -70,40 +66,6 @@ public final class MineralRegistry {
         }
     }
 
-    private static final OreType[] ROCKY_ORES = pool(
-        "HEMATITE", "ILMENITE", "CHALCOPYRITE", "BAUXITE",
-        "PENTLANDITE", "SPODUMENE", "BERYL", "ELECTRUM",
-        "SPERRYLITE", "CHROMITE", "WOLFRAMITE", "CASSITERITE",
-        "QUARTZ", "MONAZITE", "URANINITE", "DOLOMITE");
-
-    private static final OreType[] VOLCANIC_ORES = pool(
-        "BRIMSTONE", "ILMENITE", "WOLFRAMITE", "MONAZITE",
-        "CHALCOPYRITE", "FLUORITE", "URANINITE");
-
-    private static final OreType[] ICY_ORES = pool(
-        "WATER_ICE", "HALITE", "GRAPHITE", "QUARTZ",
-        "SPODUMENE", "FLUORITE", "DOLOMITE");
-
-    private static final OreType[] STONY_ORES = pool(
-        "QUARTZ", "SPODUMENE", "BERYL", "BAUXITE",
-        "DOLOMITE", "FLUORITE", "MONAZITE", "URANINITE",
-        "GRAPHITE", "BRIMSTONE");
-
-    private static final OreType[] METALLIC_ORES = pool(
-        "HEMATITE", "ILMENITE", "PENTLANDITE", "CHROMITE",
-        "WOLFRAMITE", "CHALCOPYRITE", "ELECTRUM",
-        "SPERRYLITE", "CASSITERITE");
-
-    private static final Map<AsteroidType, OreType[]> ASTEROID_ORE_POOLS = createAsteroidOrePools();
-
-    private static Map<AsteroidType, OreType[]> createAsteroidOrePools() {
-        Map<AsteroidType, OreType[]> map = new EnumMap<>(AsteroidType.class);
-        map.put(AsteroidType.STONY, STONY_ORES);
-        map.put(AsteroidType.METALLIC, METALLIC_ORES);
-        map.put(AsteroidType.ICY_COMET, ICY_ORES);
-        return map;
-    }
-
     private MineralRegistry() {}
 
     public static Collection<OreType> ores() {
@@ -130,112 +92,47 @@ public final class MineralRegistry {
         return null;
     }
 
-    private static OreType[] pool(String... keys) {
-        return Arrays.stream(keys).map(MineralRegistry::requireOre).toArray(OreType[]::new);
-    }
-
     private static OreDeposit deposit(String oreKey, int percent, int purityPercent) {
         return new OreDeposit(requireOre(oreKey), percent, purityPercent);
     }
 
     public static List<OreDeposit> forStar(boolean isCoreFederation) {
-        int purity = isCoreFederation ? 18 : 82;
-        return Arrays.asList(
-            deposit("GAS_HARVEST", 96, purity),
-            deposit("WATER_ICE", 4, purity)
-        );
+        DepositRules.Star star = DepositRules.get().stars();
+        int purity = isCoreFederation ? star.corePurity() : star.frontierPurity();
+        return star.ores().stream().map(o -> deposit(o.ore(), o.percent(), purity)).toList();
     }
 
+    /** A named planet's own ores, else a giant's gas and ice, else ores drawn by the planet's name. */
     public static List<OreDeposit> forPlanet(String name, int planetType, boolean isCoreFederation) {
-        int basePurity = isCoreFederation ? 14 : 68;
-        if ("EARTH".equals(name)) {
-            return Arrays.asList(
-                deposit("HEMATITE", 32, 18),
-                deposit("BAUXITE", 26, 21),
-                deposit("WATER_ICE", 24, 24),
-                deposit("CHALCOPYRITE", 18, 15)
-            );
+        DepositRules rules = DepositRules.get();
+        List<OreDeposit> named = named(name);
+        if (named != null) return named;
+        DepositRules.Giants giants = rules.giants();
+        if (giants.types().contains(planetType)) {
+            int purity = isCoreFederation ? giants.corePurity() : giants.frontierPurity();
+            return giants.ores().stream().map(o -> deposit(o.ore(), o.percent(), purity + o.bonus())).toList();
         }
-        if ("MERCURY".equals(name)) {
-            return Arrays.asList(
-                deposit("HEMATITE", 44, 22),
-                deposit("ILMENITE", 28, 16),
-                deposit("PENTLANDITE", 18, 14),
-                deposit("ELECTRUM", 10, 12)
-            );
-        }
-        if ("VENUS".equals(name)) {
-            return Arrays.asList(
-                deposit("BRIMSTONE", 40, 20),
-                deposit("QUARTZ", 28, 18),
-                deposit("BAUXITE", 20, 15),
-                deposit("FLUORITE", 12, 14)
-            );
-        }
-        if ("MARS".equals(name)) {
-            return Arrays.asList(
-                deposit("HEMATITE", 42, 21),
-                deposit("QUARTZ", 24, 19),
-                deposit("WATER_ICE", 20, 16),
-                deposit("SPODUMENE", 14, 13)
-            );
-        }
-        if (planetType == 1 || planetType == 5) {
-            return Arrays.asList(
-                deposit("GAS_HARVEST", 78, basePurity + 4),
-                deposit("WATER_ICE", 14, basePurity),
-                deposit("GRAPHITE", 8, basePurity + 2)
-            );
-        }
-        return generateSeeded(name.hashCode(), ROCKY_ORES, 4, isCoreFederation);
+        return SeededDeposits.draw(name.hashCode(), rules.planets(), isCoreFederation);
     }
 
+    /** A named moon's own ores, else ores drawn by its name from its type's pool. */
     public static List<OreDeposit> forMoon(String name, int planetType, boolean isCoreFederation) {
-        if ("TITAN".equals(name)) {
-            return Arrays.asList(
-                deposit("GRAPHITE", 42, 22),
-                deposit("WATER_ICE", 36, 20),
-                deposit("GAS_HARVEST", 22, 16)
-            );
-        }
-        if (planetType == 6) {
-            return generateSeeded(name.hashCode(), VOLCANIC_ORES, 4, isCoreFederation);
-        }
-        if (planetType == 7) {
-            return generateSeeded(name.hashCode(), ICY_ORES, 3, isCoreFederation);
-        }
-        return generateSeeded(name.hashCode(), ROCKY_ORES, 3, isCoreFederation);
+        List<OreDeposit> named = named(name);
+        if (named != null) return named;
+        return SeededDeposits.draw(name.hashCode(), DepositRules.get().moonDraw(planetType), isCoreFederation);
     }
 
     public static List<OreDeposit> forAsteroid(int index, AsteroidType type, boolean isCoreFederation) {
-        OreType[] pool = ASTEROID_ORE_POOLS.getOrDefault(type, STONY_ORES);
+        DepositRules rules = DepositRules.get();
+        DepositRules.Draw draw = rules.asteroids().getOrDefault(type.name(), rules.asteroids().get(AsteroidType.STONY.name()));
         long seed = index * 7919L + (type.ordinal() + 1L) * 313L;
-        return generateSeeded(seed, pool, 3, isCoreFederation);
+        return SeededDeposits.draw(seed, draw, isCoreFederation);
     }
 
-    private static List<OreDeposit> generateSeeded(long seed, OreType[] pool, int count, boolean isCoreFederation) {
-        Random rng = new Random(seed);
-        List<OreType> chosen = new ArrayList<>();
-        while (chosen.size() < count && chosen.size() < pool.length) {
-            OreType candidate = pool[rng.nextInt(pool.length)];
-            if (!chosen.contains(candidate)) {
-                chosen.add(candidate);
-            }
-        }
-        int[] weights = new int[chosen.size()];
-        int sum = 0;
-        for (int i = 0; i < weights.length; i++) {
-            weights[i] = 15 + rng.nextInt(45);
-            sum += weights[i];
-        }
-        List<OreDeposit> result = new ArrayList<>();
-        int assigned = 0;
-        for (int i = 0; i < chosen.size(); i++) {
-            int pct = (i == chosen.size() - 1) ? (100 - assigned) : Math.max(5, (weights[i] * 100) / sum);
-            assigned += pct;
-            int purity = isCoreFederation ? (12 + rng.nextInt(15)) : (65 + rng.nextInt(31));
-            result.add(new OreDeposit(chosen.get(i), pct, purity));
-        }
-        return result;
+    /** A body's own ores from config, or null when it has none. */
+    private static List<OreDeposit> named(String name) {
+        List<DepositRules.Fixed> fixed = DepositRules.get().named().get(name);
+        if (fixed == null) return null;
+        return fixed.stream().map(o -> deposit(o.ore(), o.percent(), o.purity())).toList();
     }
 }

@@ -77,7 +77,7 @@ final class SaveStructureHelper {
         b.setHullDamage((float) ps.hitpoints.hullDamage()).setShieldDamage((float) ps.hitpoints.shieldDamage())
             .setOffline(ps.offline).putAllRepairRemaining(ps.repairRemaining);
         if (ps.body != null) {
-            b.setBody(ps.body).setBodyAngle(ps.bodyAngle).putAllYields(ps.yields).setProduced(ps.produced).setMade(ps.made);
+            b.setBody(ps.body).setBodyAngle(ps.bodyAngle).putAllYields(ps.yields).setYieldFactor((float) ps.yieldFactor).setProduced(ps.produced).setMade(ps.made);
         }
         SettlementSaves.add(b, ps);
         if (ps.gateTo != null) b.setGateTo(ps.gateTo);
@@ -114,6 +114,7 @@ final class SaveStructureHelper {
         ss.getYieldsMap().forEach((id, share) -> {
             if (share > 0 && ItemCatalog.get().items.containsKey(id)) ps.yields.put(id, share);
         });
+        ps.yieldFactor = ss.getYieldFactor() > 0f ? ss.getYieldFactor() : 1.0;
         ps.produced = Math.max(0.0, ss.getProduced());
         ps.made = Math.max(0L, ss.getMade());
     }

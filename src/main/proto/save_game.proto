@@ -333,6 +333,8 @@ message PlayerStructureState {
   SettlementState settlement = 20;
   // A jump gate: the system its far end is in; "" for any other structure.
   string gate_to = 21;
+  // An outpost: how fast its body's ore comes out for its purity; 0 in older saves, read as 1.
+  float yield_factor = 22;
 }
 
 // The wells the company knows of (by system), the choir harm tally, and each well-glass field by

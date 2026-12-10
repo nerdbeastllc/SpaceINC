@@ -779,7 +779,8 @@ need power or crews.
 - **Survey pay** is in `bodies.yaml` (`survey: pay, habitablePay`), with the survey time as a factor
   of the signal scan's.
 - **Outposts produce in any system**, not only the one the ship is in, and a mine's output is weighted
-  by each ore's share, not its purity. The Build menu lists both outposts ("ON TARGET") and places one
+  by each ore's share. *(Since game-review phase 6, purity sets an outpost's rate: `perMinute` times
+  its body's purity yield, fixed when it is placed and saved as `yield_factor`. Older outposts keep ×1.)* The Build menu lists both outposts ("ON TARGET") and places one
   at once on the targeted body; it then needs builder drones like any proto structure.
 - **Three surface sites:** Ares Shaft One on Mars, a landing beacon on Tau Ceti e and a foundation
   pylon on Rigel II. A surface site is not counted as a signal until its body is surveyed.

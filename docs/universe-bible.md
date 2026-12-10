@@ -100,9 +100,8 @@ ship. It is cheap to make and players love it.
 ### 5.1 Regions
 
 - **The Core** (tier 1): the four gate-linked Federation systems. Safe, regulated, low-purity ore,
-  heavy taxes, slow paperwork.
-  *(Game note, 2026-12-09: purity is shown on deposits but does not yet change how much ore or how many
-  elements they give. `docs/game-review-roadmap.md` phase 6 makes it count.)*
+  heavy taxes, slow paperwork. Core ore mines at about two thirds the frontier's pace per drone, and
+  the rare ores are mostly a frontier find.
 - **The Near Frontier** (tiers 2 to 3): Holdout settlements, scavenger havens, trading towns and the
   wrecks of the first Halcyon works.
 - **The Deep Frontier** (tiers 4 to 5): Void territory, exotic stars, the strongest wells and the
@@ -440,8 +439,8 @@ These keep everything consistent as content is added:
 4. The Void is human-made. It is never revealed to be alien.
 5. The Federation is not the villain. It is cautious, tired and sometimes cowardly.
 6. The player is never "chosen". They hold the charter because they bought it at auction.
-7. Higher tier always means more risk and more reward (this matches combat today; ore purity is shown but does
-   not yet change yield, see the note in section 5.1).
+7. Higher tier always means more risk and more reward (this matches combat today, and ore purity sets
+   mining speed, see section 5.1).
 
 ---
 

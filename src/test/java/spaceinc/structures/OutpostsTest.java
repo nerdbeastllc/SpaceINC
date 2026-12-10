@@ -91,13 +91,14 @@ class OutpostsTest {
     }
 
     @Test
-    void anOutpostProducesAtItsRate() {
+    void anOutpostProducesAtItsRateForItsBodysPurity() {
         PlayerStructure mine = built("MARS", StructureType.SURFACE_MINE);
         BodyRules.Outpost rules = Outposts.rules(StructureType.SURFACE_MINE);
 
         Outposts.produce(s, mine, 60.0);
 
-        assertEquals(rules.perMinute(), Outposts.stored(mine));
+        assertTrue(mine.yieldFactor < 1.0, "core Mars ore is poor: " + mine.yieldFactor);
+        assertEquals((int) (rules.perMinute() * mine.yieldFactor), Outposts.stored(mine));
         assertTrue(Outposts.status(mine).startsWith("STATUS: MINING MARS"));
     }
 
@@ -105,7 +106,7 @@ class OutpostsTest {
     void anOutpostStopsWhenItsStoreIsFull() {
         PlayerStructure harvester = built("JUPITER", StructureType.GAS_HARVESTER);
         BodyRules.Outpost rules = Outposts.rules(StructureType.GAS_HARVESTER);
-        double minutes = (double) rules.store() / rules.perMinute() + 5.0;
+        double minutes = rules.store() / (rules.perMinute() * harvester.yieldFactor) + 5.0;
 
         Outposts.produce(s, harvester, minutes * 60.0);
         Outposts.produce(s, harvester, 600.0);

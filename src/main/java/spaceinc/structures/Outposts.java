@@ -5,6 +5,7 @@ import spaceinc.config.ItemCatalog;
 import spaceinc.game.GameState;
 import spaceinc.game.TargetInfo;
 import spaceinc.items.MineralRegistry;
+import spaceinc.items.OrePurity;
 import spaceinc.items.ShipInventory;
 import spaceinc.story.StoryEvent;
 import spaceinc.story.StoryEvents;
@@ -50,6 +51,7 @@ public final class Outposts {
         ps.body = body.name();
         ps.bodyAngle = (float) Math.atan2(toShip.z, toShip.x);
         ps.yields.putAll(yields);
+        ps.yieldFactor = OrePurity.yieldFactor(deposits(s, body));
         anchor(ps, body);
         s.playerStructures.add(ps);
         s.selectedTarget = TargetInfo.forStructure(ps);
@@ -147,7 +149,7 @@ public final class Outposts {
             ps.produced = 0.0;
             return;
         }
-        ps.produced += rules.perMinute() * dt / SECONDS_PER_MINUTE;
+        ps.produced += rules.perMinute() * ps.yieldFactor * dt / SECONDS_PER_MINUTE;
         while (ps.produced >= 1.0 && room > 0) {
             ps.produced -= 1.0;
             ps.inventory.addOrStack(ItemCatalog.get().items.get(next(ps)), 1);

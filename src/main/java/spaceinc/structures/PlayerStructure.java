@@ -40,6 +40,8 @@ public class PlayerStructure {
     public float bodyAngle;
     /** For an outpost, the items it produces, by share. */
     public final Map<String, Integer> yields = new LinkedHashMap<>();
+    /** For an outpost, how fast its body's ore comes out for its purity, fixed when it is placed. */
+    public double yieldFactor = 1.0;
     /** For an outpost, part of a unit already produced. */
     public double produced;
     /** For an outpost, units produced so far, which picks the next item. */

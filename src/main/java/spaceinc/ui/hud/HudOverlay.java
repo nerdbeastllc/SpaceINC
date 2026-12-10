@@ -7,6 +7,7 @@ import spaceinc.drones.FleetCommand;
 import spaceinc.game.GameState;
 import spaceinc.game.TargetInfo;
 import spaceinc.items.MineralRegistry;
+import spaceinc.items.OrePurity;
 import spaceinc.items.ShipInventory;
 import spaceinc.render.Shader;
 import spaceinc.ship.JumpController;
@@ -481,7 +482,9 @@ public class HudOverlay {
     }
 
     private void drawOreDepositsList(float cx, float cy, TargetInfo sel, int miningDrones) {
-        drawText(cx + 14, cy + 78, 1.4f, "MINABLE ORES (SHARE @ PURITY) -> REFINED ELEMENTS:", GREEN);
+        String heading = "MINABLE ORES (SHARE @ PURITY) -> REFINED ELEMENTS:";
+        if (sel.takeUnit == null) heading += "  " + OrePurity.yieldText(sel.deposits);
+        drawText(cx + 14, cy + 78, 1.4f, heading, GREEN);
         float rowY = cy + 98;
         for (MineralRegistry.OreDeposit dep : sel.deposits) {
             String line = String.format("- %s (%d%% @ %d%%) -> %s",

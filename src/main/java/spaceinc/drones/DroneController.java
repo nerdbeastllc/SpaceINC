@@ -10,6 +10,7 @@ import spaceinc.drones.logistics.LogisticsDroneController;
 import spaceinc.game.GameState;
 import spaceinc.game.TargetInfo;
 import spaceinc.items.MineralRegistry;
+import spaceinc.items.OrePurity;
 import spaceinc.items.ShipInventory;
 import spaceinc.world.StarSystem;
 
@@ -229,7 +230,7 @@ public final class DroneController {
         );
         moveToward(d, goal, dt, DRONE_SPEED * 1.2f);
 
-        float secondsPerUnit = secondsPerUnit(s);
+        float secondsPerUnit = secondsPerUnit(s, d);
         d.miningProgress += dt;
         if (d.miningProgress >= secondsPerUnit) {
             d.miningProgress -= secondsPerUnit;
@@ -243,9 +244,13 @@ public final class DroneController {
         return Math.max(2.2f, d.targetRadius + 2.4f);
     }
 
-    /** An ore scanner fills the bigger hold just as fast: each unit takes less time. */
-    static float secondsPerUnit(GameState s) {
-        return (float) (MINE_SECONDS_PER_UNIT / DroneBoosts.yieldFactor(s));
+    /**
+     * An ore scanner fills the bigger hold just as fast: each unit takes less time. Purer rock comes out
+     * faster too; wrecks, strip sites and wells are not rock, and purity does not touch them.
+     */
+    static float secondsPerUnit(GameState s, Drone d) {
+        double purity = d.takeTargetUnit == null ? OrePurity.yieldFactor(d.targetDeposits) : 1.0;
+        return (float) (MINE_SECONDS_PER_UNIT / (DroneBoosts.yieldFactor(s) * purity));
     }
 
     /** Mines a unit; the work warms the system, drawing hostiles. */

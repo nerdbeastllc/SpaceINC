@@ -47,8 +47,8 @@ The drones are `MINING`, `COMBAT`, `BUILDER`, `LOGISTICS` and `REPAIR`.
 
 New items need no code changes. Two limits:
 
-- A new ore can be bought, sold and refined, but it only appears on planets,
-  moons and asteroids once it is added to `MineralRegistry.java` (#2).
+- A new ore can be bought, sold and refined, and appears on planets, moons and
+  asteroids once it is added to a pool in `deposits.yaml`.
 - A new drone picks one of the five built-in models (`mining`, `combat`,
   `builder`, `logistics`, `repair`) and any of the abilities `mine`, `combat`,
   `build`, `haul`, `repair` and `warp`.
@@ -88,17 +88,12 @@ Each file sits in `src/main/resources/config/`.
 1. **Galaxy systems (`GalaxyMap.java`)**: the 16 systems (id, name, star type,
    core or frontier, map x/y, gate links). Merge them into each system's entry in
    `star_system.yaml`, not into a separate section keyed by the same ids.
-2. **Ore placement (`MineralRegistry.java`)**
-   - 5 ore pools: rocky, volcanic, icy, stony, metallic (pool order affects the
-     generated deposits)
-   - Hand-written deposits for Earth, Mercury, Venus, Mars and Titan, which
-     belong next to those bodies in `star_system.yaml`
-   - Star and gas giant deposits
-   - Purity ranges for core and frontier systems
-
-   `MineralRegistry` lives in `items/`. Phase 6 of
-   `docs/game-review-roadmap.md` plans to move the named-planet deposits into
-   `bodies.yaml` and add ore rarity weights.
+2. ~~**Ore placement (`MineralRegistry.java`)**~~ *Done in phase 6 of
+   `docs/game-review-roadmap.md`*: the ore pools, the Earth, Mercury, Venus,
+   Mars and Titan deposits, star and giant deposits, purity ranges, the purity
+   yield and the rare-ore weights are in `config/deposits.yaml` (its own file, not
+   `bodies.yaml`, which is about surveys and outposts). Pool order still affects
+   the generated deposits.
 3. **`AsteroidType.java`**: 3 asteroid types (name prefix, category, shader
    surface id, tone, color multipliers).
 4. **`AsteroidField.java`**: belt and Oort cloud settings (radius, orbit speed,
@@ -149,7 +144,7 @@ without making the game easier to change.
 ## Suggested order
 
 1. Galaxy systems (#1)
-2. Ore placement (#2)
+2. ~~Ore placement (#2)~~ (done)
 3. Asteroids (#3, #4)
 4. Gameplay tuning (#5–10)
 
