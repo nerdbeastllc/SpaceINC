@@ -28,7 +28,7 @@ tips:
       line: { file: vo_ledger_tip_refining_01, text: "We just sold ore raw. Refined, it's worth several times as much. The status line says how much, and the Sell page shows it beside every ore. Each station runs up to three refineries, so open the refinery, click plus Refinery, wire it up, and keep it fed." }
     - id: second_miner
       when:
-        - { goal: CREDITS, amount: 128000 }
+        - { goal: CREDITS, amount: 64000 }
         - { goal: DRONES_OWNED, target: MINING, amount: 1 }
       unless: { goal: DRONES_OWNED, target: MINING, amount: 2 }
       line: { file: vo_ledger_tip_second_miner_01, text: "We can afford a second mining drone. Two drones bring in twice the ore, which is how growth works, according to the brochure. Any trade exchange sells them, on its Buy page. It goes into the station's hangar. Move it to the cargo hold, and deploy it like the first one." }

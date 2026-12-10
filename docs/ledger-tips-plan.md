@@ -50,7 +50,7 @@ When two tips are due at once, the one listed first in config wins and the other
 ### A second mining drone, then splitting the drones
 
 **Tip:**
-- **When:** the company owns exactly one mining drone (deployed or in a hangar), and credits reach 128,000, a mining drone's price.
+- **When:** the company owns exactly one mining drone (deployed or in a hangar), and credits reach 64,000 (128,000 before game review phase 11), a mining drone's price.
 - **Where:** any trade exchange's BUY terminal. The drone goes into that station's hangar, then into the ship's hold to deploy.
 - **Draft line:** *"We can afford a second mining drone. Two drones mine twice as much ore, which is how growth works, according to the brochure. Trade exchanges sell them."*
 
@@ -93,7 +93,7 @@ These are candidates, grouped by area and ordered roughly by how early a player 
 | Tip | When | What LEDGER points out |
 |---|---|---|
 | ★ Atmospheric recycler | 4,000 credits, none owned | See above |
-| ★ Second mining drone | One miner, 128,000 credits | See above, then the lesson |
+| ★ Second mining drone | One miner, 64,000 credits | See above, then the lesson |
 | ★ Ore scanner | Two or more miners deployed, 2,800 credits, none fitted | +25% ore from every drone trip; trade exchanges sell it |
 | Drone telemetry link | Three or more drones, 3,200 credits | Drones fly 25% faster, so more trips an hour |
 | ★ Cargo expander | Hold over 90% full for the first time | A bigger hold; or drop ore off at a station hangar instead |

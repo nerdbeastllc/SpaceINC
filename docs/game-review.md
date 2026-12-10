@@ -73,6 +73,8 @@ Storage depot parts, worked out: 60 beams, 60 hull plates, 40 deck plates and 20
 
 ### 1. The story doesn't start until hours in, behind the game's biggest grind [V]
 
+> **Resolved in phases 4 and 11: THE_PAPERWORK follows the induction, the depot parts are buyable, and drones cost 64k.** Built; not yet confirmed in a playtest.
+
 **Evidence:**
 - THE_PAPERWORK `offerWhen: STRUCTURES 1` (`missions.yaml:38-45`).
 - The induction homework says "SAVE UP FOR A BUILDER DRONE, THEN BUILD YOUR FIRST STRUCTURE" (`tours/induction.yaml:36`).
@@ -92,6 +94,8 @@ From minute 20 (after the induction) to the first structure, the only new things
 
 ### 2. The real economy is hidden, and the visible one is a trap [V]
 
+> **Resolved in phases 5 and 9: three refineries per NPC station, eight at a player station, the value shown on the Sell page and in a tip.** Built; not yet confirmed in a playtest.
+
 **Evidence:**
 - Refining is worth 6–10× raw (see the table above).
 - Extra refinery nodes are free and unlimited: `maxRefineries: 0`, and the REFINERY toolbar button spawns one at no cost.
@@ -110,6 +114,8 @@ From minute 20 (after the induction) to the first structure, the only new things
 
 ### 3. One click can kill a new player; running out of oxygen is permanent [V]
 
+> **Resolved in phase 7: jump confirmation, CALL FOR TOW, and gentler early fees.** Built; not yet confirmed in a playtest.
+
 **Evidence:**
 - Galaxy map jumps fire on one click or keys 1–9 (`GalaxyMapController`). A second click is asked for only when the jump is one-way (`JumpController.isOneWay`). The induction itself warns "don't click a star: that jumps straight away" (`induction.yaml:295`).
 - Starting xenon is 5 units, so every tier is reachable at minute 1.
@@ -125,6 +131,8 @@ From minute 20 (after the induction) to the first structure, the only new things
 - Pause oxygen while a station window is open and the ship is docked or in trade range.
 
 ### 4. The new threat status reads yellow nearly all the time [V]
+
+> **Resolved in phases 1 and 2: the LIKELY window is narrower, each system keeps its own wait, the heat warning, and F9 is gone.** Built; not yet confirmed in a playtest.
 
 **Evidence:**
 - `SystemAlert.LIKELY_SECONDS = 600`, so HOSTILE ACTIVITY LIKELY shows whenever the next event is under 10 minutes away.
@@ -145,6 +153,8 @@ From minute 20 (after the induction) to the first structure, the only new things
 
 ### 5. The frontier has no economic pull: purity is cosmetic [V]
 
+> **Resolved in phase 6: purity sets mining speed, and rare ores are mostly on the frontier.** Built; not yet confirmed in a playtest.
+
 **Evidence:**
 - Core deposits have purity 12–26 and frontier deposits 65–95 (`MineralRegistry.generateSeeded`, `forPlanet basePurity 14 : 68`).
 - `purityPercent` is read only by the HUD (`HudOverlay.java:488`) and by saves. Refining (`RefineryController.depositRefinedElements`) and selling (`MarketDemand`) ignore it.
@@ -155,6 +165,8 @@ From minute 20 (after the induction) to the first structure, the only new things
 **Fix:** scale refinery yield by purity. For example, `full = floor(10 × efficiency × (0.5 + purity/100))`: core about 0.65× and frontier about 1.3×. This is about five lines in `RefineryGraph.getYield` plus carrying purity on the ore unit. Or, more cheaply, put rare ores (Sperrylite, Electrum, Monazite) only in frontier pools.
 
 ### 6. Rank 4 is a wall in front of Act 3, and nothing explains it [V]
+
+> **Resolved in phase 10: SECOND LANDING, Holdout standing holds while a settlement stands, and the rank card says what is missing.** Built; not yet confirmed in a playtest.
 
 **Evidence:**
 - STORY rank 4 needs `settlements: 1` plus `SITE_PREPARATION` (`company.yaml:258`).
@@ -169,6 +181,8 @@ From minute 20 (after the induction) to the first structure, the only new things
 - Show "NEEDS: FRIENDLY WITH THE HOLDOUTS" on the rank card.
 
 ### 7. Traps, dead items and a useless structure [V]
+
+> **Resolved in phases 2, 4 and 9: the traps and dead items are fixed, rank 1 contracts are doable, and the base station is a hub.** Built; not yet confirmed in a playtest.
 
 - **The atmospheric recycler is a trap that LEDGER recommends.**
   - Price: 50,000 CR (`market`). LEDGER pitches it at 50k (`tips.yaml:18-22`).
@@ -188,12 +202,16 @@ From minute 20 (after the induction) to the first structure, the only new things
 
 ### 8. Story bugs that dead-end or drop content [V]
 
+> **Resolved in phase 3: the Act 4 dead end, rank 6, once lines and offer timers.** Built; not yet confirmed in a playtest.
+
 - **Choosing the ending before THE CODES is done kills Act 4.** `Directive.isOpen` checks only that FOUNDRY is won (`Directive.java:82`). Once an ending is chosen, `hail()` returns "SETTLED" and never raises `DIRECTIVE_OPENED`. THE_CODES' last step waits for that event (`missions.yaml:580`), so it never completes. Its dependants never come: CASE_FOR_THE_DARK, CASE_FOR_THE_CHOIR and LOT_7, which is LEDGER's self-reveal. While THE_CODES sits on the panel, it also blocks the post-game missions. **Fix:** make `isOpen` also require THE_CODES done in STORY.
 - **Rank 6, SOVEREIGN CHARTER, can't be reached.** It has no needs (`company.yaml:260`), and nothing grants it. After the ending the rank card says "NOT OPEN YET" forever. **Fix:** call `ranking.reach(s, 6)` in `Directive.choose()`.
 - **"Once" lines are lost when the comms queue is full.** `Comms.react` marks a line as said before `queue()` can drop it (cap `comms.waiting: 3`). Dropped lines never reach the comms log. Busy fights fill the queue easily. Lines at risk include Rattle's Halcyon hook, RELAY_FOUND, CHOIR_LEVIATHAN_RISEN, archive chain payoffs and speaker intros. **Fix:** mark a line as said only when it is queued, or let once lines use `insist`.
 - **Event-triggered offers start listening late.** `Mission.isDue` starts its `waiting` timer only when it is first checked, and only one mission is checked at a time. The timer resets on load. So THE_FIRST_INVOICE ignores tribute demands raised during earlier missions, and LOT_7's 120-minute timer starts late. The QA checklist already noticed this: "it came very late".
 
 ### 9. The central mystery is optional; set-ups with no payoff [V]
+
+> **Resolved in phases 3 and 10: THE_CODES needs THE SEVERANCE FILE, the bible was trimmed, and the game ends with a card.** Built; not yet confirmed in a playtest.
 
 - **The central mystery can be skipped.** The shortest route to two endings skips THE_SONG and THE_SEVERANCE_FILE. A player can choose the fate of the Choir without ever having heard it or learned the truth about the Severance. **Fix:** make THE_SEVERANCE_FILE a requirement of THE_CODES.
 - **Orbis Mutual goes nowhere.** It has a faction, a station, a hull and an escort fee, but no missions, speaker or contracts, and no reputation rule moves its standing except +1 for a saved convoy. The bible's Act 1 loan was deferred three times. **Fix:** cut it from the bible, or build the loan as a small Act 1 mission.
@@ -212,6 +230,8 @@ From minute 20 (after the induction) to the first structure, the only new things
 
 ### 10. Too many clicks for the core loops [V]
 
+> **Resolved in phases 2 and 8: trade from the hold, send miners to work, keep the target, Esc and the controls screen.** Built; not yet confirmed in a playtest.
+
 - **Selling:** the sell screen lists only the station hangar (`MarketSellOverlay.java:19`). The loop is: select station → GO TO → wait → INVENTORY → drag ore → select station again → SELL → SELL ALL. That is 7 or more actions, every trip.
 - **Buying:** purchases land in the hangar and must be dragged into the hold. This is how the induction teaches buying oxygen (`AIR_ABOARD`).
 - **Deploying a drone:** I → click drone → DEPLOY → close → select the asteroid again → ASSIGN. A cargo click replaces the selected world target on the shared card (`induction.yaml:148, 213-216`).
@@ -224,6 +244,8 @@ From minute 20 (after the induction) to the first structure, the only new things
   - Have Esc close the topmost window first.
 
 ### 11. Failure costs scale with wealth and hit hardest when the player is poorest [V]
+
+> **Resolved in phase 7: fees are capped early on, and a tow is always on offer.** Built; not yet confirmed in a playtest.
 
 - **Disabled ship:** the tow takes 25% of credits, hull comes back at 25%, and repair is 5 CR per hull point. That is about 1,875 CR to mend a 500-hull ship. For a player saving toward 128k, losing 25% at 100k erases about 40 minutes of raw mining.
 - **Stranded:** rescue takes 50% of credits *and* all ore, element and sub-component cargo.

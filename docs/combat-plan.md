@@ -674,7 +674,8 @@ Zero hull gives a new `Peril.DISABLED` state, using the existing rescue screen a
 - Each drone has HP: mining 200, builder 250, logistics 400, combat 500 hull plus 200 shield.
 - At **tiers 1 to 3 a drone at zero HP is DISABLED**: it drifts, can be recalled by flying within 5 km, and
   needs a repair (credits at a station, or a repair kit). At **tiers 4 and 5 it is destroyed**, and drones
-  cost 128,000 credits, so that is the frontier's real risk. **(Q)**
+  cost 64,000 to 140,000 credits (mining and builder drones 64,000 since game review phase 11), so that is
+  the frontier's real risk. **(Q)**
 - **Combat drones** get orders: GUARD SHIP (orbit the ship at 8 km and engage hostiles that attack it or
   the fleet), ATTACK MY TARGET, DEFEND STRUCTURE or MINING SITE, and STOP. They use the tier 3 profile.
   Combat drone DPS is about 30 (an internal autocannon at Mk I).

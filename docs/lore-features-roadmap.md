@@ -123,7 +123,7 @@ it, so nobody is locked out of the next.
   once combat training is over, and then when the player has 250,000 CR and has found the Sol
   fabrication yard, or has placed a proto structure. It covers buying a blueprint, setting up the
   factory, the first job, the build menu, placing a proto structure and builder drones. A player who
-  cannot yet afford a builder drone (128,000 CR) finishes at that step (`onlyIf`), and the homework
+  cannot yet afford a builder drone (64,000 CR since game review phase 11) finishes at that step (`onlyIf`), and the homework
   (finish the structure) covers the rest.
 
 A tour's YAML sets its panel titles, its offer conditions (`offerWhen`: the tour it follows, then any
@@ -1865,7 +1865,7 @@ parts, each committed and QA'd on its own:
 
 ## Story pass 2 in detail: Act 2, the frontier
 
-**Status:** designed 2026-12-05, not built. Rank 4 decided with the user: the settlement and the reveal (S2.6).
+**Status:** designed 2026-12-05; built as 2a and 2b (17c9c15, 00f2e3b), awaiting QA. Rank 4 decided with the user: the settlement and the reveal (S2.6). Game review phase 10 added SECOND LANDING to make that settlement reachable on purpose.
 
 Act 2 runs from THE CHARTER (rank 3) to the layer 2 reveal in Rigel (bible 8, "Act 2: The Charter").
 The player leaves the core for the first time and meets the near frontier:

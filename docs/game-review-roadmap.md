@@ -65,7 +65,7 @@ Phases 0, 1, 2, 3, 4, 7 and 8 do not depend on each other and can run in paralle
 
 ## Phase 0: Documentation baseline
 
-> **Status: done in the working tree, 2026-12-09, not yet committed.** All 16 items below are fixed. `python3 tools/check_voice_script.py` passes: config, both voice-script files and the audio all have the same 713 lines.
+> **Status: done, committed in 4d0f869 (2026-12-09).** All 16 items below are fixed. `python3 tools/check_voice_script.py` passes: config, both voice-script files and the audio all have the same 713 lines.
 >
 > Found while doing it, for follow-up:
 > - `vo_ledger_relay_found_01` and `vo_ledger_chosen_shut_down_01`: config and the script say "two hundred years", but the recorded audio may still say "four hundred". **Listen to both, and re-record them if needed.**
@@ -160,7 +160,7 @@ Findings come from a sweep of every doc against `921cc1d`. The line numbers belo
 
 *Finish this on the open branch before it merges, so the new feature does not ship as permanently yellow.*
 
-> **Status:** built on `feature/threat-status` (not yet committed). The heat warning is a status line, not a voiced comms line, so it needs no new recording and the voice script is unchanged; a voiced LEDGER line can follow if wanted. New tests: `LikelyWindowTest`, `SystemVisitsTest`, `HeatWarningTest`, `AdaptingNewsTest`, `SystemVisitSavesTest`.
+> **Status:** built on `feature/threat-status`, committed in ebb709a and merged into dev. The heat warning is a status line, not a voiced comms line, so it needs no new recording and the voice script is unchanged; a voiced LEDGER line can follow if wanted. New tests: `LikelyWindowTest`, `SystemVisitsTest`, `HeatWarningTest`, `AdaptingNewsTest`, `SystemVisitSavesTest`.
 
 1. **`SystemAlert`:** LIKELY means announced (raid warning, tribute, ambush, hostiles present) or `secondsToNextEvent ≤ 0.5 × leastMinutes(tier) × 60` ⚑A1.
    - Today the window is 600 s, and every tier's longest wait is 10 minutes or less, so it is always yellow.
@@ -184,7 +184,7 @@ Findings come from a sweep of every doc against `921cc1d`. The line numbers belo
 
 Config and small code changes, one branch, no design work.
 
-> **Status:** built on `feature/quick-fixes` (not yet committed). F9 is gone; the raid is the console's `raid` cheat. Esc now closes the pause menu first when it is open, then one window a time (`ui.EscapeKey`). The recycler tip's text says "four thousand credits", but `vo_ledger_tip_recycler_01` still needs re-recording. New tests: `RaidCommandTest`, `EscapeClosesWindowsTest`, `QuickFixValuesTest`, `ThreatHintsTest`, `ControlsListTest`.
+> **Status:** built on `feature/quick-fixes`, committed in 04a22b4 and merged into dev. F9 is gone; the raid is the console's `raid` cheat. Esc now closes the pause menu first when it is open, then one window a time (`ui.EscapeKey`). The recycler tip's text says "four thousand credits", but `vo_ledger_tip_recycler_01` still needs re-recording. New tests: `RaidCommandTest`, `EscapeClosesWindowsTest`, `QuickFixValuesTest`, `ThreatHintsTest`, `ControlsListTest`.
 
 | Fix | Where |
 |---|---|
@@ -213,7 +213,7 @@ Config and small code changes, one branch, no design work.
 
 ## Phase 3: Story bugs and contradictions
 
-> **Status:** built on `feature/story-fixes` (not yet committed). Item 1 differs from the plan below: `isOpen` cannot need THE_CODES, since THE_CODES' last step is to hail the relay and read the directive, which only opens once `isOpen` is true. Hailing still opens the window; an ending can be chosen only once THE_CODES is done (`Directive.press`). Rank 6 comes with the ending; an older save with an ending chosen settles THE_CODES, the cases and LOT_7, and reaches rank 6, on load (`Directive.settleLoaded`). Once lines are always queued; offer timers start at the earlier mission's MISSION_DONE and are saved (`MissionState.waiting_since`); THE_FIRST_INVOICE uses a new `EVER_RAISED` goal. The Take Command epilogue is a text card, so it needed no recording; the THE_COMPACT offer needs re-recording (`voice-script.md` 4.27). New tests: `SettledEndingTest`, `CommsOnceLinesTest`, `OfferTimersTest`, `TopRankTextTest`.
+> **Status:** built on `feature/story-fixes`, committed in f69e08c and merged into dev. Item 1 differs from the plan below: `isOpen` cannot need THE_CODES, since THE_CODES' last step is to hail the relay and read the directive, which only opens once `isOpen` is true. Hailing still opens the window; an ending can be chosen only once THE_CODES is done (`Directive.press`). Rank 6 comes with the ending; an older save with an ending chosen settles THE_CODES, the cases and LOT_7, and reaches rank 6, on load (`Directive.settleLoaded`). Once lines are always queued; offer timers start at the earlier mission's MISSION_DONE and are saved (`MissionState.waiting_since`); THE_FIRST_INVOICE uses a new `EVER_RAISED` goal. The Take Command epilogue is a text card, so it needed no recording; the THE_COMPACT offer needs re-recording (`voice-script.md` 4.27). New tests: `SettledEndingTest`, `CommsOnceLinesTest`, `OfferTimersTest`, `TopRankTextTest`.
 
 1. **Dead end in Act 4.** `Directive.isOpen` also requires `missions.isDone("THE_CODES")` in STORY (`Directive.java:82`).
    - Saves where the ending is already chosen: settle THE_CODES, the two CASE missions and LOT_7 as skipped on load, so they stop blocking the post-game missions.
@@ -250,7 +250,7 @@ Config and small code changes, one branch, no design work.
 
 *The biggest change to how the game feels. Target: the first story mission at about 25 minutes, the first structure at about 1–1.5 hours.*
 
-> **Status:** built on `feature/first-structure`. THE_PAPERWORK's steps were already gate, Bureau, contract, finish, so only its trigger changed. `TOUR_OVER` now counts a tour whose homework is still open as over, as the tours themselves do (`Induction.isOver`); without that, THE_PAPERWORK would still have waited for the first structure, the induction's homework. The four depot parts are sold at 170, 540, 210 and 200 CR. No voice line changed: the induction homework and the fabrication pitch are panel text, and BUY_BP's "250,000" is still the blueprint's price. Contracts needed no change. New tests: `OpeningOrderTest`, `FirstStructurePartsTest`. The timeline check is at the end of this doc.
+> **Status:** built on `feature/first-structure`, committed in 0e0ce4d and merged into dev. THE_PAPERWORK's steps were already gate, Bureau, contract, finish, so only its trigger changed. `TOUR_OVER` now counts a tour whose homework is still open as over, as the tours themselves do (`Induction.isOver`); without that, THE_PAPERWORK would still have waited for the first structure, the induction's homework. The four depot parts are sold at 170, 540, 210 and 200 CR. No voice line changed: the induction homework and the fabrication pitch are panel text, and BUY_BP's "250,000" is still the blueprint's price. Contracts needed no change. New tests: `OpeningOrderTest`, `FirstStructurePartsTest`. The timeline check is at the end of this doc.
 
 1. **Story start.** THE_PAPERWORK `offerWhen`: induction done or skipped (a new goal, or `MINUTES_PASSED: 15`). Its steps then become:
    - gate to Centauri;
@@ -293,7 +293,7 @@ Config and small code changes, one branch, no design work.
 
 ## Phase 5: Refining, capped and taught
 
-> **Status:** built on `feature/refining`.
+> **Status:** built on `feature/refining`, committed in b9718ef (lines recorded in 2e7f13a) and merged into dev.
 > - **Cap:** an NPC station runs 3 refinery nodes and a player structure 8 (`RefineryLimit`). The window shows "REFINERIES: 2 / 3" where EFFICIENCY/LOSS was, and greys out + REFINERY at the cap. Old saves keep extra nodes, but only the first 3 run.
 > - **Teach:** the tip's spoken line cannot carry real numbers, so the numbers are in two places instead. After a raw sale the status line reads "SOLD 40X HEMATITE ORE FOR 1120 CR. REFINED, ABOUT 7120 CR". The Sell page shows "REFINED: ABOUT Y CR EACH" under each raw ore (`RefinedValue`, at the station's current prices, less the fee).
 > - **The tip itself:** `vo_ledger_tip_refining_01` is said once, after the first raw sale (the new lasting event RAW_ORE_SOLD). It and the induction's changed REFINERY_WIRE done line were recorded on 2026-12-09.
@@ -324,7 +324,7 @@ Config and small code changes, one branch, no design work.
 
 ## Phase 6: Purity and rare ores
 
-> **Status:** built on `feature/ore-purity`.
+> **Status:** built on `feature/ore-purity`, committed in 75c18bb and merged into dev.
 > - **Yield:** the plan scaled units with a carried fraction. Scaling the time per unit gives the same rate with no new drone state: `DroneController.secondsPerUnit(s, d)` divides by the target's purity factor, weighted by share (`OrePurity`), and off-screen drones use the same call. Wrecks, strip sites and wells (targets with `takeTargetUnit`) stay at ×1. An outpost fixes its factor when placed (`PlayerStructure.yieldFactor`, saved as `yield_factor`); outposts in older saves load at ×1. Gas harvesters go by their giant's purity too.
 > - **Rarity:** a rare ore drawn for a core body is kept with a chance of 1 in 5 (weight 1 against 5) and drawn again otherwise, then held to 10% of the mix, with the rest going to the body's biggest common ore. On the frontier the draw is unchanged, so frontier bodies keep the ores they had. Core bodies other than the named ones may now hold different ores in older saves; they are worked out from the seed each time and were never saved. Drones away from their system keep their saved mix. Measured over 2000 bodies, core bodies yield well under a fifth of the frontier's rare ore.
 > - **Config:** everything went into a new `config/deposits.yaml` instead of `bodies.yaml`, which covers surveys and outposts. `MineralRegistry` names no body.
@@ -363,7 +363,7 @@ Config and small code changes, one branch, no design work.
 
 ## Phase 7: Safety and failure
 
-> **Status:** built on `feature/safety-net`.
+> **Status:** built on `feature/safety-net`, committed in dc874ec and merged into dev.
 > - **Jump confirmation:** the existing one-way question (`unconfirmedJumpId`) now also covers tier 3 and up (`survival.confirmJumpTier`), for clicks and number keys alike. The prompt reads "PROXIMA REACH - TIER 3 CONTESTED - JUMP? CLICK OR PRESS AGAIN" (the bitmap font has no "·"), on the status line and the map's bottom strip.
 > - **CALL FOR TOW** (`TowCall`, `TowButton`): a second row on the ship card. The second click within 10 s tows for the rescue's 50%, keeps the cargo and fills the hydrogen. Refused while the system is UNDER ATTACK or the ship is already in peril. It grants no grace period.
 > - **Oxygen pause** (`StationRest`): the market, the station hangar, the refinery or the factory open, within trade range (22 km) of the active station.
@@ -396,7 +396,7 @@ Config and small code changes, one branch, no design work.
 
 ## Phase 8: Fewer clicks
 
-> **Status:** built on `feature/fewer-clicks` (not yet committed).
+> **Status:** built on `feature/fewer-clicks`, committed in 09bfd46 and merged into dev.
 > - **Sell** (`SellRows`, `MarketTerminal`): the SELL terminal lists the hangar, then the hold marked "(IN HOLD)" while within 22 km. Empty text: "NOTHING TO SELL. FLY IN RANGE TO SELL FROM YOUR HOLD."
 > - **Buy** (`MarketDelivery`): a "DELIVER: HOLD / HANGAR" switch on the BUY title bar, on by default (`GameState.buyToHold`, not saved). Out of range it says "HANGAR (FAR)". A full hold refuses the purchase rather than spilling into the hangar.
 > - **Deploy** (`DeployOrders`, `AsteroidField.nearest`): mining drones go to the selected target if it has ore, else the nearest asteroid; the status adds ", SENT TO MINE <NAME>". Other drone types are not sent.
@@ -425,7 +425,7 @@ Config and small code changes, one branch, no design work.
 
 ⚑A6.
 
-> **Status:** built on `feature/station-hub` (not yet committed).
+> **Status:** built on `feature/station-hub`, committed in d2a00fb and merged into dev.
 > - **Refinery** (`RefinerySite`): the finished base station's card has a gold REFINERY button where a factory has FACTORY. No fee, 8 refineries, and a new layout starts at `refinery.playerEfficiency: 0.60`, so a common element yields 6 a cycle instead of 5. The refinery window now shows "EFFICIENCY n%  LOSS n%" at every station, and "NO FEE" or the fee. The window opens on a `RefinerySite`, not on `activeStation`; with none chosen it falls back to the active station, and a jump forgets it.
 > - **Supplies** (`StationSupplies`, `SupplyButtons`): a third row on the card sells packs of 10 oxygen, 5 hydrogen and 2 xenon (`economy.playerStation.supplyPacks`) at the listed core price, into the hold, within 22 km of a working station. The card is 196 high.
 > - **Tow point** (`TowDestination`): every tow and rescue goes to the nearest working base station in the system first. From a system with no station it jumps to a base station's system before Sol. The status line names the place.
@@ -455,7 +455,7 @@ Config and small code changes, one branch, no design work.
 
 *The bridge into the planet milestone.*
 
-> **Status:** built on `feature/second-landing` (2026-12-10, not yet committed). All seven items are in.
+> **Status:** built on `feature/second-landing`, committed in afcf458 (2026-12-10) and merged into dev. All seven items are in.
 > Where it differs from the plan below, or adds to it:
 > - **SECOND LANDING** uses three new goals: `SETTLEABLE_SURVEYED` and `SETTLEABLE_OUTPOST` (a world in the
 >   ship's system that could be settled, surveyed or with a working outpost) and `SETTLEMENTS`. The goods are
@@ -509,6 +509,13 @@ Config and small code changes, one branch, no design work.
 ---
 
 ## Phase 11: Economy retune and QA
+
+> **Status:** built on `feature/economy-qa` (2026-12-10, not yet committed). Items 1 and 4 are done; items 2 and 3 need a playtest and are not done.
+> - **Prices** (`items.yaml` only, chosen with the user): mining and builder drones 128k → 64k. The factory and base-station blueprints cost about a third: automation 1.2M → 400k, computer core 900k → 300k, life support 950k → 320k, radiator 520k → 175k, conduit 480k → 160k, armored window 380k → 130k, each still selling for 60% of its price. The four depot-part blueprints, the drone blueprints and the combat, logistics and repair drones are unchanged. The second-miner tip and the fabrication tour's builder step moved to 64,000 with them; the tip's spoken line names no price, so nothing needs recording.
+> - **Timeline:** see "Timeline check after phase 11" at the end of this doc.
+> - **QA (item 2):** `lore-qa-checklist.md` (59 items) and `combat-qa-checklist.md` (115 items) are still all unticked. They need the game played, and that was not done here.
+> - **Close-out (item 4):** the voice check passes; every status line is current; `package-structure.md` matches the code; `release-legal-checklist.md` was re-checked; every finding in `game-review.md` has a "Resolved in phase N" note. The roadmap is complete except for the playtest and QA.
+> - **Tests:** no new test classes, and no code changed. No test hard-codes a changed price (`TourGoalsTest` passes 128000 as its own amount). Existing tests were not run against the new config.
 
 1. Rerun the review's milestone table with phases 4–6 and 9 in. Target times:
 
@@ -627,3 +634,18 @@ The review's milestone table, worked out again with phase 4's numbers [I]. Incom
 
 **Against the targets:** the first story mission now comes at about 15–20 minutes (target: about 25), and a fresh STORY game offers it well within 30 minutes. The first structure costs about a seventh of what it did, but a player who only sells raw ore still needs about 4.5 hours, because the builder drone (128k) is now most of the cost. The 1–1.5 hour target depends on phase 5 teaching refining. If it is still missed after phase 5, the next lever is the builder drone's price, not the parts.
 
+---
+
+## Timeline check after phase 11
+
+Worked out from the config [I], ±50%, for a player who refines (phase 5: about 100–130k CR an hour per drone feeding three nodes, plus about 20k CR an hour of surplus raw ore). Not measured in play.
+
+| Milestone | Gate now | Before phase 11 | After phase 11 | Target |
+|---|---|---|---|---|
+| First story mission | induction over or skipped, or 15 min | ~15–20 min | ~15–20 min | ≤ 30 min ✔ |
+| Second drone | 64k (was 128k) | ~70 min | **~40 min** | 30–60 min ✔ |
+| First structure (storage depot) | ~55k of parts + a 64k builder drone ≈ 119k | ~1.5–2.1 h | **~1–1.3 h** | 1–1.5 h ✔ |
+| First player factory | blueprints for beam, hull, wire, automation, computer, conduit and radiator ≈ 1.89M (was 3.95M), plus parts | ~13 h | **~5 h** | 4–6 h ✔ |
+| Rank 3 (THE_CHARTER, 2M net worth) | 10 contracts + 2M net worth | ~9–10 h | **~8 h** | 6–9 h ✔ |
+
+A player who only sells raw ore (about 36k CR an hour) is still far slower: about 2 hours to the second drone and 3–3.5 hours to the first structure. The refining tip and the Sell page's REFINED column are how the game moves them onto the faster path. These hours are estimates: a playtest should time the first structure and the first factory before the prices are called final.

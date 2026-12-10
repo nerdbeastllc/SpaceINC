@@ -1107,9 +1107,9 @@ market:
   - { item: FRONTIER_TEXTILES, sell: 260 }
   - { item: METALLIC_HYDROGEN, sell: 210 }
   - { item: VOLATILE_ICES,     sell: 160 }
-  - { item: DRONE_MINING,     buy: 128000, sell: 12000 }
+  - { item: DRONE_MINING,     buy: 64000, sell: 12000 }
   - { item: DRONE_COMBAT,     buy: 128000, sell: 12000 }
-  - { item: DRONE_BUILDER,    buy: 128000, sell: 12000 }
+  - { item: DRONE_BUILDER,    buy: 64000, sell: 12000 }
   - { item: DRONE_LOGISTICS,  buy: 128000, sell: 12000 }
   - { item: DRONE_REPAIR,     buy: 140000, sell: 13000 }
   - { item: MOD_PULSE_LASER,    buy: 1800,  sell: 1200 }
@@ -1215,16 +1215,16 @@ factoryMarket:
   - { item: BP_WIRE_HARNESS,     buy: 250000,  sell: 150000 }
   - { item: BP_HULL_PLATE,       buy: 300000,  sell: 180000 }
   - { item: BP_STRUCTURAL_BEAM,  buy: 300000,  sell: 180000 }
-  - { item: BP_ARMORED_WINDOW,   buy: 380000,  sell: 220000 }
+  - { item: BP_ARMORED_WINDOW,   buy: 130000,  sell: 78000 }
   - { item: BP_DECK_PLATING,     buy: 350000,  sell: 210000 }
-  - { item: BP_POWER_CONDUIT,    buy: 480000,  sell: 280000 }
+  - { item: BP_POWER_CONDUIT,    buy: 160000,  sell: 96000 }
   - { item: BP_CAPACITOR_ARRAY,  buy: 620000,  sell: 360000 }
-  - { item: BP_THERMAL_RADIATOR, buy: 520000,  sell: 310000 }
+  - { item: BP_THERMAL_RADIATOR, buy: 175000,  sell: 105000 }
   - { item: BP_SHIELD_COIL,      buy: 850000,  sell: 500000 }
   - { item: BP_ENGINE_COMP,      buy: 820000,  sell: 490000 }
-  - { item: BP_COMPUTER_CORE,    buy: 900000,  sell: 540000 }
-  - { item: BP_AUTOMATION_EQUIP, buy: 1200000, sell: 720000 }
-  - { item: BP_LIFE_SUPPORT,     buy: 950000,  sell: 570000 }
+  - { item: BP_COMPUTER_CORE,    buy: 300000,  sell: 180000 }
+  - { item: BP_AUTOMATION_EQUIP, buy: 400000,  sell: 240000 }
+  - { item: BP_LIFE_SUPPORT,     buy: 320000,  sell: 192000 }
   - { item: BP_SENSOR_MATRIX,    buy: 1100000, sell: 660000 }
   - { item: BP_REPAIR_KIT,       buy: 400000,  sell: 240000 }
   - { item: BP_DRONE_MINING,     buy: 1500000, sell: 900000 }

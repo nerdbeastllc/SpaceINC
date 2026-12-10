@@ -246,7 +246,7 @@ Said once a game, only when the game is calm (config/tips.yaml).
 |---|---|---|---|
 | vo_ledger_tip_refining_01 | The first sale of raw ore (a tip, once a game) | We just sold ore raw. Refined, it's worth several times as much. The status line says how much, and the Sell page shows it beside every ore. Each station runs up to three refineries, so open the refinery, click plus Refinery, wire it up, and keep it fed. | Helpful, a little pointed: we've been leaving money on the table. |
 | vo_ledger_tip_recycler_01 | 4,000 CR and no atmospheric recycler owned (a tip, once a game) | We've reached four thousand credits. That's enough for an atmospheric recycler. It cleans the cabin air, so we breathe half as much oxygen, and every unit lasts twice as long. Any trade exchange sells one, on its Buy page. Fit it in a utility slot, and I'll stop doing the maths on how long you've got. | Helpful, dry on the last clause. |
-| vo_ledger_tip_second_miner_01 | 128,000 CR and only one mining drone owned (a tip, once a game) | We can afford a second mining drone. Two drones bring in twice the ore, which is how growth works, according to the brochure. Any trade exchange sells them, on its Buy page. It goes into the station's hangar. Move it to the cargo hold, and deploy it like the first one. | Brisk, a little salesy on "according to the brochure." |
+| vo_ledger_tip_second_miner_01 | 64,000 CR and only one mining drone owned (a tip, once a game) | We can afford a second mining drone. Two drones bring in twice the ore, which is how growth works, according to the brochure. Any trade exchange sells them, on its Buy page. It goes into the station's hangar. Move it to the cargo hold, and deploy it like the first one. | Brisk, a little salesy on "according to the brochure." |
 | vo_ledger_tip_ore_scanner_01 | Two mining drones out, 2,800 CR, no ore scanner owned (a tip, once a game) | With two drones mining, a deep-core ore scanner would pay for itself. It guides the drones to richer veins, for a quarter more ore every trip. Any trade exchange sells one, on its Buy page. It fits in a utility slot. | Practical, a little enthusiastic. |
 | vo_ledger_tip_salvaging_01 | Wrecks in the system with a mining drone out and not salvaging (a tip, once a game) | There are wrecks out there, and mining drones can salvage them. Left click a wreck, and click Salvage all wrecks on its card. Or press C for fleet command, click Set target, then Salvage wrecks. Waste not. | Helpful. Dry on "Waste not." |
 | vo_ledger_tip_dropoff_01 | Miners deliver to the ship and the hold is 95% full (a tip, once a game) | Our hold is full, and the drones are still bringing ore to us. They can deliver to a station's hangar instead. Click Drone dropoff on a station's card. Or press C for fleet command, click Set dropoff, and choose the station. | Clear and practical. |
@@ -626,7 +626,7 @@ as the induction: every line names the exact key or button and the other ways to
 The third tour, offered once combat training is over or skipped, and then when the player has 250,000 CR
 (the cheapest blueprint) and has found the Sol fabrication yard, or has placed a proto structure. It covers
 blueprints, the factory, the build menu and builder drones. A player who cannot yet afford a builder drone
-(128,000 CR) finishes at that step, and the graduation line and homework cover the rest.
+(64,000 CR) finishes at that step, and the graduation line and homework cover the rest.
 
 **Recorded:** yes, with Eleven v3 and the LEDGER voice, one take each.
 

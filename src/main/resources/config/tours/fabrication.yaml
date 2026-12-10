@@ -148,8 +148,8 @@ tour:
     - id: GET_BUILDER
       goal: BUILDER_OWNED
       nudgeSeconds: 180
-      onlyIf: { goal: BUILDER_AFFORDABLE, amount: 128000 }
-      objective: "BUY A BUILDER DRONE (128,000 CR) AT A TRADE EXCHANGE AND DRAG IT FROM THE HANGAR INTO YOUR CARGO HOLD"
+      onlyIf: { goal: BUILDER_AFFORDABLE, amount: 64000 }
+      objective: "BUY A BUILDER DRONE (64,000 CR) AT A TRADE EXCHANGE AND DRAG IT FROM THE HANGAR INTO YOUR CARGO HOLD"
       start: { file: vo_ledger_fab_get_builder_01, text: "Module six: builders. Only builder drones can fit parts to a structure. Buy one at a trade exchange, for a hundred and twenty eight thousand credits. It goes into the station's hangar, so click Inventory on the station's card to open the hangar, press I to open the cargo hold, and drag the drone across." }
       nudge: { file: vo_ledger_fab_get_builder_nudge_01, text: "A builder drone, from a trade exchange. Then drag it from the hangar into the cargo hold. Exactly like the air, in the induction." }
       done: { file: vo_ledger_fab_get_builder_done_01, text: "A builder drone. Our first employee who actually builds things. The rest of us supervise." }
