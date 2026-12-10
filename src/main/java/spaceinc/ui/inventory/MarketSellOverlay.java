@@ -5,38 +5,43 @@ import spaceinc.game.GameState;
 import spaceinc.items.ShipInventory;
 import spaceinc.ui.hud.HudOverlay;
 
+import java.util.List;
+
 /**
- * The rows of a station's SELL terminal, showing what the station pays right now.
+ * The rows of a station's SELL terminal, showing what the station pays right now: the station hangar,
+ * then the ship's hold when it is in range (marked IN HOLD).
  */
 public final class MarketSellOverlay {
     /** Where the rows go and which of them are in view. */
     public record Rows(float x, float y, float width, int visible, int scroll) {}
 
     private static final float ROW_HEIGHT = 38f;
+    static final String EMPTY = "NOTHING TO SELL. FLY IN RANGE TO SELL FROM YOUR HOLD.";
 
     private MarketSellOverlay() {}
 
     public static void draw(HudOverlay hud, GameState s, Rows rows) {
-        ShipInventory hangar = s.getHangarFor(s.activeStation);
-        if (hangar.items.isEmpty()) {
-            hud.drawText(rows.x() + 20, rows.y() + 16, 1.4f,
-                "STATION HANGAR IS EMPTY. TRANSFER ITEMS TO SELL.", HudOverlay.MUTED);
+        List<SellRows.Row> sellable = SellRows.of(s);
+        if (sellable.isEmpty()) {
+            hud.drawText(rows.x() + 20, rows.y() + 16, 1.4f, EMPTY, HudOverlay.MUTED);
             return;
         }
         float rowY = rows.y();
-        int end = Math.min(hangar.items.size(), rows.scroll() + rows.visible());
+        int end = Math.min(sellable.size(), rows.scroll() + rows.visible());
         for (int i = rows.scroll(); i < end; i++) {
-            ShipInventory.CargoItem item = hangar.items.get(i);
-            drawName(hud, s, item, new Rows(rows.x() + 16, rowY, 0f, 1, 0));
+            SellRows.Row row = sellable.get(i);
+            ShipInventory.CargoItem item = row.item();
+            drawName(hud, s, row, new Rows(rows.x() + 16, rowY, 0f, 1, 0));
             drawPrice(hud, s, item.id, new Rows(rows.x() + rows.width() - 290, rowY, 0f, 1, 0));
             drawButtons(hud, rows.x() + rows.width(), rowY);
             rowY += ROW_HEIGHT;
         }
     }
 
-    /** The item and how many; raw ore also shows what one unit is worth refined here. */
-    private static void drawName(HudOverlay hud, GameState s, ShipInventory.CargoItem item, Rows at) {
-        String name = item.name + " X" + item.count;
+    /** The item, how many and where; raw ore also shows what one unit is worth refined here. */
+    private static void drawName(HudOverlay hud, GameState s, SellRows.Row row, Rows at) {
+        ShipInventory.CargoItem item = row.item();
+        String name = item.name + " X" + item.count + (row.inHold() ? "  (IN HOLD)" : "");
         int refined = RefinedValue.perUnit(s, s.activeStation.id, item.id);
         if (refined <= 0) {
             hud.drawText(at.x(), at.y() + 8, 1.35f, name, HudOverlay.WHITE);

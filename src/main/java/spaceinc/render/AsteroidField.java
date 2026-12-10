@@ -294,6 +294,23 @@ public class AsteroidField {
         return bestIdx;
     }
 
+    /** The rock nearest a point at this orbit time, or -1 if there are none. */
+    public int nearest(Vector3f from, float elapsed) {
+        int best = -1;
+        float bestDistance = Float.MAX_VALUE;
+        Vector3f pos = new Vector3f();
+        for (int i = 0; i < instanceCount; i++) {
+            float a = startAngle[i] + elapsed * orbitSpeed[i];
+            pos.set((float) Math.cos(a) * orbitR[i], yOffset[i], (float) Math.sin(a) * orbitR[i]);
+            float distance = pos.distanceSquared(from);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = i;
+            }
+        }
+        return best;
+    }
+
     public void setCoreFederation(boolean isCoreFederation) {
         this.isCoreFederation = isCoreFederation;
     }

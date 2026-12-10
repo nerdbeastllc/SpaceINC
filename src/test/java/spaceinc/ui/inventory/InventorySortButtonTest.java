@@ -65,21 +65,21 @@ class InventorySortButtonTest {
 
     @Test
     void sortingClosesTheInfoPanelOfAStackThatWasJoinedAway() {
-        game.selectedTarget = TargetInfo.forCargoItem(second, game.ship);
+        game.itemCard = TargetInfo.forCargoItem(second, game.ship);
 
         InventorySortButton.sort(game, hold);
 
-        assertNull(game.selectedTarget);
+        assertNull(game.itemCard);
     }
 
     @Test
     void sortingKeepsTheInfoPanelOfAStackThatRemains() {
         TargetInfo panel = TargetInfo.forCargoItem(first, game.ship);
-        game.selectedTarget = panel;
+        game.itemCard = panel;
 
         InventorySortButton.sort(game, hold);
 
-        assertSame(panel, game.selectedTarget);
+        assertSame(panel, game.itemCard);
     }
 
     @Test

@@ -38,7 +38,7 @@ class InventoryDragAndDropTest {
 
             assertSame(iron, scene.ship.selectedItem);
             assertSame(iron, scene.game.draggingItem);
-            assertSame(iron, scene.game.selectedTarget.cargoItem);
+            assertSame(iron, scene.game.itemCard.cargoItem);
             assertEquals("INSPECTING: IRON", scene.game.statusMsg);
             assertNull(scene.game.splitSourceItem);
         }

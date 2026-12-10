@@ -95,7 +95,7 @@ The player's ship outside of fighting: hull, fitting, tanks, flying, travel, sur
 
 The player's drones and their work: the drone, its type, deployment and orders, boosts from mods, mining, building, repairing and salvage, jumping and warping with the ship, and work carried on in systems the player is not in (`Offscreen*`).
 
-`BuilderDroneController`, `Drone`, `DroneBoosts`, `DroneController`, `DroneJump`, `DroneType`, `DroneWarp`, `FleetCommand`, `OffscreenArrival`, `OffscreenBuilding`, `OffscreenDrones`, `OffscreenMining`, `OffscreenRepairs`, `OffscreenRound`, `OffscreenWork`, `RepairDroneController`, `SalvageOrder`
+`BuilderDroneController`, `DeployOrders`, `Drone`, `DroneBoosts`, `DroneController`, `DroneJump`, `DroneType`, `DroneWarp`, `FleetCommand`, `OffscreenArrival`, `OffscreenBuilding`, `OffscreenDrones`, `OffscreenMining`, `OffscreenRepairs`, `OffscreenRound`, `OffscreenWork`, `RepairDroneController`, `SalvageOrder`
 
 ### `spaceinc.drones.logistics`
 
@@ -191,7 +191,7 @@ Full-screen menus: title, game mode, pause, save/load/settings, controls, system
 
 Cargo, hangar, fitting and market windows.
 
-`FittingOverlay`, `FittingUiController`, `InventorySortButton`, `InventoryUiController`, `LogisticsPickupButton`, `MarketSellOverlay`, `StorageWindow`
+`FittingOverlay`, `FittingUiController`, `InventorySortButton`, `InventoryUiController`, `LogisticsPickupButton`, `MarketDelivery`, `MarketSellOverlay`, `MarketTerminal`, `SellRows`, `StorageWindow`
 
 ### `spaceinc.ui.fleet`
 

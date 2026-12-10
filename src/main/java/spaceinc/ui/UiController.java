@@ -4,7 +4,6 @@ import spaceinc.drones.BuilderDroneController;
 import spaceinc.drones.DroneController;
 import spaceinc.drones.FleetCommand;
 import spaceinc.economy.MarketCatalog;
-import spaceinc.economy.MarketSales;
 import spaceinc.economy.StationTrade;
 import spaceinc.game.GameState;
 import spaceinc.game.Peril;
@@ -15,8 +14,6 @@ import spaceinc.ship.JumpController;
 import spaceinc.ship.StationRepair;
 import spaceinc.ship.WarpDrive;
 import spaceinc.story.Prologue;
-import spaceinc.story.StoryEvent;
-import spaceinc.story.StoryEvents;
 import spaceinc.structures.PlayerStructure;
 import spaceinc.ui.automation.FactoryUiController;
 import spaceinc.ui.automation.RefineryScroll;
@@ -33,6 +30,9 @@ import spaceinc.ui.hud.StructureCard;
 import spaceinc.ui.hud.SurvivalUiController;
 import spaceinc.ui.inventory.FittingUiController;
 import spaceinc.ui.inventory.InventoryUiController;
+import spaceinc.ui.inventory.MarketDelivery;
+import spaceinc.ui.inventory.MarketTerminal;
+import spaceinc.ui.inventory.SellRows;
 import spaceinc.ui.inventory.StorageWindow;
 import spaceinc.ui.menu.LegalController;
 import spaceinc.ui.menu.MenuScreens;
@@ -143,25 +143,6 @@ public class UiController {
         int delta = (yoff < 0) ? 1 : -1;
         s.marketScrollRow = Math.max(0, Math.min(marketMaxScroll(), s.marketScrollRow + delta));
         return true;
-    }
-
-    private static final class Pt {
-        final float x, y;
-        Pt(float x, float y) { this.x = x; this.y = y; }
-    }
-
-    private static final class MarketCtx {
-        final float mx, mw, rowY;
-        final int visRows, scroll;
-        final ShipInventory hangar;
-        MarketCtx(Pt origin, float mw, int visRows, int scroll, ShipInventory hangar) {
-            this.mx = origin.x;
-            this.rowY = origin.y;
-            this.mw = mw;
-            this.visRows = visRows;
-            this.scroll = scroll;
-            this.hangar = hangar;
-        }
     }
 
     public void handleRightButton(int action, float mx, float my) {
@@ -391,12 +372,24 @@ public class UiController {
 
     private boolean handleMarketClick(float clickX, float clickY) {
         ensureMarketPos();
+        if (handleMarketFrameClick(clickX, clickY)) return true;
+        float mx = s.marketX, my = s.marketY, mw = s.marketW, mh = s.marketH;
+        int scroll = Math.max(0, Math.min(s.marketScrollRow, marketMaxScroll()));
+        MarketTerminal.Frame frame = new MarketTerminal.Frame(mx, my + 44f, mw, marketVisRows(mh), scroll);
+        if ("BUY".equals(s.marketMode)) MarketTerminal.clickBuy(s, frame, clickX, clickY);
+        else if ("SELL".equals(s.marketMode)) MarketTerminal.clickSell(s, frame, clickX, clickY);
+        return InventoryUiController.hitRect(clickX, clickY, mx, my, mw, mh);
+    }
+
+    /** The close button, the delivery switch, the title bar, the resize corner and the scroll bar. */
+    private boolean handleMarketFrameClick(float clickX, float clickY) {
         float mx = s.marketX, my = s.marketY, mw = s.marketW, mh = s.marketH;
         if (InventoryUiController.hitRect(clickX, clickY, mx + mw - 26f, my + 4f, 20f, 20f)) {
             s.marketMode = null;
             s.setStatus("CLOSED MARKET TERMINAL");
             return true;
         }
+        if ("BUY".equals(s.marketMode) && MarketDelivery.click(s, mx, my, mw, clickX, clickY)) return true;
         if (InventoryUiController.hitRect(clickX, clickY, mx, my, mw, 28f)) {
             s.draggingMarket = true;
             s.marketDragOffX = clickX - mx;
@@ -408,69 +401,10 @@ public class UiController {
             return true;
         }
         float trackH = Math.max(48f, mh - 64f);
-        if (InventoryUiController.hitRect(clickX, clickY, mx + mw - 20f, my + 44f, 16f, trackH)) {
-            s.draggingMarketScroll = true;
-            updateMarketScrollFromMouse(clickY);
-            return true;
-        }
-        int visRows = marketVisRows(mh);
-        int scroll = Math.max(0, Math.min(s.marketScrollRow, marketMaxScroll()));
-        Pt click = new Pt(clickX, clickY);
-        MarketCtx ctx = new MarketCtx(new Pt(mx, my + 44f), mw, visRows, scroll, s.getHangarFor(s.activeStation));
-        if ("BUY".equals(s.marketMode)) processMarketBuy(click, ctx);
-        else if ("SELL".equals(s.marketMode)) processMarketSell(click, ctx);
-        return InventoryUiController.hitRect(clickX, clickY, mx, my, mw, mh);
-    }
-
-    private void processMarketBuy(Pt click, MarketCtx ctx) {
-        float rowY = ctx.rowY;
-        List<MarketCatalog.MarketListing> listings = MarketCatalog.listingsFor(s, s.activeStation);
-        int end = Math.min(listings.size(), ctx.scroll + ctx.visRows);
-        for (int i = ctx.scroll; i < end; i++) {
-            MarketCatalog.MarketListing ml = listings.get(i);
-            if (click.y >= rowY && click.y <= rowY + 26f) {
-                int qty = InventoryUiController.hitRect(click.x, click.y, ctx.mx + ctx.mw - 200f, rowY, 82f, 26f) ? 1
-                    : (InventoryUiController.hitRect(click.x, click.y, ctx.mx + ctx.mw - 106f, rowY, 82f, 26f) ? 5 : 0);
-                if (qty > 0) executeBuy(ml, qty, ctx.hangar);
-                else showListing(ml);
-                return;
-            }
-            rowY += 38f;
-        }
-    }
-
-    /** Puts an item the station sells in the info panel. */
-    private void showListing(MarketCatalog.MarketListing ml) {
-        s.selectedTarget = TargetInfo.forMarketListing(ml, s.activeStation);
-        s.setStatus("INSPECTING: " + ml.item.name);
-    }
-
-    private void executeBuy(MarketCatalog.MarketListing ml, int qty, ShipInventory hangar) {
-        int cost = ml.buyPrice * qty;
-        if (s.credits < cost) { s.setStatus("INSUFFICIENT CREDITS (NEED " + cost + " CR)"); return; }
-        if (hangar.addOrStack(ml.item, qty)) {
-            s.credits -= cost;
-            s.setStatus("BOUGHT " + qty + "X " + ml.item.name + " INTO STATION HANGAR");
-            StoryEvents.raise(s, StoryEvent.ITEM_BOUGHT);
-            StationTrade.bought(s, s.activeStation, ml.item);
-        } else {
-            s.setStatus("STATION HANGAR FULL");
-        }
-    }
-
-    private void processMarketSell(Pt click, MarketCtx ctx) {
-        float rowY = ctx.rowY;
-        int end = Math.min(ctx.hangar.items.size(), ctx.scroll + ctx.visRows);
-        for (int i = ctx.scroll; i < end; i++) {
-            ShipInventory.CargoItem item = ctx.hangar.items.get(i);
-            if (click.y >= rowY && click.y <= rowY + 26f) {
-                int qty = InventoryUiController.hitRect(click.x, click.y, ctx.mx + ctx.mw - 200f, rowY, 82f, 26f) ? 1
-                    : (InventoryUiController.hitRect(click.x, click.y, ctx.mx + ctx.mw - 106f, rowY, 88f, 26f) ? item.count : 0);
-                if (qty > 0) MarketSales.sell(s, ctx.hangar, item, qty);
-                return;
-            }
-            rowY += 38f;
-        }
+        if (!InventoryUiController.hitRect(clickX, clickY, mx + mw - 20f, my + 44f, 16f, trackH)) return false;
+        s.draggingMarketScroll = true;
+        updateMarketScrollFromMouse(clickY);
+        return true;
     }
 
     private boolean handleStationCardClick(float clickX, float clickY) {
@@ -609,7 +543,7 @@ public class UiController {
         if (s.activeStation == null || s.marketMode == null) return 0;
         int total = "BUY".equals(s.marketMode)
             ? MarketCatalog.listingsFor(s, s.activeStation).size()
-            : s.getHangarFor(s.activeStation).items.size();
+            : SellRows.of(s).size();
         return Math.max(0, total - marketVisRows(s.marketH));
     }
 

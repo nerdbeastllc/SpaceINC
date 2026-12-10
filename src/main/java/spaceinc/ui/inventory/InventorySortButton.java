@@ -38,7 +38,7 @@ public final class InventorySortButton {
     static void sort(GameState s, ShipInventory inventory) {
         var joined = InventorySorter.sort(inventory);
         // The info panel must not go on describing a stack that is now part of another.
-        if (s.selectedTarget != null && joined.contains(s.selectedTarget.cargoItem)) s.selectedTarget = null;
+        if (s.itemCard != null && joined.contains(s.itemCard.cargoItem)) s.itemCard = null;
         s.setStatus("SORTED CARGO");
     }
 }

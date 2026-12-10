@@ -245,7 +245,14 @@ class HudOverlayCardTest {
 
     private void selectCargo(String itemId, int count) {
         ShipInventory.CargoItem stack = ScreenScenes.put(ScreenScenes.emptied(game.ship.inventory), itemId, count);
-        game.selectedTarget = TargetInfo.forCargoItem(stack, game.ship);
+        showItem(TargetInfo.forCargoItem(stack, game.ship));
+    }
+
+    /** Items show in their own card while the cargo hold is open; no world target here. */
+    private void showItem(TargetInfo item) {
+        game.selectedTarget = null;
+        game.itemCard = item;
+        game.inventoryOpen = true;
     }
 
     @Test
@@ -274,7 +281,7 @@ class HudOverlayCardTest {
 
     private MarketCatalog.MarketListing selectForSale(String itemId) {
         MarketCatalog.MarketListing listing = MarketCatalog.findById(itemId);
-        game.selectedTarget = TargetInfo.forMarketListing(listing, ScreenScenes.station(game));
+        showItem(TargetInfo.forMarketListing(listing, ScreenScenes.station(game)));
         return listing;
     }
 
@@ -324,7 +331,7 @@ class HudOverlayCardTest {
     /** An item the market does not list, described by what it is. */
     private void selectUnlisted(String id, String kind) {
         ShipInventory.ItemSpec spec = new ShipInventory.ItemSpec(id, "ODDMENT", "ODD", kind, false, 1.0, 1.0);
-        game.selectedTarget = TargetInfo.forCargoItem(new ShipInventory.CargoItem(spec, 1, 0, 0), game.ship);
+        showItem(TargetInfo.forCargoItem(new ShipInventory.CargoItem(spec, 1, 0, 0), game.ship));
     }
 
     @ParameterizedTest

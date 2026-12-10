@@ -125,7 +125,7 @@ class InductionConfigLoaderTest {
         List<InductionRules> tours = InductionRules.tours();
         assertEquals(List.of("induction", "combat_training", "fabrication", "two_miners"),
             tours.stream().map(InductionRules::id).toList());
-        assertEquals(List.of(39, 11, 15, 3), tours.stream().map(t -> t.steps().size()).toList());
+        assertEquals(List.of(34, 11, 15, 3), tours.stream().map(t -> t.steps().size()).toList());
         assertEquals("induction", tours.get(1).offer().after());
         assertEquals("combat_training", tours.get(2).offer().after());
         assertEquals("induction", tours.get(3).offer().after());

@@ -98,7 +98,7 @@ fine for system messages, but characters need a voice of their own.
 ## Phase 2: The induction (a guided tutorial) and the objective engine
 
 **Status:** built on `feature/lore`, the one branch for every lore phase (2026-12-03), awaiting QA. The steps and
-lines live in `config/tours/induction.yaml`: 39 steps in 10 modules, 124 recorded lines. After the first QA
+lines live in `config/tours/induction.yaml`: 34 steps in 10 modules, 109 recorded lines (39 steps and 124 lines until the game review's phase 8, 2026-12-09, cut RESELECT, ASSIGN, HANGAR_STORE, STATION_AGAIN and AIR_ABOARD: DEPLOY now assigns the drone, the world target stays selected, and the market trades from and into the hold; four lines await re-recording, `voice-script.md` 4.27). After the first QA
 pass the tour was re-scripted to assume the player knows nothing: every line names the exact key or
 button, says where it is on screen, and gives every other way to do the same thing, and 109 lines were
 re-recorded. The second QA pass added a step that sets the drone's drop-off to the Trade Exchange, moved
@@ -109,7 +109,7 @@ autopilot trip, the first ore, the refinery wiring) can set its own `nudgeSecond
 opens clear of it), and the pause menu has REPLAY INDUCTION. Skipping a running tour takes a second
 click. Progress is saved in `StoryState.induction`; older saves never start the tour. Three story
 events were added for steps that cannot be read off the game: `ITEM_SOLD`, `ITEM_BOUGHT` and
-`HANGAR_STORED`.
+`HANGAR_STORED` (no step waits for `HANGAR_STORED` since phase 8 of the game review).
 
 **Two more tours (2026-12-04).** The induction now lives in `config/tours/induction.yaml`, next to
 two later tours that `story.Tours` offers in order, one at a time; skipping a tour counts as finishing

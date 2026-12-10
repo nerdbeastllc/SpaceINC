@@ -16,7 +16,9 @@ import spaceinc.world.StarSystem;
 
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -35,6 +37,7 @@ public final class DroneController {
         if (type == null) return;
 
         int count = Math.max(1, item.count);
+        List<Drone> launched = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             float ang = (float) (i * 2.0 * Math.PI / Math.max(1, count));
             Vector3f spawn = new Vector3f(
@@ -42,11 +45,14 @@ public final class DroneController {
                 s.ship.position.y + 0.6f,
                 s.ship.position.z + (float) Math.sin(ang) * 2.5f
             );
-            s.deployedDrones.add(new Drone(s.nextDroneId++, type, s.currentSystemId, spawn));
+            launched.add(new Drone(s.nextDroneId++, type, s.currentSystemId, spawn));
         }
+        s.deployedDrones.addAll(launched);
         inv.removeUnits(item, count);
         s.droneMenuTarget = null;
-        s.setStatus("DEPLOYED " + count + "X " + type.displayName);
+        TargetInfo sentTo = DeployOrders.assign(s, launched);
+        String to = sentTo == null ? "" : ", SENT TO MINE " + sentTo.name;
+        s.setStatus("DEPLOYED " + count + "X " + type.displayName + to);
     }
 
     public static int countDeployedInSystem(GameState s) {

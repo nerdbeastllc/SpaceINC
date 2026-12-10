@@ -242,6 +242,13 @@ public class GameState {
     public Peril peril = Peril.NONE;
     /** A one-way jump the player has asked for once and must ask for again. */
     public String unconfirmedJumpId = null;
+    /**
+     * The item shown in a second card under the selected world target: cargo clicked in a hold, or an
+     * item on a BUY terminal. The world target stays selected. Null for none; not saved.
+     */
+    public TargetInfo itemCard = null;
+    /** The BUY terminal delivers into the ship's hold when in range; off, into the station hangar. */
+    public boolean buyToHold = true;
     /** Play-clock seconds of the first click on CALL FOR TOW, or -1; not saved. */
     public double towAskedAt = -1.0;
 

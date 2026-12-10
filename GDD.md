@@ -39,7 +39,7 @@
 - [x] **Gradle + `jlink` / `jpackage`**: Java 25 toolchain and self-contained `.app` bundle.
 - [x] **3D Targeting & Ore Refining Model**: Left-click ray picking + HUD Target Info Card with 25 ores → 45 elements.
 - [x] **Multi-System Travel & Purity Tiers**: Ore purity/grade, Jump Gates, and Galaxy Map (`M`). Purity sets mining speed, and rare ores are mostly found on the frontier.
-- [x] **Ship & Station Inventories + Market**: Invisible-grid draggable cargo, Mass/Volume limits, stack splitting, NPC Market Stations with 1000x hangars.
+- [x] **Ship & Station Inventories + Market**: Invisible-grid draggable cargo, Mass/Volume limits, stack splitting, NPC Market Stations with 1000x hangars. Within trade range (22 km) the SELL terminal lists the ship's hold after the hangar, and BUY delivers into the hold (a DELIVER switch on its title bar sends purchases to the hangar instead). DEPLOY sends a mining drone straight to the selected rock, or the nearest asteroid. Clicking cargo opens a second card for the item; the world target stays selected.
 - [x] **Save / Load System (Backward-Compatible)**: Protocol Buffers saves (`saves/<name>.pb`, schema in `src/main/proto/save_game.proto`). These replaced the original versioned JSON saves. **Rule**: Every future addition to save data must remain backward-compatible so older save files always load cleanly with sensible defaults for new fields.
 - [x] **Navigation & Autopilot**: Autopilot from the Target Card to fly to targeted bodies, and a warp drive (`X`).
 - [x] **Mining & Refining Loop**: Ship mining lasers, cargo hold, and refining ores into elemental inventory. Built with mining drones rather than ship lasers, and refineries at docked stations.

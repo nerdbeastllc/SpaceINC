@@ -65,11 +65,13 @@ class MarketSellOverlayTest {
     }
 
     @Test
-    void anEmptyHangarSaysWhatToDo() {
+    void nothingToSellSaysWhatToDo() {
+        ScreenScenes.emptied(game.ship.inventory);
+
         hud.show(game);
 
         assertTrue(hud.says(game.activeStation.name + " // SELL TERMINAL"));
-        assertTrue(hud.says("STATION HANGAR IS EMPTY. TRANSFER ITEMS TO SELL."));
+        assertTrue(hud.says(MarketSellOverlay.EMPTY));
         assertFalse(hud.says("SELL 1"));
     }
 
@@ -157,10 +159,10 @@ class MarketSellOverlayTest {
 
         hud.click(ui, first.item.name);
 
-        assertEquals(first, game.selectedTarget.marketListing);
+        assertEquals(first, game.itemCard.marketListing);
         assertEquals(credits, game.credits);
         assertEquals(0, TestGames.count(hangar, first.item.id));
-        assertFalse(game.selectedTarget.isInSpace());
+        assertFalse(game.itemCard.isInSpace());
     }
 
     @Test

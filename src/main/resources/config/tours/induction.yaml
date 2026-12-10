@@ -131,13 +131,13 @@ tour:
       objective: "IN THE CARGO HOLD, LEFT CLICK THE MINING DRONE - THE FOURTH SQUARE IN THE TOP ROW"
       start: { file: vo_ledger_induction_drone_select_01, text: "Module five: the workforce. In the cargo hold, left click the mining drone. It's the fourth square along the top row, the gold one. It works for nothing and complains to no one. I'm told that's rare." }
       nudge: { file: vo_ledger_induction_drone_select_nudge_01, text: "The fourth square in the top row of the cargo hold. Left click it, once. It won't bite. It has no mouth." }
-      done: { file: vo_ledger_induction_drone_select_done_01, text: "Selected. Notice the card at the top right now describes the drone, not the asteroid. Clicking anything in the hold does that. We'll pick the asteroid again in a moment." }
+      done: { file: vo_ledger_induction_drone_select_done_01, text: "Selected. Its card opens under the asteroid's, and the asteroid stays selected. Clicking cargo never loses your target." }
     - id: DRONE_DEPLOY
       goal: DRONE_DEPLOYED
       objective: "CLICK THE GOLD DEPLOY BUTTON AT THE BOTTOM RIGHT OF THE CARGO HOLD (OR RIGHT CLICK THE DRONE, THEN DEPLOY)"
       start: { file: vo_ledger_induction_drone_deploy_01, text: "Now put it outside. Click the gold button marked Deploy, at the bottom right of the cargo hold window. Another way: right click the drone's square, and choose Deploy from the little menu. Either way, it launches beside the ship." }
       nudge: { file: vo_ledger_induction_drone_deploy_nudge_01, text: "The drone is still in the hold. It is not mining from in there. I've checked. Click Deploy, at the bottom right of the cargo window." }
-      done: { file: vo_ledger_induction_drone_deploy_done_01, text: "Drone deployed. That is our entire workforce, in one unit." }
+      done: { file: vo_ledger_induction_drone_deploy_done_01, text: "Drone deployed, and already off to the asteroid. Deploy sends a mining drone to the selected rock, or the nearest one. To move it later, click Assign drones on another rock's card. That is our entire workforce, in one unit." }
     - id: CARGO_CLOSE
       goal: WINDOW_CLOSED
       target: INVENTORY
@@ -145,19 +145,6 @@ tour:
       start: { file: vo_ledger_induction_cargo_close_01, text: "Close the cargo hold now. Click the little red X in its top right corner, or press I again. Not Escape. Escape opens the main menu and pauses the game, which is restful, but unproductive." }
       nudge: { file: vo_ledger_induction_cargo_close_nudge_01, text: "The little red X, top right of the cargo window. Or the I key again. Tidy desk, tidy mind." }
       done: { file: vo_ledger_induction_cargo_close_done_01, text: "Closed. You can move any window by dragging its title bar, by the way. Personalise your workspace. It's the only perk." }
-    - id: RESELECT
-      goal: TARGET_SELECTED
-      target: ASTEROID
-      objective: "LEFT CLICK THE ASTEROID AGAIN SO ITS CARD COMES BACK AT THE TOP RIGHT"
-      start: { file: vo_ledger_induction_reselect_01, text: "Now left click the asteroid again, the big rock we're circling, so its card comes back at the top right." }
-      nudge: { file: vo_ledger_induction_reselect_nudge_01, text: "Left click the big rock right next to us. Its card should show its ores again." }
-      done: { file: vo_ledger_induction_reselect_done_01, text: "There it is. Right where we left it. Rocks are reliable like that." }
-    - id: ASSIGN
-      goal: DRONES_ASSIGNED
-      objective: "ON THE ASTEROID'S CARD CLICK ASSIGN DRONES (OR PRESS C, CLICK SET TARGET, THEN THE ASTEROID)"
-      start: { file: vo_ledger_induction_assign_01, text: "Drones need orders. Under the list of ores on the asteroid's card, click the button that says Assign drones. That sends every mining drone we have. There's a longer way too. Press C for fleet command, click Set target at the bottom, and choose the asteroid from the list. Same result. More paperwork." }
-      nudge: { file: vo_ledger_induction_assign_nudge_01, text: "The drone is waiting for instructions. It will wait forever. It is very loyal, and very literal. Click Assign drones, on the asteroid's card." }
-      done: { file: vo_ledger_induction_assign_done_01, text: "Assigned. It mines until its own little hold is full, then flies the ore back to us, wherever we are." }
     - id: FLEET_OPEN
       goal: WINDOW_OPEN
       target: FLEET
@@ -203,25 +190,11 @@ tour:
       start: { file: vo_ledger_induction_hangar_open_01, text: "Stations rent out hangar space. Click Inventory on the station's card. Two windows open: our cargo hold, and the station's hangar beside it." }
       nudge: { file: vo_ledger_induction_hangar_open_nudge_01, text: "Inventory, on the station's card. If the card has gone, click the Trade Exchange in the stations list again." }
       done: { file: vo_ledger_induction_hangar_open_done_01, text: "Hangar open. Anything stored there is safe from pirates, debt collectors, and you." }
-    - id: HANGAR_STORE
-      goal: EVENT
-      target: HANGAR_STORED
-      objective: "DRAG THE HEMATITE ORE (HEM) FROM YOUR HOLD INTO THE HANGAR - OR CLICK IT, THEN -> TO STATION"
-      start: { file: vo_ledger_induction_hangar_store_01, text: "Now move the ore across. Put the mouse on the hematite ore in our hold, the square marked H, E, M. Hold the left button down, drag it over into the hangar window, and let go. Or click it once, then click the button that says To station, at the bottom right of the cargo window. Hold Shift while you drag to move only half the stack." }
-      nudge: { file: vo_ledger_induction_hangar_store_nudge_01, text: "Drag the ore from one window to the other. The hangar won't fill itself, though I have asked." }
-      done: { file: vo_ledger_induction_hangar_store_done_01, text: "Stored. We sell from the hangar, not from the ship. Halcyon called that a process." }
-    - id: STATION_AGAIN
-      goal: TARGET_SELECTED
-      target: TRADE_EXCHANGE
-      objective: "CLICK THE TRADE EXCHANGE IN THE STATIONS LIST AGAIN SO ITS CARD AND BUTTONS COME BACK"
-      start: { file: vo_ledger_induction_station_again_01, text: "Clicking cargo swaps the card at the top right for that item. So click the Trade Exchange in the stations list again, to get the station's buttons back. Yes, again. Consistency is a virtue." }
-      nudge: { file: vo_ledger_induction_station_again_nudge_01, text: "The stations list, on the right. The Trade Exchange. Click." }
-      done: { file: vo_ledger_induction_station_again_done_01, text: "The card's back. Buy, sell, inventory, refinery. Our entire retail experience." }
     - id: SELL_OPEN
       goal: WINDOW_OPEN
       target: MARKET_SELL
       objective: "CLICK SELL ON THE STATION'S CARD TO OPEN THE SELL TERMINAL"
-      start: { file: vo_ledger_induction_sell_open_01, text: "Click Sell on the station's card. The sell terminal opens in the middle of the screen. It lists everything in the station's hangar, with the price for each." }
+      start: { file: vo_ledger_induction_sell_open_01, text: "Click Sell on the station's card. The sell terminal opens in the middle of the screen. It lists everything in the station's hangar, then everything in our hold, with the price for each. No need to unload first." }
       nudge: { file: vo_ledger_induction_sell_open_nudge_01, text: "The Sell button, on the station's card. It's the one that makes us money, so I'm fond of it." }
       done: { file: vo_ledger_induction_sell_open_done_01, text: "The sell terminal. Prices drop if you flood a market, so spread your custom around." }
     - id: SELL
@@ -244,15 +217,7 @@ tour:
       objective: "FIND OXYGEN (ROLL THE MOUSE WHEEL OVER THE LIST TO SCROLL) AND CLICK BUY 1 OR BUY 5"
       start: { file: vo_ledger_induction_buy_air_01, text: "Find oxygen in the list. Roll the mouse wheel over the list to scroll it. Then click Buy one, or Buy five, on the oxygen row. Click the buttons, not the name. Clicking the name only shows you a description. Oxygen costs twelve credits a unit. It is the one purchase I will never question." }
       nudge: { file: vo_ledger_induction_buy_air_nudge_01, text: "We still need air. I'm not being dramatic. I'm being numerical. Buy one, or buy five, on the oxygen row." }
-      done: { file: vo_ledger_induction_buy_air_done_01, text: "Bought. It went into the station's hangar, not into our ship. Yes, really." }
-    - id: AIR_ABOARD
-      goal: CARGO_GAINED
-      target: EL_O
-      amount: 1
-      objective: "MOVE THE OXYGEN (O) FROM THE HANGAR INTO YOUR HOLD: DRAG IT ACROSS, OR CLICK IT, THEN <- TO SHIP"
-      start: { file: vo_ledger_induction_air_aboard_01, text: "Now bring the oxygen aboard. If the hangar window is closed, click Inventory on the station's card again. Then drag the oxygen, the square marked O, from the hangar into our cargo hold. Or click it once, and click To ship, at the bottom of the hangar window." }
-      nudge: { file: vo_ledger_induction_air_aboard_nudge_01, text: "The air is in the hangar. We are in the ship. Drag it across, please, before this becomes a metaphor." }
-      done: { file: vo_ledger_induction_air_aboard_done_01, text: "Air secured. You keep breathing, and I keep the receipts." }
+      done: { file: vo_ledger_induction_buy_air_done_01, text: "Bought, and loaded straight into our hold, since we're in range. The switch on the terminal's title bar sends purchases to the station's hangar instead." }
     - id: DROPOFF
       goal: DRONE_DROPOFF
       target: STATION

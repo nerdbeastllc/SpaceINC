@@ -2,10 +2,12 @@ package spaceinc.ui.hud;
 
 import spaceinc.config.ItemCatalog;
 import spaceinc.economy.MarketCatalog;
+import spaceinc.game.GameState;
 import spaceinc.game.TargetInfo;
 import spaceinc.items.MineralRegistry;
 import spaceinc.items.ModSpec;
 import spaceinc.items.ShipInventory;
+import spaceinc.ui.inventory.StorageWindow;
 import spaceinc.ui.menu.LegalDocuments;
 import spaceinc.items.RefineryModSpec;
 
@@ -27,6 +29,17 @@ final class ItemInfoCard {
     private static final int LINE_LENGTH = 70;
 
     private ItemInfoCard() {}
+
+    /** The item card shows while a window that holds or sells items is open. */
+    static boolean isShown(GameState s) {
+        return s.itemCard != null && (s.inventoryOpen || StorageWindow.isOpen(s) || s.marketMode != null);
+    }
+
+    /** The item card's body, under its title. */
+    static void drawBody(HudOverlay hud, HudOverlay.Pos panel, TargetInfo item) {
+        if (item.cargoItem != null) drawCargo(hud, panel, item.cargoItem);
+        else drawListing(hud, panel, item.marketListing);
+    }
 
     /** How tall the info panel is for a selected item, in a hold or for sale. */
     static float height(TargetInfo sel) {

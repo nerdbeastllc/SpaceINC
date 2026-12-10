@@ -396,6 +396,14 @@ Config and small code changes, one branch, no design work.
 
 ## Phase 8: Fewer clicks
 
+> **Status:** built on `feature/fewer-clicks` (not yet committed).
+> - **Sell** (`SellRows`, `MarketTerminal`): the SELL terminal lists the hangar, then the hold marked "(IN HOLD)" while within 22 km. Empty text: "NOTHING TO SELL. FLY IN RANGE TO SELL FROM YOUR HOLD."
+> - **Buy** (`MarketDelivery`): a "DELIVER: HOLD / HANGAR" switch on the BUY title bar, on by default (`GameState.buyToHold`, not saved). Out of range it says "HANGAR (FAR)". A full hold refuses the purchase rather than spilling into the hangar.
+> - **Deploy** (`DeployOrders`, `AsteroidField.nearest`): mining drones go to the selected target if it has ore, else the nearest asteroid; the status adds ", SENT TO MINE <NAME>". Other drone types are not sent.
+> - **Select:** cargo and BUY-row clicks set `GameState.itemCard`, drawn as a second card under the target card while the hold, hangar or market is open.
+> - **Induction:** 39 → 34 steps. RESELECT, ASSIGN, HANGAR_STORE, STATION_AGAIN and AIR_ABOARD are cut with their 15 lines and mp3s. Four lines changed and play their old takes until re-recorded: `drone_select_done`, `drone_deploy_done`, `sell_open`, `buy_air_done` (`voice-script.md` 4.27). The voice check passes with 701 ids.
+> - New tests: `MarketHoldTest`, `DeployOrdersTest`, `ItemCardPinTest`, `ItemCardHudTest`. Changed and not run: `UiControllerMarketTest`, `MarketSellOverlayTest`, `HudOverlayCardTest`, `InfoPanelButtonsTest`, `UiControllerCardTest`, `InventorySortButtonTest`, `InventoryDragAndDropTest`, `InductionTest`, `InductionConfigLoaderTest`.
+
 | Loop | Today | After |
 |---|---|---|
 | Sell | 7+ actions | Select station → GO TO → SELL → SELL ALL. Add **SELL FROM HOLD** rows to `MarketSellOverlay`. |

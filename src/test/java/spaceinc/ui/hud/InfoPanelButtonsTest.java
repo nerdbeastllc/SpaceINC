@@ -111,7 +111,9 @@ class InfoPanelButtonsTest {
 
     @Test
     void cargoCannotBeFlownTo() {
-        game.selectedTarget = TargetInfo.forCargoItem(
+        game.selectedTarget = null;
+        game.inventoryOpen = true;
+        game.itemCard = TargetInfo.forCargoItem(
             WorldTestSupport.stack(game.ship.inventory, "EL_O"), game.ship);
 
         assertFalse(click(WIDE, FIRST_ROW));

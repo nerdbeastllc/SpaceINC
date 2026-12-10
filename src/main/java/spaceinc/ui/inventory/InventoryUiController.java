@@ -294,7 +294,7 @@ public class InventoryUiController {
         ShipInventory.CargoItem hit = win.inv.getItemAt(col, visRow + win.inv.scrollRow);
         if (hit == null) return false;
         win.inv.selectedItem = hit;
-        s.selectedTarget = TargetInfo.forCargoItem(hit, s.ship);
+        s.itemCard = TargetInfo.forCargoItem(hit, s.ship);
         s.setStatus("INSPECTING: " + hit.name);
         beginItemDragOrSplit(win, hit, p, mods);
         return true;

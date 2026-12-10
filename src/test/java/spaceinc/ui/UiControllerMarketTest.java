@@ -41,6 +41,8 @@ class UiControllerMarketTest {
         hangar = game.getHangarFor(station);
         game.marketMode = "BUY";
         game.credits = 1_000_000;
+        // These tests are about the hangar; MarketDeliveryTest covers buying into the hold.
+        game.buyToHold = false;
         // Where a market that has never been moved is shown.
         game.marketX = -1f;
         game.marketY = -1f;
@@ -114,7 +116,7 @@ class UiControllerMarketTest {
 
         assertTrue(hangar.items.isEmpty());
         assertEquals("BUY", game.marketMode);
-        assertNull(game.selectedTarget);
+        assertNull(game.itemCard);
     }
 
     @Test
@@ -124,12 +126,13 @@ class UiControllerMarketTest {
         assertTrue(hangar.items.isEmpty());
         assertEquals(1_000_000, game.credits);
         assertEquals("BUY", game.marketMode);
-        assertEquals(listing(0), game.selectedTarget.marketListing);
+        assertEquals(listing(0), game.itemCard.marketListing);
         assertEquals("INSPECTING: " + listing(0).item.name, game.statusMsg);
     }
 
     private void sellMode() {
         game.marketMode = "SELL";
+        ScreenScenes.emptied(game.ship.inventory);
         TestGames.give(hangar, "EL_H", 10);
         TestGames.give(hangar, "EL_O", 4);
         game.credits = 0;

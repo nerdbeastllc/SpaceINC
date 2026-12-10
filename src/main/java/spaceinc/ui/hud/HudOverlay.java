@@ -26,7 +26,9 @@ import spaceinc.ui.automation.FactoryOverlay;
 import spaceinc.ui.automation.RefineryOverlay;
 import spaceinc.ui.fleet.FleetOverlay;
 import spaceinc.ui.inventory.FittingOverlay;
+import spaceinc.ui.inventory.MarketDelivery;
 import spaceinc.ui.inventory.MarketSellOverlay;
+import spaceinc.ui.inventory.SellRows;
 import spaceinc.ui.menu.LegalOverlay;
 import spaceinc.ui.menu.TitleOverlay;
 import spaceinc.ui.objectlist.ObjectListOverlay;
@@ -222,6 +224,7 @@ public class HudOverlay {
         CombatTargetPanel.draw(this, s);
         TankGauges.draw(this, s);
         drawTargetCard(s);
+        drawItemCard(s);
         AttackAlertBanner.draw(this, s);
         ThreatBanner.draw(this, s);
         InfoPanelButtons.draw(this, s);
@@ -309,16 +312,28 @@ public class HudOverlay {
         float cx = s.winWidth - cardW - 18f;
         float cy = 18f;
 
-        drawRect(cx, cy, cardW, cardH, BG_DARK);
-        drawRect(cx, cy, cardW, 2, CYAN);
-        drawText(cx + 14, cy + 12, 1.8f, "TARGET: " + sel.name, CYAN);
-        drawText(cx + 14, cy + 36, 1.5f, "CLASS:  " + sel.category, new Rgba(0.72f, 0.82f, 0.92f, 0.95f));
-
+        drawCardFrame(new Pos(cx, cy), cardH, "TARGET: " + sel.name, sel.category);
         drawTargetCardBody(new Pos(cx, cy), sel, s);
     }
 
+    private void drawCardFrame(Pos at, float height, String title, String category) {
+        drawRect(at.x, at.y, 590f, height, BG_DARK);
+        drawRect(at.x, at.y, 590f, 2, CYAN);
+        drawText(at.x + 14, at.y + 12, 1.8f, title, CYAN);
+        drawText(at.x + 14, at.y + 36, 1.5f, "CLASS:  " + category, new Rgba(0.72f, 0.82f, 0.92f, 0.95f));
+    }
+
+    /** Cargo or a listing, in its own card under the world target, which stays selected. */
+    private void drawItemCard(GameState s) {
+        if (!ItemInfoCard.isShown(s)) return;
+        TargetInfo sel = s.selectedTarget;
+        float top = sel == null ? 18f : 18f + computeTargetCardHeight(sel, FleetCommand.hasMiners(s)) + 8f;
+        Pos at = new Pos(s.winWidth - 590f - 18f, top);
+        drawCardFrame(at, ItemInfoCard.height(s.itemCard), "ITEM: " + s.itemCard.name, s.itemCard.category);
+        ItemInfoCard.drawBody(this, at, s.itemCard);
+    }
+
     private static float computeTargetCardHeight(TargetInfo sel, boolean hasMiners) {
-        if (sel.isItem()) return ItemInfoCard.height(sel);
         if (sel.jumpTargetSystemId != null) return 116f;
         if (sel.marketStation != null) return StationRepair.CARD_HEIGHT;
         if (sel.isPlayerShip) return TowButton.CARD_HEIGHT;
@@ -361,10 +376,6 @@ public class HudOverlay {
             drawStructureTargetActions(origin.x, origin.y, sel.playerStructure, s);
         } else if (sel.isPlayerShip) {
             drawPlayerShipTargetActions(origin.x, origin.y, miningDrones, s);
-        } else if (sel.cargoItem != null) {
-            ItemInfoCard.drawCargo(this, origin, sel.cargoItem);
-        } else if (sel.marketListing != null) {
-            ItemInfoCard.drawListing(this, origin, sel.marketListing);
         } else {
             drawSceneryCard(origin, sel, s);
         }
@@ -633,12 +644,12 @@ public class HudOverlay {
 
         int visRows = Math.max(2, (int) ((mh - 64f) / 38f));
         float trackH = Math.max(48f, mh - 64f);
-        ShipInventory hangar = s.getHangarFor(s.activeStation);
         java.util.List<MarketCatalog.MarketListing> listings = MarketCatalog.listingsFor(s, s.activeStation);
-        int totalRows = "BUY".equals(s.marketMode) ? listings.size() : hangar.items.size();
+        int totalRows = "BUY".equals(s.marketMode) ? listings.size() : SellRows.of(s).size();
         int scroll = Math.max(0, Math.min(s.marketScrollRow, Math.max(0, totalRows - visRows)));
 
         if ("BUY".equals(s.marketMode)) {
+            MarketDelivery.draw(this, s, mx, my, mw);
             drawMarketBuyRows(listings, new Pos(mx, my + 44), mw, visRows, scroll);
         } else if ("SELL".equals(s.marketMode)) {
             MarketSellOverlay.draw(this, s, new MarketSellOverlay.Rows(mx, my + 44, mw, visRows, scroll));

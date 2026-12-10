@@ -313,7 +313,8 @@ class UiControllerCardTest {
     @Test
     void aCargoCardHasNoButtonsOfItsOwn() {
         ShipInventory.CargoItem stack = ScreenScenes.put(ScreenScenes.emptied(game.ship.inventory), "EL_H", 2);
-        game.selectedTarget = TargetInfo.forCargoItem(stack, game.ship);
+        game.selectedTarget = null;
+        game.itemCard = TargetInfo.forCargoItem(stack, game.ship);
 
         click(76f, ROW);
 

@@ -116,16 +116,16 @@ class InductionTest {
 
     @Test
     void aStepWaitingForAnEventIsDoneWhenItIsRaised() {
-        runningAt("HANGAR_STORE");
+        runningAt("SELL");
         tour.update(s, 0.1);
         tour.update(s, 0.1);
-        assertEquals(index("HANGAR_STORE") + 1, tour.stepNumber());
+        assertEquals(index("SELL") + 1, tour.stepNumber());
 
-        tour.heard(StoryEvent.HANGAR_STORED, null);
+        tour.heard(StoryEvent.ITEM_SOLD, null);
         tour.update(s, 0.1);
 
-        assertEquals(index("HANGAR_STORE") + 2, tour.stepNumber());
-        assertEquals(file(step("HANGAR_STORE").done()), said().getLast());
+        assertEquals(index("SELL") + 2, tour.stepNumber());
+        assertEquals(file(step("SELL").done()), said().getLast());
     }
 
     @Test
