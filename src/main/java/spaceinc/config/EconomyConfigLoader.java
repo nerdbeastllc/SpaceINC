@@ -1,6 +1,7 @@
 package spaceinc.config;
 
 import spaceinc.items.ElementRarity;
+import spaceinc.ship.ShipTanks;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -15,7 +16,8 @@ final class EconomyConfigLoader {
         return new EconomyRules(
             economy.wholeNumber("startingCredits", 0),
             readDemand(economy.block("demand")),
-            readRefining(economy.block("refinery")));
+            readRefining(economy.block("refinery")),
+            readSupplyPacks(economy));
     }
 
     private static EconomyRules.Demand readDemand(YamlSection def) {
@@ -32,8 +34,18 @@ final class EconomyConfigLoader {
             yieldShare.put(rarity, share(yields, rarity.name()));
         }
         int npcMax = def.wholeNumber("maxRefineries", 0);
+        double playerEfficiency = def.has("playerEfficiency") ? share(def, "playerEfficiency") : EconomyRules.STATION_EFFICIENCY;
         return new EconomyRules.Refining(npcMax, def.wholeNumber("feePerOre", 0), yieldShare,
-            def.wholeNumber("playerMaxRefineries", npcMax));
+            def.wholeNumber("playerMaxRefineries", npcMax), playerEfficiency);
+    }
+
+    /** Units a player station sells in one pack, for each tank; none when the block is missing. */
+    private static Map<ShipTanks.Tank, Integer> readSupplyPacks(YamlSection economy) {
+        Map<ShipTanks.Tank, Integer> packs = new EnumMap<>(ShipTanks.Tank.class);
+        if (!economy.has("playerStation")) return packs;
+        YamlSection def = economy.block("playerStation").block("supplyPacks");
+        for (ShipTanks.Tank tank : ShipTanks.Tank.values()) packs.put(tank, def.wholeNumber(tank.name(), 1));
+        return packs;
     }
 
     /** A part of a whole: above 0 and at most 1. */

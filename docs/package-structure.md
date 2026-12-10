@@ -41,7 +41,7 @@ Items, cargo and what they are made of: definitions of mods/blueprints/elements/
 
 Credits and trade: the station market, prices, selling and who a station will trade with.
 
-`MarketCatalog`, `MarketDemand`, `MarketSales`, `RefinedValue`, `StationTrade`
+`MarketCatalog`, `MarketDemand`, `MarketSales`, `RefinedValue`, `StationSupplies`, `StationTrade`
 
 ### `spaceinc.world`
 
@@ -89,7 +89,7 @@ The wells: the wells the company knows, their well-glass fields, the gates the c
 
 The player's ship outside of fighting: hull, fitting, tanks, flying, travel, survival, repair and being disabled.
 
-`Autopilot`, `DisabledShip`, `JumpController`, `PlayerWreck`, `PlayerWrecks`, `RepairKits`, `Ship`, `ShipFitting`, `ShipTanks`, `StationRepair`, `SurvivalController`, `WarpDrive`
+`Autopilot`, `DisabledShip`, `JumpController`, `PlayerWreck`, `PlayerWrecks`, `RepairKits`, `Ship`, `ShipFitting`, `ShipTanks`, `StationRepair`, `SurvivalController`, `TowDestination`, `WarpDrive`
 
 ### `spaceinc.drones`
 
@@ -107,7 +107,7 @@ Logistics drones keeping factories supplied.
 
 Player-built structures and the station automation graphs they run (factories, refineries), surface outposts, and settlements and their people.
 
-`FactoryController`, `FactoryDemand`, `FactoryGraph`, `FactoryNode`, `FactoryNodeKind`, `Goods`, `Outposts`, `PlayerStructure`, `RefineryController`, `RefineryGraph`, `RefineryLimit`, `RefineryModSlot`, `RefineryNode`, `RefineryNodeKind`, `Settlement`, `SettlementActions`, `SettlementLife`, `SettlementSites`, `Settlements`, `StructureType`
+`FactoryController`, `FactoryDemand`, `FactoryGraph`, `FactoryNode`, `FactoryNodeKind`, `Goods`, `Outposts`, `PlayerStructure`, `RefineryController`, `RefineryGraph`, `RefineryLimit`, `RefineryModSlot`, `RefineryNode`, `RefineryNodeKind`, `RefinerySite`, `Settlement`, `SettlementActions`, `SettlementLife`, `SettlementSites`, `Settlements`, `StructureType`
 
 ### `spaceinc.combat`
 
@@ -179,7 +179,7 @@ Top-level input and window handling: the main UI controller, keys and clicks rou
 
 The in-flight HUD: gauges, banners, map marks, info panel and its cards/buttons, survival warnings.
 
-`AllyCard`, `AttackAlertBanner`, `BatteryPanel`, `CampaignMark`, `ChoirCard`, `CombatTargetPanel`, `DirectiveMarks`, `DroneCard`, `EldestCard`, `HudOverlay`, `HullGauges`, `InfoPanelButtons`, `ItemInfoCard`, `MaterialsPanel`, `RelayCard`, `SalvageAllButton`, `SettlementCard`, `SettlementMark`, `StructureCard`, `SurvivalLayout`, `SurvivalOverlay`, `SurvivalUiController`, `TankGauges`, `ThreatBanner`, `ThreatLine`, `ThreatTierLabel`, `WellMarks`
+`AllyCard`, `AttackAlertBanner`, `BatteryPanel`, `CampaignMark`, `ChoirCard`, `CombatTargetPanel`, `DirectiveMarks`, `DroneCard`, `EldestCard`, `HudOverlay`, `HullGauges`, `InfoPanelButtons`, `ItemInfoCard`, `MaterialsPanel`, `RelayCard`, `SalvageAllButton`, `SettlementCard`, `SettlementMark`, `StructureCard`, `SupplyButtons`, `SurvivalLayout`, `SurvivalOverlay`, `SurvivalUiController`, `TankGauges`, `ThreatBanner`, `ThreatLine`, `ThreatTierLabel`, `WellMarks`
 
 ### `spaceinc.ui.menu`
 

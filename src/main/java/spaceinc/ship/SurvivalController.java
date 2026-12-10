@@ -6,22 +6,12 @@ import spaceinc.game.GameState;
 import spaceinc.game.Peril;
 import spaceinc.items.ShipInventory;
 import spaceinc.save.SaveManager;
-import spaceinc.world.StarSystem;
-
-import org.joml.Vector3f;
-
-import java.util.Comparator;
 
 /**
  * Drains the ship's tanks (not while it rests in a station's windows), ends the game when the
  * oxygen runs out, and rescues a ship that has run out of hydrogen.
  */
 public final class SurvivalController {
-    /** How far from a station a rescued ship is left, close enough to move cargo. */
-    private static final float RESCUE_DISTANCE = 12f;
-    /** Where a rescue goes from a system that has no station. */
-    private static final String HOME_SYSTEM = "SOL";
-
     /** Share of the normal hydrogen a ship uses while circling a target in orbit mode. */
     static final double ORBIT_HYDROGEN_SHARE = 0.1;
 
@@ -100,10 +90,10 @@ public final class SurvivalController {
         s.splitDialogInventory = null;
         s.ship.inventory.items.removeIf(SurvivalController::isForfeit);
         s.ship.inventory.selectedItem = null;
-        towToStation(s);
+        String place = towToStation(s);
         s.ship.tanks.setLevel(ShipTanks.Tank.HYDROGEN, 1.0);
         s.peril = Peril.NONE;
-        s.setStatus("RESCUED TO " + s.activeStation.name + " FOR " + fee + " CR");
+        s.setStatus("RESCUED TO " + place + " FOR " + fee + " CR");
     }
 
     public static boolean isForfeit(ShipInventory.CargoItem item) {
@@ -113,19 +103,8 @@ public final class SurvivalController {
         return !essential && rules.rescue().forfeits().contains(item.kind);
     }
 
-    /** The station a rescue would take the ship to: the nearest one here, or else one at home. */
-    static void towToStation(GameState s) {
-        if (s.starSystem.marketStations.isEmpty()) {
-            s.jumpToSystem(s.galaxyMap.findById(HOME_SYSTEM));
-            s.starSystem.update(0f);
-        }
-        StarSystem.MarketStation station = s.starSystem.marketStations.stream()
-            .min(Comparator.comparingDouble(st -> st.position.distance(s.ship.position)))
-            .orElseThrow();
-        s.ship.position.set(station.position).add(new Vector3f(0f, 0f, station.radius + RESCUE_DISTANCE));
-        s.ship.velocity.zero();
-        s.ship.autopilot.disengage();
-        s.cameraFocus.returnToShip();
-        s.activeStation = station;
+    /** Takes the ship to where a rescue or tow goes (see {@link TowDestination}). @return that place's name */
+    static String towToStation(GameState s) {
+        return TowDestination.tow(s);
     }
 }

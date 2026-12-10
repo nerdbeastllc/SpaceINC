@@ -42,8 +42,8 @@ public final class TowCall {
         int fee = SurvivalController.rescueFee(s);
         s.credits -= fee;
         s.towAskedAt = -1.0;
-        SurvivalController.towToStation(s);
+        String place = SurvivalController.towToStation(s);
         s.ship.tanks.setLevel(ShipTanks.Tank.HYDROGEN, 1.0);
-        s.setStatus("TOWED TO " + s.activeStation.name + " FOR " + fee + " CR. YOUR CARGO IS STILL ABOARD");
+        s.setStatus("TOWED TO " + place + " FOR " + fee + " CR. YOUR CARGO IS STILL ABOARD");
     }
 }

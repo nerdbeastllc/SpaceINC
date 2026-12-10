@@ -35,7 +35,7 @@ public class RefineryUiController {
         if (!isOpen()) return false;
         WindowRect window = RefineryScroll.window(s);
         Pt click = new Pt(cx, cy);
-        RefineryGraph graph = s.getRefineryFor(s.activeStation);
+        RefineryGraph graph = s.refinerySite().graph(s);
 
         if (InventoryUiController.hitRect(click.x, click.y, window.x() + window.width() - 28f, window.y() + 7f, 20f, 20f)) {
             closeRefinery();
@@ -51,7 +51,7 @@ public class RefineryUiController {
     }
 
     private boolean isOpen() {
-        return s.refineryOpen && s.activeStation != null;
+        return s.refineryOpen && s.refinerySite() != null;
     }
 
     /** Clicks a node in view, or takes hold of the empty background to drag the layout. */
@@ -68,7 +68,7 @@ public class RefineryUiController {
     public boolean scroll(HudOverlay.Pos mouse, RefineryScroll.Wheel wheel) {
         if (!isOpen() || !RefineryScroll.window(s).contains(mouse.x, mouse.y)) return false;
         s.refineryDropdownNodeId = 0;
-        RefineryScroll.wheel(s, s.getRefineryFor(s.activeStation), wheel);
+        RefineryScroll.wheel(s, s.refinerySite().graph(s), wheel);
         // A node being dragged stays under the mouse as the layout moves.
         if (isDraggingNode()) dragNode(s.dragMouseX, s.dragMouseY);
         return true;
@@ -107,7 +107,7 @@ public class RefineryUiController {
     }
 
     private void chooseOre(RefineryNode n, int row) {
-        java.util.List<MineralRegistry.OreType> ores = RefineryController.getAvailableOres(s.getHangarFor(s.activeStation));
+        java.util.List<MineralRegistry.OreType> ores = RefineryController.getAvailableOres(s.refinerySite().hangar());
         n.filterOre = (row <= 0 || row > ores.size()) ? null : ores.get(row - 1);
         s.setStatus("INPUT #" + n.id + " MATERIAL: " + n.getFilterLabel());
     }
@@ -123,12 +123,12 @@ public class RefineryUiController {
         if (isDraggingNode()) {
             dragNode(xpos, ypos);
         } else if (isOpen()) {
-            RefineryScroll.drag(s, s.getRefineryFor(s.activeStation), new HudOverlay.Pos(xpos, ypos));
+            RefineryScroll.drag(s, s.refinerySite().graph(s), new HudOverlay.Pos(xpos, ypos));
         }
     }
 
     private void dragNode(float xpos, float ypos) {
-        RefineryNode node = s.getRefineryFor(s.activeStation).findNode(s.draggingRefineryNodeId);
+        RefineryNode node = s.refinerySite().graph(s).findNode(s.draggingRefineryNodeId);
         if (node == null) return;
         HudOverlay.Pos origin = RefineryScroll.origin(s);
         node.x = clamp(xpos - origin.x - s.refineryDragOffX, RefineryLayout.MIN_X,
@@ -171,8 +171,8 @@ public class RefineryUiController {
 
     /** Adds a refinery node, unless the station already runs as many as it may. */
     private void addRefinery(RefineryGraph graph) {
-        if (RefineryLimit.isFull(s, s.activeStation.id, graph)) {
-            s.setStatus("THIS STATION RUNS AT MOST " + RefineryLimit.maxFor(s, s.activeStation.id) + " REFINERIES");
+        if (RefineryLimit.isFull(s, s.refinerySite().id(), graph)) {
+            s.setStatus("THIS STATION RUNS AT MOST " + RefineryLimit.maxFor(s, s.refinerySite().id()) + " REFINERIES");
             return;
         }
         spawnNode(graph, RefineryNodeKind.REFINERY, 340f);

@@ -78,6 +78,7 @@ Deployables are crafted as packed cargo items (`DEPLOY_*`), carried in ship/haul
 ### 3.1 Deployable Types
 - **Player Station (`DEPLOY_STATION`):**
   - Central player hub in a star system with configurable fitting slots (e.g., `WEAPON`, `SHIELD`, `UTILITY`, `0` `PROPULSION`), hangar storage, and docking/drone dropoff support.
+  - **Built (game review phase 9):** the finished `PLAYER_STATION` card has a **REFINERY** button: no fee, up to 8 refinery nodes (`refinery.playerMaxRefineries`), starting at 60% efficiency instead of an NPC station's 50% (`refinery.playerEfficiency`; `structures.RefinerySite`). A row on its card sells oxygen, hydrogen and xenon packs at the core list price straight into the hold within 22 km (`economy.playerStation.supplyPacks`; `economy.StationSupplies`). Tows and rescues go to the nearest working base station (`ship.TowDestination`). Its description reads "FREE REFINING, AIR & FUEL, TOW POINT". Fitting slots are still not built.
 - **Orbital Weapon Battery (`DEPLOY_WEAPON_BATTERY`):**
   - Autonomous defense platform with `WEAPON` (and optional `SHIELD`) fitting slots to guard mining zones or player stations once hostiles are implemented.
 - **Area Shield Generator (`DEPLOY_SHIELD_ARRAY`):**

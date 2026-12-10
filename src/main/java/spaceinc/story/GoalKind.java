@@ -229,7 +229,7 @@ public enum GoalKind {
     /** The refinery open at a station has an input, a refinery and an output wired together. */
     REFINERY_WIRED {
         @Override boolean met(GameState s, InductionRules.Goal goal, StepStart start) {
-            return s.activeStation != null && RefineryController.isWired(s.getRefineryFor(s.activeStation));
+            return s.refinerySite() != null && RefineryController.isWired(s.refinerySite().graph(s));
         }
     },
     /** A weapon is fitted to the ship. */

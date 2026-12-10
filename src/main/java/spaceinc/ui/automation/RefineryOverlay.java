@@ -10,8 +10,6 @@ import spaceinc.structures.RefineryNode;
 import spaceinc.structures.RefineryNodeKind;
 import spaceinc.ui.WindowRect;
 import spaceinc.ui.hud.HudOverlay;
-import spaceinc.config.EconomyRules;
-import spaceinc.config.ItemCatalog;
 import spaceinc.items.ElementRarity;
 import spaceinc.items.MineralRegistry;
 
@@ -47,17 +45,17 @@ public final class RefineryOverlay {
     static int dropdownChoices(GameState s, RefineryNode n) {
         return n.kind == RefineryNodeKind.MODIFIER
             ? RefineryModSlot.available(s).size()
-            : RefineryController.getAvailableOres(s.getHangarFor(s.activeStation)).size();
+            : RefineryController.getAvailableOres(s.refinerySite().hangar()).size();
     }
 
     public static void draw(HudOverlay hud, GameState s) {
-        if (!s.refineryOpen || s.activeStation == null) return;
+        if (!s.refineryOpen || s.refinerySite() == null) return;
         WindowRect window = RefineryScroll.window(s);
         Canvas c = new Canvas(hud, window.x(), window.y(), window.width(), window.height());
-        RefineryGraph graph = s.getRefineryFor(s.activeStation);
+        RefineryGraph graph = s.refinerySite().graph(s);
 
         drawFrame(c, s, graph);
-        drawToolbar(c, graph, RefineryLimit.isFull(s, s.activeStation.id, graph));
+        drawToolbar(c, graph, RefineryLimit.isFull(s, s.refinerySite().id(), graph));
         // The layout is scrolled under the window's frame, so it is cut off at its edges.
         HudOverlay.Pos origin = RefineryScroll.origin(s);
         Canvas layout = new Canvas(hud, origin.x, origin.y, window.width(), window.height());
@@ -82,18 +80,14 @@ public final class RefineryOverlay {
         c.hud.drawRect(c.mx, c.my, c.mw, c.mh, new HudOverlay.Rgba(0.02f, 0.04f, 0.08f, 0.96f));
         c.hud.drawRect(c.mx, c.my, c.mw, 34, new HudOverlay.Rgba(0.08f, 0.13f, 0.21f, 0.98f));
         c.hud.drawRect(c.mx, c.my, c.mw, 2, HudOverlay.GOLD);
-        c.hud.drawText(c.mx + 14, c.my + 10, 1.55f, s.activeStation.name + " // REFINERY AUTOMATION", HudOverlay.GOLD);
+        c.hud.drawText(c.mx + 14, c.my + 10, 1.55f, s.refinerySite().name() + " // REFINERY AUTOMATION", HudOverlay.GOLD);
 
-        // Efficiency is not shown: nothing can raise it yet, so it read as an upgrade that does not exist.
-        String count = "REFINERIES: " + RefineryLimit.countText(s, s.activeStation.id, graph);
+        String count = "REFINERIES: " + RefineryLimit.countText(s, s.refinerySite().id(), graph);
         c.hud.drawText(c.mx + c.mw - 280, c.my + 11, 1.35f, count, HudOverlay.CYAN);
 
         c.hud.drawRect(c.mx + c.mw - 28, c.my + 7, 20, 20, new HudOverlay.Rgba(0.32f, 0.08f, 0.10f, 0.92f));
         c.hud.drawText(c.mx + c.mw - 22, c.my + 11, 1.45f, "X", HudOverlay.WHITE);
-        EconomyRules.Refining rules = ItemCatalog.get().economy.refining();
-        c.hud.drawText(c.mx + 14, c.my + c.mh - 42, 1.2f,
-            "UP TO " + RefineryLimit.maxFor(s, s.activeStation.id) + " REFINERIES HERE   COST: " + rules.feePerOre()
-                + " CR / CYCLE (FREE AT PLAYER STRUCTURES)   OUTPUT PER ORE BY ELEMENT RARITY", HudOverlay.GOLD);
+        c.hud.drawText(c.mx + 14, c.my + c.mh - 42, 1.2f, s.refinerySite().terms(s, graph), HudOverlay.GOLD);
         c.hud.drawText(c.mx + 14, c.my + c.mh - 24, 1.2f,
             "DRAG NODES TO MOVE   "
                 + "CLICK PORT -> PORT TO WIRE   CLICK ORE TO CHOOSE",
@@ -182,7 +176,7 @@ public final class RefineryOverlay {
         if (n.kind == RefineryNodeKind.MODIFIER) {
             drawModifierBody(hud, n, pos);
         } else if (n.kind == RefineryNodeKind.INPUT) {
-            int qty = RefineryController.countAvailableOre(s.getHangarFor(s.activeStation), n.filterOre);
+            int qty = RefineryController.countAvailableOre(s.refinerySite().hangar(), n.filterOre);
             hud.drawText(nx + 10, ny + 32, 1.15f, "STATION QTY: " + qty, HudOverlay.GOLD);
             hud.drawRect(nx + 10, ny + 52, NODE_W - 20, 28, new HudOverlay.Rgba(0.09f, 0.20f, 0.28f, 0.95f));
             hud.drawText(nx + 16, ny + 60, 1.10f, n.getFilterLabel(), HudOverlay.WHITE);
@@ -211,8 +205,8 @@ public final class RefineryOverlay {
     /** The ore a refinery is working on, or why it cannot take one. */
     private static String refineryStatus(GameState s, RefineryNode n) {
         if (n.processingOre != null) return "ORE: " + n.processingOre.displayName;
-        RefineryGraph graph = s.getRefineryFor(s.activeStation);
-        int fee = RefineryController.cycleFee(s, graph, n, s.activeStation.id);
+        RefineryGraph graph = s.refinerySite().graph(s);
+        int fee = RefineryController.cycleFee(s, graph, n, s.refinerySite().id());
         return s.credits >= fee ? "ORE: IDLE" : "CANNOT PAY FEE";
     }
 
@@ -251,7 +245,7 @@ public final class RefineryOverlay {
     }
 
     private static void drawOreChoices(Canvas c, GameState s, RefineryNode n, Pt top) {
-        java.util.List<MineralRegistry.OreType> ores = RefineryController.getAvailableOres(s.getHangarFor(s.activeStation));
+        java.util.List<MineralRegistry.OreType> ores = RefineryController.getAvailableOres(s.refinerySite().hangar());
         float dw = NODE_W - 20f;
         drawDropdownRow(c.hud, top, dw, "ANY ORE", n.filterOre == null);
         for (int i = 0; i < ores.size(); i++) {

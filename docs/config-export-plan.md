@@ -16,7 +16,7 @@ failing path.
 
 | Section | Contents |
 |---|---|
-| `economy` | Starting credits, station demand, refining rules: `refinery.maxRefineries` (nodes an NPC station runs, 3), `refinery.playerMaxRefineries` (nodes a player structure runs, 8), the fee and the yield by rarity |
+| `economy` | Starting credits, station demand, refining rules: `refinery.maxRefineries` (nodes an NPC station runs, 3), `refinery.playerMaxRefineries` (nodes a player structure runs, 8), `refinery.playerEfficiency` (a player station's starting refinery efficiency, 0.60; NPC stations 0.50), the fee and the yield by rarity, and `playerStation.supplyPacks` (oxygen, hydrogen and xenon units a base station sells per pack) |
 | `survival` | Oxygen, hydrogen and xenon tanks: which element fills each, how long a tank lasts |
 | `combat` | Shield recharge, repair cost, damage by type against shields and hulls |
 | `hostiles` | Hostile factions, their hulls, squads and timings |

@@ -12,7 +12,7 @@ import java.util.Map;
  * at the other well once it is finished.
  */
 public enum StructureType {
-    PLAYER_STATION("PLAYER BASE STATION", 3.6f, "HUB WITH HANGAR & DOCKING",
+    PLAYER_STATION("PLAYER BASE STATION", 3.6f, "FREE REFINING, AIR & FUEL, TOW POINT",
         entries("SUB_STRUCTURAL_BEAM", 80, "SUB_HULL_PLATE", 80, "SUB_DECK_PLATING", 60,
             "SUB_WIRE_HARNESS", 40, "SUB_LIFE_SUPPORT", 24, "SUB_COMPUTER_CORE", 16, "SUB_POWER_CONDUIT", 24,
             "SUB_ARMORED_WINDOW", 16)),

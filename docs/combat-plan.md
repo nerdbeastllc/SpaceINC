@@ -658,6 +658,9 @@ Zero hull gives a new `Peril.DISABLED` state, using the existing rescue screen a
   attack, for the stranded rescue's 50% of credits, but the cargo stays aboard and the hydrogen tank is filled.
   It asks for a second click within 10 seconds. Being towed this way does not give the system a grace
   period, because nothing went wrong there.
+- **Where a tow goes** (every tow and rescue, game review phase 9, `ship.TowDestination`): the nearest
+  working player base station in the system; else the nearest station there; from a system with neither,
+  a player base station in another system; else Sol.
 - Cargo that would be forfeited (ORE, ELEMENT, SUBCOMPONENT) is **left as the player's own wreck at the
   site**, recoverable for 60 minutes of play. It is marked on the map. In tier 1 and 2 systems hostiles do
   not loot it. At tier 3 and above they might.

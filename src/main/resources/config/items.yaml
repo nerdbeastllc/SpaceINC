@@ -17,9 +17,13 @@ economy:
   refinery:
     maxRefineries: 3        # refinery nodes an NPC station runs at once (0 = unlimited)
     playerMaxRefineries: 8  # refinery nodes a player structure runs at once
+    playerEfficiency: 0.60  # share of a full yield a player station's refinery starts at (NPC stations: 0.50)
     feePerOre: 2          # credits charged per refining cycle at NPC stations
     # Share of a full yield recovered for each element rarity.
     rarityYield: { COMMON: 1.0, UNCOMMON: 0.4, RARE: 0.2 }
+  # What a finished player base station sells, at the core list price: units per pack, by tank.
+  playerStation:
+    supplyPacks: { OXYGEN: 10, HYDROGEN: 5, XENON: 2 }
 
 # Keeping the ship alive. An empty tank is refilled by using up one unit of its
 # element from the ship's cargo. With no oxygen left the game is over; with no

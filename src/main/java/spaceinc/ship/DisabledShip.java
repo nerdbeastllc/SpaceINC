@@ -45,11 +45,11 @@ public final class DisabledShip {
         leaveWreck(s, now + rules.wreckMinutes() * 60.0);
         s.combat.threat.grantGrace(s.currentSystemId, now);
         s.combat.hostiles.clear();
-        SurvivalController.towToStation(s);
+        String place = SurvivalController.towToStation(s);
         Hitpoints.Capacity max = s.ship.capacity();
         s.ship.hitpoints.restore(0.0, max.hull() * (1.0 - rules.hullAfterTow()));
         s.peril = Peril.NONE;
-        s.setStatus("TOWED TO " + s.activeStation.name + " FOR " + fee + " CR. YOUR CARGO WAITS IN YOUR WRECK");
+        s.setStatus("TOWED TO " + place + " FOR " + fee + " CR. YOUR CARGO WAITS IN YOUR WRECK");
     }
 
     /** Takes the forfeit cargo out of the hold into a wreck where the ship is. */

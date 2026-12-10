@@ -26,6 +26,7 @@ import spaceinc.ui.automation.FactoryOverlay;
 import spaceinc.ui.automation.RefineryOverlay;
 import spaceinc.ui.fleet.FleetOverlay;
 import spaceinc.ui.inventory.FittingOverlay;
+import spaceinc.economy.StationSupplies;
 import spaceinc.ui.inventory.MarketDelivery;
 import spaceinc.ui.inventory.MarketSellOverlay;
 import spaceinc.ui.inventory.SellRows;
@@ -339,6 +340,7 @@ public class HudOverlay {
         if (sel.isPlayerShip) return TowButton.CARD_HEIGHT;
         if (sel.site != null) return SiteCard.height(sel, hasMiners);
         if (hasOneButtonRow(sel)) return 148f;
+        if (sel.playerStructure != null && StationSupplies.sells(sel.playerStructure)) return SupplyButtons.CARD_HEIGHT;
         if (sel.playerStructure != null) return MaterialsPanel.CARD_HEIGHT;
         return bodyCardHeight(sel, hasMiners);
     }

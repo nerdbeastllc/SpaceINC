@@ -29,6 +29,7 @@ import spaceinc.ui.hud.SalvageAllButton;
 import spaceinc.ui.hud.StructureCard;
 import spaceinc.ui.hud.SurvivalUiController;
 import spaceinc.ui.inventory.FittingUiController;
+import spaceinc.structures.RefinerySite;
 import spaceinc.ui.inventory.InventoryUiController;
 import spaceinc.ui.inventory.MarketDelivery;
 import spaceinc.ui.inventory.MarketTerminal;
@@ -435,7 +436,7 @@ public class UiController {
         else if (tab == 1) { openMarketTerminal(st, "SELL"); }
         else if (tab == 2) { StorageWindow.showStation(s, st); }
         else if (st.isFactory) { s.openFactoryForStation(st); }
-        else { s.refineryOpen = true; s.refineryView.reset(); s.setStatus("OPENED " + st.name + " REFINERY"); }
+        else { RefinerySite.of(s, st).open(s); }
     }
 
     private void openMarketTerminal(StarSystem.MarketStation st, String mode) {

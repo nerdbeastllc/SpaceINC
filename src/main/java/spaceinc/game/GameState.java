@@ -22,6 +22,7 @@ import spaceinc.story.StoryEvents;
 import spaceinc.structures.FactoryGraph;
 import spaceinc.structures.PlayerStructure;
 import spaceinc.structures.RefineryGraph;
+import spaceinc.structures.RefinerySite;
 import spaceinc.structures.StructureType;
 import spaceinc.ui.WindowLayouts;
 import spaceinc.ui.automation.RefineryView;
@@ -168,6 +169,8 @@ public class GameState {
     /** The unfinished structure whose materials list is open, or null; not saved. */
     public String materialsStructureId = null;
     public boolean refineryOpen = false;
+    /** Where the refinery window was last opened; null shows the active station's. Not saved. */
+    public RefinerySite refinerySite = null;
     public boolean factoryOpen = false;
     public String activeFactoryId = null;
     public String activeFactoryTitle = null;
@@ -285,6 +288,12 @@ public class GameState {
         return stationHangars.computeIfAbsent(st.id, k -> new ShipInventory(500_000.0, 250_000.0, false));
     }
 
+    /** Where the refinery window shows: the site last opened, else the active station; null for neither. */
+    public RefinerySite refinerySite() {
+        if (refinerySite != null) return refinerySite;
+        return activeStation == null ? null : RefinerySite.of(this, activeStation);
+    }
+
     public RefineryGraph getRefineryFor(StarSystem.MarketStation st) {
         return stationRefineries.computeIfAbsent(st.id, k -> RefineryGraph.createDefault());
     }
@@ -340,6 +349,7 @@ public class GameState {
         stationHangarOpen = false;
         openStructure = null;
         refineryOpen = false;
+        refinerySite = null;
         wiringFromNodeId = 0;
         draggingRefineryNodeId = 0;
         refineryDropdownNodeId = 0;

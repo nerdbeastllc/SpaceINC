@@ -83,6 +83,10 @@ Use a new game in SOL, with the shorter calm from section 0.
 - [ ] **CALL FOR TOW** (ship card): the first click names the price and asks again; a second click within
       10 s tows the ship to the nearest station, takes half the credits, keeps the cargo and fills the hydrogen.
       It is grey and refused while the system is under attack.
+- [ ] **Tow to a base station:** with a finished base station in the system, every tow (CALL FOR TOW, a
+      disabled tow, the stranded rescue) leaves the ship beside it, and the status line names PLAYER BASE
+      STATION; an offline one is passed over for the nearest NPC station. From a system with no station,
+      the tow jumps to a base station's system before Sol.
 - [ ] **Jump confirmation:** clicking a tier 3+ star on the galaxy map, or pressing its number, shows
       "NAME - TIER 3 CONTESTED - JUMP? CLICK OR PRESS AGAIN" and does not jump; the second click or press jumps.
       Tier 1 and 2 stars still jump on one click.

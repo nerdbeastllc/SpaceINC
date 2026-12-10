@@ -425,6 +425,14 @@ Config and small code changes, one branch, no design work.
 
 ⚑A6.
 
+> **Status:** built on `feature/station-hub` (not yet committed).
+> - **Refinery** (`RefinerySite`): the finished base station's card has a gold REFINERY button where a factory has FACTORY. No fee, 8 refineries, and a new layout starts at `refinery.playerEfficiency: 0.60`, so a common element yields 6 a cycle instead of 5. The refinery window now shows "EFFICIENCY n%  LOSS n%" at every station, and "NO FEE" or the fee. The window opens on a `RefinerySite`, not on `activeStation`; with none chosen it falls back to the active station, and a jump forgets it.
+> - **Supplies** (`StationSupplies`, `SupplyButtons`): a third row on the card sells packs of 10 oxygen, 5 hydrogen and 2 xenon (`economy.playerStation.supplyPacks`) at the listed core price, into the hold, within 22 km of a working station. The card is 196 high.
+> - **Tow point** (`TowDestination`): every tow and rescue goes to the nearest working base station in the system first. From a system with no station it jumps to a base station's system before Sol. The status line names the place.
+> - **Description:** "FREE REFINING, AIR & FUEL, TOW POINT".
+> - Not done: whether a station is now "the obvious second structure after a depot" needs a play-through; nothing in the induction or tips points at it yet.
+> - No voice line changed. New tests: `PlayerStationRefineryTest`, `StationSuppliesTest`, `TowToBaseTest`, `BaseStationCardTest`.
+
 1. The PLAYER_STATION card gets a **REFINERY** button.
    - No per-ore fee, up to `playerMaxRefineries: 8`.
    - Efficiency is 0.60 instead of 0.50. This is the first real efficiency upgrade, and LOSS % is shown again here.

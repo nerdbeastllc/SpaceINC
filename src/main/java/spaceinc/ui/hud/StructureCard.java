@@ -3,7 +3,9 @@ package spaceinc.ui.hud;
 import spaceinc.combat.defence.StructureRepairs;
 import spaceinc.drones.FleetCommand;
 import spaceinc.game.GameState;
+import spaceinc.economy.StationSupplies;
 import spaceinc.structures.PlayerStructure;
+import spaceinc.structures.RefinerySite;
 import spaceinc.structures.StructureType;
 import spaceinc.ui.inventory.InventoryUiController;
 import spaceinc.ui.inventory.StorageWindow;
@@ -13,8 +15,8 @@ import spaceinc.config.StructureCombatRules;
 
 /**
  * The card of one of the player's finished structures: whether it is working, its hull
- * (and a shield array's shield), and buttons to open its storage or factory and to send
- * the selected builders to mend it.
+ * (and a shield array's shield), and buttons to open its storage, factory or refinery and to send
+ * the selected builders to mend it. A base station also sells supply packs.
  */
 public final class StructureCard {
     static final float BUTTON_Y = 112f;
@@ -41,8 +43,11 @@ public final class StructureCard {
         button(hud, new HudOverlay.Pos(card.x + INVENTORY_X, y), INVENTORY_W, "INVENTORY", HudOverlay.CYAN);
         if (ps.type == StructureType.ORBITAL_FACTORY) {
             button(hud, new HudOverlay.Pos(card.x + FACTORY_X, y), FACTORY_W, "FACTORY", HudOverlay.CYAN);
+        } else if (StationSupplies.sells(ps)) {
+            button(hud, new HudOverlay.Pos(card.x + FACTORY_X, y), FACTORY_W, "REFINERY", HudOverlay.GOLD);
         }
         drawRepair(hud, s, new HudOverlay.Pos(card.x + REPAIR_X, y), ps);
+        SupplyButtons.draw(hud, card, ps);
     }
 
     private static void drawRepair(HudOverlay hud, GameState s, HudOverlay.Pos at, PlayerStructure ps) {
@@ -94,15 +99,22 @@ public final class StructureCard {
             StorageWindow.showStructure(s, ps);
             return true;
         }
-        boolean factory = ps.type == StructureType.ORBITAL_FACTORY;
-        if (factory && InventoryUiController.hitRect(at.x, at.y, card.x + FACTORY_X, y, FACTORY_W, BUTTON_H)) {
-            s.openFactoryForStructure(ps);
+        if (InventoryUiController.hitRect(at.x, at.y, card.x + FACTORY_X, y, FACTORY_W, BUTTON_H) && openWorks(s, ps)) {
             return true;
         }
+        if (SupplyButtons.click(s, card, ps, at)) return true;
         if (!canRepair(s, ps) || !InventoryUiController.hitRect(at.x, at.y, card.x + REPAIR_X, y, REPAIR_W, BUTTON_H)) {
             return false;
         }
         StructureRepairs.assignBuilders(s, ps);
+        return true;
+    }
+
+    /** The FACTORY or REFINERY button, on the structures that have one. */
+    private static boolean openWorks(GameState s, PlayerStructure ps) {
+        if (ps.type == StructureType.ORBITAL_FACTORY) s.openFactoryForStructure(ps);
+        else if (StationSupplies.sells(ps)) RefinerySite.of(ps).open(s);
+        else return false;
         return true;
     }
 
