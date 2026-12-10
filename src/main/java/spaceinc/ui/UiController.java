@@ -25,6 +25,7 @@ import spaceinc.ui.fleet.FleetController;
 import spaceinc.ui.hud.BatteryPanel;
 import spaceinc.ui.hud.DroneCard;
 import spaceinc.ui.hud.HudOverlay;
+import spaceinc.ui.hud.TowButton;
 import spaceinc.ui.hud.InfoPanelButtons;
 import spaceinc.ui.hud.MaterialsPanel;
 import spaceinc.ui.hud.SalvageAllButton;
@@ -315,6 +316,7 @@ public class UiController {
     }
 
     private boolean handlePlayerShipCardClick(float cx, float cy, float cardX) {
+        if (TowButton.click(s, cardX, cx, cy)) return true;
         if (cy < 122f || cy > 152f) return false;
         if (InventoryUiController.hitRect(cx, cy, cardX + 14f, 122f, 124f, 30f)) {
             s.inventoryOpen = true;

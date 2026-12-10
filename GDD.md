@@ -28,6 +28,7 @@
 5. **Hybrid Interstellar Travel**
    - **Early Game**: Federation **Jump Gates** connect nearby systems. (Natural wormholes were planned but are not in the game.)
    - **Mid Game**: The ship's **Jump Drive** burns a full tank of *Xenon* to jump freely on the Galaxy Map (`M`). There is no Helium-3 fuel.
+   - **Survival**: oxygen drains all the time and hydrogen in motion, but neither drains while a station window is open and the ship is close enough to trade. A jump into a tier 3 or worse system asks for a second click (or key press). CALL FOR TOW on the ship card tows the ship to a station for half the credits, with the cargo kept, anywhere not under attack. Before rank 2, a disabled ship's tow costs at most 5,000 CR and repairs 2 CR a hull point. LEDGER warns of low oxygen, hydrogen and xenon, and of a hull under 30%.
    - **Late Game**: The company builds its own **Jump Gates** between wells (from company rank 5), linking frontier systems back to Federation markets.
 
 ---

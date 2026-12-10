@@ -32,8 +32,9 @@ public final class DisabledShip {
         s.ship.autopilot.disengage();
     }
 
+    /** A share of the credits; before rank 2, no more than the newcomer cap. */
     public static int towFee(GameState s) {
-        return (int) Math.round(s.credits * HostileRules.get().disabled().creditsShare());
+        return NewcomerFees.capTow(s, (int) Math.round(s.credits * HostileRules.get().disabled().creditsShare()));
     }
 
     public static void tow(GameState s) {

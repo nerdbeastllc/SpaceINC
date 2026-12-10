@@ -652,7 +652,12 @@ All of this reuses `FxBatch` and the mining effects pipeline:
 
 Zero hull gives a new `Peril.DISABLED` state, using the existing rescue screen and tow:
 - The **rescue fee is 25% of credits** (lower than the 50% for being stranded, because combat losses
-  already hurt).
+  already hurt). Before company rank 2 it is **at most 5,000 CR**, and station repairs cost 2 CR a hull point
+  instead of 5 (`survival.newcomer` in `items.yaml`, game review phase 7).
+- **CALL FOR TOW**, on the ship card, is the tow you ask for before things go wrong: anywhere not under
+  attack, for the stranded rescue's 50% of credits, but the cargo stays aboard and the hydrogen tank is filled.
+  It asks for a second click within 10 seconds. Being towed this way does not give the system a grace
+  period, because nothing went wrong there.
 - Cargo that would be forfeited (ORE, ELEMENT, SUBCOMPONENT) is **left as the player's own wreck at the
   site**, recoverable for 60 minutes of play. It is marked on the map. In tier 1 and 2 systems hostiles do
   not loot it. At tier 3 and above they might.

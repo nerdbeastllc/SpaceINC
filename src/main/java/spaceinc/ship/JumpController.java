@@ -1,6 +1,7 @@
 package spaceinc.ship;
 
 import spaceinc.combat.hostiles.Tackle;
+import spaceinc.config.CombatRules;
 import spaceinc.config.ItemCatalog;
 import spaceinc.game.GameState;
 import spaceinc.items.ShipInventory;
@@ -47,8 +48,9 @@ public final class JumpController {
     }
 
     /**
-     * Jumps with the drive. A jump to a system without gates or stations, with no spare
-     * xenon to get back, has to be asked for twice.
+     * Jumps with the drive. A jump into a dangerous system, or to one without gates or stations
+     * with no spare xenon to get back, has to be asked for twice: by a second click on the star,
+     * or a second press of its number.
      *
      * @return true if the ship jumped
      */
@@ -58,15 +60,32 @@ public final class JumpController {
             s.setStatus(refusal);
             return false;
         }
-        if (isOneWay(s, destination) && !destination.id.equals(s.unconfirmedJumpId)) {
+        if (needsConfirming(s, destination) && !destination.id.equals(s.unconfirmedJumpId)) {
             s.unconfirmedJumpId = destination.id;
-            s.setStatus("NO SPARE XENON TO LEAVE " + destination.name + ". CLICK AGAIN TO JUMP");
+            s.setStatus(confirmPrompt(s, destination));
             return false;
         }
+        s.unconfirmedJumpId = null;
         topUpTank(s);
         s.ship.tanks.setLevel(ShipTanks.Tank.XENON, 1.0 - s.company.jumpTankShare());
         s.jumpToSystem(destination);
         return true;
+    }
+
+    static boolean needsConfirming(GameState s, GalaxyMap.SystemNode destination) {
+        return isDangerous(destination) || isOneWay(s, destination);
+    }
+
+    private static boolean isDangerous(GalaxyMap.SystemNode destination) {
+        return CombatRules.get().tierOf(destination) >= ItemCatalog.get().survival.confirmJumpTier();
+    }
+
+    /** What the map asks before a jump that needs confirming: "VEGA - TIER 3 CONTESTED - JUMP? CLICK OR PRESS AGAIN". */
+    public static String confirmPrompt(GameState s, GalaxyMap.SystemNode destination) {
+        StringBuilder prompt = new StringBuilder(destination.name.replaceFirst(" SYSTEM$", ""));
+        if (isDangerous(destination)) prompt.append(" - ").append(CombatRules.get().tierText(destination));
+        if (isOneWay(s, destination)) prompt.append(" - NO SPARE XENON TO GET BACK");
+        return prompt.append(" - JUMP? CLICK OR PRESS AGAIN").toString();
     }
 
     private static boolean isOneWay(GameState s, GalaxyMap.SystemNode destination) {

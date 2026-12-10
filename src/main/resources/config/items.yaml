@@ -32,12 +32,20 @@ survival:
   lowOxygenUnits: 7          # warn when the cargo holds fewer oxygen units than this
   criticalOxygenUnits: 3     # warn again, louder, under this many
   lowHydrogenUnits: 3        # warn when the cargo holds fewer hydrogen units than this; a unit is about 14 minutes of flight
+  lowXenonUnits: 2           # warn when the cargo holds fewer xenon units than this and the system has no jump gate
+  lowHullShare: 0.3          # warn when the hull falls under this share of its full strength
+  confirmJumpTier: 3         # a galaxy-map jump into a system of this tier or higher is asked for twice
+  # Before this company rank, a disabled ship's tow costs at most towMaxCredits, and a station
+  # mends the hull for repairCreditsPerHp instead of combat.repairCreditsPerHp.
+  newcomer: { belowRank: 2, towMaxCredits: 5000, repairCreditsPerHp: 2 }
   gateRange: 30               # km from a jump gate's surface within which it can be used
   # The warp drive burns xenon from the xenon tank while the ship moves under it.
   warp:
     speed: 500                # top speed under warp; cruise is 20 and the afterburner 44
     acceleration: 400         # how fast the ship speeds up and slows down under warp
     xenonTankSeconds: 3       # time in motion one tank lasts, so about 6 units cross Sol
+  # A rescue when out of hydrogen takes this share of the credits and the cargo below. CALL FOR TOW,
+  # on the ship card, costs the same share but keeps the cargo.
   rescue:
     creditsShare: 0.5         # share of credits a rescue costs
     forfeits: [ORE, ELEMENT, SUBCOMPONENT]   # cargo taken too; oxygen and hydrogen are kept

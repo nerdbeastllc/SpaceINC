@@ -19,9 +19,7 @@ final class ThreatTierLabel {
     private ThreatTierLabel() {}
 
     static String text(GalaxyMap.SystemNode node) {
-        CombatRules rules = CombatRules.get();
-        int tier = rules.tierOf(node);
-        return "TIER " + tier + " " + rules.tierLabel(tier);
+        return CombatRules.get().tierText(node);
     }
 
     /** The tier's color; tiers past the last color take the last one. */

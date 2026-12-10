@@ -141,6 +141,18 @@ comms:
         lines:
           - { file: vo_ledger_hydrogen_low_01, text: "Hydrogen's running low. Without it the engines stop, and so do we." }
           - { file: vo_ledger_hydrogen_low_02, text: "Fuel reserves are low. Buy hydrogen at a trade exchange before we're drifting." }
+    # The hold's xenon falls under the low mark in a system with no jump gate.
+    XENON_LOW:
+      - speaker: LEDGER
+        cooldownMinutes: 5
+        lines:
+          - { file: vo_ledger_xenon_low_01, text: "Xenon's low, and there's no gate in this system. The jump drive is our only way home. I'd rather not walk." }
+    # The ship's hull falls under the low share.
+    HULL_LOW:
+      - speaker: LEDGER
+        cooldownMinutes: 2
+        lines:
+          - { file: vo_ledger_hull_low_01, text: "Hull's under thirty percent. Break off, and get her patched at a station, or use a repair kit. Wrecks don't pay dividends." }
     STRUCTURE_COMPLETE:
       - speaker: LEDGER
         once: true

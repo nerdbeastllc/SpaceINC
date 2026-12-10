@@ -321,6 +321,7 @@ public class HudOverlay {
         if (sel.isItem()) return ItemInfoCard.height(sel);
         if (sel.jumpTargetSystemId != null) return 116f;
         if (sel.marketStation != null) return StationRepair.CARD_HEIGHT;
+        if (sel.isPlayerShip) return TowButton.CARD_HEIGHT;
         if (sel.site != null) return SiteCard.height(sel, hasMiners);
         if (hasOneButtonRow(sel)) return 148f;
         if (sel.playerStructure != null) return MaterialsPanel.CARD_HEIGHT;
@@ -435,6 +436,7 @@ public class HudOverlay {
         drawRect(cx + 452, btnY, 114, 30, new Rgba(0.09f, 0.20f, 0.28f, 0.95f));
         drawRect(cx + 452, btnY, 114, 1.5f, CYAN);
         drawText(cx + 474, btnY + 9, 1.35f, "FITTING", WHITE);
+        TowButton.draw(this, s, cx, cy);
     }
 
     private void drawStructureTargetActions(float cx, float cy, PlayerStructure ps, GameState s) {

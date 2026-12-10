@@ -242,6 +242,8 @@ public class GameState {
     public Peril peril = Peril.NONE;
     /** A one-way jump the player has asked for once and must ask for again. */
     public String unconfirmedJumpId = null;
+    /** Play-clock seconds of the first click on CALL FOR TOW, or -1; not saved. */
+    public double towAskedAt = -1.0;
 
     /** The game stands still behind the menus and the license, rescue and game over screens. */
     public boolean isPaused() {

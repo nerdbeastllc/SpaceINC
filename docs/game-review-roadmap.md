@@ -363,6 +363,15 @@ Config and small code changes, one branch, no design work.
 
 ## Phase 7: Safety and failure
 
+> **Status:** built on `feature/safety-net`.
+> - **Jump confirmation:** the existing one-way question (`unconfirmedJumpId`) now also covers tier 3 and up (`survival.confirmJumpTier`), for clicks and number keys alike. The prompt reads "PROXIMA REACH - TIER 3 CONTESTED - JUMP? CLICK OR PRESS AGAIN" (the bitmap font has no "·"), on the status line and the map's bottom strip.
+> - **CALL FOR TOW** (`TowCall`, `TowButton`): a second row on the ship card. The second click within 10 s tows for the rescue's 50%, keeps the cargo and fills the hydrogen. Refused while the system is UNDER ATTACK or the ship is already in peril. It grants no grace period.
+> - **Oxygen pause** (`StationRest`): the market, the station hangar, the refinery or the factory open, within trade range (22 km) of the active station.
+> - **Fees when poor** (`NewcomerFees`, `survival.newcomer`): before rank 2 the disabled tow is capped at 5,000 CR and repairs cost 2 CR a point. The disabled panel says "AT MOST 5000".
+> - **Alerts:** XENON_LOW (under 2 units, no gate here; 5 min cooldown) and HULL_LOW (under 30%; 2 min cooldown), in `SupplyWatch`. The plan's xenon rule ("warp on, under 2 systems' worth") gave way to the roadmap's.
+> - **Voice:** `vo_ledger_xenon_low_01` and `vo_ledger_hull_low_01` are new, and `vo_ledger_induction_map_open_01` changed ("a dangerous one asks first"). None is recorded yet: the two new lines are silent placeholders, and the map line plays its old take (`voice-script.md` 4.27).
+> - New tests: `JumpConfirmTest`, `TowCallTest`, `StationRestTest`, `NewcomerFeesTest`, `SafetyAlertsTest`. Changed and not run: `JumpControllerTest`, `WarpDriveTest`, `SurvivalOverlayTest`, `StationRepairTest` (now at rank 2), `SurvivalConfigLoaderTest`.
+
 1. **Jump confirmation.** Any galaxy-map jump into tier 3+ asks once: "VEGA · TIER 3 CONTESTED · JUMP?". Number keys never jump without that confirmation. Tier 1–2 jumps keep one click.
 2. **CALL FOR TOW.** Add a button on the ship card, available anywhere that is not in combat.
    - It uses `SurvivalController.rescue` and the 50% fee.

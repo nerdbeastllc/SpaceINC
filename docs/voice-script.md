@@ -235,6 +235,8 @@ its lines at random, with a cooldown so lines don't repeat back to back.
 | vo_ledger_oxygen_critical_02 | Oxygen in the hold nearly gone | We're nearly out of air. This is not a drill. I'd know; I schedule the drills. | Urgent. |
 | vo_ledger_hydrogen_low_01 | Hydrogen in the hold runs low | Hydrogen's running low. Without it the engines stop, and so do we. | Matter-of-fact warning. |
 | vo_ledger_hydrogen_low_02 | Hydrogen in the hold runs low | Fuel reserves are low. Buy hydrogen at a trade exchange before we're drifting. | Practical. |
+| vo_ledger_xenon_low_01 | Xenon in the hold runs low, in a system with no jump gate | Xenon's low, and there's no gate in this system. The jump drive is our only way home. I'd rather not walk. | Concerned, then dry on the last sentence. |
+| vo_ledger_hull_low_01 | The hull falls under 30% | Hull's under thirty percent. Break off, and get her patched at a station, or use a repair kit. Wrecks don't pay dividends. | Firm and quick; the joke is flat. |
 
 #### Tips
 
@@ -535,7 +537,7 @@ graduation line re-recorded to point at the CLOSE button, in the same flow.
 
 | File | Plays when | Line | Direction |
 |---|---|---|---|
-| vo_ledger_induction_map_open_01 | Step 35 (MAP_OPEN) starts | Module nine: the galaxy. Press the M key to open the galaxy map. Sixteen star systems. Look all you like, but don't click a star, and don't press the number keys. Either one jumps us there immediately, and burns a full tank of xenon. | Clear and unhurried: giving instructions, one at a time. Dry on the joke. |
+| vo_ledger_induction_map_open_01 | Step 35 (MAP_OPEN) starts | Module nine: the galaxy. Press the M key to open the galaxy map. Sixteen star systems. Look all you like, but don't click a star, and don't press the number keys. A safe system jumps us there immediately, and burns a full tank of xenon. A dangerous one asks first. Sensible of it. | Clear and unhurried: giving instructions, one at a time. Dry on the joke. |
 | vo_ledger_induction_map_open_nudge_01 | Step 35 (MAP_OPEN) not done after 60 s | M, for map. Looking is free. Clicking is not. | Patient, a little pointed. |
 | vo_ledger_induction_map_open_done_01 | Step 35 (MAP_OPEN) done | The known galaxy. Hold the right mouse button and drag to move around it, and roll the wheel to zoom. Most of it is someone else's problem. | Ticking a box. Dry. |
 | vo_ledger_induction_map_close_01 | Step 36 (MAP_CLOSE) starts | Close the map with M, or with Escape. Now, the cheap way to travel. Every system has jump gates at its far edge. Left click a gate in space, use Go to, and when you're close, press J. Gates cost nothing. Halcyon built them before it learned to charge. | Clear and unhurried: giving instructions, one at a time. Dry on the joke. |
@@ -1500,3 +1502,13 @@ under the same file names, through the ElevenLabs connector (flow "fUPmcpgztptuM
 | vo_sorensen_compact_offer_01 | "...and you've Holdout families under your charter now." | THE COMPACT does not need a settlement, so the offer no longer says there is one. |
 | vo_ledger_induction_refinery_wire_done_01 | No mention of refined value or more refineries. | Phase 5 teaches that refining multiplies value and that a station runs up to three refineries. |
 | vo_ledger_tip_refining_01 | *new* | Phase 5's refining tip. |
+
+#### To record: game review phase 7 (3 lines)
+
+Not recorded yet. The two new alerts play a silent placeholder, and the map line plays its old take.
+
+| File | Old words | Why it changed |
+|---|---|---|
+| vo_ledger_induction_map_open_01 | "Either one jumps us there immediately..." | Phase 7: a jump into a tier 3 or more dangerous system now asks first. |
+| vo_ledger_xenon_low_01 | *new* | Phase 7's xenon alert. |
+| vo_ledger_hull_low_01 | *new* | Phase 7's hull alert. |

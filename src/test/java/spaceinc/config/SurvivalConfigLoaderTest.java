@@ -35,7 +35,7 @@ class SurvivalConfigLoaderTest {
         SurvivalRules rules = read(EconomyYaml.REQUIRED);
 
         assertEquals(4, rules.lowOxygenUnits());
-        assertEquals(new SurvivalRules.Warnings(4, 2, 3), rules.warnings());
+        assertEquals(new SurvivalRules.Warnings(4, 2, 3, 0, 0.0), rules.warnings());
         assertEquals(12.0f, rules.gateRange());
         assertEquals(new SurvivalRules.Rescue(0.25, Set.of("ORE", "ELEMENT")), rules.rescue());
     }

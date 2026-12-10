@@ -22,7 +22,16 @@ final class SurvivalConfigLoader {
             fuelItems.put(tank, item);
         }
         return new SurvivalRules(fuelItems, readBurn(def), readWarnings(def),
-            (float) def.positiveNumber("gateRange"), readRescue(def.block("rescue")), readWarp(def.block("warp")));
+            (float) def.positiveNumber("gateRange"), readRescue(def.block("rescue")), readWarp(def.block("warp")),
+            (int) def.optionalNumber("confirmJumpTier", Integer.MAX_VALUE), readNewcomer(def));
+    }
+
+    /** Left out, nobody counts as a newcomer. */
+    private static SurvivalRules.Newcomer readNewcomer(YamlSection def) {
+        if (!def.has("newcomer")) return SurvivalRules.Newcomer.NONE;
+        YamlSection n = def.block("newcomer");
+        return new SurvivalRules.Newcomer(n.wholeNumber("belowRank", 1), n.wholeNumber("towMaxCredits", 0),
+            n.positiveNumber("repairCreditsPerHp"));
     }
 
     private static SurvivalRules.Warp readWarp(YamlSection def) {
@@ -32,7 +41,8 @@ final class SurvivalConfigLoader {
 
     private static SurvivalRules.Warnings readWarnings(YamlSection def) {
         return new SurvivalRules.Warnings(def.wholeNumber("lowOxygenUnits", 0),
-            def.wholeNumber("criticalOxygenUnits", 0), def.wholeNumber("lowHydrogenUnits", 0));
+            def.wholeNumber("criticalOxygenUnits", 0), def.wholeNumber("lowHydrogenUnits", 0),
+            (int) def.optionalNumber("lowXenonUnits", 0), def.optionalNumber("lowHullShare", 0.0));
     }
 
     private static SurvivalRules.Burn readBurn(YamlSection def) {

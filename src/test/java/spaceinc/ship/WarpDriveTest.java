@@ -253,6 +253,6 @@ class WarpDriveTest {
 
         assertFalse(JumpController.useDrive(game, far));
 
-        assertTrue(game.statusMsg.startsWith("NO SPARE XENON TO LEAVE"), game.statusMsg);
+        assertTrue(game.statusMsg.contains("NO SPARE XENON TO GET BACK"), game.statusMsg);
     }
 }

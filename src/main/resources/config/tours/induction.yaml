@@ -292,8 +292,8 @@ tour:
     - id: MAP_OPEN
       goal: WINDOW_OPEN
       target: GALAXY_MAP
-      objective: "PRESS M TO OPEN THE GALAXY MAP - LOOK, BUT DON'T CLICK A STAR: THAT JUMPS STRAIGHT AWAY"
-      start: { file: vo_ledger_induction_map_open_01, text: "Module nine: the galaxy. Press the M key to open the galaxy map. Sixteen star systems. Look all you like, but don't click a star, and don't press the number keys. Either one jumps us there immediately, and burns a full tank of xenon." }
+      objective: "PRESS M TO OPEN THE GALAXY MAP - LOOK, BUT DON'T CLICK A STAR: A SAFE ONE JUMPS STRAIGHT AWAY"
+      start: { file: vo_ledger_induction_map_open_01, text: "Module nine: the galaxy. Press the M key to open the galaxy map. Sixteen star systems. Look all you like, but don't click a star, and don't press the number keys. A safe system jumps us there immediately, and burns a full tank of xenon. A dangerous one asks first. Sensible of it." }
       nudge: { file: vo_ledger_induction_map_open_nudge_01, text: "M, for map. Looking is free. Clicking is not." }
       done: { file: vo_ledger_induction_map_open_done_01, text: "The known galaxy. Hold the right mouse button and drag to move around it, and roll the wheel to zoom. Most of it is someone else's problem." }
     - id: MAP_CLOSE

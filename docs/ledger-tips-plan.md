@@ -1,6 +1,6 @@
 # LEDGER's Tips and Alerts: Plan
 
-Status: built so far are the hostile, oxygen and hydrogen alerts (step 1 below), the idle-drone alerts, the tips engine with the *LEDGER tips* setting (step 2), the two-drone lesson (step 3), and every ★ tip: recycler, second mining drone, ore scanner, cargo pod, salvaging, drop-off point and jump gates (step 4), and the refining tip (game review phase 5). Not built yet: the *Spoken alerts* setting, xenon and hull alerts, and the unstarred tips. This adds short, unprompted monologues from LEDGER. They come at moments when one piece of advice is worth giving. It also adds spoken alerts for hostiles and low fuel.
+Status: built so far are the hostile, oxygen and hydrogen alerts (step 1 below), the idle-drone alerts, the tips engine with the *LEDGER tips* setting (step 2), the two-drone lesson (step 3), and every ★ tip: recycler, second mining drone, ore scanner, cargo pod, salvaging, drop-off point and jump gates (step 4), and the refining tip (game review phase 5). The xenon and hull alerts came with game review phase 7: xenon under 2 units in a system with no jump gate, and the hull under 30%, each said once each time it falls under (`SupplyWatch`). Not built yet: the *Spoken alerts* setting and the unstarred tips. This adds short, unprompted monologues from LEDGER. They come at moments when one piece of advice is worth giving. It also adds spoken alerts for hostiles and low fuel.
 
 There are two kinds:
 

@@ -129,7 +129,7 @@ class JumpControllerTest {
     void aOneWayJumpMustBeAskedForTwice() {
         assertFalse(JumpController.useDrive(game, system("VEGA")));
         assertEquals("VEGA", game.unconfirmedJumpId);
-        assertEquals("NO SPARE XENON TO LEAVE VEGA. CLICK AGAIN TO JUMP", game.statusMsg);
+        assertEquals("VEGA - NO SPARE XENON TO GET BACK - JUMP? CLICK OR PRESS AGAIN", game.statusMsg);
         assertTrue(game.ship.tanks.isFull(XENON));
 
         assertTrue(JumpController.useDrive(game, system("VEGA")));

@@ -63,6 +63,12 @@ public record CombatRules(double shieldRegenDelay, double repairCreditsPerHp, Ma
         return node.isCoreFederation ? CORE_TIER : Math.min(FRONTIER_TIER, tierLabels.size());
     }
 
+    /** "TIER 3 CONTESTED". */
+    public String tierText(GalaxyMap.SystemNode node) {
+        int tier = tierOf(node);
+        return "TIER " + tier + " " + tierLabel(tier);
+    }
+
     public String tierLabel(int tier) {
         int index = Math.max(1, Math.min(tier, tierLabels.size())) - 1;
         return tierLabels.get(index);

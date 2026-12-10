@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Mending the hull at a station, at 5 credits a point. */
+/** Mending the hull at a station, at 5 credits a point once the company has made rank 2. */
 class StationRepairTest {
     private static final float CARD_X = TestGames.WIDTH - 590f - 18f;
     /** A point on the repair button. */
@@ -34,13 +34,14 @@ class StationRepairTest {
         game.selectedTarget = game.starSystem.describe(station);
         game.ship.position.set(station.position);
         game.credits = 10_000;
+        game.company.ranking.reach(game, 2);
     }
 
     @Test
     void aRepairMendsTheWholeHullWhenThePlayerCanPay() {
         game.ship.hitpoints.restore(0.0, 120.0);
 
-        assertEquals(600, StationRepair.fullCost(game.ship));
+        assertEquals(600, StationRepair.fullCost(game));
         assertEquals(120.0, StationRepair.repair(game), 1e-9);
         assertEquals(0.0, game.ship.hitpoints.hullDamage());
         assertEquals(9_400, game.credits);
@@ -60,17 +61,17 @@ class StationRepairTest {
     void aPartPointIsChargedAsAWholeOne() {
         game.ship.hitpoints.restore(0.0, 0.5);
 
-        assertEquals(3, StationRepair.fullCost(game.ship));
+        assertEquals(3, StationRepair.fullCost(game));
         StationRepair.repair(game);
         assertEquals(9_997, game.credits);
     }
 
     @Test
     void theButtonSaysWhatARepairCosts() {
-        assertEquals("HULL INTACT: NO REPAIR NEEDED", StationRepair.label(game.ship));
+        assertEquals("HULL INTACT: NO REPAIR NEEDED", StationRepair.shipLabel(game));
 
         game.ship.hitpoints.restore(0.0, 120.0);
-        assertEquals("REPAIR HULL (120 HP): 600 CR", StationRepair.label(game.ship));
+        assertEquals("REPAIR HULL (120 HP): 600 CR", StationRepair.shipLabel(game));
     }
 
     @Test

@@ -1,7 +1,6 @@
 package spaceinc.ship;
 
 import spaceinc.combat.allies.DroneDamage;
-import spaceinc.config.CombatRules;
 import spaceinc.drones.Drone;
 import spaceinc.game.GameState;
 import spaceinc.ui.WindowRect;
@@ -32,12 +31,12 @@ public final class StationRepair {
     private StationRepair() {}
 
     /** Credits to mend all of the ship's hull. */
-    static int fullCost(Ship ship) {
-        return cost(ship.hitpoints.hullDamage());
+    static int fullCost(GameState s) {
+        return cost(s, s.ship.hitpoints.hullDamage());
     }
 
-    private static int cost(double hullDamage) {
-        return (int) Math.ceil(hullDamage * CombatRules.get().repairCreditsPerHp());
+    private static int cost(GameState s, double hullDamage) {
+        return (int) Math.ceil(hullDamage * NewcomerFees.repairCreditsPerHp(s));
     }
 
     /** The drones here, near the ship, with hull to mend. */
@@ -61,7 +60,7 @@ public final class StationRepair {
      * @return the hull points mended
      */
     static double repair(GameState s) {
-        double perHp = CombatRules.get().repairCreditsPerHp();
+        double perHp = NewcomerFees.repairCreditsPerHp(s);
         double affordable = Math.floor(s.credits / perHp);
         double mended = s.ship.hitpoints.repairHull(affordable);
         for (Drone d : damagedDrones(s)) mended += DroneDamage.repair(d, affordable - mended);
@@ -84,18 +83,19 @@ public final class StationRepair {
     }
 
     /** The ship's repair alone. */
-    static String label(Ship ship) {
-        if (ship.hitpoints.hullDamage() <= 0.0) return INTACT;
-        return String.format("REPAIR HULL (%.0f HP): %d CR", Math.ceil(ship.hitpoints.hullDamage()), fullCost(ship));
+    static String shipLabel(GameState s) {
+        double damage = s.ship.hitpoints.hullDamage();
+        if (damage <= 0.0) return INTACT;
+        return String.format("REPAIR HULL (%.0f HP): %d CR", Math.ceil(damage), fullCost(s));
     }
 
     /** The ship's repair, and the drones' when any need it. */
     static String label(GameState s) {
         int drones = damagedDrones(s).size();
-        if (drones == 0) return label(s.ship);
+        if (drones == 0) return shipLabel(s);
         double damage = totalDamage(s);
         return String.format("REPAIR %.0f HP (SHIP + %d DRONE%s): %d CR", Math.ceil(damage), drones,
-            drones == 1 ? "" : "S", cost(damage));
+            drones == 1 ? "" : "S", cost(s, damage));
     }
 
     public static void draw(HudOverlay hud, GameState s) {

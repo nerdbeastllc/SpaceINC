@@ -78,6 +78,14 @@ Use a new game in SOL, with the shorter calm from section 0.
         recovered for 60 minutes of play.
   - [ ] Fitted mods are kept.
   - [ ] No encounters happen in that system for 10 minutes after the tow.
+- [ ] **Before rank 2:** with over 20,000 CR, the disabled panel says "AT MOST 5000" and the tow takes 5,000.
+      Station repair costs 2 CR a hull point (5 from rank 2).
+- [ ] **CALL FOR TOW** (ship card): the first click names the price and asks again; a second click within
+      10 s tows the ship to the nearest station, takes half the credits, keeps the cargo and fills the hydrogen.
+      It is grey and refused while the system is under attack.
+- [ ] **Jump confirmation:** clicking a tier 3+ star on the galaxy map, or pressing its number, shows
+      "NAME - TIER 3 CONTESTED - JUMP? CLICK OR PRESS AGAIN" and does not jump; the second click or press jumps.
+      Tier 1 and 2 stars still jump on one click.
 - [ ] **Save/load:** hostiles, the threat clock and your wreck all come back.
 
 ## 4. Drones in combat (phase 4)

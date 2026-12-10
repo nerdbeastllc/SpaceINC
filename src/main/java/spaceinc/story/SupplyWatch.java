@@ -1,18 +1,22 @@
 package spaceinc.story;
 
+import spaceinc.combat.Hitpoints;
 import spaceinc.config.ItemCatalog;
 import spaceinc.config.SurvivalRules;
 import spaceinc.game.GameState;
 import spaceinc.ship.ShipTanks;
 
 /**
- * Notices the oxygen and hydrogen in the hold running low, so LEDGER can say so: once each time
- * a supply falls under a mark, and again only after it has been brought back up past it.
+ * Notices the oxygen, hydrogen and xenon in the hold running low, and the hull, so LEDGER can say
+ * so: once each time one falls under a mark, and again only after it has been brought back up past
+ * it. Xenon only counts in a system with no jump gate, where the drive is the only way out.
  */
 final class SupplyWatch {
     /** How bad a supply is, from fine to the worst mark it is under. */
     private int oxygen;
     private int hydrogen;
+    private boolean xenonLow;
+    private boolean hullLow;
 
     /**
      * A game begins with every supply counted as fine, so a game loaded with little left is
@@ -21,6 +25,8 @@ final class SupplyWatch {
     void settle() {
         oxygen = 0;
         hydrogen = 0;
+        xenonLow = false;
+        hullLow = false;
     }
 
     void notice(GameState s) {
@@ -33,6 +39,22 @@ final class SupplyWatch {
         if (hydrogenNow > hydrogen) StoryEvents.raise(s, StoryEvent.HYDROGEN_LOW);
         oxygen = oxygenNow;
         hydrogen = hydrogenNow;
+        noticeXenon(s, marks);
+        noticeHull(s, marks);
+    }
+
+    private void noticeXenon(GameState s, SurvivalRules.Warnings marks) {
+        boolean low = s.starSystem.jumpGates.isEmpty()
+            && ShipTanks.spareUnits(ShipTanks.Tank.XENON, s.ship.inventory) < marks.lowXenonUnits();
+        if (low && !xenonLow) StoryEvents.raise(s, StoryEvent.XENON_LOW);
+        xenonLow = low;
+    }
+
+    private void noticeHull(GameState s, SurvivalRules.Warnings marks) {
+        Hitpoints.Capacity max = s.ship.capacity();
+        boolean low = s.ship.hitpoints.hull(max) < max.hull() * marks.lowHullShare();
+        if (low && !hullLow) StoryEvents.raise(s, StoryEvent.HULL_LOW);
+        hullLow = low;
     }
 
     /** 0 at or above the low mark, 1 under it, 2 under the critical mark. */

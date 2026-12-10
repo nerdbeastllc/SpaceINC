@@ -6,6 +6,8 @@ import spaceinc.config.SurvivalRules;
 import spaceinc.game.GameState;
 import spaceinc.game.Peril;
 import spaceinc.ship.DisabledShip;
+import spaceinc.ship.JumpController;
+import spaceinc.ship.NewcomerFees;
 import spaceinc.ship.ShipTanks;
 import spaceinc.ship.SurvivalController;
 import spaceinc.ui.WindowRect;
@@ -123,7 +125,7 @@ final class SurvivalOverlay {
         String text = ready ? "XENON DRIVE READY - SPARE UNITS: "
             + ShipTanks.spareUnits(ShipTanks.Tank.XENON, s.ship.inventory)
             : "XENON DRIVE EMPTY - LOAD XENON INTO CARGO, OR FLY TO A JUMP GATE";
-        if (s.unconfirmedJumpId != null) text = "NO SPARE XENON TO GET BACK - CLICK THAT STAR AGAIN TO JUMP";
+        if (s.unconfirmedJumpId != null) text = JumpController.confirmPrompt(s, s.galaxyMap.findById(s.unconfirmedJumpId));
         hud.drawText(x + 20, y + 13, 1.5f, text, ready && s.unconfirmedJumpId == null ? HudOverlay.GREEN : RED);
     }
 
@@ -146,8 +148,10 @@ final class SurvivalOverlay {
         drawPanel(hud, s, panel);
         drawCentred(hud, s, panel.y() + 20, new Line(3.2f, "SHIP DISABLED"));
         HostileRules.Disabled rules = HostileRules.get().disabled();
-        String fee = String.format("A TOW COSTS %d%% OF YOUR CREDITS: %d CR",
-            Math.round(rules.creditsShare() * 100.0), DisabledShip.towFee(s));
+        String cap = NewcomerFees.applies(s)
+            ? ", AT MOST " + ItemCatalog.get().survival.newcomer().towMaxCredits() : "";
+        String fee = String.format("A TOW COSTS %d%% OF YOUR CREDITS%s: %d CR",
+            Math.round(rules.creditsShare() * 100.0), cap, DisabledShip.towFee(s));
         drawCentred(hud, s, panel.y() + 68, new Line(1.5f, fee));
         drawCentred(hud, s, panel.y() + 94, new Line(1.5f, "ORE, ELEMENTS AND PARTS STAY IN A WRECK HERE"));
         drawCentred(hud, s, panel.y() + 116, new Line(1.5f,

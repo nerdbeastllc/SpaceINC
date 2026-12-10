@@ -13,9 +13,11 @@ import java.util.Set;
  * @param warnings        how little oxygen and hydrogen in the hold the player is warned at
  * @param gateRange       km from a jump gate's surface within which it can be used
  * @param warp            the warp drive
+ * @param confirmJumpTier a galaxy-map jump into a system of this tier or higher is asked for twice
+ * @param newcomer        gentler fees before a company rank
  */
 public record SurvivalRules(Map<ShipTanks.Tank, String> fuelItems, Burn burn, Warnings warnings, float gateRange,
-                     Rescue rescue, Warp warp) {
+                     Rescue rescue, Warp warp, int confirmJumpTier, Newcomer newcomer) {
 
     /** The player is warned when the cargo holds fewer oxygen units than this. */
     public int lowOxygenUnits() {
@@ -28,8 +30,26 @@ public record SurvivalRules(Map<ShipTanks.Tank, String> fuelItems, Burn burn, Wa
      * @param lowOxygenUnits      oxygen running low
      * @param criticalOxygenUnits oxygen nearly gone
      * @param lowHydrogenUnits    hydrogen running low
+     * @param lowXenonUnits       xenon running low, in a system with no jump gate
+     * @param lowHullShare        the hull under this share of its full strength
      */
-    public record Warnings(int lowOxygenUnits, int criticalOxygenUnits, int lowHydrogenUnits) {}
+    public record Warnings(int lowOxygenUnits, int criticalOxygenUnits, int lowHydrogenUnits, int lowXenonUnits,
+                           double lowHullShare) {}
+
+    /**
+     * Fees for a company below a rank.
+     *
+     * @param belowRank          applies while the company's rank is lower than this
+     * @param towMaxCredits      the most a disabled ship's tow costs
+     * @param repairCreditsPerHp what a station charges to mend one point of hull
+     */
+    public record Newcomer(int belowRank, int towMaxCredits, double repairCreditsPerHp) {
+        static final Newcomer NONE = new Newcomer(0, Integer.MAX_VALUE, 0.0);
+
+        public boolean applies(int rank) {
+            return rank < belowRank;
+        }
+    }
 
     /**
      * @param oxygenSeconds   playing time one tank of oxygen lasts

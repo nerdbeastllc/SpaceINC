@@ -188,7 +188,7 @@ class SurvivalOverlayTest {
         game.galaxyMapOpen = true;
         game.unconfirmedJumpId = "VEGA";
 
-        assertTrue(hud.show(game).says("NO SPARE XENON TO GET BACK - CLICK THAT STAR AGAIN TO JUMP"));
+        assertTrue(hud.show(game).says("VEGA - NO SPARE XENON TO GET BACK - JUMP? CLICK OR PRESS AGAIN"));
     }
 
     @Test

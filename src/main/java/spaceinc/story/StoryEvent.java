@@ -52,6 +52,10 @@ public enum StoryEvent {
     OXYGEN_CRITICAL,
     /** The hydrogen in the hold falls under the low mark. */
     HYDROGEN_LOW,
+    /** The xenon in the hold falls under the low mark in a system with no jump gate. */
+    XENON_LOW,
+    /** The ship's hull falls under the low share of its full strength. */
+    HULL_LOW,
     /** The company took a contract; the subject is its poster, such as FEDERATION. */
     CONTRACT_ACCEPTED,
     /** A contract was completed; the subject is its poster and size, such as FEDERATION_LARGE. */

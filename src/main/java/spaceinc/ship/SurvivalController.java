@@ -13,8 +13,8 @@ import org.joml.Vector3f;
 import java.util.Comparator;
 
 /**
- * Drains the ship's tanks, ends the game when the oxygen runs out, and rescues a ship
- * that has run out of hydrogen.
+ * Drains the ship's tanks (not while it rests in a station's windows), ends the game when the
+ * oxygen runs out, and rescues a ship that has run out of hydrogen.
  */
 public final class SurvivalController {
     /** How far from a station a rescued ship is left, close enough to move cargo. */
@@ -33,14 +33,8 @@ public final class SurvivalController {
     }
 
     public static void update(GameState s, float dt) {
-        SurvivalRules.Burn burn = ItemCatalog.get().survival.burn();
         ShipTanks tanks = s.ship.tanks;
-        tanks.drain(ShipTanks.Tank.OXYGEN, oxygenUse(s) * dt / burn.oxygenSeconds());
-        if (s.ship.isMoving()) {
-            double rate = s.ship.isAfterburning() ? burn.afterburnerRate() : 1.0;
-            if (s.ship.autopilot.isInOrbit()) rate *= ORBIT_HYDROGEN_SHARE;
-            tanks.drain(ShipTanks.Tank.HYDROGEN, rate * dt / burn.hydrogenSeconds());
-        }
+        if (!StationRest.isResting(s)) drainTanks(s, dt);
         WarpDrive.burn(s, dt);
         for (ShipTanks.Tank tank : ShipTanks.Tank.values()) tanks.refillIfEmpty(tank, s.ship.inventory);
         WarpDrive.checkFuel(s);
@@ -52,6 +46,17 @@ public final class SurvivalController {
         } else if (tanks.isEmpty(ShipTanks.Tank.HYDROGEN)) {
             enter(s, Peril.STRANDED);
         }
+    }
+
+    /** Oxygen always; hydrogen while the ship moves, less in orbit and more on the afterburner. */
+    private static void drainTanks(GameState s, float dt) {
+        SurvivalRules.Burn burn = ItemCatalog.get().survival.burn();
+        ShipTanks tanks = s.ship.tanks;
+        tanks.drain(ShipTanks.Tank.OXYGEN, oxygenUse(s) * dt / burn.oxygenSeconds());
+        if (!s.ship.isMoving()) return;
+        double rate = s.ship.isAfterburning() ? burn.afterburnerRate() : 1.0;
+        if (s.ship.autopilot.isInOrbit()) rate *= ORBIT_HYDROGEN_SHARE;
+        tanks.drain(ShipTanks.Tank.HYDROGEN, rate * dt / burn.hydrogenSeconds());
     }
 
     static void enter(GameState s, Peril peril) {
