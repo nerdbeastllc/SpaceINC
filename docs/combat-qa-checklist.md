@@ -8,9 +8,10 @@ Each item says what to do and what should happen. "Status line" means the messag
 
 **Code check (2026-12-11).** Every item was checked against the code, config and tests; no box is ticked,
 because that needs play. Items that described the game wrongly have been corrected below (the gauges, the shield
-ripple, the railgun flash, sightings, tier 1 raids, the tow wreck, the LIKELY status (since fixed), BRUTAL, the patrol
+ripple, the railgun flash, sightings, tier 1 raids, the tow wreck, the LIKELY status, BRUTAL, the patrol
 contract, structure cards, a disabled drone's repair, the bomber, squads, tribute, distress losses, the tow
-grace, the adapting line and how far sound carries (all three since fixed), the settings list and settlements). Items marked *(tested)* are
+grace, the adapting line, how far sound carries, the settings list and settlements). The LIKELY status, BRUTAL, the
+bomber, the tow grace, the adapting line and sound distance were then fixed in the game. Items marked *(tested)* are
 already proven by a test, so a quick look is enough. What no test covers, and play must: how each weapon and hit
 looks and sounds, the alarms, the mix in a big fight, the settings screen, and all of section 13.
 
@@ -156,8 +157,9 @@ to check it with, so the heat checks are covered by unit tests (`SystemHeat`, `E
 - [ ] Each difficulty works:
   - [ ] PEACEFUL: no events at all. *(tested)*
   - [ ] RELAXED: smaller squads and a longer calm. *(tested)*
-  - [ ] BRUTAL: bigger squads (x1.6), and any hostile may attack the ship *(tested: the squads)*. One that has
-        not been provoked still goes for drones and structures first.
+  - [ ] BRUTAL: bigger squads (x1.6), and hostiles hunt the ship as if it had shot at them: in tiers 1 and 2
+        they go straight for it, and from tier 3 they weigh it double (a bomber still prefers structures).
+        *(tested)*
 - [ ] **Federation patrol (core systems only):** after a raider shows up, two cutters arrive about 90 s later,
       hunt it, then leave. *(tested)*
 - [ ] A patrol contract (20,000 CR, the PATROLS button on a core board in the CONTRACTS window, H) halves that
@@ -201,8 +203,8 @@ Go to systems of each tier. RIGEL and EPSILON are tier 4.
   - [ ] Void: tiers 4 and 5.
 - [ ] Each role behaves as described:
   - [ ] **Gunboat:** circles at the edge of its range. *(tested)*
-  - [ ] **Bomber:** goes for structures from tier 3, as a preference weighed against distance *(tested)*. In tier 2
-        (Syndicate) it takes the nearest target like any raider.
+  - [ ] **Bomber:** goes for structures. In tier 2 it takes the nearest working structure whenever there is one;
+        from tier 3 it is a strong preference weighed against distance. *(tested)*
   - [ ] **Interceptor:** goes for the ship. Within 30 km it scrambles the drives: no warp, gate or jump, warp
         drops, and the banner says so. *(tested)*
   - [ ] **Carrier:** launches 5 swarm drones when its prey is within 90 km. *(tested)*

@@ -80,26 +80,36 @@ public final class HostileBrain {
     }
 
     /**
-     * The ship if it may be hunted and has provoked this hostile, else the nearest drone or
-     * (for a raider) working structure, else the ship if allowed.
+     * The ship if it may be hunted and has provoked this hostile (or the game is BRUTAL), else the
+     * nearest drone or (for a raider) working structure, else the ship if allowed.
      */
     public static Prey choosePrey(GameState s, Hostile h) {
         boolean shipAllowed = mayAttackShip(s, h);
-        if (shipAllowed && h.isProvoked()) return new ShipPrey(s.ship);
+        if (shipAllowed && huntsShip(s, h)) return new ShipPrey(s.ship);
         Prey nearest = nearestAsset(s, h);
         if (nearest != null) return nearest;
         return shipAllowed ? new ShipPrey(s.ship) : null;
     }
 
     /**
+     * True if this hostile goes for the ship before anything else, once it may: when the ship has
+     * shot at it, and always on BRUTAL.
+     */
+    static boolean huntsShip(GameState s, Hostile h) {
+        return h.isProvoked() || s.settings.difficulty() == Difficulty.BRUTAL;
+    }
+
+    /**
      * The nearest drone, or for a raider the nearest working structure or allied ship if that is
-     * nearer; null if there is none.
+     * nearer; a bomber takes the nearest working structure whenever there is one. Null if there
+     * is nothing.
      */
     static Prey nearestAsset(GameState s, Hostile h) {
         Drone drone = nearestDrone(s, h.position);
         Prey best = drone == null ? null : new DronePrey(drone);
         if (h.mode == Hostile.Mode.SIGHTING) return best;
         PlayerStructure structure = StructureDefense.nearestWorking(s, h.position);
+        if (structure != null && h.role() == HostileRules.Role.BOMBER) return new StructurePrey(structure);
         if (structure != null) best = nearer(h, best, new StructurePrey(structure));
         AlliedShip ally = Allies.nearest(s, h.position);
         return ally == null ? best : nearer(h, best, new AllyPrey(ally));

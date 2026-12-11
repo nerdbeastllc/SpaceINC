@@ -75,7 +75,7 @@ budget, no warning) or a RAID (announced 90 s ahead with a bearing, counted down
 warning, paused while the player is away, called off by a tow). One event at a time per system. The threat
 line showed heat and the galaxy map drew a heat bar under each system's tier (both removed in 921cc1d). **Difficulty** (PEACEFUL, RELAXED,
 STANDARD, BRUTAL) is in the settings screen and `settings.yaml`: it scales the budget, stretches or shortens
-the calm, PEACEFUL stops all events, and BRUTAL lets every hostile attack the ship. In the core, raiders call
+the calm, PEACEFUL stops all events, and BRUTAL makes every hostile hunt the ship as if it had shot at them. In the core, raiders call
 a **Federation patrol**: after 90 s, two cutters arrive and hunt them (hostiles ignore them), then leave. A
 patrol contract on a core station's card (20,000 CR) halves the wait for 2 hours. Heat, raids on their way
 and contracts are saved; patrol ships are not. Ambush, tribute and patrol events are left for phase 7.

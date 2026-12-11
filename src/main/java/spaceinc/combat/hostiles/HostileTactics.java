@@ -105,7 +105,7 @@ final class HostileTactics {
     /** What a target is worth: its kind and the hostile's role, how hurt it is, and how near. */
     static double score(GameState s, Hostile h, Prey prey) {
         double worth = bias(h, prey) * (2.0 - prey.healthFraction());
-        if (prey.isShip() && h.isProvoked()) worth *= 2.0;
+        if (prey.isShip() && HostileBrain.huntsShip(s, h)) worth *= 2.0;
         double distance = prey.position().distance(h.position);
         return worth / (1.0 + distance / DISTANCE_HALVING_KM);
     }
