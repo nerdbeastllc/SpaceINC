@@ -69,7 +69,7 @@ class LegalDocumentsTest {
 
     @Test
     void theAiSummaryIsTheNoticesOpeningStatement() {
-        assertEquals("The music and much of the visual content in SpaceINC were created with generative AI tools.",
+        assertEquals("The music, the character voices and much of the visual content in SpaceINC were created with generative AI tools.",
             LegalDocuments.aiSummary());
     }
 

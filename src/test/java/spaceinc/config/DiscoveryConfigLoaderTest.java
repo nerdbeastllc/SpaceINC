@@ -42,9 +42,9 @@ class DiscoveryConfigLoaderTest {
         for (DiscoveryRules.Chain chain : rules.archive().chains()) {
             chain.entries().forEach(e -> assertTrue(unlocked.contains(e.id()), e.id()));
         }
-        assertEquals(9, rules.archive().chains().size());
-        assertEquals(15, bySites);
-        assertEquals(41, unlocked.size());
+        assertEquals(10, rules.archive().chains().size());
+        assertEquals(18, bySites);
+        assertEquals(45, unlocked.size());
     }
 
     @Test

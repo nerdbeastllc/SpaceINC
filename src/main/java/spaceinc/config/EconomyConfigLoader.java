@@ -35,8 +35,8 @@ final class EconomyConfigLoader {
         }
         int npcMax = def.wholeNumber("maxRefineries", 0);
         double playerEfficiency = def.has("playerEfficiency") ? share(def, "playerEfficiency") : EconomyRules.STATION_EFFICIENCY;
-        return new EconomyRules.Refining(npcMax, def.wholeNumber("feePerOre", 0), yieldShare,
-            def.wholeNumber("playerMaxRefineries", npcMax), playerEfficiency);
+        int playerMax = def.has("playerMaxRefineries") ? def.wholeNumber("playerMaxRefineries", 0) : npcMax;
+        return new EconomyRules.Refining(npcMax, def.wholeNumber("feePerOre", 0), yieldShare, playerMax, playerEfficiency);
     }
 
     /** Units a player station sells in one pack, for each tank; none when the block is missing. */

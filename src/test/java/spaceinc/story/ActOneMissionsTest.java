@@ -124,7 +124,7 @@ class ActOneMissionsTest {
     @Test
     void thePaperworkRunsToTheBureauAndOneContract() {
         GameState s = game("CENTAURI", 1);
-        build(s);
+        s.story.tours.restore(Map.of("induction", new Induction.Saved(Induction.Status.SKIPPED, 0, false)));
         tick(s);
         s.story.missions.take(s, PAPERWORK);
         int credits = s.credits;

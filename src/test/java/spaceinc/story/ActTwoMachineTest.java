@@ -26,7 +26,8 @@ class ActTwoMachineTest {
     static final String INVOICE = "THE_FIRST_INVOICE";
     static final String PREP = "SITE_PREPARATION";
     /** Act 3's first missions, done so they don't stand in front of the invoice once SITE PREPARATION is. */
-    static final String[] ACT_THREE = {"THE_COMPACT", "THE_SONG", "THE_NEW_GUNS", "THE_HEARING", "THE_SEVERANCE_FILE"};
+    static final String[] ACT_THREE = {"SECOND_LANDING", "THE_COMPACT", "THE_SONG", "THE_NEW_GUNS", "THE_HEARING",
+        "THE_SEVERANCE_FILE"};
     static final List<String> BEFORE = List.of("THE_PAPERWORK", "HALCYON_GEAR", "THE_UNDERBID", "THE_CHARTER",
         "THE_LONG_TABLE", "THE_DRIFT", "THE_LISTENING_POST");
 

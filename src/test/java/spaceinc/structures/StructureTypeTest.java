@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StructureTypeTest {
     @ParameterizedTest
-    @CsvSource({"PLAYER_STATION, PLAYER BASE STATION, 7, 324", "STORAGE_DEPOT, ORBITAL STORAGE DEPOT, 4, 180",
+    @CsvSource({"PLAYER_STATION, PLAYER BASE STATION, 8, 340", "STORAGE_DEPOT, ORBITAL STORAGE DEPOT, 4, 180",
         "ORBITAL_FACTORY, ORBITAL FACTORY, 6, 240", "WEAPON_BATTERY, ORBITAL WEAPON BATTERY, 6, 208",
         "SHIELD_ARRAY, AREA SHIELD GENERATOR, 6, 236"})
     void eachStructureHasANameAndABillOfParts(StructureType type, String name, int kinds, int parts) {

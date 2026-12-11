@@ -16,7 +16,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -57,11 +56,14 @@ class FreePlayTest {
     void noStoryMissionIsOffered() {
         GameState story = game("SOL", GameMode.STORY);
         GameState free = game("SOL", GameMode.FREE_PLAY);
+        for (GameState s : List.of(story, free)) {
+            s.story.tours.restore(Map.of("induction", new Induction.Saved(Induction.Status.SKIPPED, 0, false)));
+        }
 
         tick(story);
         tick(free);
 
-        assertNotNull(story.story.missions.shown());
+        assertEquals("THE_PAPERWORK", story.story.missions.shown().id());
         assertNull(free.story.missions.shown());
     }
 

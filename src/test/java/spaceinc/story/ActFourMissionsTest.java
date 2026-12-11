@@ -26,7 +26,12 @@ class ActFourMissionsTest {
     static final String CHOIR = "CASE_FOR_THE_CHOIR";
     static final String LOT_7 = "LOT_7";
 
-    /** A rank 5 company in a system, with the Foundry won or not, and the given missions done. */
+    /** Acts 1 to 3, all done before THE CODES can be offered (it follows THE SEVERANCE FILE). */
+    static final List<String> BEFORE = List.of("THE_PAPERWORK", "HALCYON_GEAR", "THE_UNDERBID", "THE_CHARTER",
+        "THE_LONG_TABLE", "THE_DRIFT", "THE_LISTENING_POST", "SALVAGE_RIGHTS", "THE_FIRST_INVOICE", "SITE_PREPARATION",
+        "SECOND_LANDING", "THE_COMPACT", "THE_SONG", "THE_NEW_GUNS", "THE_HEARING", "THE_SEVERANCE_FILE", "THE_FIRST_GATE");
+
+    /** A rank 5 company in a system, with Acts 1 to 3 done, the Foundry won or not, and the given missions done. */
     private static GameState game(String system, boolean foundryWon, String... done) {
         GameState s = TestGames.in(system);
         StoryEvents.begin(s, StoryEvent.LOAD_GAME);
@@ -35,6 +40,7 @@ class ActFourMissionsTest {
         List<String> won = foundryWon ? List.of("RIGEL_LINE", "FOUNDRY") : List.of("RIGEL_LINE");
         s.company.campaigns.restore(new Campaigns.Saved("", 0, 0, "", won, List.of(), -1.0));
         Map<String, Mission.Saved> saved = new HashMap<>();
+        for (String id : BEFORE) saved.put(id, new Mission.Saved(Mission.Status.DONE, 0, 0, 0.0));
         for (String id : done) saved.put(id, new Mission.Saved(Mission.Status.DONE, 0, 0, 0.0));
         s.story.missions.restore(new Missions.Saved(saved, Map.of()));
         return s;
@@ -57,7 +63,7 @@ class ActFourMissionsTest {
         assertEquals("VANCE", rules.mission(DARK).poster());
         assertEquals("SORENSEN", rules.mission(CHOIR).poster());
         assertEquals("LEDGER", rules.mission(LOT_7).poster());
-        assertNull(rules.mission(CODES).after());
+        assertEquals("THE_SEVERANCE_FILE", rules.mission(CODES).after());
         for (String id : List.of(DARK, CHOIR, LOT_7)) assertEquals(CODES, rules.mission(id).after());
     }
 

@@ -179,7 +179,7 @@ class UiControllerCardTest {
     }
 
     @ParameterizedTest
-    @CsvSource({ "227, 137", "378, 137", "143, 137", "76, 110", "76, 160" })
+    @CsvSource({ "227, 137", "378, 137", "143, 137", "76, 110" })
     void shipCardPlacesWithoutAButtonDoNothing(float x, float y) {
         selectShip();
 

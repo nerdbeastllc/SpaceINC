@@ -88,6 +88,7 @@ class StoryConfigLoaderTest {
         MissionRules.get().missions().forEach(m -> missionLines.addAll(m.allLines()));
         missionLines.forEach(l -> used.add(l.file()));
         DirectiveRules.get().epilogues().values().forEach(cards -> cards.forEach(c -> used.add(c.said().file())));
+        if (DirectiveRules.get().finale() != null) used.add(DirectiveRules.get().finale().card().said().file());
         StoryRules.get().prologue().forEach(c -> used.add(c.said().file()));
 
         Set<String> recorded = new HashSet<>();

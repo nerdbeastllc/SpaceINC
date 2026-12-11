@@ -40,7 +40,8 @@ class ActThreeMissionsTest {
     static final String FILE = "THE_SEVERANCE_FILE";
     static final String GATE = "THE_FIRST_GATE";
     static final List<String> BEFORE = List.of("THE_PAPERWORK", "HALCYON_GEAR", "THE_UNDERBID", "THE_CHARTER",
-        "THE_LONG_TABLE", "THE_DRIFT", "THE_LISTENING_POST", "SALVAGE_RIGHTS", "THE_FIRST_INVOICE", "SITE_PREPARATION");
+        "THE_LONG_TABLE", "THE_DRIFT", "THE_LISTENING_POST", "SALVAGE_RIGHTS", "THE_FIRST_INVOICE", "SITE_PREPARATION",
+        "SECOND_LANDING");
 
     /** A STORY game at rank 4 in a system, with Acts 1 and 2 and the given missions done, and no tours under way. */
     private static GameState game(String system, String... done) {
@@ -268,14 +269,20 @@ class ActThreeMissionsTest {
     }
 
     @Test
-    void theSeveranceFileWaitsForTheSongAndTheGuns() {
-        GameState s = game("SOL", 4, COMPACT, GUNS, HEARING);
-        tick(s);
-        assertEquals(SONG, shown(s));
+    void theSeveranceFileWaitsForTheGunsButNotTheSong() {
+        GameState noGuns = game("SOL", 4, COMPACT, SONG, HEARING);
+        tick(noGuns);
+        assertEquals(GUNS, shown(noGuns));
+        noGuns.story.missions.putOff();
+        tick(noGuns);
+        assertNull(shown(noGuns));
 
-        GameState both = game("SOL", 4, COMPACT, SONG, GUNS, HEARING);
-        tick(both);
-        assertEquals(FILE, shown(both));
+        GameState noSong = game("SOL", 4, COMPACT, GUNS, HEARING);
+        tick(noSong);
+        assertEquals(SONG, shown(noSong));
+        noSong.story.missions.putOff();
+        tick(noSong);
+        assertEquals(FILE, shown(noSong));
     }
 
     @Test

@@ -63,6 +63,9 @@ final class ArcSandbox {
             }
             case ELDEST_DECIDED -> listen();
             case CREDITS -> s.credits = Math.max(s.credits, (int) g.amount());
+            case SETTLEMENTS -> {
+                if (Settlements.all(s).size() < g.amount()) settle();
+            }
             case MISSION_DONE, CHOSEN -> player.note("WAIT FOR " + g.target());
             default -> player.note("CANNOT DO " + g.kind());
         }
@@ -135,6 +138,7 @@ final class ArcSandbox {
         people.timeNeeds(s.playClock.seconds());
         people.nextHourAt = s.playClock.seconds() + 3600.0;
         home.settlement = people;
+        home.yields.putAll(people.rules().goods());
         s.playerStructures.add(home);
         player.note("FOUND A SETTLEMENT");
     }

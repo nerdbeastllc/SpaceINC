@@ -111,9 +111,9 @@ class HudOverlayCardTest {
         hud.show(game);
 
         assertEquals(StationRepair.CARD_HEIGHT, cardHeight());
-        hud.click(ui, "REPAIR HULL (40 HP): 200 CR");
+        hud.click(ui, "REPAIR HULL (40 HP): 80 CR");
         assertEquals(0.0, game.ship.hitpoints.hullDamage());
-        assertEquals(800, game.credits);
+        assertEquals(920, game.credits);
     }
 
     @Test

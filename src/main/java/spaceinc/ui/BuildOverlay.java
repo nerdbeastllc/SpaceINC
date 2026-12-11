@@ -43,7 +43,7 @@ public final class BuildOverlay {
         hud.drawRect(rx, ry, rw, 1.5f, new HudOverlay.Rgba(0.18f, 0.45f, 0.65f, 0.85f));
         hud.drawText(rx + 12f, ry + 10f, 1.4f, t.displayName, HudOverlay.WHITE);
         hud.drawText(rx + 12f, ry + 30f, 1.15f, t.description, HudOverlay.MUTED);
-        hud.drawText(rx + 12f, ry + 48f, 1.1f, formatCost(t), HudOverlay.GOLD);
+        hud.drawTextFitted(new HudOverlay.Pos(rx + 12f, ry + 48f), rw - 140f, 1.1f, formatCost(t), HudOverlay.GOLD);
 
         hud.drawRect(rx + rw - 116f, ry + 18f, 104f, 32f, new HudOverlay.Rgba(0.10f, 0.26f, 0.34f, 0.95f));
         hud.drawRect(rx + rw - 116f, ry + 18f, 104f, 1.5f, HudOverlay.CYAN);

@@ -4,9 +4,9 @@ import spaceinc.economy.MarketCatalog;
 import spaceinc.game.GameState;
 import spaceinc.items.ShipInventory;
 import spaceinc.testsupport.Graphics;
+import spaceinc.testsupport.ScreenScenes;
 import spaceinc.testsupport.GraphicsTest;
 import spaceinc.testsupport.ScreenHud;
-import spaceinc.testsupport.ScreenScenes;
 import spaceinc.testsupport.TestGames;
 import spaceinc.testsupport.TestSandbox;
 import spaceinc.testsupport.TestUi;
@@ -102,6 +102,7 @@ class MarketSellOverlayTest {
     @ParameterizedTest
     @CsvSource({ "SELL 1, 11", "SELL ALL, 0" })
     void theSellButtonsAreWhereTheyAreDrawn(String label, int left) {
+        ScreenScenes.emptied(game.ship.inventory);
         TestGames.give(hangar, "EL_H", 12);
 
         hud.click(ui, label);
@@ -146,9 +147,11 @@ class MarketSellOverlayTest {
         game.credits = 10_000_000;
         MarketCatalog.MarketListing lowest = MarketCatalog.listingsFor(game.activeStation).get(6);
 
+        int before = TestGames.count(game.ship.inventory, lowest.item.id);
+
         hud.click(ui, label);
 
-        assertEquals(quantity, TestGames.count(hangar, lowest.item.id));
+        assertEquals(quantity, TestGames.count(game.ship.inventory, lowest.item.id) - before);
     }
 
     @Test

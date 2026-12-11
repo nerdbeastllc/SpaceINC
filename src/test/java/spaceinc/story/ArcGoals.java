@@ -24,12 +24,14 @@ import java.util.Map;
 final class ArcGoals {
     private final ArcPlayer player;
     private final ArcSandbox sandbox;
+    private final ArcLanding landing;
     private final GameState s;
 
     ArcGoals(ArcPlayer player, ArcSandbox sandbox) {
         this.player = player;
         this.sandbox = sandbox;
         this.s = player.s;
+        this.landing = new ArcLanding(player, this);
     }
 
     void meet(InductionRules.Goal g) {
@@ -40,7 +42,7 @@ final class ArcGoals {
             case CARGO_HELD -> TestGames.give(s.ship.inventory, g.target(), (int) g.amount());
             case SITE_FOUND -> site(g.target(), Site.State.FOUND);
             case SITE_SALVAGED -> site(g.target(), Site.State.SALVAGED);
-            case EVENT -> raise(g.target());
+            case EVENT, EVER_RAISED -> raise(g.target());
             case STANDING -> standing(g.target());
             case GENTLE_RESIN -> resin((int) g.amount());
             case GATES_BUILT -> gate();
@@ -48,6 +50,8 @@ final class ArcGoals {
             case MINUTES_PASSED -> sandbox.minutes(g.amount());
             case TOUR_OVER -> sandbox.tourOver(g.target());
             case FIRST_CONTACT_OVER -> sandbox.firstContact();
+            case SETTLEABLE_SURVEYED -> landing.survey();
+            case SETTLEABLE_OUTPOST -> landing.outpost();
             default -> sandbox.meet(g);
         }
     }

@@ -230,6 +230,10 @@ class FleetControllerTest {
         assertFalse(game.pauseMenuOpen);
 
         player.key(GLFW_KEY_ESCAPE);
+        assertFalse(game.fleet.open);
+        assertFalse(game.pauseMenuOpen);
+
+        player.key(GLFW_KEY_ESCAPE);
         assertTrue(game.pauseMenuOpen);
     }
 

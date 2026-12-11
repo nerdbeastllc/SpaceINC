@@ -278,7 +278,7 @@ class RefineryOverlayTest {
         WindowRect window = RefineryScroll.window(game);
         WindowRect aboveTheArea = new WindowRect(window.x() + 2f, window.y() + 2f, window.width() - 4f, 73f);
         BufferedImage scrolled = hud.picture(game);
-        graph.nodes.clear();
+        graph.nodes.forEach(n -> n.y += 100_000f);
 
         BufferedImage bare = hud.picture(game);
 

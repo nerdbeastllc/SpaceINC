@@ -185,10 +185,14 @@ class SurvivalOverlayTest {
 
     @Test
     void aOneWayJumpAsksToBeClickedAgain() {
+        ScreenScenes.emptied(game.ship.inventory);
         game.galaxyMapOpen = true;
         game.unconfirmedJumpId = "VEGA";
 
-        assertTrue(hud.show(game).says("VEGA - NO SPARE XENON TO GET BACK - JUMP? CLICK OR PRESS AGAIN"));
+        List<String> texts = hud.show(game).texts();
+
+        assertTrue(texts.stream().anyMatch(t -> t.startsWith("VEGA - ")
+            && t.endsWith(" - NO SPARE XENON TO GET BACK - JUMP? CLICK OR PRESS AGAIN")), texts.toString());
     }
 
     @Test

@@ -275,7 +275,22 @@ class RefineryControllerTest {
     }
 
     @Test
-    void everyRefineryNodeWorksAtOnce() {
+    void withNoCapEveryRefineryNodeWorksAtOnce() {
+        for (int i = 0; i < 4; i++) {
+            RefineryNode extra = graph.addNode(RefineryNodeKind.REFINERY, 0f, 0f);
+            graph.addWire(input.id, extra.id);
+            graph.addWire(extra.id, 3);
+        }
+        stock(HEMATITE, 10);
+
+        AutomationKit.withRefineryLimit(0, () -> step(0.001f));
+
+        assertEquals(5, stocked(HEMATITE));
+        assertEquals(credits - 5 * FEE, game.credits);
+    }
+
+    @Test
+    void aStationRunsOnlyItsConfiguredThreeRefineries() {
         for (int i = 0; i < 4; i++) {
             RefineryNode extra = graph.addNode(RefineryNodeKind.REFINERY, 0f, 0f);
             graph.addWire(input.id, extra.id);
@@ -285,8 +300,8 @@ class RefineryControllerTest {
 
         step(0.001f);
 
-        assertEquals(5, stocked(HEMATITE));
-        assertEquals(credits - 5 * FEE, game.credits);
+        assertEquals(7, stocked(HEMATITE));
+        assertEquals(credits - 3 * FEE, game.credits);
     }
 
     @Test

@@ -122,10 +122,11 @@ class RefineryGraphTest {
     }
 
     @Test
-    void theConfiguredGameLimitsNoRefinery() {
+    void theConfiguredGameRunsThreeRefineriesAtAStation() {
         for (int i = 0; i < 20; i++) graph.addNode(RefineryNodeKind.REFINERY, 0f, 0f);
 
-        assertTrue(graph.nodes.stream().allMatch(graph::isWithinLimit));
+        assertEquals(3, graph.nodes.stream().filter(graph::isWithinLimit)
+            .filter(n -> n.kind == RefineryNodeKind.REFINERY).count());
     }
 
     @Test

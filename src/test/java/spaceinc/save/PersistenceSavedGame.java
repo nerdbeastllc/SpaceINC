@@ -95,18 +95,21 @@ public final class PersistenceSavedGame {
             "combat_training", new Induction.Saved(Induction.Status.RUNNING, 1, false));
         s.story.restore(new Story.Saved(now.log(), now.said(), now.standing(), now.met(),
             new Story.Places(now.visited(), java.util.Set.of("SOL_FACTORY")), tours));
-        // A company at rank 5 has signed THE CHARTER, done SITE PREPARATION and answered THE HEARING (an older save gets them counted as done on load).
+        // The Directive is chosen (see addDiscoveries), so the missions before the choice are done, as a load
+        // would settle them; THE SONG waits on its offer timer.
         spaceinc.story.Mission.Saved done = new spaceinc.story.Mission.Saved(spaceinc.story.Mission.Status.DONE, 0, 0, -1.0);
+        spaceinc.story.Mission.Saved waiting = new spaceinc.story.Mission.Saved(spaceinc.story.Mission.Status.NONE, 0, 0, -1.0, 1500.0);
         s.story.missions.restore(new spaceinc.story.Missions.Saved(
-            java.util.Map.of("THE_CHARTER", done, "SITE_PREPARATION", done, "THE_HEARING", done),
+            java.util.Map.of("THE_CHARTER", done, "SITE_PREPARATION", done, "THE_HEARING", done, "THE_CODES", done,
+                "CASE_FOR_THE_DARK", done, "CASE_FOR_THE_CHOIR", done, "LOT_7", done, "THE_SONG", waiting),
             java.util.Map.of("CLAIMS.rights", "HOLDOUTS")));
     }
 
-    /** A frontier concern (its colony earns rank 4) with its own name and colours, holding a bounty part-way done. */
+    /** A concern at the top rank (the Directive is chosen) with its own name and colours, holding a bounty part-way done. */
     private static void addCompany(GameState s) {
         ContractTerms bounty = new ContractTerms(41, "fed_bounty_small", "FEDERATION", CompanyRules.Type.BOUNTY,
             CompanyRules.Size.SMALL, "SCAVENGERS", 4, "SOL_MARKET", "SOL", 14_000, 3.0, 40.0, "Pests.");
-        s.company.restore(new Company.Saved(5, "ACME HAULAGE", 5, true, 12, 57,
+        s.company.restore(new Company.Saved(6, "ACME HAULAGE", 5, true, 12, 57,
             List.of(Company.contract(bounty, 6000.0, 2, true))));
         s.company.campaigns.restore(new Campaigns.Saved("LANTERN", 3, 2, "WAR", List.of("RIGEL_LINE"),
             List.of("LANTERN", "RIGEL_LINE"), 4100.0));
@@ -159,6 +162,7 @@ public final class PersistenceSavedGame {
         threat.nextEncounterAt = 5000.0;
         threat.graceUntil.put("SOL", 4800.0);
         threat.pending.put("VEGA", new PendingRaid(42.5, 63.0, 1.25));
+        threat.visits.restore(java.util.Map.of("VEGA", 3000.0));
         s.combat.heat.add("SOL", 27.5);
         s.combat.patrol.contractUntil.put("SOL", 9000.0);
         s.combat.allies.escorts.restore(new EscortHire.Saved("ORBIS", 7200.0, 1));

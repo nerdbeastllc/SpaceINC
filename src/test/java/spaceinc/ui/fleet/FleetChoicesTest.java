@@ -50,7 +50,7 @@ class FleetChoicesTest {
     }
 
     @Test
-    void haulersAreOfferedTheFactoriesHere() {
+    void haulersAreOfferedTheFactoriesAndDepotsHere() {
         Drone hauler = AutomationKit.drone(game, "LOGISTICS");
         game.fleet.toggleSelected(hauler.id);
         PlayerStructure factory = LogisticsKit.plateFactory(game, 20f);
@@ -61,7 +61,8 @@ class FleetChoicesTest {
 
         assertEquals("SUPPLY - 2 REQUEST(S)", choice.detail());
         assertTrue(offered.contains("SOL FABRICATION YARD"));
-        assertFalse(offered.contains("ORBITAL STORAGE DEPOT") || offered.contains("MARS"));
+        assertTrue(offered.contains("ORBITAL STORAGE DEPOT"));
+        assertFalse(offered.contains("MARS"));
         choice.order().run();
         assertEquals(factory.id, hauler.logisticsSiteId);
     }
