@@ -6,8 +6,8 @@ import spaceinc.game.Peril;
 
 /**
  * CALL FOR TOW, on the ship's card: towed to the nearest station, or home, for the rescue's share of
- * the credits, with the cargo kept and the hydrogen tank filled. It is the reward for asking before
- * the ship is stranded. Not while hostiles are attacking, and it has to be asked for twice.
+ * the credits, with the cargo kept and the hydrogen tank filled. Like any tow, it leaves the system
+ * it was called from alone for a while. It is the reward for asking before the ship is stranded. Not while hostiles are attacking, and it has to be asked for twice.
  */
 public final class TowCall {
     /** Seconds a first click waits for the second. */
@@ -42,6 +42,7 @@ public final class TowCall {
         int fee = SurvivalController.rescueFee(s);
         s.credits -= fee;
         s.towAskedAt = -1.0;
+        s.combat.threat.grantGrace(s.currentSystemId, s.playClock.seconds());
         String place = SurvivalController.towToStation(s);
         s.ship.tanks.setLevel(ShipTanks.Tank.HYDROGEN, 1.0);
         s.setStatus("TOWED TO " + place + " FOR " + fee + " CR. YOUR CARGO IS STILL ABOARD");

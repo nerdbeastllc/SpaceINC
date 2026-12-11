@@ -27,12 +27,13 @@ public record SoundRules(double nearKm, double farKm, Map<SoundCue, Sound> cues)
 
     /**
      * How loud a sound this far from the ship is, from 0 to 1: full within the near distance,
-     * then falling off with the square of the distance, and faded out to nothing at the far one.
+     * then falling off with the distance, and faded out to nothing at the far one. Falling off
+     * with the square of the distance silenced every fight beyond about 100 km.
      */
     public double attenuation(double distanceKm) {
         if (distanceKm <= nearKm) return 1.0;
         if (distanceKm >= farKm) return 0.0;
-        double falloff = (nearKm * nearKm) / (distanceKm * distanceKm);
+        double falloff = nearKm / distanceKm;
         double fadeOut = (farKm - distanceKm) / (farKm - nearKm);
         return falloff * fadeOut;
     }

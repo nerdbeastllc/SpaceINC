@@ -1,10 +1,12 @@
 package spaceinc.story;
 
 import spaceinc.combat.hostiles.Hostile;
+import spaceinc.config.CombatRules;
 import spaceinc.config.DefenceRules;
 import spaceinc.config.HostileRules;
 import spaceinc.game.GameState;
 import spaceinc.ui.inventory.StorageWindow;
+import spaceinc.world.GalaxyMap;
 import spaceinc.world.StarSystem;
 
 /**
@@ -32,10 +34,26 @@ final class StoryWatch {
             StoryEvents.raise(s, StoryEvent.FIRST_CONTACT);
         }
         noticeFightEnding(s);
+        noticeAdapting(s);
+        noticeFactories(s);
+    }
+
+    /**
+     * The Void adapting is remarked on only where the Void flies: an escape into safer space is
+     * kept until the ship is back among them, and forgotten if the Void forgets it first.
+     */
+    private void noticeAdapting(GameState s) {
+        if (!adaptingFactionFliesHere(s)) return;
         int extra = voidExtra(s);
         if (extra > voidExtra) StoryEvents.raise(s, StoryEvent.VOID_ADAPTING, adaptiveFaction());
         voidExtra = extra;
-        noticeFactories(s);
+    }
+
+    private static boolean adaptingFactionFliesHere(GameState s) {
+        String faction = adaptiveFaction();
+        GalaxyMap.SystemNode here = s.galaxyMap.findById(s.currentSystemId);
+        if (faction.isEmpty() || here == null) return false;
+        return HostileRules.get().faction(faction).flies(CombatRules.get().tierOf(here));
     }
 
     /** A fabrication yard is found once it is selected, or the ship comes close enough to trade with it. */

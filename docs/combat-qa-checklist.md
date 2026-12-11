@@ -8,9 +8,9 @@ Each item says what to do and what should happen. "Status line" means the messag
 
 **Code check (2026-12-11).** Every item was checked against the code, config and tests; no box is ticked,
 because that needs play. Items that described the game wrongly have been corrected below (the gauges, the shield
-ripple, the railgun flash, sightings, tier 1 raids, the tow wreck, the LIKELY status, BRUTAL, the patrol
+ripple, the railgun flash, sightings, tier 1 raids, the tow wreck, the LIKELY status (since fixed), BRUTAL, the patrol
 contract, structure cards, a disabled drone's repair, the bomber, squads, tribute, distress losses, the tow
-grace, the adapting line, how far sound carries, the settings list and settlements). Items marked *(tested)* are
+grace, the adapting line and how far sound carries (all three since fixed), the settings list and settlements). Items marked *(tested)* are
 already proven by a test, so a quick look is enough. What no test covers, and play must: how each weapon and hit
 looks and sounds, the alarms, the mix in a big fight, the settings screen, and all of section 13.
 
@@ -93,8 +93,8 @@ Use a new game in SOL, with the shorter calm from section 0.
       Station repair costs 2 CR a hull point (5 from rank 2). *(tested)*
 - [ ] **CALL FOR TOW** (ship card): the first click names the price and asks again; a second click within
       10 s tows the ship to the nearest station, takes half the credits, keeps the cargo and fills the hydrogen.
-      It is grey and refused while the system is under attack. *(tested, apart from the grey button)* Unlike a
-      tow after the hull is lost, it gives no 10-minute break from encounters.
+      It is grey and refused while the system is under attack. *(tested, apart from the grey button)* Like a
+      tow after the hull is lost, it leaves that system alone for 10 minutes and calls off a raid on it. *(tested)*
 - [ ] **Tow to a base station:** with a finished base station in the system, every tow (CALL FOR TOW, a
       disabled tow, the stranded rescue) leaves the ship beside it, and the status line names PLAYER BASE
       STATION; an offline one is passed over for the nearest NPC station. From a system with no station,
@@ -130,13 +130,13 @@ to check it with, so the heat checks are covered by unit tests (`SystemHeat`, `E
 
 - [ ] The top-left threat status shows one of three states:
   - [ ] **CALM** (green) during the core's opening calm, and between events when the next one is not due soon. *(tested)*
-  - [ ] **HOSTILE ACTIVITY LIKELY** (yellow) while a raid, tribute demand or ambush is on its way, or when the
-        next event is due within half the system's shortest wait (10 minutes in SOL, 90 s in the rest of the
-        core). *(tested)* Any hostile in the system shows red, even a sighting skiff or a roaming patrol: the
-        "about but not fighting" case exists only in a unit test.
+  - [ ] **HOSTILE ACTIVITY LIKELY** (yellow) while a roaming patrol is about but has not closed in on anything,
+        while a raid, tribute demand or ambush is on its way, or when the next event is due within half the
+        system's shortest wait (10 minutes in SOL, 90 s in the rest of the core). *(tested)* Raiders, including
+        the sighting skiff, always show red.
   - [ ] Outside SOL the status is CALM for most of the time between events, and turns yellow only shortly
         before one. *(tested)*
-  - [ ] **SYSTEM UNDER ATTACK** (red) while hostiles here are a threat. *(tested)*
+  - [ ] **SYSTEM UNDER ATTACK** (red) while raiders are here, or a roaming patrol is closing in or attacking. *(tested)*
   - [ ] PEACEFUL difficulty always shows CALM. *(tested)*
 - [ ] The galaxy map shows each system's tier label, and no heat bar. *(tested)*
 - [ ] **Event timing:** after a fight ends, the next event comes 3 to 10 minutes later in tier 1 (`hostiles`
@@ -260,8 +260,7 @@ you are in, and first contact must have happened.
 - [ ] No call ever comes from:
   - [ ] The system you are in. *(tested)*
   - [ ] A system with no working structures.
-  - [ ] A system you were towed out of after losing the hull, less than 10 minutes ago. *(tested)* CALL FOR TOW
-        gives no such grace.
+  - [ ] A system you were towed out of (either kind of tow) less than 10 minutes ago. *(tested)*
 - [ ] No calls come on PEACEFUL, and switching to PEACEFUL clears a call that is under way.
 - [ ] **Save/load:** a call under way comes back with the same system and time left. *(tested)*
 
@@ -276,9 +275,8 @@ Use a tier 4 or 5 system with Void ships.
 - [ ] It never goes past +3. *(tested)*
 - [ ] It drops by one interceptor for about every 2 hours of play without escapes. *(tested)*
 - [ ] Escaping from Syndicate or Scavenger ships doesn't count. *(tested)*
-- [ ] No adapting comms line comes in tiers where the Void doesn't fly. **Not enforced:** the line and status
-      news come on arrival wherever you jumped to, so escaping from tier 4 into a tier 3 neighbour plays them
-      there.
+- [ ] No adapting comms line comes in tiers where the Void doesn't fly. Escaping into a tier 3 neighbour keeps
+      the line until you are back among the Void (the status news still comes on arrival). *(tested)*
 - [ ] **Save/load:** the escape count comes back. *(tested)*
 
 ## 11. Sound (phase 8)
@@ -290,8 +288,8 @@ Use a tier 4 or 5 system with Void ships.
   - [ ] Missile launch.
 - [ ] Shield hits, hull hits, explosions and point defence intercepts each have a sound.
 - [ ] Alarms sound for a raid warning, a tribute demand and a distress call.
-- [ ] Sounds near the ship are loud and fade fast: by about 100 km only explosions are heard, and nothing is
-      heard past about 106 km. *(tested)*
+- [ ] Sounds near the ship are loud. A fight about 100 km away is faint, and nothing is heard past about
+      220 km (the fade reaches zero at 260 km, but the quietest sounds are dropped before that). *(tested: the falloff)*
 - [ ] A big fight is busy but not a wall of noise, and doesn't crackle or clip.
 - [ ] **Settings → EFFECTS VOLUME:**
   - [ ] It changes effect volume as you drag it. It also sets the comms voice volume.

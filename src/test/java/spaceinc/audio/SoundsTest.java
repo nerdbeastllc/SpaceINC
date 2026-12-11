@@ -45,7 +45,7 @@ class SoundsTest {
     }
 
     @ParameterizedTest
-    @CsvSource({ "0, 1.0", "10, 1.0", "20, 0.2222222", "55, 0.0165289", "100, 0.0", "500, 0.0" })
+    @CsvSource({ "0, 1.0", "10, 1.0", "20, 0.4444444", "55, 0.0909091", "100, 0.0", "500, 0.0" })
     void soundsFadeWithDistance(double km, double level) {
         assertEquals(level, RULES.attenuation(km), 1e-6);
     }

@@ -8,8 +8,9 @@ import spaceinc.game.GameState;
 /**
  * What the player is told about the danger in the system they are in. The heat and the
  * threat director's timers behind it stay hidden: under attack while hostiles are fighting
- * here, likely when something is on its way or the next event is due within half the
- * system's shortest wait between visits, and calm otherwise.
+ * here, likely while a roaming patrol is about but has not closed in, when something is on its
+ * way, or when the next event is due within half the system's shortest wait between visits, and
+ * calm otherwise.
  */
 public enum SystemAlert {
     CALM("CALM"),
@@ -31,8 +32,14 @@ public enum SystemAlert {
 
     /** The alert for the system the player is in. */
     public static SystemAlert of(GameState s) {
-        if (s.combat.hostiles.all().stream().anyMatch(Hostile::isThreat)) return UNDER_ATTACK;
+        if (s.combat.hostiles.all().stream().anyMatch(SystemAlert::isFighting)) return UNDER_ATTACK;
         return isLikely(s) ? LIKELY : CALM;
+    }
+
+    /** A raider is always after something; a roaming patrol only once it closes in on what came near. */
+    private static boolean isFighting(Hostile h) {
+        if (!h.isThreat()) return false;
+        return h.mode != Hostile.Mode.ROAM || h.doing == Hostile.Doing.CHASE || h.doing == Hostile.Doing.ATTACK;
     }
 
     private static boolean isLikely(GameState s) {
