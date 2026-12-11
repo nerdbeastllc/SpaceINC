@@ -369,7 +369,7 @@ Config and small code changes, one branch, no design work.
 > - **Oxygen pause** (`StationRest`): the market, the station hangar, the refinery or the factory open, within trade range (22 km) of the active station.
 > - **Fees when poor** (`NewcomerFees`, `survival.newcomer`): before rank 2 the disabled tow is capped at 5,000 CR and repairs cost 2 CR a point. The disabled panel says "AT MOST 5000".
 > - **Alerts:** XENON_LOW (under 2 units, no gate here; 5 min cooldown) and HULL_LOW (under 30%; 2 min cooldown), in `SupplyWatch`. The plan's xenon rule ("warp on, under 2 systems' worth") gave way to the roadmap's.
-> - **Voice:** `vo_ledger_xenon_low_01` and `vo_ledger_hull_low_01` are new, and `vo_ledger_induction_map_open_01` changed ("a dangerous one asks first"). None is recorded yet: the two new lines are silent placeholders, and the map line plays its old take (`voice-script.md` 4.27).
+> - **Voice:** `vo_ledger_xenon_low_01` and `vo_ledger_hull_low_01` are new, and `vo_ledger_induction_map_open_01` changed ("a dangerous one asks first"). All three were recorded on 2026-12-10 (`voice-script.md` 4.27).
 > - New tests: `JumpConfirmTest`, `TowCallTest`, `StationRestTest`, `NewcomerFeesTest`, `SafetyAlertsTest`. Changed and not run: `JumpControllerTest`, `WarpDriveTest`, `SurvivalOverlayTest`, `StationRepairTest` (now at rank 2), `SurvivalConfigLoaderTest`.
 
 1. **Jump confirmation.** Any galaxy-map jump into tier 3+ asks once: "VEGA · TIER 3 CONTESTED · JUMP?". Number keys never jump without that confirmation. Tier 1–2 jumps keep one click.
@@ -401,7 +401,7 @@ Config and small code changes, one branch, no design work.
 > - **Buy** (`MarketDelivery`): a "DELIVER: HOLD / HANGAR" switch on the BUY title bar, on by default (`GameState.buyToHold`, not saved). Out of range it says "HANGAR (FAR)". A full hold refuses the purchase rather than spilling into the hangar.
 > - **Deploy** (`DeployOrders`, `AsteroidField.nearest`): mining drones go to the selected target if it has ore, else the nearest asteroid; the status adds ", SENT TO MINE <NAME>". Other drone types are not sent.
 > - **Select:** cargo and BUY-row clicks set `GameState.itemCard`, drawn as a second card under the target card while the hold, hangar or market is open.
-> - **Induction:** 39 → 34 steps. RESELECT, ASSIGN, HANGAR_STORE, STATION_AGAIN and AIR_ABOARD are cut with their 15 lines and mp3s. Four lines changed and play their old takes until re-recorded: `drone_select_done`, `drone_deploy_done`, `sell_open`, `buy_air_done` (`voice-script.md` 4.27). The voice check passes with 701 ids.
+> - **Induction:** 39 → 34 steps. RESELECT, ASSIGN, HANGAR_STORE, STATION_AGAIN and AIR_ABOARD are cut with their 15 lines and mp3s. Four lines changed and were re-recorded on 2026-12-10: `drone_select_done`, `drone_deploy_done`, `sell_open`, `buy_air_done` (`voice-script.md` 4.27). The voice check passes with 701 ids.
 > - New tests: `MarketHoldTest`, `DeployOrdersTest`, `ItemCardPinTest`, `ItemCardHudTest`. Changed and not run: `UiControllerMarketTest`, `MarketSellOverlayTest`, `HudOverlayCardTest`, `InfoPanelButtonsTest`, `UiControllerCardTest`, `InventorySortButtonTest`, `InventoryDragAndDropTest`, `InductionTest`, `InductionConfigLoaderTest`.
 
 | Loop | Today | After |
@@ -470,8 +470,7 @@ Config and small code changes, one branch, no design work.
 > - **Archive:** a tenth chain, SURFACE SURVEYS (the three surface sites and SECOND LANDING's entry). The
 >   Archive's chain buttons now wrap in rows of five; nine already ran off the left of a 1080p screen.
 > - **End card:** `directive.yaml` `finale`, opened when THE ELDEST is done and kept as the epilogue's last card.
-> - **Voice:** six new lines, not recorded (silent placeholders; `voice-script.md` "To record: game review
->   phase 10").
+> - **Voice:** six new lines, recorded on 2026-12-10 (`voice-script.md` 4.27, "Game review phase 10").
 > - **Tests (new, all pass):** `SettlementPathTest`, `HoldoutDriftTest`, `SecondLandingConfigTest`,
 >   `RewriteWatchTest`, `DirectivePanelTest`, `FinaleCardTest`, `RankNeedsTextTest`, `SettlementHaulingTest`,
 >   `OffscreenHaulingTest`. `LogisticsDroneControllerTest.onlyFactoriesCanBeSupplied` was rewritten for the

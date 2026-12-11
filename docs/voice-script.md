@@ -1488,9 +1488,10 @@ under the same file names, through the ElevenLabs connector (flow "fUPmcpgztptuM
 | vo_ledger_induction_refinery_wire_done_01 | No mention of refined value or more refineries. | Phase 5 teaches that refining multiplies value and that a station runs up to three refineries. |
 | vo_ledger_tip_refining_01 | *new* | Phase 5's refining tip. |
 
-#### To record: game review phase 7 (3 lines)
+#### Game review phase 7 (3 lines)
 
-Not recorded yet. The two new alerts play a silent placeholder, and the map line plays its old take.
+Recorded on 2026-12-10 with Eleven v3, one take each, in flow "fUPmcpgztptuM69RQli7", replacing the
+silent placeholders and the map line's old take.
 
 | File | Old words | Why it changed |
 |---|---|---|
@@ -1498,9 +1499,9 @@ Not recorded yet. The two new alerts play a silent placeholder, and the map line
 | vo_ledger_xenon_low_01 | *new* | Phase 7's xenon alert. |
 | vo_ledger_hull_low_01 | *new* | Phase 7's hull alert. |
 
-#### To record: game review phase 8 (4 lines)
+#### Game review phase 8 (4 lines)
 
-Not recorded yet; each plays its old take. Phase 8 also cut five induction steps (RESELECT, ASSIGN,
+Recorded again on 2026-12-10 with Eleven v3, one take each, in the same flow. Phase 8 also cut five induction steps (RESELECT, ASSIGN,
 HANGAR_STORE, STATION_AGAIN and AIR_ABOARD) and their 15 lines and mp3s.
 
 | File | Old words | Why it changed |
@@ -1510,10 +1511,9 @@ HANGAR_STORE, STATION_AGAIN and AIR_ABOARD) and their 15 lines and mp3s.
 | vo_ledger_induction_sell_open_01 | "It lists everything in the station's hangar..." | Phase 8: the sell terminal also lists the hold when in range. The HANGAR_STORE and STATION_AGAIN steps are cut. |
 | vo_ledger_induction_buy_air_done_01 | "It went into the station's hangar, not into our ship." | Phase 8: purchases go to the hold when in range. The AIR_ABOARD step is cut. |
 
-#### To record: game review phase 10 (6 lines)
+#### Game review phase 10 (6 lines)
 
-New lines, not recorded yet; each plays a silent placeholder. The text shows in the comms card and on
-the closing card as usual.
+New lines, recorded on 2026-12-10 with Eleven v3, one take each, in the same flow.
 
 | File | Speaker | Plays when | Line | Direction |
 |---|---|---|---|---|

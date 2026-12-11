@@ -2,8 +2,8 @@
 
 Checked on 2026-12-01; voices added 2026-12-09 (made with ElevenLabs; see `docs/voice-script.md`).
 Re-checked 2026-12-10 against `build.gradle` (LWJGL 3.3.6, JOML 1.10.7, protobuf 4.29.3, SnakeYAML 2.3,
-JLayer 1.0.1: all in the notices, unchanged) and the shipped voice files: 707 lines, of which 699 are
-AI-voiced recordings and 8 are silent placeholders still to be recorded (game review phases 7 and 10).
+JLayer 1.0.1: all in the notices, unchanged) and the shipped voice files: 707 lines, all AI-voiced
+recordings (the last 13, from game review phases 7, 8 and 10, recorded on 2026-12-10).
 Rules change, so re-read the linked pages before releasing.
 None of this is legal advice.
 
@@ -73,4 +73,3 @@ Applies from 2 August 2026: https://artificialintelligenceact.eu/article/50/
       need no AI disclosure, but they are placeholders.
 - [ ] Run `python3 tools/check_voice_script.py`: every voiced line in config has its audio
       file and appears in the voice script.
-- [ ] Record the lines under "To record" in `docs/voice-script.md`, so no silent placeholder ships.
