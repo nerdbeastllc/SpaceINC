@@ -665,7 +665,7 @@ missions:
         - id: resin
           goal: GENTLE_RESIN
           amount: 3
-          objective: "STAY NEAR THE CHOIR UNTIL IT SHEDS RESIN, 3 TIMES. DO NOT HARM IT"
+          objective: "STAY NEAR THE CHOIR UNTIL IT HAS SHED 3 RESIN. DO NOT HARM IT"
           start: { speaker: LEDGER, file: vo_ledger_choir_listen_01, text: "For the record, nobody has ever asked me to sit still and listen. I'm finding it harder than expected." }
 
     - id: LOT_7
